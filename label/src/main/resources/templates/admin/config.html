@@ -1,0 +1,57 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+  <head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <!-- Bootstrap CSS -->
+    <link th:href="@{/css/bootstrap/bootstrap.min.css}">
+
+    <title>Current Config Values</title>
+  </head>
+  <body>
+    <h1>Current Config Values</h1>
+    <table>
+		<tr>
+		    <td>Environment</td>
+		    <td th:text="${yamlConfig.environment}"></td>
+		</tr>
+		<tr>
+		    <td>ECCShipLabelInstructionsVSURL</td>
+		    <td th:text="${yamlConfig.ECCShipLabelInstructionsVSURL}"></td>
+		</tr>
+		<tr>
+		    <td>ECCShipLabelInstructionsVSUSer</td>
+		    <td th:text="${yamlConfig.ECCShipLabelInstructionsVSUSer}"></td>
+		</tr>
+		<tr>
+		    <td>ECCShipLabelInstructionsVSPassword</td>
+		    <td th:text="${yamlConfig.ECCShipLabelInstructionsVSPassword}"></td>
+		</tr>
+		<tr>
+		    <td>LdapPersonVSURL</td>
+		    <td th:text="${yamlConfig.LdapPersonVSURL}"></td>
+		</tr>
+		<tr>
+		    <td>LdapPersonVSUSer</td>
+		    <td th:text="${yamlConfig.LdapPersonVSUSer}"></td>
+		</tr>
+		<tr>
+		    <td>LdapPersonVSPassword</td>
+		    <td th:text="${yamlConfig.LdapPersonVSPassword}"></td>
+		</tr>
+		<tr th:each="instance : ${yamlConfig.datasources}">
+		    <td th:text="${instance.key}">keyvalue</td>
+		    <td th:text="${instance.value}">num</td>
+		</tr>
+	</table>
+
+    <!-- Optional JavaScript -->
+    <!-- jQuery first, then Popper.js, then Bootstrap JS -->
+    <script th:src="@{/js/bootstrap/jquery-3.2.1.slim.min.js}"></script>
+    <script th:src="@{/js/bootstrap/popper-1.12.9.min.js}"></script>
+    <script th:src="@{/js/bootstrap/bootstrap.min.js}"></script>
+  </body>
+</html>

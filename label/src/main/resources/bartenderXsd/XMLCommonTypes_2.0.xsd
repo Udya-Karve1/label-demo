@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema attributeFormDefault="unqualified" elementFormDefault="qualified" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+   <!-- NOTE these typesare used in btxmlscript_base_2.0.xsd and XMLPages.xsd -->
+   <xs:complexType name="MediaHandlingType">
+      <xs:all>
+         <xs:element name="Action" type="BtMediaHandlingAction" minOccurs="0" />
+         <xs:element name="DataItemName" type="xs:string" minOccurs="0" />
+         <xs:element name="DataItemType" type="BtMediaHandlingDataItemType" minOccurs="0" />
+         <xs:element name="IgnoreCase" type="xs:boolean" minOccurs="0" />
+         <xs:element name="NumberLabels" type="xs:positiveInteger" minOccurs="0" />
+         <xs:element name="Occurrence" type="BtMediaHandlingOccurrence" minOccurs="0" />
+      </xs:all>
+   </xs:complexType>
+
+   <!-- BtMediaHandlingAction enumeration type -->
+   <xs:simpleType name="BtMediaHandlingAction">
+      <xs:union>
+         <xs:simpleType>
+            <xs:restriction base="xs:string">
+               <xs:enumeration value="btMHDriverSettings" />
+               <xs:enumeration value="btMHPageBreak" />
+               <xs:enumeration value="btMHPause" />
+               <xs:enumeration value="btMHWaitForLabelTakenSensor" />
+               <xs:enumeration value="btMHCut" />
+               <xs:enumeration value="btMHCutAndPause" />
+            </xs:restriction>
+         </xs:simpleType>
+         <xs:simpleType>
+            <xs:restriction base="xs:integer">
+               <xs:minInclusive value="0" />
+               <xs:maxInclusive value="5" />
+            </xs:restriction>
+         </xs:simpleType>
+      </xs:union>
+   </xs:simpleType>
+
+   <!-- BtMediaHandlingDataItemType enumeration type -->
+   <xs:simpleType name="BtMediaHandlingDataItemType">
+      <xs:union>
+         <xs:simpleType>
+            <xs:restriction base="xs:string">
+               <xs:enumeration value="btMHDatabaseField" />
+               <xs:enumeration value="btMHNamedSubString" />
+               <xs:enumeration value="btMHNamedObject" />
+            </xs:restriction>
+         </xs:simpleType>
+         <xs:simpleType>
+            <xs:restriction base="xs:integer">
+               <xs:minInclusive value="0" />
+               <xs:maxInclusive value="2" />
+            </xs:restriction>
+         </xs:simpleType>
+      </xs:union>
+   </xs:simpleType>
+
+   <!-- BtMediaHandlingOccurrence enumeration type -->
+   <xs:simpleType name="BtMediaHandlingOccurrence">
+      <xs:union>
+         <xs:simpleType>
+            <xs:restriction base="xs:string">
+               <xs:enumeration value="btMHAtEndOfPrintJob" />
+               <xs:enumeration value="btMHAfterEveryPage" />
+               <xs:enumeration value="btMHAfterEveryRecord" />
+               <xs:enumeration value="btMHAfterIdenticalCopies" />
+               <xs:enumeration value="btMHAfterDataChange" />
+               <xs:enumeration value="btMHAfterNumberOfLabels" />
+            </xs:restriction>
+         </xs:simpleType>
+         <xs:simpleType>
+            <xs:restriction base="xs:integer">
+               <xs:minInclusive value="0" />
+               <xs:maxInclusive value="5" />
+            </xs:restriction>
+         </xs:simpleType>
+      </xs:union>
+   </xs:simpleType>
+   
+   <xs:complexType name="PerformanceType">
+      <xs:all>
+         <xs:element name="AllowFormatCaching" type="xs:boolean" minOccurs="0" />
+         <xs:element name="AllowGraphicsCaching" type="xs:boolean" minOccurs="0" />
+         <xs:element name="AllowSerialization" type="xs:boolean" minOccurs="0" />
+         <xs:element name="AllowStaticGraphics" type="xs:boolean" minOccurs="0" />
+         <xs:element name="AllowStaticObjects" type="xs:boolean" minOccurs="0" />
+         <xs:element name="AllowVariableDataOptimization" type="xs:boolean" minOccurs="0" />
+         <xs:element name="WarnWhenUsingTrueTypeFonts" type="xs:boolean" minOccurs="0" />
+      </xs:all>
+   </xs:complexType>
+
+</xs:schema>
