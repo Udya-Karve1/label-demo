@@ -1,7 +1,0 @@
-package com.label.webservice;
-
-import WebServiceGatewaySupport;
-
-public class ECCShipLabelInstructionsVSClient extends WebServiceGatewaySupport {
-
-}

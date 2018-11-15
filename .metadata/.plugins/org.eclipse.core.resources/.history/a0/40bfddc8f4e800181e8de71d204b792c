@@ -1,7 +1,0 @@
-package com.label.springconfig;
-
-import org.springframework.web.servlet.i18n.SessionLocaleResolver;
-
-public class AppSessionLocaleResolver extends SessionLocaleResolver {
-
-}

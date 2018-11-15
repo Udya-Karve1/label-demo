@@ -1,7 +1,0 @@
-package com.label.webservice;
-
-import org.springframework.ws.client.core.support.WebServiceGatewaySupport;
-
-public class ADPersonVSClient extends WebServiceGatewaySupport {
-
-}

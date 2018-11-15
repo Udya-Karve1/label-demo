@@ -1,9 +1,0 @@
-package com.label.model;
-
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
-@Data @NoArgsConstructor
-public class Warehouse extends CodeName {
-
-}
