@@ -1,0 +1,20 @@
+package com.label.webservice;
+
+import org.springframework.ws.client.core.support.WebServiceGatewaySupport;
+
+import getECCShipLabelInstructionsVS.wsdl.ZLOG301ECCTOWBSSHPINSTResponse;
+import getLdapPersonVS.wsdl.GetLdapPersonRequest;
+
+public class LdapPersonVSClient extends WebServiceGatewaySupport {
+
+	public ZLOG301ECCTOWBSSHPINSTResponse call(String employeeId) {
+		GetLdapPersonRequest ldapRequest = new GetLdapPersonRequest();
+		String[] ids = new String[1];
+		ldapRequest.setId(ids);
+		ids[0] = employeeId;
+		
+		ZLOG301ECCTOWBSSHPINSTResponse response = (ZLOG301ECCTOWBSSHPINSTResponse) getWebServiceTemplate().marshalSendAndReceive(url, request);
+
+		return response;
+	}
+}

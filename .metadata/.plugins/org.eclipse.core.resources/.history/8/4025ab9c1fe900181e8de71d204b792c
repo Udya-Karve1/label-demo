@@ -1,0 +1,2 @@
+# the change below is needd to display acent characters correctly
+spring.messages.encoding=ISO-8859-1

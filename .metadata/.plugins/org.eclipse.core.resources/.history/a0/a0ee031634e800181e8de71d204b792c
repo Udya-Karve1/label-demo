@@ -1,0 +1,80 @@
+package com.label.mapper;
+
+import java.util.List;
+
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.SelectKey;
+
+import com.label.model.CodeName;
+import com.label.model.User;
+
+@Mapper
+public interface LabelMapper {
+
+	@Select("select count(*) from label_own.users")
+	int getUserCount();
+	
+	@Results(id = "userResult", value = {
+	  @Result(property = "id", column = "user_id", id = true),
+	  @Result(property = "activeFl", column = "active_fl"),
+	  @Result(property = "avnetGlobalUserId", column = "avnet_global_user_id"),
+	  @Result(property = "firstNm", column = "first_nm"),
+	  @Result(property = "lastNm", column = "last_nm"),
+	  @Result(property = "lastLoginDt", column = "last_login_dt"),
+	  @Result(property = "userRole.code", column = "user_role_cd"),
+	  @Result(property = "userRole.name", column = "user_role_nm"),
+	  @Result(property = "language.code", column = "language_cd"),
+	  @Result(property = "language.name", column = "language_nm"),
+	  @Result(property = "warehouse.code", column = "warehouse_cd"),
+	  @Result(property = "warehouse.name", column = "warehouse_nm"),
+	  @Result(property = "warehouse.addressTx01", column = "address_tx_01"),
+	  @Result(property = "warehouse.addressTx02", column = "address_tx_02"),
+	  @Result(property = "warehouse.addressTx03", column = "address_tx_03"),
+	  @Result(property = "warehouse.addressTx04", column = "address_tx_04")
+	})
+	@Select("select u.user_id, "
+			+ "u.active_fl, "
+			+ "u.avnet_global_user_id, "
+			+ "u.first_nm, "
+			+ "u.last_nm, "
+			+ "u.last_login_dt, "
+			+ "ur.user_role_cd, "
+			+ "ur.user_role_nm, "
+			+ "l.language_cd, "
+			+ "l.language_nm, "
+			+ "w.warehouse_cd, "
+			+ "w.warehouse_nm, "
+			+ "w.address_tx_01, "
+			+ "w.address_tx_02, "
+			+ "w.address_tx_03, "
+			+ "w.address_tx_04 "
+			+ "from label_own.users u "
+			+ "inner join label_own.user_role ur on ur.user_role_id = u.user_role_id "
+			+ "inner join label_own.language l on l.language_id = u.language_id "
+			+ "left outer join label_own.warehouse w on w.warehouse_id = u.warehouse_id "
+			+ "where avnet_global_user_id = #{avnetGlobalUserId}")
+	User getUserByAvnetGlobalUserId(String avnetGlobalUserId);
+	
+	@Select("select o.operation_id as id, o.operation_cd as code, o.operation_nm as name "
+			+ "from label_own.users u "
+			+ "inner join label_own.user_role_operation uro on uro.user_role_id = u.user_role_id "
+			+ "inner join label_own.operation o on o.operation_id = uro.operation_id "
+			+ "where u.user_id = #{id} "
+			+ "union "
+			+ "select o.operation_id as id, o.operation_cd as code, o.operation_nm as name "
+			+ "from label_own.user_operation uo "
+			+ "inner join label_own.operation o on o.operation_id = uo.operation_id "
+			+ "where uo.user_id = #{id}")
+	List<CodeName> getPermissionsByUserId(long id);
+	
+	@Insert("insert into label_own "
+			+ "(user_id, active_fl, avnet_global_user_id, user_role_id, first_nm, last_nm, language_id, create_user_id, update_user_id) "
+			+ "values "
+			+ "");
+	@SelectKey(statement="select label_own.user_id.nextval from dual", keyProperty="userId", before=true, resultType=int.class)
+	int insertUser(User user);
+}

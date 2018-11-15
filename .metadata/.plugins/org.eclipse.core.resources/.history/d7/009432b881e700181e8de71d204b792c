@@ -1,0 +1,12 @@
+package com.label.model;
+
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data @NoArgsConstructor
+public class CodeName {
+
+	private long id;
+	private String code;
+	private String name;
+}

@@ -1,0 +1,32 @@
+package com.label.springconfig;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Component;
+
+import com.label.mapper.LabelMapper;
+import com.label.model.CodeName;
+import com.label.model.User;
+
+@Component
+public class LabelUserDetailsService implements UserDetailsService {
+
+	@Autowired
+	LabelMapper labelMapper;
+
+	@Override
+	public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+		User user = labelMapper.getUserByAvnetGlobalUserId(username);
+		if (user != null) {
+			List<CodeName> operations = labelMapper.getPermissionsByUserId(user.getId());
+		} else {
+			// insert the user with label printer role
+		}
+		return null;
+	}
+
+}

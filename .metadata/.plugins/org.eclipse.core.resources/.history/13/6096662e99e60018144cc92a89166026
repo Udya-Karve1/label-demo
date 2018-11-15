@@ -1,0 +1,5 @@
+package com.label.springconfig;
+
+public class YAMLConfig {
+
+}

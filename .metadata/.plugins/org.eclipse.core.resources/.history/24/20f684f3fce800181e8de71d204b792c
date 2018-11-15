@@ -1,0 +1,21 @@
+package com.label.webservice;
+
+import org.springframework.ws.client.core.WebServiceTemplate;
+import org.springframework.ws.client.core.support.WebServiceGatewaySupport;
+
+import getADPersonVS.wsdl.GetADPersonRequest;
+import getADPersonVS.wsdl.GetADPersonResponse;
+
+public class ADPersonVSClient extends WebServiceGatewaySupport {
+
+	public GetADPersonResponse call(String url, String employeeId) {
+		GetADPersonRequest request = new GetADPersonRequest();
+		request.setId(employeeId);
+		
+		WebServiceTemplate wst = getWebServiceTemplate();
+		System.out.println(wst.toString());
+		GetADPersonResponse response = (GetADPersonResponse) getWebServiceTemplate().marshalSendAndReceive(url, request);
+
+		return response;
+	}
+}

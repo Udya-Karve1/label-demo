@@ -1,0 +1,13 @@
+package com.label.model;
+
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data @NoArgsConstructor
+public class Warehouse extends CodeName {
+
+	private String adderssTx01;
+	private String adderssTx02;
+	private String adderssTx03;
+	private String adderssTx04;
+}

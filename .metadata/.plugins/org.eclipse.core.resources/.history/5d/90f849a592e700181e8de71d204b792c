@@ -1,0 +1,49 @@
+package com.label.springconfig;
+
+import javax.servlet.http.HttpServletRequest;
+
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.web.authentication.preauth.AbstractPreAuthenticatedProcessingFilter;
+import org.springframework.util.StringUtils;
+
+public class PreAuthenticatedProcessingFilter extends AbstractPreAuthenticatedProcessingFilter {
+
+	private static final Log log = LogFactory.getLog(PreAuthenticatedProcessingFilter.class);
+	public static final String DEAFULT_SYSTEM_USER_ID = "000000";
+	public static final String DEAFULT_LOCAL_USER_ID = "031465";
+
+	@Autowired
+	private YAMLConfig yamlConfig;
+
+	@Override
+	protected Object getPreAuthenticatedPrincipal(HttpServletRequest request) {
+		return returnUsername(request);
+	}
+
+	@Override
+	protected Object getPreAuthenticatedCredentials(HttpServletRequest request) {
+		return returnUsername(request);
+	}
+
+	private Object returnUsername(HttpServletRequest request) {
+		log.info("--- in returnUsername");
+		if (request.getUserPrincipal() == null || StringUtils.isEmpty(request.getUserPrincipal().getName())) {
+			// This will happen in a developers local environment
+			if ("local".equals(yamlConfig.getEnvironment())) {
+				log.info("--- returning default local account " + DEAFULT_LOCAL_USER_ID);
+				return DEAFULT_LOCAL_USER_ID;
+			} else {
+				log.info("--- returning default system account " + DEAFULT_SYSTEM_USER_ID);
+				return DEAFULT_SYSTEM_USER_ID;
+			}
+		} else {
+			String username = request.getUserPrincipal().getName();
+			if (username != null) {
+				return username.toUpperCase();
+			}
+		}
+		return request.getUserPrincipal();
+	}
+}

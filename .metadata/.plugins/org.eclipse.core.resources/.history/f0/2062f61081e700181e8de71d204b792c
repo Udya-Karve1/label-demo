@@ -1,0 +1,8 @@
+package com.label.model;
+
+public class CodeName {
+
+	private String id;
+	private String code;
+	private String name;
+}

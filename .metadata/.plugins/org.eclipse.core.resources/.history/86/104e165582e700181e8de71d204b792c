@@ -1,0 +1,21 @@
+package com.label.mapper;
+
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Select;
+
+import com.label.model.User;
+
+@Mapper
+public interface LabelMapper {
+
+	//@Select("select label_nm labelNm, label_ds labelDs from wbs_label")
+	//List<Object> getAllLabels();
+
+	@Select("select count(*) from label_own.users")
+	int getUserCount();
+	
+	@Select("select count(*) "
+			+ "from label_own.users "
+			+ "where avnet_global_user_id = #value#")
+	User getUserByAvnetGlobalUserId(String avnetGlobalUserId);
+}
