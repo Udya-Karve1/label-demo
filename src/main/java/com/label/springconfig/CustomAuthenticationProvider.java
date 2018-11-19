@@ -18,6 +18,9 @@ import org.springframework.stereotype.Component;
 import com.label.mapper.LabelMapper;
 import com.label.model.CodeName;
 import com.label.model.User;
+import com.label.webservice.LdapPersonVSClient;
+
+import getLdapPersonVS.wsdl.Results;
 
 @Component
 public class CustomAuthenticationProvider implements AuthenticationProvider {
@@ -26,6 +29,9 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
 	
 	@Autowired
 	private LabelMapper labelMapper;
+	
+	@Autowired
+	LdapPersonVSClient ldapPersonVSClient;
 	
 	@Override
 	public Authentication authenticate(Authentication authentication) throws AuthenticationException {
@@ -39,23 +45,32 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
 		User user = labelMapper.getUserByAvnetGlobalUserId(username);
 		
 		if (user == null) {
-			log.info("+++ about to insert username " + username);
+			log.info("+++ about to insert employee ID " + username);
 
 			User createUser = labelMapper.getUserByAvnetGlobalUserId(PreAuthenticatedProcessingFilter.DEAFULT_NO_ACCESS_USER_ID);
 			CodeName language = labelMapper.getLanguageByCode(CodeName.LANGUAGE_ENGLISH_CD);
 			CodeName userRole = labelMapper.getUserRoleByCode(CodeName.USER_ROLE_LABEL_PRINTER_CD);
 			
-			// Get user name from web service
-			
 			user = new User();
+			user.setActiveFl("Y");
 			user.setAvnetGlobalUserId(username);
 			user.setLanguage(language);
 			user.setUserRole(userRole);
 			user.setCreateUser(createUser);
 			user.setUpdateUser(createUser);
 			
-			int userId = labelMapper.insertUser(user);
-			user.setId(userId);
+			// Get user name from web service
+			Results results = ldapPersonVSClient.call(username);
+			if (results != null) {
+				user.setFirstNm(results.getFirstName().getValue());
+				user.setLastNm(results.getLastName().getValue());
+			} else {
+				user.setFirstNm("Unknown");
+				user.setLastNm("Unknown");
+			}
+			
+			int id = labelMapper.insertUser(user);
+			user.setId(id);
 		}
 		
 		Set<GrantedAuthority> authorities = new HashSet<GrantedAuthority>();
