@@ -80,8 +80,8 @@ public interface LabelMapper {
 	@Insert("insert into label_own.users "
 			+ "(user_id, active_fl, avnet_global_user_id, user_role_id, first_nm, last_nm, language_id, create_user_id, create_dt, update_user_id, update_dt) "
 			+ "values "
-			+ "(#{userId}, #{activeFl}, #{avnetGlobalUserId}, #{userRole.id}, #{firstNm}, #{lastNm}, #{language.id}, #{createUser.id}, "
+			+ "(#{id}, #{activeFl}, #{avnetGlobalUserId}, #{userRole.id}, #{firstNm}, #{lastNm}, #{language.id}, #{createUser.id}, "
 			+ "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE))")
-	@SelectKey(statement="select label_own.user_id.nextval from dual", keyProperty="userId", before=true, resultType=int.class)
+	@SelectKey(statement="select label_own.user_id.nextval from dual", keyProperty="id", before=true, resultType=int.class)
 	int insertUser(User user);
 }
