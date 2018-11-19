@@ -7,12 +7,12 @@ import getECCShipLabelInstructionsVS.wsdl.ZLOG301ECCTOWBSSHPINSTResponse;
 
 public class ECCShipLabelInstructionsVSClient extends WebServiceGatewaySupport {
 
-	public ZLOG301ECCTOWBSSHPINSTResponse call(String url, String delivery, String line) {
+	public ZLOG301ECCTOWBSSHPINSTResponse call(String delivery, String line) {
 		ZLOG301ECCTOWBSSHPINST request = new ZLOG301ECCTOWBSSHPINST();
 		request.setIVBELN(delivery);
 		request.setIPOSNR(line);
 
-		ZLOG301ECCTOWBSSHPINSTResponse response = (ZLOG301ECCTOWBSSHPINSTResponse) getWebServiceTemplate().marshalSendAndReceive(url, request);
+		ZLOG301ECCTOWBSSHPINSTResponse response = (ZLOG301ECCTOWBSSHPINSTResponse) getWebServiceTemplate().marshalSendAndReceive(request);
 
 		return response;
 	}
