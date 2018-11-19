@@ -18,7 +18,6 @@ import com.label.webservice.ECCShipLabelInstructionsVSClient;
 import com.label.webservice.LdapPersonVSClient;
 
 import getECCShipLabelInstructionsVS.wsdl.ZLOG301ECCTOWBSSHPINSTResponse;
-import getLdapPersonVS.wsdl.GetLdapPersonResponse;
 
 @Controller
 public class LabelController {
@@ -74,8 +73,8 @@ public class LabelController {
 		}
 		// Just a quick test
 		try {
-			//GetLdapPersonResponse resp = ldapClient.call(yamlConfig.getLdapPersonVSURL(), "031465");
-			//log.info("==== LDAP First Name" + resp.getGetLdapPersonResponse().getValue().getResults().get(0).getFirstName());
+			getLdapPersonVS.wsdl.Results results = ldapClient.call("031465");
+			log.info("==== LDAP First Name " + results.getFirstName().getValue());
 		} catch (Exception e) {
 			log.error(e);
 		}
