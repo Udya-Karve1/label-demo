@@ -54,7 +54,7 @@ public class LabelController {
     public ModelAndView greeting(Model model) {
 		// Just a quick test
 		try {
-			ZLOG301ECCTOWBSSHPINSTResponse resp = client.call(yamlConfig.getECCShipLabelInstructionsVSURL(), "8004797152", "10");
+			ZLOG301ECCTOWBSSHPINSTResponse resp = client.call("8004797152", "10");
 			log.info("==== " + resp.getEOUTPUT().getSHP2CITY());
 		} catch (Exception e) {
 			log.error(e);
