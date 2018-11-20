@@ -1,25 +1,15 @@
-<!doctype html>
-<html xmlns:th="http://www.thymeleaf.org">
-
-  <head>
-    <!-- Required meta tags -->
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-
-    <!-- Bootstrap CSS -->
-    <link th:href="@{/css/bootstrap/bootstrap.min.css}">
-    
-    <title>Label Print</title>
-  </head>
-  <body>
-    <h1 th:text="#{app.name}"></h1>
-    <h1>Future home to label print screen.</h1>
-
-    <!-- Optional JavaScript -->
-    <!-- jQuery first, then Popper.js, then Bootstrap JS -->
-    <script th:src="@{/js/bootstrap/jquery-3.2.1.slim.min.js}"></script>
-    <script th:src="@{/js/bootstrap/popper-1.12.9.min.js}"></script>
-    <script th:src="@{/js/bootstrap/bootstrap.min.js}"></script>
-
-  </body>
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<title th:text="#{print.label}">Print Label</title>
+<!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
+</head>
+<body>
+    <header th:replace="fragments/general.html :: header"></header>
+    <h1>future home of the print screen</h1>
+    Logged user: <span sec:authentication="name">Bob</span>
+	Roles: <span sec:authentication="principal.authorities">[ROLE_USER, ROLE_ADMIN]</span>
+	<h1 sec:authorize="isAuthenticated()">Has edit user role</h1>
+    <div th:replace="fragments/general.html :: footer"></div>
+</body>
 </html>
