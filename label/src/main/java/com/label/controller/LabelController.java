@@ -50,6 +50,18 @@ public class LabelController {
         return new ModelAndView("label/print", params);
     }
 	
+	@RequestMapping(value = "/label/print")
+    public ModelAndView labelPrint(Model model) {
+        Map<String, Object> params = new HashMap<>();
+        return new ModelAndView("label/print", params);
+    }
+	
+	@RequestMapping(value = "/label/history")
+    public ModelAndView labelHistory(Model model) {
+        Map<String, Object> params = new HashMap<>();
+        return new ModelAndView("label/history", params);
+    }
+	
 	@RequestMapping(value = "/admin/config")
     public ModelAndView greeting(Model model) {
 		// Just a quick test

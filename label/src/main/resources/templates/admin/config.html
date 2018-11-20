@@ -1,18 +1,12 @@
-<!doctype html>
+<!DOCTYPE HTML>
 <html xmlns:th="http://www.thymeleaf.org">
-
-  <head>
-    <!-- Required meta tags -->
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-
-    <!-- Bootstrap CSS -->
-    <link th:href="@{/css/bootstrap/bootstrap.min.css}">
-
-    <title>Current Config Values</title>
-  </head>
-  <body>
-    <h1>Current Config Values</h1>
+<head>
+<title th:text="#{system.config}">System Config</title>
+<!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
+</head>
+<body>
+    <header th:replace="fragments/general.html :: header"></header>
+    <h1 th:text="#{current.config.values}">Current Config Values</h1>
     <table>
 		<tr>
 		    <td>Environment</td>
@@ -48,10 +42,6 @@
 		</tr>
 	</table>
 
-    <!-- Optional JavaScript -->
-    <!-- jQuery first, then Popper.js, then Bootstrap JS -->
-    <script th:src="@{/js/bootstrap/jquery-3.2.1.slim.min.js}"></script>
-    <script th:src="@{/js/bootstrap/popper-1.12.9.min.js}"></script>
-    <script th:src="@{/js/bootstrap/bootstrap.min.js}"></script>
-  </body>
+    <div th:replace="fragments/general.html :: footer"></div>
+</body>
 </html>
