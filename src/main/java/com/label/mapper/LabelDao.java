@@ -1,0 +1,40 @@
+package com.label.mapper;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import com.label.model.CodeName;
+import com.label.model.User;
+
+@Component
+public class LabelDao {
+
+	@Autowired
+	LabelMapper labelMapper;
+	
+	public CodeName getUserRoleByCode(String code) {
+		return labelMapper.getUserRoleByCode(code);
+	}
+	
+	public CodeName getLanguageByCode(String code) {
+		return labelMapper.getLanguageByCode(code);
+	}
+	
+	public User getUserByAvnetGlobalUserId(String avnetGlobalUserId) {
+		User user = labelMapper.getUserByAvnetGlobalUserId(avnetGlobalUserId);
+		if (user != null) {
+			user.setOperations(labelMapper.getPermissionsByUserId(user.getId()));
+		}
+		return user;
+	}
+	
+	public List<CodeName> getPermissionsByUserId(int id) {
+		return labelMapper.getPermissionsByUserId(id);
+	}
+	
+	public int insertUser(User user) {
+		return labelMapper.insertUser(user);
+	}
+}

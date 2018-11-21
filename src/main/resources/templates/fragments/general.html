@@ -7,20 +7,21 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <link rel="stylesheet" type="text/css" th:href="@{/css/bootstrap/light-bootstrap.min.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/label.css}">
   </head>
   
   <body>
 	<nav class="navbar navbar-expand-lg navbar-dark bg-primary" th:fragment="header">
-	  <span class="navbar-brand"th:text="#{app.name}">Avnet Label Printing System</span>
+	  <span class="navbar-brand" th:text="#{app.name}">Avnet Label Printing System</span>
 	  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
 	    <span class="navbar-toggler-icon"></span>
 	  </button>
 	  <div class="collapse navbar-collapse" id="navbarNavDropdown">
 	    <ul class="navbar-nav">
-	      <li class="nav-item">
+	      <li class="nav-item" sec:authorize="hasAuthority('PRINT')">
 	        <a class="nav-link" href="/label/print" th:text="#{print.label}">Print Label</a>
 	      </li>
-	      <li class="nav-item">
+	      <li class="nav-item" sec:authorize="hasAuthority('REPRT')">
 	        <a class="nav-link" href="/label/history" th:text="#{label.history}">Label History</a>
 	      </li>
 	      <li class="nav-item">
@@ -29,8 +30,8 @@
 	      <li class="nav-item dropdown" sec:authorize="hasAnyAuthority('EDUSR','EDLAB','SYSCN')">
 	        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" th:text="#{admin}">Admin</a>
 	        <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-	          <a class="dropdown-item" href="/admin/updateLabel" th:text="#{update.label}" sec:authorize="hasAuthority('EDUSR')">Update Label</a>
-	          <a class="dropdown-item" href="/admin/updateUser" th:text="#{update.user}" sec:authorize="hasAuthority('EDLAB')">Update User</a>
+	          <a class="dropdown-item" href="/admin/editLabel" th:text="#{edit.label}" sec:authorize="hasAuthority('EDUSR')">Edit Label</a>
+	          <a class="dropdown-item" href="/admin/editUser" th:text="#{edit.user}" sec:authorize="hasAuthority('EDLAB')">Edit User</a>
 	          <a class="dropdown-item" href="/admin/config" th:text="#{system.config}" sec:authorize="hasAuthority('SYSCN')">System Config</a>
 	        </div>
 	      </li>

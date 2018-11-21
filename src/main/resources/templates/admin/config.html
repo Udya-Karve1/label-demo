@@ -6,42 +6,45 @@
 </head>
 <body>
     <header th:replace="fragments/general.html :: header"></header>
-    <h1 th:text="#{current.config.values}">Current Config Values</h1>
-    <table>
-		<tr>
-		    <td>Environment</td>
-		    <td th:text="${yamlConfig.environment}"></td>
-		</tr>
-		<tr>
-		    <td>ECCShipLabelInstructionsVSURL</td>
-		    <td th:text="${yamlConfig.ECCShipLabelInstructionsVSURL}"></td>
-		</tr>
-		<tr>
-		    <td>ECCShipLabelInstructionsVSUSer</td>
-		    <td th:text="${yamlConfig.ECCShipLabelInstructionsVSUSer}"></td>
-		</tr>
-		<tr>
-		    <td>ECCShipLabelInstructionsVSPassword</td>
-		    <td th:text="${yamlConfig.ECCShipLabelInstructionsVSPassword}"></td>
-		</tr>
-		<tr>
-		    <td>LdapPersonVSURL</td>
-		    <td th:text="${yamlConfig.LdapPersonVSURL}"></td>
-		</tr>
-		<tr>
-		    <td>LdapPersonVSUSer</td>
-		    <td th:text="${yamlConfig.LdapPersonVSUSer}"></td>
-		</tr>
-		<tr>
-		    <td>LdapPersonVSPassword</td>
-		    <td th:text="${yamlConfig.LdapPersonVSPassword}"></td>
-		</tr>
-		<tr th:each="instance : ${yamlConfig.datasources}">
-		    <td th:text="${instance.key}">keyvalue</td>
-		    <td th:text="${instance.value}">num</td>
-		</tr>
-	</table>
-
+    
+    <div class='ui-main'>
+	    <h1 th:text="#{current.config.values}">Current Config Values</h1>
+	    <table>
+			<tr>
+			    <td>Environment</td>
+			    <td th:text="${yamlConfig.environment}"></td>
+			</tr>
+			<tr>
+			    <td>ECCShipLabelInstructionsVSURL</td>
+			    <td th:text="${yamlConfig.ECCShipLabelInstructionsVSURL}"></td>
+			</tr>
+			<tr>
+			    <td>ECCShipLabelInstructionsVSUSer</td>
+			    <td th:text="${yamlConfig.ECCShipLabelInstructionsVSUSer}"></td>
+			</tr>
+			<tr>
+			    <td>ECCShipLabelInstructionsVSPassword</td>
+			    <td th:text="${yamlConfig.ECCShipLabelInstructionsVSPassword}"></td>
+			</tr>
+			<tr>
+			    <td>LdapPersonVSURL</td>
+			    <td th:text="${yamlConfig.LdapPersonVSURL}"></td>
+			</tr>
+			<tr>
+			    <td>LdapPersonVSUSer</td>
+			    <td th:text="${yamlConfig.LdapPersonVSUSer}"></td>
+			</tr>
+			<tr>
+			    <td>LdapPersonVSPassword</td>
+			    <td th:text="${yamlConfig.LdapPersonVSPassword}"></td>
+			</tr>
+			<tr th:each="instance : ${yamlConfig.datasources}">
+			    <td th:text="${instance.key}">keyvalue</td>
+			    <td th:text="${instance.value}">num</td>
+			</tr>
+		</table>
+	</div>
+    
     <div th:replace="fragments/general.html :: footer"></div>
 </body>
 </html>

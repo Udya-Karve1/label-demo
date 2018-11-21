@@ -14,9 +14,6 @@ import com.label.model.User;
 
 @Mapper
 public interface LabelMapper {
-
-	@Select("select count(*) from label_own.users")
-	int getUserCount();
 	
 	@Select("select user_role_id as id, user_role_cd as code, user_role_nm as name from label_own.user_role where user_role_cd = #{code}")
 	CodeName getUserRoleByCode(String code);
