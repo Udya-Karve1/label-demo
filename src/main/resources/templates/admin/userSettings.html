@@ -9,6 +9,7 @@
 
 	<div class='ui-main'>
 		<div class="alert alert-success" th:if="${successMessage != null}" th:text="${successMessage}"></div>
+		<div class="alert alert-primary" th:if="${infoMessage != null}" th:text="${infoMessage}"></div>
 		<form th:action="@{/admin/userSettingsSave}" th:object="${user}" method="post">
 			<fieldset>
 				<h1 th:text="#{user.settings}">User Settings</h1>
