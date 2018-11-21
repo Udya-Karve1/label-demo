@@ -11,35 +11,35 @@
 	    <h1 th:text="#{current.config.values}">Current Config Values</h1>
 	    <table>
 			<tr>
-			    <td>Environment</td>
+			    <td class="font-weight-bold">Environment</td>
 			    <td th:text="${yamlConfig.environment}"></td>
 			</tr>
 			<tr>
-			    <td>ECCShipLabelInstructionsVSURL</td>
+			    <td class="font-weight-bold">ECCShipLabelInstructionsVSURL</td>
 			    <td th:text="${yamlConfig.ECCShipLabelInstructionsVSURL}"></td>
 			</tr>
 			<tr>
-			    <td>ECCShipLabelInstructionsVSUSer</td>
+			    <td class="font-weight-bold">ECCShipLabelInstructionsVSUSer</td>
 			    <td th:text="${yamlConfig.ECCShipLabelInstructionsVSUSer}"></td>
 			</tr>
 			<tr>
-			    <td>ECCShipLabelInstructionsVSPassword</td>
+			    <td class="font-weight-bold">ECCShipLabelInstructionsVSPassword</td>
 			    <td th:text="${yamlConfig.ECCShipLabelInstructionsVSPassword}"></td>
 			</tr>
 			<tr>
-			    <td>LdapPersonVSURL</td>
+			    <td class="font-weight-bold">LdapPersonVSURL</td>
 			    <td th:text="${yamlConfig.LdapPersonVSURL}"></td>
 			</tr>
 			<tr>
-			    <td>LdapPersonVSUSer</td>
+			    <td class="font-weight-bold">LdapPersonVSUSer</td>
 			    <td th:text="${yamlConfig.LdapPersonVSUSer}"></td>
 			</tr>
 			<tr>
-			    <td>LdapPersonVSPassword</td>
+			    <td class="font-weight-bold">LdapPersonVSPassword</td>
 			    <td th:text="${yamlConfig.LdapPersonVSPassword}"></td>
 			</tr>
 			<tr th:each="instance : ${yamlConfig.datasources}">
-			    <td th:text="${instance.key}">keyvalue</td>
+			    <td th:text="${instance.key}" class="font-weight-bold">keyvalue</td>
 			    <td th:text="${instance.value}">num</td>
 			</tr>
 		</table>
