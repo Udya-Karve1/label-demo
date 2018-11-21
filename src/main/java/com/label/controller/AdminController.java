@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.label.mapper.LabelDao;
+import com.label.model.User;
 import com.label.springconfig.YAMLConfig;
 import com.label.webservice.ECCShipLabelInstructionsVSClient;
 import com.label.webservice.LdapPersonVSClient;
@@ -23,21 +24,21 @@ import getECCShipLabelInstructionsVS.wsdl.ZLOG301ECCTOWBSSHPINSTResponse;
 public class AdminController {
 
 	private static final Log log = LogFactory.getLog(AdminController.class);
-	
+
 	@Autowired
 	private YAMLConfig yamlConfig;
-	
+
 	@Autowired
 	ECCShipLabelInstructionsVSClient client;
-	
+
 	@Autowired
 	LdapPersonVSClient ldapClient;
 
 	@Autowired
 	LabelDao labelDao;
-	
+
 	@RequestMapping(value = "/admin/config")
-    public ModelAndView greeting(Model model) {
+	public ModelAndView greeting(Model model) {
 		// Just a quick test
 		try {
 			ZLOG301ECCTOWBSSHPINSTResponse resp = client.call("8004797152", "10");
@@ -60,26 +61,44 @@ public class AdminController {
 			log.error(e);
 		}
 
-        Map<String, Object> params = new HashMap<>();
-        params.put("yamlConfig", yamlConfig);
-        return new ModelAndView("admin/config", params);
-    }
-	
+		Map<String, Object> params = new HashMap<>();
+		params.put("yamlConfig", yamlConfig);
+		return new ModelAndView("admin/config", params);
+	}
+
 	@RequestMapping(value = "/admin/userSettings")
-    public ModelAndView userSettings(Model model) {
-        Map<String, Object> params = new HashMap<>();
-        return new ModelAndView("/admin/userSettings", params);
-    }
+	public ModelAndView userSettings(Model model) {
+		Map<String, Object> params = new HashMap<>();
+		params.put("user", labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName()));
+		params.put("languageList", labelDao.getLanguageList());
+		params.put("warehouseList", labelDao.getWarehouseList());
+		return new ModelAndView("/admin/userSettings", params);
+	}
+	
+	@RequestMapping(value = "/admin/userSettingsSave")
+	public ModelAndView userSettingsSave(User user) {
+		
+		log.info("---- " + user.getAvnetGlobalUserId());
+		if (user.getLanguage() != null) log.info("---- " + user.getLanguage().getId());
+		if (user.getWarehouse() != null) log.info("---- " + user.getWarehouse().getId());
+		
+		Map<String, Object> params = new HashMap<>();
+		params.put("user", labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName()));
+		params.put("languageList", labelDao.getLanguageList());
+		params.put("warehouseList", labelDao.getWarehouseList());
+		params.put("successMessage", "Save Successful");
+		return new ModelAndView("/admin/userSettings", params);
+	}
 
 	@RequestMapping(value = "/admin/editLabel")
-    public ModelAndView editLabel(Model model) {
-        Map<String, Object> params = new HashMap<>();
-        return new ModelAndView("/admin/editLabel", params);
-    }
-	
+	public ModelAndView editLabel(Model model) {
+		Map<String, Object> params = new HashMap<>();
+		return new ModelAndView("/admin/editLabel", params);
+	}
+
 	@RequestMapping(value = "/admin/editUser")
-    public ModelAndView editUser(Model model) {
-        Map<String, Object> params = new HashMap<>();
-        return new ModelAndView("/admin/editUser", params);
-    }
+	public ModelAndView editUser(Model model) {
+		Map<String, Object> params = new HashMap<>();
+		return new ModelAndView("/admin/editUser", params);
+	}
 }
