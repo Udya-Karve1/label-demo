@@ -45,6 +45,7 @@ public class AdminController {
 	@RequestMapping(value = "/admin/config")
 	public ModelAndView greeting(Model model) {
 		// Just a quick test
+		/*
 		try {
 			ZLOG301ECCTOWBSSHPINSTResponse resp = client.call("8004797152", "10");
 			log.info("==== " + resp.getEOUTPUT().getSHP2CITY());
@@ -65,6 +66,7 @@ public class AdminController {
 		} catch (Exception e) {
 			log.error(e);
 		}
+		*/
 
 		Map<String, Object> params = new HashMap<>();
 		params.put("yamlConfig", yamlConfig);
