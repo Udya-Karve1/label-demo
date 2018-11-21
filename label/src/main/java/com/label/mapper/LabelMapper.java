@@ -11,6 +11,7 @@ import org.apache.ibatis.annotations.SelectKey;
 
 import com.label.model.CodeName;
 import com.label.model.User;
+import com.label.model.Warehouse;
 
 @Mapper
 public interface LabelMapper {
@@ -20,6 +21,19 @@ public interface LabelMapper {
 	
 	@Select("select language_id as id, language_cd as code, language_nm as name from label_own.language where language_cd = #{code}")
 	CodeName getLanguageByCode(String code);
+	
+	@Select("select language_id as id, language_cd as code, language_nm as name from label_own.language order by language_nm")
+	List<CodeName> getLanguageList();
+	
+	@Select("select warehouse_id as id, warehouse_cd as code, warehouse_nm as name, "
+			+ "address_tx_01 as addressTx01, address_tx_02 as addressTx02, address_tx_03 as addressTx03, address_tx_04 as addressTx04 "
+			+ "from label_own.warehouse where warehouse_cd = #{code}")
+	Warehouse getWarehouseByCode(String code);
+	
+	@Select("select warehouse_id as id, warehouse_cd as code, warehouse_nm as name, "
+			+ "address_tx_01 as addressTx01, address_tx_02 as addressTx02, address_tx_03 as addressTx03, address_tx_04 as addressTx04 "
+			+ "from label_own.warehouse order by warehouse_cd")
+	List<Warehouse> getWarehouseList();
 	
 	@Results(id = "userResult", value = {
 	  @Result(property = "id", column = "user_id", id = true),

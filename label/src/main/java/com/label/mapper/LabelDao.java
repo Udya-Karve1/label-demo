@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 
 import com.label.model.CodeName;
 import com.label.model.User;
+import com.label.model.Warehouse;
 
 @Component
 public class LabelDao {
@@ -22,11 +23,24 @@ public class LabelDao {
 		return labelMapper.getLanguageByCode(code);
 	}
 	
+	public List<CodeName> getLanguageList() {
+		return labelMapper.getLanguageList();
+	}
+	
+	public Warehouse getWarehouseByCode(String code) {
+		return labelMapper.getWarehouseByCode(code);
+	}
+	
+	public List<Warehouse> getWarehouseList() {
+		return labelMapper.getWarehouseList();
+	}
+	
 	public User getUserByAvnetGlobalUserId(String avnetGlobalUserId) {
 		User user = labelMapper.getUserByAvnetGlobalUserId(avnetGlobalUserId);
 		if (user != null) {
 			user.setOperations(labelMapper.getPermissionsByUserId(user.getId()));
 		}
+		if (user.getWarehouse() == null) user.setWarehouse(new Warehouse());
 		return user;
 	}
 	

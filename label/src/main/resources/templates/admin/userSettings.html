@@ -5,12 +5,43 @@
 <!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
 </head>
 <body>
-    <header th:replace="fragments/general.html :: header"></header>
-    
-    <div class='ui-main'>
-	    <h1>future home of the user settings screen</h1>
+	<header th:replace="fragments/general.html :: header"></header>
+
+	<div class='ui-main'>
+		<div class="alert alert-success" th:if="${successMessage != null}" th:text="${successMessage}"></div>
+		<form action="/admin/userSettingsSave">
+			<fieldset>
+				<legend th:text="#{user.settings}">User Settings</legend>
+				<div class="form-group row">
+					<label for="avnetGlobalUserId" class="col-sm-2 col-form-label" th:text="#{employee.id}">Employee Id</label>
+					<div class="col-sm-10">
+						<input type="text" readonly="" class="form-control-plaintext" id="user.avnetGlobalUserId" th:value="${user.avnetGlobalUserId}">
+					</div>
+				</div>
+				<div class="form-group row">
+					<label for="employeeName" class="col-sm-2 col-form-label" th:text="#{name}">Name</label>
+					<div class="col-sm-10">
+						<input type="text" readonly="" class="form-control-plaintext" id="employeeName" th:value="${user.firstNm}+' '+${user.lastNm}">
+					</div>
+				</div>
+				<div class="form-group">
+					<label for="warehouse.id" th:text="#{warehouse}">Warehouse</label>
+					<select class="form-control is-invalid col-3" id="user.warehouse.id" required oninvalid="this.setCustomValidity('aaa')">
+						<option value=""></option>
+						<option th:each="warehouse: ${warehouseList}" th:value="${warehouse.id}" th:text="${warehouse.code}" th:selected="${warehouse.id==user.warehouse.id}"></option>
+					</select>
+				</div>
+				<div class="form-group">
+					<label for="language.id" th:text="#{language}">Language</label>
+					<select class="form-control col-3" id="user.language.id">
+						<option th:each="language: ${languageList}" th:value="${language.id}" th:text="${language.name}" th:selected="${language.id==user.language.id}"></option>
+					</select>
+				</div>
+			</fieldset>
+			<button type="submit" class="btn btn-primary" th:value="${save}">Save</button>
+		</form>
 	</div>
-    
-    <div th:replace="fragments/general.html :: footer"></div>
+
+	<div th:replace="fragments/general.html :: footer"></div>
 </body>
 </html>
