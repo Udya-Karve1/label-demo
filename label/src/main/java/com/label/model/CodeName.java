@@ -13,7 +13,7 @@ public class CodeName {
 	
 	public static final String LANGUAGE_ENGLISH_CD = "EN";
 	
-	private int id;
+	private Integer id;
 	private String code;
 	private String name;
 	

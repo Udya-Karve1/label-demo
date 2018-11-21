@@ -3,10 +3,12 @@ package com.label.model;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.util.StringUtils;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -16,7 +18,7 @@ public class User implements UserDetails {
 
 	private static final long serialVersionUID = 1L;
 	
-	private int id;
+	private Integer id;
 	private String activeFl;
 	private Date lastLoginDt;
 	private String avnetGlobalUserId;
@@ -33,6 +35,13 @@ public class User implements UserDetails {
 	private Date updateDt;
 	
 	private Set<GrantedAuthority> authorities;
+
+	public Locale getLocale() {
+		if (language != null && !StringUtils.isEmpty(language.getCode())) {
+			return Locale.forLanguageTag(language.getCode());
+		}
+		return Locale.ENGLISH;
+	}
 
 	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -68,5 +77,4 @@ public class User implements UserDetails {
 	public boolean isEnabled() {
 		return "Y".equals(activeFl) ? true : false;
 	}
-
 }

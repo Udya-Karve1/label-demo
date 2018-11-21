@@ -24,7 +24,6 @@ public class AppSessionLocaleResolver extends SessionLocaleResolver {
 		SecurityContext securityContext = SecurityContextHolder.getContext();
 		String avnetGlobalUserId = securityContext.getAuthentication().getName();
 		User user = labelDao.getUserByAvnetGlobalUserId(avnetGlobalUserId);
-		Locale userLocale = Locale.forLanguageTag(user.getLanguage().getCode());
-		return userLocale;
+		return user.getLocale();
 	}
 }

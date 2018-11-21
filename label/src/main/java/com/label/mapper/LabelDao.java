@@ -40,7 +40,6 @@ public class LabelDao {
 		if (user != null) {
 			user.setOperations(labelMapper.getPermissionsByUserId(user.getId()));
 		}
-		if (user.getWarehouse() == null) user.setWarehouse(new Warehouse());
 		return user;
 	}
 	
@@ -50,5 +49,9 @@ public class LabelDao {
 	
 	public int insertUser(User user) {
 		return labelMapper.insertUser(user);
+	}
+	
+	public void updatetUser(User user) {
+		labelMapper.updateUser(user);
 	}
 }
