@@ -9,10 +9,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.label.mapper.LabelDao;
+import com.label.model.User;
 
 @Controller
 public class LabelController {
@@ -24,20 +26,22 @@ public class LabelController {
 
 	@RequestMapping(value = "/")
     public ModelAndView defaultLanding(Model model) {
-		try {
-			log.info("DD = principal " + SecurityContextHolder.getContext().getAuthentication().getPrincipal());
-			log.info("DD = name " + SecurityContextHolder.getContext().getAuthentication().getName());
-			log.info("DD = auths " + SecurityContextHolder.getContext().getAuthentication().getAuthorities());
-		} catch (Exception e) {
-			log.error(e);
+		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		if (user.getWarehouse() == null || user.getWarehouse().getId() == null) {
+			return new ModelAndView("redirect:/admin/userSettings");
+		} else {
+			return new ModelAndView("redirect:/label/print");
 		}
-		
-        Map<String, Object> params = new HashMap<>();
-        return new ModelAndView("label/print", params);
     }
 	
 	@RequestMapping(value = "/label/print")
-    public ModelAndView labelPrint(Model model) {
+    public ModelAndView labelPrint(ModelMap model) {
+		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		if (user.getWarehouse() == null || user.getWarehouse().getId() == null) {
+			// The user must have their warehouse set before they can print a label
+			return new ModelAndView("redirect:../admin/userSettings");
+		}
+
         Map<String, Object> params = new HashMap<>();
         return new ModelAndView("label/print", params);
     }

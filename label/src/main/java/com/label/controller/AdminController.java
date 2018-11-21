@@ -73,10 +73,15 @@ public class AdminController {
 
 	@RequestMapping(value = "/admin/userSettings")
 	public ModelAndView userSettings(Model model) {
+		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		
 		Map<String, Object> params = new HashMap<>();
-		params.put("user", labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName()));
+		params.put("user", user);
 		params.put("languageList", labelDao.getLanguageList());
 		params.put("warehouseList", labelDao.getWarehouseList());
+		if (user.getWarehouse() == null || user.getWarehouse().getId() == null) {
+			params.put("infoMessage", messageSource.getMessage("set.warehouse.before.print", null, user.getLocale()));
+		}
 		return new ModelAndView("/admin/userSettings", params);
 	}
 	
