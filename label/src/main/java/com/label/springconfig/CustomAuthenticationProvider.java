@@ -15,6 +15,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationToken;
 import org.springframework.stereotype.Component;
 
+import com.label.mapper.LabelDao;
 import com.label.mapper.LabelMapper;
 import com.label.model.CodeName;
 import com.label.model.User;
@@ -28,7 +29,7 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
 	private static final Log log = LogFactory.getLog(CustomAuthenticationProvider.class);
 	
 	@Autowired
-	private LabelMapper labelMapper;
+	private LabelDao labelDao;
 	
 	@Autowired
 	LdapPersonVSClient ldapPersonVSClient;
@@ -42,14 +43,14 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
 		 * Either local or through WebSeal we assume the user is authenticated.
 		 */
 		String username = authentication.getName();
-		User user = labelMapper.getUserByAvnetGlobalUserId(username);
+		User user = labelDao.getUserByAvnetGlobalUserId(username);
 		
 		if (user == null) {
 			log.info("+++ about to insert employee ID " + username);
 
-			User createUser = labelMapper.getUserByAvnetGlobalUserId(PreAuthenticatedProcessingFilter.DEAFULT_NO_ACCESS_USER_ID);
-			CodeName language = labelMapper.getLanguageByCode(CodeName.LANGUAGE_ENGLISH_CD);
-			CodeName userRole = labelMapper.getUserRoleByCode(CodeName.USER_ROLE_LABEL_PRINTER_CD);
+			User createUser = labelDao.getUserByAvnetGlobalUserId(PreAuthenticatedProcessingFilter.DEAFULT_NO_ACCESS_USER_ID);
+			CodeName language = labelDao.getLanguageByCode(CodeName.LANGUAGE_ENGLISH_CD);
+			CodeName userRole = labelDao.getUserRoleByCode(CodeName.USER_ROLE_LABEL_PRINTER_CD);
 			
 			user = new User();
 			user.setActiveFl("Y");
@@ -69,18 +70,17 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
 				user.setLastNm("Unknown");
 			}
 			
-			int id = labelMapper.insertUser(user);
+			int id = labelDao.insertUser(user);
 			user.setId(id);
+			user.setOperations(labelDao.getPermissionsByUserId(user.getId()));
 		}
 		
 		Set<GrantedAuthority> authorities = new HashSet<GrantedAuthority>();
 		
 		if (user != null) {	
 			if (user.isEnabled()) {
-				List<CodeName> operations = labelMapper.getPermissionsByUserId(user.getId());
-				user.setOperations(operations);
-				if (operations != null) {
-					for (CodeName operation : operations) {
+				if (user.getOperations() != null) {
+					for (CodeName operation : user.getOperations()) {
 						authorities.add(new SimpleGrantedAuthority(operation.getCode()));
 					}
 				}

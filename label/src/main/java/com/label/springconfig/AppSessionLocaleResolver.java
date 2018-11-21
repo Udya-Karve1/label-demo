@@ -10,20 +10,20 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 
-import com.label.mapper.LabelMapper;
+import com.label.mapper.LabelDao;
 import com.label.model.User;
 
 @Configuration
 public class AppSessionLocaleResolver extends SessionLocaleResolver {
 
 	@Autowired
-	private LabelMapper labelMapper;
+	private LabelDao labelDao;
 
 	@Override
 	public Locale resolveLocale(HttpServletRequest request) {
 		SecurityContext securityContext = SecurityContextHolder.getContext();
 		String avnetGlobalUserId = securityContext.getAuthentication().getName();
-		User user = labelMapper.getUserByAvnetGlobalUserId(avnetGlobalUserId);
+		User user = labelDao.getUserByAvnetGlobalUserId(avnetGlobalUserId);
 		Locale userLocale = Locale.forLanguageTag(user.getLanguage().getCode());
 		return userLocale;
 	}
