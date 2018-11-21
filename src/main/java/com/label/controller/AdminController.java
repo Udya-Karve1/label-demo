@@ -6,9 +6,11 @@ import java.util.Map;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -37,6 +39,9 @@ public class AdminController {
 	@Autowired
 	LabelDao labelDao;
 
+	@Autowired 
+	MessageSource messageSource;
+	
 	@RequestMapping(value = "/admin/config")
 	public ModelAndView greeting(Model model) {
 		// Just a quick test
@@ -76,17 +81,19 @@ public class AdminController {
 	}
 	
 	@RequestMapping(value = "/admin/userSettingsSave")
-	public ModelAndView userSettingsSave(User user) {
+	public ModelAndView userSettingsSave(@ModelAttribute User formUser) {
+		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		user.setWarehouse(formUser.getWarehouse());
+		user.setLanguage(formUser.getLanguage());
+		user.setUpdateUser(user);
+		labelDao.updatetUser(user);
 		
-		log.info("---- " + user.getAvnetGlobalUserId());
-		if (user.getLanguage() != null) log.info("---- " + user.getLanguage().getId());
-		if (user.getWarehouse() != null) log.info("---- " + user.getWarehouse().getId());
-		
+		user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
 		Map<String, Object> params = new HashMap<>();
-		params.put("user", labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName()));
+		params.put("user", user);
 		params.put("languageList", labelDao.getLanguageList());
 		params.put("warehouseList", labelDao.getWarehouseList());
-		params.put("successMessage", "Save Successful");
+		params.put("successMessage", messageSource.getMessage("save.successful", null, user.getLocale()));
 		return new ModelAndView("/admin/userSettings", params);
 	}
 

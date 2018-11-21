@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.SelectKey;
+import org.apache.ibatis.annotations.Update;
 
 import com.label.model.CodeName;
 import com.label.model.User;
@@ -42,10 +43,13 @@ public interface LabelMapper {
 	  @Result(property = "firstNm", column = "first_nm"),
 	  @Result(property = "lastNm", column = "last_nm"),
 	  @Result(property = "lastLoginDt", column = "last_login_dt"),
+	  @Result(property = "userRole.id", column = "user_role_id"),
 	  @Result(property = "userRole.code", column = "user_role_cd"),
 	  @Result(property = "userRole.name", column = "user_role_nm"),
+	  @Result(property = "language.id", column = "language_id"),
 	  @Result(property = "language.code", column = "language_cd"),
 	  @Result(property = "language.name", column = "language_nm"),
+	  @Result(property = "warehouse.id", column = "warehouse_id"),
 	  @Result(property = "warehouse.code", column = "warehouse_cd"),
 	  @Result(property = "warehouse.name", column = "warehouse_nm"),
 	  @Result(property = "warehouse.addressTx01", column = "address_tx_01"),
@@ -59,10 +63,13 @@ public interface LabelMapper {
 			+ "u.first_nm, "
 			+ "u.last_nm, "
 			+ "u.last_login_dt, "
+			+ "ur.user_role_id, "
 			+ "ur.user_role_cd, "
 			+ "ur.user_role_nm, "
+			+ "l.language_id, "
 			+ "l.language_cd, "
 			+ "l.language_nm, "
+			+ "w.warehouse_id, "
 			+ "w.warehouse_cd, "
 			+ "w.warehouse_nm, "
 			+ "w.address_tx_01, "
@@ -95,4 +102,10 @@ public interface LabelMapper {
 			+ "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE))")
 	@SelectKey(statement="select label_own.user_id.nextval from dual", keyProperty="id", before=true, resultType=int.class)
 	int insertUser(User user);
+	
+	@Update("update label_own.users "
+			+ "set active_fl = #{activeFl}, user_role_id = #{userRole.id}, language_id = #{language.id}, warehouse_id = #{warehouse.id}, "
+			+ "update_user_id = #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE) "
+			+ "where user_id = #{id} ")
+	void updateUser(User user);
 }
