@@ -14,6 +14,6 @@
 		<h1 sec:authorize="isAuthenticated()">Has edit user role</h1>
 	</div>
     
-    <div th:replace="fragments/general.html :: footer"></div>
+    <th:block th:include="fragments/general.html :: jsScripts"></th:block>
 </body>
 </html>

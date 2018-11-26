@@ -10,7 +10,7 @@
 	<div class='ui-main'>
 		<div class="alert alert-success" th:if="${successMessage != null}" th:text="${successMessage}"></div>
 		<div class="alert alert-primary" th:if="${infoMessage != null}" th:text="${infoMessage}"></div>
-		<form th:action="@{/admin/userSettingsSave}" th:object="${user}" method="post">
+		<form th:action="@{/admin/userSettingsSave}" th:object="${user}" method="post" class="needs-validation" novalidate>
 			<fieldset>
 				<h1 th:text="#{user.settings}">User Settings</h1>
 				<div class="form-group row">
@@ -31,6 +31,7 @@
 						<option value=""></option>
 						<option th:each="warehouse: ${warehouseList}" th:value="${warehouse.id}" th:text="${warehouse.code}" th:selected="${warehouse.id==user.warehouse.id}"></option>
 					</select>
+					<div class="invalid-feedback" th:text="#{select.warehouse}">Please select a warehouse.</div>
 				</div>
 				<div class="form-group">
 					<label for="language.id" class="font-weight-bold" th:text="#{language}">Language</label>
@@ -43,6 +44,7 @@
 		</form>
 	</div>
 
-	<div th:replace="fragments/general.html :: footer"></div>
+	<th:block th:include="fragments/general.html :: jsScripts"></th:block>
+	<script th:src="@{/js/admin/userSettings.js}"></script>
 </body>
 </html>
