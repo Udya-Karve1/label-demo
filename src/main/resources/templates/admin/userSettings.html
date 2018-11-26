@@ -31,7 +31,7 @@
 						<option value=""></option>
 						<option th:each="warehouse: ${warehouseList}" th:value="${warehouse.id}" th:text="${warehouse.code}" th:selected="${warehouse.id==user.warehouse.id}"></option>
 					</select>
-					<div class="invalid-feedback" th:text="#{select.warehouse}">Please select a warehouse.</div>
+					<div class="invalid-feedback alert alert-danger col-sm-3" th:text="#{select.warehouse}">Please select a warehouse.</div>
 				</div>
 				<div class="form-group">
 					<label for="language.id" class="font-weight-bold" th:text="#{language}">Language</label>
