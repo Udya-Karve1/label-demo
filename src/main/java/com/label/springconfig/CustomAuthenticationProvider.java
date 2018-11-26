@@ -1,7 +1,6 @@
 package com.label.springconfig;
 
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 import org.apache.commons.logging.Log;
@@ -16,7 +15,6 @@ import org.springframework.security.web.authentication.preauth.PreAuthenticatedA
 import org.springframework.stereotype.Component;
 
 import com.label.mapper.LabelDao;
-import com.label.mapper.LabelMapper;
 import com.label.model.CodeName;
 import com.label.model.User;
 import com.label.webservice.LdapPersonVSClient;
