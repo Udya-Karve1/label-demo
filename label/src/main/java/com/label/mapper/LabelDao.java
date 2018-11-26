@@ -6,6 +6,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.label.model.CodeName;
+import com.label.model.Country;
+import com.label.model.LabelType;
+import com.label.model.MoistureSensitivityLevel;
 import com.label.model.User;
 import com.label.model.Warehouse;
 
@@ -18,21 +21,50 @@ public class LabelDao {
 	public CodeName getUserRoleByCode(String code) {
 		return labelMapper.getUserRoleByCode(code);
 	}
+	public List<CodeName> getUserRoleList() {
+		return labelMapper.getUserRoleList();
+	}
 	
 	public CodeName getLanguageByCode(String code) {
 		return labelMapper.getLanguageByCode(code);
 	}
-	
 	public List<CodeName> getLanguageList() {
 		return labelMapper.getLanguageList();
+	}
+	
+	public CodeName getManufacturerByCode(String code) {
+		return labelMapper.getManufacturerByCode(code);
+	}
+	public List<CodeName> getManufacturerList() {
+		return labelMapper.getManufacturerList();
 	}
 	
 	public Warehouse getWarehouseByCode(String code) {
 		return labelMapper.getWarehouseByCode(code);
 	}
-	
 	public List<Warehouse> getWarehouseList() {
 		return labelMapper.getWarehouseList();
+	}
+	
+	public MoistureSensitivityLevel getMoistureSensitivityLevelByCode(String code) {
+		return labelMapper.getMoistureSensitivityLevelByCode(code);
+	}
+	public List<MoistureSensitivityLevel> getMoistureSensitivityLevelList() {
+		return labelMapper.getMoistureSensitivityLevelList();
+	}
+	
+	public Country getCountryByCode(String code) {
+		return labelMapper.getCountryByCode(code);
+	}
+	public List<Country> getCountryList() {
+		return labelMapper.getCountryList();
+	}
+
+	public LabelType getLabelTypeByCode(String code) {
+		return labelMapper.getLabelTypeByCode(code);
+	}
+	public List<LabelType> getLabelTypeList() {
+		return labelMapper.getLabelTypeList();
 	}
 	
 	public User getUserByAvnetGlobalUserId(String avnetGlobalUserId) {

@@ -11,6 +11,9 @@ import org.apache.ibatis.annotations.SelectKey;
 import org.apache.ibatis.annotations.Update;
 
 import com.label.model.CodeName;
+import com.label.model.Country;
+import com.label.model.LabelType;
+import com.label.model.MoistureSensitivityLevel;
 import com.label.model.User;
 import com.label.model.Warehouse;
 
@@ -20,11 +23,20 @@ public interface LabelMapper {
 	@Select("select user_role_id as id, user_role_cd as code, user_role_nm as name from label_own.user_role where user_role_cd = #{code}")
 	CodeName getUserRoleByCode(String code);
 	
+	@Select("select user_role_id as id, user_role_cd as code, user_role_nm as name from label_own.user_role order by user_role_nm")
+	List<CodeName> getUserRoleList();
+	
 	@Select("select language_id as id, language_cd as code, language_nm as name from label_own.language where language_cd = #{code}")
 	CodeName getLanguageByCode(String code);
 	
 	@Select("select language_id as id, language_cd as code, language_nm as name from label_own.language order by language_nm")
 	List<CodeName> getLanguageList();
+	
+	@Select("select manufacturer_id as id, manufacturer_cd as code, manufacturer_nm as name from label_own.manufacturer where manufacturer_cd = #{code}")
+	CodeName getManufacturerByCode(String code);
+	
+	@Select("select manufacturer_id as id, manufacturer_cd as code, manufacturer_nm as name from label_own.manufacturer order by manufacturer_nm")
+	List<CodeName> getManufacturerList();
 	
 	@Select("select warehouse_id as id, warehouse_cd as code, warehouse_nm as name, "
 			+ "address_tx_01 as addressTx01, address_tx_02 as addressTx02, address_tx_03 as addressTx03, address_tx_04 as addressTx04 "
@@ -35,6 +47,32 @@ public interface LabelMapper {
 			+ "address_tx_01 as addressTx01, address_tx_02 as addressTx02, address_tx_03 as addressTx03, address_tx_04 as addressTx04 "
 			+ "from label_own.warehouse order by warehouse_cd")
 	List<Warehouse> getWarehouseList();
+	
+	@Select("select moisture_sensitivity_level_id as id, moisture_sensitivity_level_cd as code, moisture_sensitivity_level_nm as name "
+			+ "from label_own.moisture_sensitivity_level where moisture_sensitivity_level_cd = #{code}")
+	MoistureSensitivityLevel getMoistureSensitivityLevelByCode(String code);
+	
+	@Select("select moisture_sensitivity_level_id as id, moisture_sensitivity_level_cd as code, moisture_sensitivity_level_nm as name "
+			+ "from label_own.moisture_sensitivity_level order by moisture_sensitivity_level_nm")
+	List<MoistureSensitivityLevel> getMoistureSensitivityLevelList();
+
+	@Select("select country_id as id, country_iso_alpha_2_cd as code, country_iso_alpha_2_cd as countryIsoAlpha2Code, country_iso_alpha_3_cd as countryIsoAlpha3Code "
+			+ "country_iso_no as countryIsoNo, country_nm as name "
+			+ "from label_own.country where country_cd = #{code}")
+	Country getCountryByCode(String code);
+	
+	@Select("select country_id as id, country_iso_alpha_2_cd as code, country_iso_alpha_2_cd as countryIsoAlpha2Code, country_iso_alpha_3_cd as countryIsoAlpha3Code "
+			+ "country_iso_no as countryIsoNo, country_nm as name "
+			+ "from label_own.country order by country_nm")
+	List<Country> getCountryList();
+
+	@Select("select label_type_id as id, label_type_cd as code, label_type_nm as name, directory_path_nm as directoryPathNm "
+			+ "from label_own.label_type where label_type_cd = #{code}")
+	LabelType getLabelTypeByCode(String code);
+	
+	@Select("select label_type_id as id, label_type_cd as code, label_type_nm as name, directory_path_nm as directoryPathNm "
+			+ "from label_own.warehouse order by label_type_nm")
+	List<LabelType> getLabelTypeList();
 	
 	@Results(id = "userResult", value = {
 	  @Result(property = "id", column = "user_id", id = true),

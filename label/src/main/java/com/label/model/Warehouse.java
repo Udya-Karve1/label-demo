@@ -7,8 +7,8 @@ import lombok.NoArgsConstructor;
 @Data @NoArgsConstructor @EqualsAndHashCode(callSuper=false)
 public class Warehouse extends CodeName {
 
-	private String adderssTx01;
-	private String adderssTx02;
-	private String adderssTx03;
-	private String adderssTx04;
+	private String addressTx01;
+	private String addressTx02;
+	private String addressTx03;
+	private String addressTx04;
 }
