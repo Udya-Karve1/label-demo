@@ -11,6 +11,6 @@
 		<div class="alert alert-danger" th:text="#{page.not.found.message}">The page you were looking for was not found.</div>
 	</div>
     
-    <div th:replace="fragments/general.html :: footer"></div>
+    <th:block th:include="fragments/general.html :: jsScripts"></th:block>
 </body>
 </html>
