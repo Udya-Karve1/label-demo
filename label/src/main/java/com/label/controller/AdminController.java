@@ -104,15 +104,15 @@ public class AdminController {
 		return new ModelAndView("/admin/userSettings", params);
 	}
 
-	@RequestMapping(value = "/admin/editLabel")
-	public ModelAndView editLabel(Model model) {
+	@RequestMapping(value = "/admin/updateLabel")
+	public ModelAndView updateLabel(Model model) {
 		Map<String, Object> params = new HashMap<>();
-		return new ModelAndView("/admin/editLabel", params);
+		return new ModelAndView("/admin/updateLabel", params);
 	}
 
-	@RequestMapping(value = "/admin/editUser")
-	public ModelAndView editUser(Model model) {
+	@RequestMapping(value = "/admin/updateUser")
+	public ModelAndView updateUser(Model model) {
 		Map<String, Object> params = new HashMap<>();
-		return new ModelAndView("/admin/editUser", params);
+		return new ModelAndView("/admin/updateUser", params);
 	}
 }
