@@ -36,5 +36,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 	@Override
 	protected void configure(HttpSecurity http) throws Exception {
 		http.addFilterBefore(preAuthenticatedProcessingFilter, AbstractPreAuthenticatedProcessingFilter.class);
+		http.csrf().disable(); // This will allow POST calls from javascript
 	}
 }
