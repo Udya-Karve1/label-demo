@@ -30,8 +30,8 @@
 	      <li class="nav-item dropdown" sec:authorize="hasAnyAuthority('EDUSR','EDLAB','SYSCN')">
 	        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" th:text="#{admin}">Admin</a>
 	        <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-	          <a class="dropdown-item" href="/admin/editLabel" th:text="#{edit.label}" sec:authorize="hasAuthority('EDUSR')">Edit Label</a>
-	          <a class="dropdown-item" href="/admin/editUser" th:text="#{edit.user}" sec:authorize="hasAuthority('EDLAB')">Edit User</a>
+	          <a class="dropdown-item" href="/admin/updateLabel" th:text="#{update.label}" sec:authorize="hasAuthority('EDUSR')">Update Label</a>
+	          <a class="dropdown-item" href="/admin/updateUser" th:text="#{update.user}" sec:authorize="hasAuthority('EDLAB')">Update User</a>
 	          <a class="dropdown-item" href="/admin/config" th:text="#{system.config}" sec:authorize="hasAuthority('SYSCN')">System Config</a>
 	        </div>
 	      </li>
