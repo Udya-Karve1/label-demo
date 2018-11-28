@@ -1,6 +1,8 @@
 package com.label.controller;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.logging.Log;
@@ -11,16 +13,17 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
+import com.label.form.UpdateLabelSearch;
 import com.label.mapper.LabelDao;
 import com.label.model.User;
 import com.label.springconfig.YAMLConfig;
 import com.label.webservice.ECCShipLabelInstructionsVSClient;
 import com.label.webservice.LdapPersonVSClient;
-
-import getECCShipLabelInstructionsVS.wsdl.ZLOG301ECCTOWBSSHPINSTResponse;
 
 @Controller
 public class AdminController {
@@ -107,7 +110,23 @@ public class AdminController {
 	@RequestMapping(value = "/admin/updateLabel")
 	public ModelAndView updateLabel(Model model) {
 		Map<String, Object> params = new HashMap<>();
+		params.put("labelTypeList", labelDao.getLabelTypeList());
 		return new ModelAndView("/admin/updateLabel", params);
+	}
+	
+	@RequestMapping(value = "/admin/updateLabelSearch")
+	@ResponseBody
+	public Map<String, Object> updateLabelSearch(@ModelAttribute UpdateLabelSearch updateLabelSearch) {
+		log.info("------- go to updateLabelSearch " + updateLabelSearch.toString());
+		Map<String, Object> map = new HashMap<>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+		
+		successMessages.add("Got to controller");
+		
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+		return map;
 	}
 
 	@RequestMapping(value = "/admin/updateUser")

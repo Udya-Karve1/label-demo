@@ -8,9 +8,47 @@
     <header th:replace="fragments/general.html :: header"></header>
     
     <div class='ui-main'>
-	    <h1>future home of the update label screen</h1>
+	    <h1 th:text="#{update.label}">Update label</h1>
+		<div class="alert alert-success col-md-8" id="successMessageDiv" style="display: none;">
+			<div id="successMessage"></div>
+		</div>
+		<div class="alert alert-danger col-md-8" id="errorMessageDiv" style="display: none;">
+			<div id="errorMessage"></div>
+		</div>
+		<div class="card col-md-8">
+			<div class="card-body">
+				<div class="form-row">
+					<div class="form-group col-md-4">
+						<label for="searchLabelTypeCode" class="font-weight-bold" th:text="#{label.type}">Label Type</label>
+						<select class="form-control" id="searchLabelTypeCode">
+							<option th:each="labelType: ${labelTypeList}" th:value="${labelType.code}" th:text="${labelType.name}"></option>
+						</select>
+					</div>
+					<div class="form-group col-md-4" id="DOSCNDiv">
+						<label for="searchScn" class="font-weight-bold">SCN</label>
+						<input type="text" class="form-control" id="searchScn">
+					</div>
+				</div>
+				<div class="form-group">
+					<label for="searchLabelName" class="font-weight-bold" th:text="#{label.name}">Label Name</label>
+					<input type="text" class="form-control" id="searchLabelName">
+				</div>
+				<div class="form-row">
+					<div class="form-group col-md-4">
+						<button type="button" class="btn btn-primary" id="searchButton" th:text="#{search}">Search</button>
+					</div>
+					<div class="form-group col-md-4">
+						<button type="button" class="btn btn-info" id="addNewLabelButton" th:text="#{add.new.label}">Add New Label</button>
+					</div>
+				</div>
+			</div>
+		</div>
 	</div>
     
+    <input type="hidden" id="enter.search.value" th:value="#{enter.search.value}">
+    
+    <div th:replace="fragments/general.html :: processingModal"></div>
     <th:block th:include="fragments/general.html :: jsScripts"></th:block>
+    <script th:src="@{/js/admin/updateLabel.js}"></script>
 </body>
 </html>

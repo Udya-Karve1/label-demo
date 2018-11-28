@@ -66,12 +66,12 @@ public interface LabelMapper {
 			+ "from label_own.country order by country_nm")
 	List<Country> getCountryList();
 
-	@Select("select label_type_id as id, label_type_cd as code, label_type_nm as name, directory_path_nm as directoryPathNm "
+	@Select("select label_type_id as id, label_type_cd as code, label_type_nm as name, directory_path_tx as directoryPathTx "
 			+ "from label_own.label_type where label_type_cd = #{code}")
 	LabelType getLabelTypeByCode(String code);
 	
-	@Select("select label_type_id as id, label_type_cd as code, label_type_nm as name, directory_path_nm as directoryPathNm "
-			+ "from label_own.warehouse order by label_type_nm")
+	@Select("select label_type_id as id, label_type_cd as code, label_type_nm as name, directory_path_tx as directoryPathTx "
+			+ "from label_own.label_type order by label_type_nm")
 	List<LabelType> getLabelTypeList();
 	
 	@Results(id = "userResult", value = {

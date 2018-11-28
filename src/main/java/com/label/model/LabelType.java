@@ -7,5 +7,5 @@ import lombok.NoArgsConstructor;
 @Data @NoArgsConstructor @EqualsAndHashCode(callSuper=false)
 public class LabelType extends CodeName {
 
-	private String directoryPathNm;
+	private String directoryPathTx;
 }
