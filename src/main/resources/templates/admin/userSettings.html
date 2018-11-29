@@ -9,8 +9,8 @@
 
 	<div class='ui-main'>
 		<h3 th:text="#{user.settings}">User Settings</h3>
-		<div class="alert alert-success" th:if="${successMessage != null}" th:text="${successMessage}"></div>
-		<div class="alert alert-primary" th:if="${infoMessage != null}" th:text="${infoMessage}"></div>
+		<div class="alert alert-success p-2" th:if="${successMessage != null}" th:text="${successMessage}"></div>
+		<div class="alert alert-primary p-2" th:if="${infoMessage != null}" th:text="${infoMessage}"></div>
 		<form th:action="@{/admin/userSettingsSave}" th:object="${user}" method="post" class="needs-validation" novalidate>
 			<fieldset>
 				<div class="card col-md-4 p-1">
