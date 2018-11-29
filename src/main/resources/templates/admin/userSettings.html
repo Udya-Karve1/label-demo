@@ -8,39 +8,43 @@
 	<header th:replace="fragments/general.html :: header"></header>
 
 	<div class='ui-main'>
+		<h3 th:text="#{user.settings}">User Settings</h3>
 		<div class="alert alert-success" th:if="${successMessage != null}" th:text="${successMessage}"></div>
 		<div class="alert alert-primary" th:if="${infoMessage != null}" th:text="${infoMessage}"></div>
 		<form th:action="@{/admin/userSettingsSave}" th:object="${user}" method="post" class="needs-validation" novalidate>
 			<fieldset>
-				<h1 th:text="#{user.settings}">User Settings</h1>
-				<div class="form-group row">
-					<label for="avnetGlobalUserId" class="col-sm-2 col-form-label font-weight-bold" th:text="#{employee.id}">Employee Id</label>
-					<div class="col-sm-10">
-						<input type="text" readonly class="form-control-plaintext" th:field="*{avnetGlobalUserId}" th:value="${user.avnetGlobalUserId}">
+				<div class="card col-md-4 p-1">
+					<div class="card-body p-1">
+						<div class="form-group row p-0 mb-0">
+							<label for="avnetGlobalUserId" class="col-form-label font-weight-bold col-md-5" th:text="#{employee.id}">Employee Id</label>
+							<div class="">
+								<input type="text" readonly class="form-control-plaintext" th:field="*{avnetGlobalUserId}" th:value="${user.avnetGlobalUserId}">
+							</div>
+						</div>
+						<div class="form-group row p-0 mb-2">
+							<label for="employeeName" class="col-form-label font-weight-bold col-md-5" th:text="#{name}">Name</label>
+							<div class="">
+								<input type="text" readonly class="form-control-plaintext" id="employeeName" th:value="${user.firstNm}+' '+${user.lastNm}">
+							</div>
+						</div>
+						<div class="form-group row p-0 mb-0 pb-2">
+							<label for="warehouse.id" class="font-weight-bold col-md-5" th:text="#{warehouse}">Warehouse</label>
+							<select class="form-control col-md-5" th:field="*{warehouse.id}" required>
+								<option value=""></option>
+								<option th:each="warehouse: ${warehouseList}" th:value="${warehouse.id}" th:text="${warehouse.code}" th:selected="${warehouse.id==user.warehouse.id}"></option>
+							</select>
+							<div class="invalid-feedback alert alert-danger col-sm-3" th:text="#{select.warehouse}">Please select a warehouse.</div>
+						</div>
+						<div class="form-group row p-0 mb-2">
+							<label for="language.id" class="font-weight-bold col-md-5" th:text="#{language}">Language</label>
+							<select class="form-control col-md-5"  th:field="*{language.id}">
+								<option th:each="language: ${languageList}" th:value="${language.id}" th:text="${language.name}" th:selected="${language.id==user.language.id}"></option>
+							</select>
+						</div>
+						<button type="submit" class="btn btn-primary" th:text="#{save}">Save</button>
 					</div>
-				</div>
-				<div class="form-group row">
-					<label for="employeeName" class="col-sm-2 col-form-label font-weight-bold" th:text="#{name}">Name</label>
-					<div class="col-sm-10">
-						<input type="text" readonly class="form-control-plaintext" id="employeeName" th:value="${user.firstNm}+' '+${user.lastNm}">
-					</div>
-				</div>
-				<div class="form-group">
-					<label for="warehouse.id" class="font-weight-bold" th:text="#{warehouse}">Warehouse</label>
-					<select class="form-control col-sm-3" th:field="*{warehouse.id}" required>
-						<option value=""></option>
-						<option th:each="warehouse: ${warehouseList}" th:value="${warehouse.id}" th:text="${warehouse.code}" th:selected="${warehouse.id==user.warehouse.id}"></option>
-					</select>
-					<div class="invalid-feedback alert alert-danger col-sm-3" th:text="#{select.warehouse}">Please select a warehouse.</div>
-				</div>
-				<div class="form-group">
-					<label for="language.id" class="font-weight-bold" th:text="#{language}">Language</label>
-					<select class="form-control col-sm-3"  th:field="*{language.id}">
-						<option th:each="language: ${languageList}" th:value="${language.id}" th:text="${language.name}" th:selected="${language.id==user.language.id}"></option>
-					</select>
 				</div>
 			</fieldset>
-			<button type="submit" class="btn btn-primary" th:text="#{save}">Save</button>
 		</form>
 	</div>
 
