@@ -43,6 +43,7 @@ public class LabelController {
 		}
 
         Map<String, Object> params = new HashMap<>();
+        params.put("labelTypeList", labelDao.getLabelTypeList());
         return new ModelAndView("label/print", params);
     }
 	
