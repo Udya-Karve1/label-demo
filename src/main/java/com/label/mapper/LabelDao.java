@@ -67,6 +67,13 @@ public class LabelDao {
 		return labelMapper.getLabelTypeList();
 	}
 	
+	public CodeName getLabelMapTypeByCode(String code) {
+		return labelMapper.getLabelMapTypeByCode(code);
+	}
+	public List<CodeName> getLabelMapTypeList() {
+		return labelMapper.getLabelMapTypeList();
+	}
+	
 	public User getUserByAvnetGlobalUserId(String avnetGlobalUserId) {
 		User user = labelMapper.getUserByAvnetGlobalUserId(avnetGlobalUserId);
 		if (user != null) {

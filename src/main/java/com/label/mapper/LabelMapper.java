@@ -74,6 +74,14 @@ public interface LabelMapper {
 			+ "from label_own.label_type order by label_type_nm")
 	List<LabelType> getLabelTypeList();
 	
+	@Select("select label_map_type_id as id, label_map_type_cd as code, label_map_type_nm as name "
+			+ "from label_own.label_map_type where label_map_type_cd = #{code}")
+	CodeName getLabelMapTypeByCode(String code);
+	
+	@Select("select label_map_type_id as id, label_map_type_cd as code, label_map_type_nm as name "
+			+ "from label_own.label_map_type order by label_map_type_nm")
+	List<CodeName> getLabelMapTypeList();
+	
 	@Results(id = "userResult", value = {
 	  @Result(property = "id", column = "user_id", id = true),
 	  @Result(property = "activeFl", column = "active_fl"),
