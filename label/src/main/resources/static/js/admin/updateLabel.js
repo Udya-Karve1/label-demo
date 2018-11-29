@@ -17,7 +17,7 @@ UpdateLabel = function() {
 		
 		var searchLabelTypeCode = document.getElementById('searchLabelTypeCode').options[document.getElementById('searchLabelTypeCode').selectedIndex].value;
 		var searchLabelTypeValue = '';
-		if (searchLabelTypeCode == 'DOSCN') searchLabelTypeValue = document.getElementById('searchScn').value.trim()
+		if (searchLabelTypeCode == 'DOSHC') searchLabelTypeValue = document.getElementById('searchShc').value.trim()
 		var searchLabelName = document.getElementById('searchLabelName').value.trim();
 		
 		if (searchLabelName == '' && searchLabelTypeValue == '') {
