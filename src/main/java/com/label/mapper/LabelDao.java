@@ -5,8 +5,10 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import com.label.form.UpdateLabelSearch;
 import com.label.model.CodeName;
 import com.label.model.Country;
+import com.label.model.Label;
 import com.label.model.LabelType;
 import com.label.model.MoistureSensitivityLevel;
 import com.label.model.User;
@@ -92,5 +94,9 @@ public class LabelDao {
 	
 	public void updatetUser(User user) {
 		labelMapper.updateUser(user);
+	}
+	
+	public List<Label> searchLabels(UpdateLabelSearch updateLabelSearch) {
+		return labelMapper.searchLabels(updateLabelSearch);
 	}
 }

@@ -15,23 +15,31 @@
 		<div class="alert alert-danger col-md-8 p-2" id="errorMessageDiv" style="display: none;">
 			<div id="errorMessage"></div>
 		</div>
-		<div class="card col-md-8 p-1">
+		<div class="card col-md-8 p-1" id="searchForm">
 			<div class="card-body p-1">
 				<div class="form-row mb-1">
 					<div class="form-group col-md-4 mb-1">
-						<label for="searchLabelTypeCode" class="font-weight-bold" th:text="#{label.type}">Label Type</label>
-						<select class="form-control" id="searchLabelTypeCode">
-							<option th:each="labelType: ${labelTypeList}" th:value="${labelType.code}" th:text="${labelType.name}"></option>
+						<label for="searchLabelTypeId" class="font-weight-bold" th:text="#{label.type}">Label Type</label>
+						<select class="form-control" id="searchLabelTypeId">
+							<option th:each="labelType: ${labelTypeList}" th:value="${labelType.id}" th:text="${labelType.name}"></option>
 						</select>
 					</div>
 					<div class="form-group col-md-4 mb-1" id="DOSHCDiv">
-						<label for="searchShc" class="font-weight-bold">SHC</label>
-						<input type="text" class="form-control" id="searchShc">
-					</div>
-				</div>
-				<div class="form-group mb-2">
 					<label for="searchLabelName" class="font-weight-bold" th:text="#{label.name}">Label Name</label>
 					<input type="text" class="form-control" id="searchLabelName">
+					</div>
+				</div>
+				<div class="form-row mb-1">
+					<div class="form-group col-md-4 mb-1">
+						<label for="searchLabelMapTypeId" class="font-weight-bold" th:text="#{label.map.type}">Label Map Type</label>
+						<select class="form-control" id="searchLabelMapTypeId">
+							<option th:each="labelMapType: ${labelMapTypeList}" th:value="${labelMapType.id}" th:text="${labelMapType.name}"></option>
+						</select>
+					</div>
+					<div class="form-group col-md-4 mb-1" id="DOSHCDiv">
+						<label for="searchLabelMapTypeValue" class="font-weight-bold" th:text="#{label.map.value}">Label Map Value</label>
+						<input type="text" class="form-control" id="searchLabelMapTypeValue">
+					</div>
 				</div>
 				<div class="form-row mb-1">
 					<div class="form-group col-md-4 mb-0">

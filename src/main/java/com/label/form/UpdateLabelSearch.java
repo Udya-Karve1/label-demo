@@ -6,7 +6,8 @@ import lombok.NoArgsConstructor;
 @Data @NoArgsConstructor
 public class UpdateLabelSearch {
 
-	private String searchLabelTypeCode;
-	private String searchLabelTypeValue;
+	private String searchLabelTypeId;
 	private String searchLabelName;
+	private Integer searchLabelMapTypeId;
+	private String searchLabelMapTypeValue;
 }

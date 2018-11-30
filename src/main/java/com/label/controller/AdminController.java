@@ -13,13 +13,13 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.label.form.UpdateLabelSearch;
 import com.label.mapper.LabelDao;
+import com.label.model.Label;
 import com.label.model.User;
 import com.label.springconfig.YAMLConfig;
 import com.label.webservice.ECCShipLabelInstructionsVSClient;
@@ -111,6 +111,7 @@ public class AdminController {
 	public ModelAndView updateLabel(Model model) {
 		Map<String, Object> params = new HashMap<>();
 		params.put("labelTypeList", labelDao.getLabelTypeList());
+		params.put("labelMapTypeList", labelDao.getLabelMapTypeList());
 		return new ModelAndView("/admin/updateLabel", params);
 	}
 	
@@ -122,7 +123,10 @@ public class AdminController {
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
 		
-		successMessages.add("Got to controller");
+		List<Label> labelList = labelDao.searchLabels(updateLabelSearch);
+		map.put("labelList", labelList);
+		
+		successMessages.add("Got to controller " + labelList.size());
 		
 		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
 		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
