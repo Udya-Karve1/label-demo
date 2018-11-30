@@ -8,10 +8,13 @@ import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.SelectKey;
+import org.apache.ibatis.annotations.SelectProvider;
 import org.apache.ibatis.annotations.Update;
 
+import com.label.form.UpdateLabelSearch;
 import com.label.model.CodeName;
 import com.label.model.Country;
+import com.label.model.Label;
 import com.label.model.LabelType;
 import com.label.model.MoistureSensitivityLevel;
 import com.label.model.User;
@@ -154,4 +157,15 @@ public interface LabelMapper {
 			+ "update_user_id = #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE) "
 			+ "where user_id = #{id} ")
 	void updateUser(User user);
+	
+	@Results(id = "labelResult", value = {
+	  @Result(property = "id", column = "label_id", id = true),
+	  @Result(property = "name", column = "label_nm"),
+	  @Result(property = "defaultLabelFl", column = "default_label_fl"),
+	  @Result(property = "labelType.id", column = "label_type_id"),
+	  @Result(property = "labelType.code", column = "label_type_cd"),
+	  @Result(property = "labelType.name", column = "label_type_nm")
+	})
+	@SelectProvider(type = UserSqlBuilder.class, method = "buildLabelSearch")
+	List<Label> searchLabels(UpdateLabelSearch updateLabelSearch);
 }

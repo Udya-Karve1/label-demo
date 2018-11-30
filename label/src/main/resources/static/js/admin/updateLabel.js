@@ -15,21 +15,11 @@ UpdateLabel = function() {
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
 		
-		var searchLabelTypeCode = document.getElementById('searchLabelTypeCode').options[document.getElementById('searchLabelTypeCode').selectedIndex].value;
-		var searchLabelTypeValue = '';
-		if (searchLabelTypeCode == 'DOSHC') searchLabelTypeValue = document.getElementById('searchShc').value.trim()
-		var searchLabelName = document.getElementById('searchLabelName').value.trim();
-		
-		if (searchLabelName == '' && searchLabelTypeValue == '') {
-			document.getElementById('errorMessage').innerHTML = document.getElementById('enter.search.value').value;
-			document.getElementById('errorMessageDiv').style.display = '';
-			return;
-		}
-		
 		var formData = new FormData();
-		formData.append('searchLabelTypeCode', searchLabelTypeCode);
-		formData.append('searchLabelTypeValue', searchLabelTypeValue);
-		formData.append('searchLabelName', searchLabelName);
+		formData.append('searchLabelTypeId', document.getElementById('searchLabelTypeId').options[document.getElementById('searchLabelTypeId').selectedIndex].value);
+		formData.append('searchLabelMapTypeId', document.getElementById('searchLabelMapTypeId').options[document.getElementById('searchLabelMapTypeId').selectedIndex].value);
+		formData.append('searchLabelName', document.getElementById('searchLabelName').value.trim());
+		formData.append('searchLabelMapTypeValue', document.getElementById('searchLabelMapTypeValue').value.trim());
 		
 		$('#processingModal').modal('show');
 		
