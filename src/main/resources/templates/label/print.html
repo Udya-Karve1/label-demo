@@ -24,6 +24,10 @@
 							<option th:each="labelType: ${labelTypeList}" th:value="${labelType.code}" th:text="${labelType.name}"></option>
 						</select>
 					</div>
+					<div class="form-group col-md-6 mb-1">
+						<label for="labelPrinter" class="font-weight-bold" th:text="#{label.printer}">Label Printer</label>
+						<input type="text" class="form-control" id="labelPrinter">
+					</div>
 				</div>
 				<div class="form-row mb-2" id="DOSHCDiv">
 					<div class="form-group col-md-4 mb-1">
