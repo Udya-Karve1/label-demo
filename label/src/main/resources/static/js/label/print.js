@@ -19,6 +19,10 @@ PrintLabel = function() {
 		
 		var formData = new FormData();
 		var valid = true;
+		
+		var labelPrinter = document.getElementById('labelPrinter').value.trim();
+		if (labelPrinter == '') valid = false;
+		
 		var searchLabelTypeCode = document.getElementById('searchLabelTypeCode').options[document.getElementById('searchLabelTypeCode').selectedIndex].value;
 		formData.append('searchLabelTypeCode', searchLabelTypeCode);
 		if (searchLabelTypeCode == 'DOSHC') {
