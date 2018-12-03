@@ -15,8 +15,8 @@ import org.springframework.security.web.authentication.preauth.PreAuthenticatedA
 import org.springframework.stereotype.Component;
 
 import com.label.mapper.LabelDao;
-import com.label.model.CodeName;
-import com.label.model.User;
+import com.label.domain.CodeName;
+import com.label.domain.User;
 import com.label.webservice.LdapPersonVSClient;
 
 import getLdapPersonVS.wsdl.Results;

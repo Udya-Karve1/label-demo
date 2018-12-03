@@ -11,7 +11,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 
 import com.label.mapper.LabelDao;
-import com.label.model.User;
+import com.label.domain.User;
 
 @Configuration
 public class AppSessionLocaleResolver extends SessionLocaleResolver {
