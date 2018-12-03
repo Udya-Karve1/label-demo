@@ -1,0 +1,51 @@
+package com.label.model;
+
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data @NoArgsConstructor
+public class LabelPrintData {
+
+	private String commodityCode;
+	private String customerNumber;
+	private String customerPartDesc;
+	private String customerPartNumber;
+	private String customerPoNumber;
+	private String customerRef1;
+	private String customerRef2;
+	private String deliveryCreationDate;
+	private String deliveryNumber;
+	private String deliveryQty;
+	private String drawingNumber;
+	private String firstLetterSCN;
+	private String inventoryPartNumber;
+	private String rohs;
+	private String green;
+	private String pbfree;
+	private String mfgCode;
+	private String mfgName;
+	private String mfgPartNumber;
+	private String orderType;
+	private String partDesc;
+	private String poLineNumber;
+	private String releaseNumber;
+	private String salesOrderNumber;
+	private String shipFromCompany;
+	private String shipToAddress1;
+	private String shipToAddress2;
+	private String shipToAddress3;
+	private String shipToAttn;
+	private String shipToCity;
+	private String shipToCountryCode;
+	private String shipToName;
+	private String shipToState;
+	private String shipToZip;
+	private String shipVia;
+	private String shipmentLineNumber;
+	private String specialHandlingCode;
+	private String specialHandlingText1;
+	private String specialHandlingText2;
+	private String specialHandlingText3;
+	private String specialInstructions;
+	private String waybill;
+}
