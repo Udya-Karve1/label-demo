@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.label.mapper.LabelDao;
-import com.label.model.User;
+import com.label.domain.User;
 
 @Controller
 public class LabelController {
