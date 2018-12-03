@@ -6,13 +6,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.label.form.UpdateLabelSearch;
-import com.label.model.CodeName;
-import com.label.model.Country;
-import com.label.model.Label;
-import com.label.model.LabelType;
-import com.label.model.MoistureSensitivityLevel;
-import com.label.model.User;
-import com.label.model.Warehouse;
+import com.label.domain.CodeName;
+import com.label.domain.Country;
+import com.label.domain.Label;
+import com.label.domain.LabelType;
+import com.label.domain.MoistureSensitivityLevel;
+import com.label.domain.User;
+import com.label.domain.Warehouse;
 
 @Component
 public class LabelDao {
