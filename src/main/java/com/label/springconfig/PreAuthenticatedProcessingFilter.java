@@ -43,7 +43,7 @@ public class PreAuthenticatedProcessingFilter extends AbstractPreAuthenticatedPr
 		 */
 		if (request.getUserPrincipal() == null || StringUtils.isEmpty(request.getUserPrincipal().getName())) {
 			// This will happen in a developer's local environment
-			if ("local".equals(environment)) {
+			if ("local".equals(environment) || "dev".equals(environment)) {
 				return DEAFULT_LOCAL_USER_ID;
 			} else {
 				// This should not happen in non local
