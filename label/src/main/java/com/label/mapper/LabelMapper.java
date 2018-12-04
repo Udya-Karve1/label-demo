@@ -101,9 +101,9 @@ public interface LabelMapper {
 			+ "lt.label_type_id, lt.label_type_cd, lt.label_type_nm, lt.directory_path_tx "
 			+ "from label_own.label_type_field ltf "
 			+ "inner join label_own.label_type lt on lt.label_type_id = ltf.label_type_id "
-			+ "where lt.label_type_cd = #{labelTypeCd} "
+			+ "where ltf.label_type_id = #{labelTypeId} "
 			+ "order by ltf.label_application_field_nm")
-	List<LabelTypeField> getLabelTypeFieldList(String labelTypeCd);
+	List<LabelTypeField> getLabelTypeFieldList(Integer labelTypeId);
 	
 	@Results(id = "userResult", value = {
 	  @Result(property = "id", column = "user_id", id = true),
