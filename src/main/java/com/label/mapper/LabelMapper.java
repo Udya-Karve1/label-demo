@@ -11,14 +11,15 @@ import org.apache.ibatis.annotations.SelectKey;
 import org.apache.ibatis.annotations.SelectProvider;
 import org.apache.ibatis.annotations.Update;
 
-import com.label.form.UpdateLabelSearch;
 import com.label.domain.CodeName;
 import com.label.domain.Country;
 import com.label.domain.Label;
 import com.label.domain.LabelType;
+import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
 import com.label.domain.User;
 import com.label.domain.Warehouse;
+import com.label.form.UpdateLabelSearch;
 
 @Mapper
 public interface LabelMapper {
@@ -84,6 +85,25 @@ public interface LabelMapper {
 	@Select("select label_map_type_id as id, label_map_type_cd as code, label_map_type_nm as name "
 			+ "from label_own.label_map_type order by label_map_type_nm")
 	List<CodeName> getLabelMapTypeList();
+	
+	@Results(id = "labelTypeFieldResult", value = {
+	  @Result(property = "id", column = "label_type_field_id", id = true),
+	  @Result(property = "displayFieldNm", column = "display_field_nm"),
+	  @Result(property = "javaFieldNm", column = "global_shop_floor_field_nm"),
+	  @Result(property = "labelApplicationFieldNm", column = "label_application_field_nm"),
+	  @Result(property = "userInputRequiredFl", column = "user_input_required_fl"),
+	  @Result(property = "labelType.id", column = "label_type_id"),
+	  @Result(property = "labelType.code", column = "label_type_cd"),
+	  @Result(property = "labelType.name", column = "label_type_nm"),
+	  @Result(property = "labelType.directoryPathTx", column = "directory_path_tx")
+	})
+	@Select("select ltf.label_type_field_id, ltf.display_field_nm, ltf.global_shop_floor_field_nm, ltf.label_application_field_nm, ltf.user_input_required_fl, "
+			+ "lt.label_type_id, lt.label_type_cd, lt.label_type_nm, lt.directory_path_tx "
+			+ "from label_own.label_type_field ltf "
+			+ "inner join label_own.label_type lt on lt.label_type_id = ltf.label_type_id "
+			+ "where lt.label_type_cd = #{labelTypeCd} "
+			+ "order by ltf.label_application_field_nm")
+	List<LabelTypeField> getLabelTypeFieldList(String labelTypeCd);
 	
 	@Results(id = "userResult", value = {
 	  @Result(property = "id", column = "user_id", id = true),

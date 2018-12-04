@@ -5,14 +5,15 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import com.label.form.UpdateLabelSearch;
 import com.label.domain.CodeName;
 import com.label.domain.Country;
 import com.label.domain.Label;
 import com.label.domain.LabelType;
+import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
 import com.label.domain.User;
 import com.label.domain.Warehouse;
+import com.label.form.UpdateLabelSearch;
 
 @Component
 public class LabelDao {
@@ -76,6 +77,10 @@ public class LabelDao {
 		return labelMapper.getLabelMapTypeList();
 	}
 	
+	List<LabelTypeField> getLabelTypeFieldList(String labelTypeCd) {
+		return labelMapper.getLabelTypeFieldList(labelTypeCd);
+	}
+
 	public User getUserByAvnetGlobalUserId(String avnetGlobalUserId) {
 		User user = labelMapper.getUserByAvnetGlobalUserId(avnetGlobalUserId);
 		if (user != null) {
