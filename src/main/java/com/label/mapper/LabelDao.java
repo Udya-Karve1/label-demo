@@ -77,8 +77,8 @@ public class LabelDao {
 		return labelMapper.getLabelMapTypeList();
 	}
 	
-	List<LabelTypeField> getLabelTypeFieldList(String labelTypeCd) {
-		return labelMapper.getLabelTypeFieldList(labelTypeCd);
+	public List<LabelTypeField> getLabelTypeFieldList(Integer labelTypeId) {
+		return labelMapper.getLabelTypeFieldList(labelTypeId);
 	}
 
 	public User getUserByAvnetGlobalUserId(String avnetGlobalUserId) {
