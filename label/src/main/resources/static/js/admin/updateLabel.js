@@ -2,6 +2,8 @@ $(document).ready(function(){
 	document.getElementById('searchButton').addEventListener('click', updateLabel.search);
 	document.getElementById('addNewLabelButton').addEventListener('click', updateLabel.displayAddNewLabelModal);
 	
+	document.getElementById('saveUpdateLabelButton').addEventListener('click', updateLabel.saveUpdateLabel);
+	
 	$('#processingModal').modal({
 		keyboard: false, // block escape from hiding modal
 		show: false, // do not show modal in this call
@@ -54,8 +56,13 @@ UpdateLabel = function() {
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
 		
-		document.getElementById('errorMessage').innerHTML = 'Not ready yet';
+		$('#updateLabelModal').modal('show');
+	}
+	
+	this.saveUpdateLabel = function() {
+		document.getElementById('errorMessage').innerHTML = 'Save not ready yet';
 		document.getElementById('errorMessageDiv').style.display = '';
+		$('#updateLabelModal').modal('hide');
 	}
 }
 var updateLabel = new UpdateLabel();
