@@ -1,5 +1,7 @@
 package com.label.domain;
 
+import java.util.List;
+
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -9,4 +11,5 @@ public class Label extends CodeName {
 
 	private String defaultLabelFl;
 	private LabelType labelType;
+	private List<LabelField> labelFieldList;
 }

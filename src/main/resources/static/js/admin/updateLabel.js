@@ -12,19 +12,67 @@ $(document).ready(function(){
 	});
 	
 	updateLabel.labelTypeFieldTable = $('#labelTypeFieldTable').DataTable( {
-    	"columnDefs": [ {
-	            "targets": 3,
-	            "data": null,
-	            "defaultContent": "<input type='text' class='form-control' id='maxOccurance' name='maxOccurance'>"
-	        }, {
-	            "targets": 4,
-	            "data": null,
-	            "defaultContent": "<div class='custom-control custom-checkbox'><input type='checkbox' class='custom-control-input' id='labelFieldSelected' name='labelFieldSelected'><label class='custom-control-label'>aaa</label></div>"
+    	"columnDefs": [ 
+    		{"targets": 0, "data": "labelTypeFieldId", "visible": false, "searchable": false},
+    		{"targets": 1, "data": "labelApplicationFieldNm"},
+    		{"targets": 2, "data": "dataRequiredFl", "render": function (data, type, row, meta) {
+				var yesCheck = '';
+				var noCheck = 'checked';
+				if (data == 'Y') yesCheck = 'checked'; else noCheck = 'checked';
+            	return "<div class='custom-control custom-radio'>" +
+            		"<input type='radio' id='dataRequiredFlYes" + row.labelTypeFieldId + "' name='dataRequiredFl" + row.labelTypeFieldId + "' class='custom-control-input' " + yesCheck + ">" +
+            		"<label class='custom-control-label' for='dataRequiredFlYes" + row.labelTypeFieldId + "'>Yes</label>" +
+            		"</div>" +
+            		"<div class='custom-control custom-radio'>" +
+            		"<input type='radio' id='dataRequiredFlNo" + row.labelTypeFieldId + "' name='dataRequiredFl" + row.labelTypeFieldId + "' class='custom-control-input' " + noCheck + ">" +
+            		"<label class='custom-control-label' for='dataRequiredFlNo" + row.labelTypeFieldId + "'>No</label>" +
+            		"</div>";
+	        	}
+	        },
+    		{"targets": 3, "data": "userInputRequiredFl", "render": function (data, type, row, meta) {
+				var yesCheck = '';
+				var noCheck = 'checked';
+				if (data == 'Y') yesCheck = 'checked'; else noCheck = 'checked';
+            	return "<div class='custom-control custom-radio'>" +
+            		"<input type='radio' id='userInputRequiredFlYes" + row.labelTypeFieldId + "' name='userInputRequiredFl" + row.labelTypeFieldId + "' class='custom-control-input' " + yesCheck + ">" +
+            		"<label class='custom-control-label' for='userInputRequiredFlYes" + row.labelTypeFieldId + "'>Yes</label>" +
+            		"</div>" +
+            		"<div class='custom-control custom-radio'>" +
+            		"<input type='radio' id='userInputRequiredFlNo" + row.labelTypeFieldId + "' name='userInputRequiredFl" + row.labelTypeFieldId + "' class='custom-control-input' " + noCheck + ">" +
+            		"<label class='custom-control-label' for='userInputRequiredFlNo" + row.labelTypeFieldId + "'>No</label>" +
+            		"</div>";
+	        	}
+	        },
+    		{"targets": 4, "data": "fieldMaxOccurrenceQt", "render": function (data, type, row, meta) {
+	            	return "<input type='text' id='fieldMaxOccurrenceQt-" + row.labelTypeFieldId + "' value='" + data + "' maxlength='2' class='form-control'>";
+	        	}
+	        },
+	        {"targets": 5, "data": "selected", "render": function (data, type, row, meta) {
+	            	return "<input type='checkbox' id='selected-" + row.labelTypeFieldId + "'>";
+	        	}
 	        }
         ]
     } );
+	
+	/*
+    		{"targets": 3, "data": "userInputRequiredFl", "render": function (data, type, row, meta) {
+    				var yesCheck = '';
+    				var noCheck = '';
+    				if (data == 'Yes') yesCheck = 'checked' else noCheck = 'checked';
+	            	return "<div class='custom-control custom-radio'>" +
+	            		"<input type='radio' id='userInputRequiredFlYes" + row.labelTypeFieldId + "' name='userInputRequiredFl" + row.labelTypeFieldId + "' class='custom-control-input' " + yesCheck + ">" +
+	            		"<label class='custom-control-label' for='userInputRequiredFlYes" + row.labelTypeFieldId + "'>Yes</label>" +
+	            		"</div>" +
+	            		"<div class='custom-control custom-radio'>" +
+	            		"<input type='radio' id='userInputRequiredFlNo" + row.labelTypeFieldId + "' name='userInputRequiredFl" + row.labelTypeFieldId + "' class='custom-control-input'> " + noCheck + ">" +
+	            		"<label class='custom-control-label' for='userInputRequiredFlNo" + row.labelTypeFieldId + "'>No</label>" +
+	            		"</div>";
+	        	}
+	        },
+	 */
 	//"defaultContent": "<input type='checkbox' class='custom-control-input'>"
 	//"defaultContent": "<button>Click</button>"
+	//"defaultContent": "<div class='custom-control custom-checkbox'><input type='checkbox' class='custom-control-input' id='labelFieldSelected' name='labelFieldSelected'><label class='custom-control-label'>aaa</label></div>"
 });
 
 UpdateLabel = function() {
@@ -98,12 +146,15 @@ UpdateLabel = function() {
 				updateLabel.labelTypeFieldTable.clear();
 				var result = JSON.parse(xhr.response);
 				for (var i = 0; i < result.labelTypeFieldList.length; i++) {
-					updateLabel.labelTypeFieldTable.row.add( [
-						result.labelTypeFieldList[i].labelApplicationFieldNm,
-						'',
-						result.labelTypeFieldList[i].userInputRequiredFl,
-						''
-			        ] ).draw( false );
+			    	var data = {
+			    		labelTypeFieldId: result.labelTypeFieldList[i].id,
+			    		labelApplicationFieldNm: result.labelTypeFieldList[i].labelApplicationFieldNm,
+			    		userInputRequiredFl: result.labelTypeFieldList[i].userInputRequiredFl,
+			    		fieldMaxOccurrenceQt: 1,
+			    		selected: 'N',
+			    		dataRequiredFl: 'N'
+		        	}
+			    	updateLabel.labelTypeFieldTable.row.add(data).draw(false);
 				}
 			};
 			xhr.send(formData);
