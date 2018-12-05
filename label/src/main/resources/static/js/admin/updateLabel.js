@@ -12,6 +12,7 @@ $(document).ready(function(){
 	});
 	
 	updateLabel.labelTypeFieldTable = $('#labelTypeFieldTable').DataTable( {
+		"order": [[ 1, "asc" ]],
     	"columnDefs": [ 
     		{"targets": 0, "data": "labelTypeFieldId", "visible": false, "searchable": false},
     		{"targets": 1, "data": "labelApplicationFieldNm"},
