@@ -18,73 +18,77 @@ $(document).ready(function(){
 	});
 	
 	updateLabel.labelTypeFieldTable = $('#labelTypeFieldTable').DataTable( {
-		"order": [[ 1, "asc" ]],
-    	"columnDefs": [ 
-    		//{"targets": 0, "data": "labelTypeFieldId", "visible": false, "searchable": false},
-	        {"targets": 0, "data": "selected", "render": function (data, type, row, meta) {
-					var checked = '';
-					if (data == 'Y') checked = 'checked';
-	        		return "<div class='custom-control custom-checkbox'>" +
-	        			"<input type='checkbox' value='Y' class='custom-control-input' id='selected-" + row.labelTypeFieldId + "' " + checked + ">" +
-	        			"<label class='custom-control-label' for='selected-" + row.labelTypeFieldId + "'>&nbsp;</label>" +
-	        			"</div>";
+		order: [[ 1, "asc" ]],
+    	columnDefs: [ 
+	        {targets: 0, className: "dt-body-center", data: "selected", 
+	        	render: function (data, type, row, meta) {
+	        		if (type === 'display' || type === 'filter') {
+		        		return "<div class='custom-control custom-checkbox'>" +
+		        			"<input type='checkbox' value='Y' class='custom-control-input editor-selected' id='selected-" + row.labelTypeFieldId + "'>" +
+		        			"<label class='custom-control-label' for='selected-" + row.labelTypeFieldId + "'>&nbsp;</label>" +
+		        			"</div>";
+	        		}
+	        		return data; // this will be used for sorting
 	        	}
 	        },
-    		{"targets": 1, "data": "labelApplicationFieldNm"},
-    		{"targets": 2, "data": "dataRequiredFl", "render": function (data, type, row, meta) {
-				var yesChecked = '';
-				var noChecked = 'checked';
-				if (data == 'Y') yesChecked = 'checked'; else noChecked = 'checked';
-            	return "<div class='custom-control custom-radio custom-control-inline'>" +
-            		"<input type='radio' value='Y' id='dataRequiredFlYes" + row.labelTypeFieldId + "' name='dataRequiredFl" + row.labelTypeFieldId + "' class='custom-control-input' " + yesChecked + ">" +
-            		"<label class='custom-control-label' for='dataRequiredFlYes" + row.labelTypeFieldId + "'>Yes</label>" +
-            		"</div>" +
-            		"<div class='custom-control custom-radio custom-control-inline'>" +
-            		"<input type='radio' value='N' id='dataRequiredFlNo" + row.labelTypeFieldId + "' name='dataRequiredFl" + row.labelTypeFieldId + "' class='custom-control-input' " + noChecked + ">" +
-            		"<label class='custom-control-label' for='dataRequiredFlNo" + row.labelTypeFieldId + "'>No</label>" +
-            		"</div>";
+    		{targets: 1, data: "labelApplicationFieldNm"},
+    		{targets: 2, className: "dt-body-center", data: "dataRequiredFl", 
+    			render: function (data, type, row, meta) {
+    				if (type === 'display' || type === 'filter') {
+			    		return "<div class='custom-control custom-checkbox'>" +
+							"<input type='checkbox' value='Y' class='custom-control-input editor-dataRequiredFl' id='dataRequiredFl-" + row.labelTypeFieldId + "'>" +
+							"<label class='custom-control-label' for='dataRequiredFl-" + row.labelTypeFieldId + "'>&nbsp;</label>" +
+							"</div>";
+    				}
+    				return data; // this will be used for sorting
+    			}
+	        },
+    		{targets: 3, className: "dt-body-center", data: "userInputRequiredFl", 
+	        	render: function (data, type, row, meta) {
+	        		if (type === 'display' || type === 'filter') {
+			    		return "<div class='custom-control custom-checkbox'>" +
+							"<input type='checkbox' value='Y' class='custom-control-input editor-userInputRequiredFl' id='userInputRequiredFl-" + row.labelTypeFieldId + "'>" +
+							"<label class='custom-control-label' for='userInputRequiredFl-" + row.labelTypeFieldId + "'>&nbsp;</label>" +
+							"</div>";
+	        		}
+	        		return data; // this will be used for sorting
 	        	}
 	        },
-    		{"targets": 3, "data": "userInputRequiredFl", "render": function (data, type, row, meta) {
-				var yesChecked = '';
-				var noChecked = '';
-				if (data == 'Y') yesChecked = 'checked'; else noChecked = 'checked';
-            	return "<div class='custom-control custom-radio custom-control-inline'>" +
-            		"<input type='radio' value='Y' id='userInputRequiredFlYes" + row.labelTypeFieldId + "' name='userInputRequiredFl" + row.labelTypeFieldId + "' class='custom-control-input' " + yesChecked + ">" +
-            		"<label class='custom-control-label' for='userInputRequiredFlYes" + row.labelTypeFieldId + "'>Yes</label>" +
-            		"</div>" +
-            		"<div class='custom-control custom-radio custom-control-inline'>" +
-            		"<input type='radio' value='N' id='userInputRequiredFlNo" + row.labelTypeFieldId + "' name='userInputRequiredFl" + row.labelTypeFieldId + "' class='custom-control-input' " + noChecked + ">" +
-            		"<label class='custom-control-label' for='userInputRequiredFlNo" + row.labelTypeFieldId + "'>No</label>" +
-            		"</div>";
-	        	}
-	        },
-    		{"targets": 4, "data": "fieldMaxOccurrenceQt", "render": function (data, type, row, meta) {
-	            	return "<input type='text' id='fieldMaxOccurrenceQt-" + row.labelTypeFieldId + "' value='" + data + "' maxlength='2' class='form-control col-md-4 form-control-sm'>";
+    		{targets: 4, data: "fieldMaxOccurrenceQt", 
+	        	render: function (data, type, row, meta) {
+	        		if (type === 'display' || type === 'filter') {
+	        			return "<input type='text' id='fieldMaxOccurrenceQt-" + row.labelTypeFieldId + "' value='" + data + "' maxlength='2' class='form-control col-md-4 form-control-sm'>";
+	        		} 
+	        		return data; // this will be used for sorting
 	        	}
 	        }
-        ]
+        ],
+        rowCallback: function (row, data) {
+        	// Set the checked state of the checkbox in the table
+        	$('input.editor-selected', row).prop('checked', data.selected == 'Y');
+        	$('input.editor-dataRequiredFl', row).prop('checked', data.dataRequiredFl == 'Y');
+        	$('input.editor-userInputRequiredFl', row).prop('checked', data.userInputRequiredFl == 'Y');
+        }
     } );
 	
-	/*
-    		{"targets": 3, "data": "userInputRequiredFl", "render": function (data, type, row, meta) {
-    				var yesCheck = '';
-    				var noCheck = '';
-    				if (data == 'Yes') yesCheck = 'checked' else noCheck = 'checked';
-	            	return "<div class='custom-control custom-radio'>" +
-	            		"<input type='radio' id='userInputRequiredFlYes" + row.labelTypeFieldId + "' name='userInputRequiredFl" + row.labelTypeFieldId + "' class='custom-control-input' " + yesCheck + ">" +
-	            		"<label class='custom-control-label' for='userInputRequiredFlYes" + row.labelTypeFieldId + "'>Yes</label>" +
-	            		"</div>" +
-	            		"<div class='custom-control custom-radio'>" +
-	            		"<input type='radio' id='userInputRequiredFlNo" + row.labelTypeFieldId + "' name='userInputRequiredFl" + row.labelTypeFieldId + "' class='custom-control-input'> " + noCheck + ">" +
-	            		"<label class='custom-control-label' for='userInputRequiredFlNo" + row.labelTypeFieldId + "'>No</label>" +
-	            		"</div>";
-	        	}
-	        },
-	 */
-	//"defaultContent": "<input type='checkbox' class='custom-control-input'>"
-	//"defaultContent": "<button>Click</button>"
-	//"defaultContent": "<div class='custom-control custom-checkbox'><input type='checkbox' class='custom-control-input' id='labelFieldSelected' name='labelFieldSelected'><label class='custom-control-label'>aaa</label></div>"
+	updateLabel.labelTypeFieldTable.on('change', 'input.editor-selected', function () {
+		var rowTR = $(this).closest('tr');
+		var rowData = updateLabel.labelTypeFieldTable.row(rowTR).data();
+		rowData.selected = $(this).prop('checked') ? 'Y' : 'N';
+		updateLabel.labelTypeFieldTable.row(rowTR).data(rowData).draw(false);
+    } );
+	updateLabel.labelTypeFieldTable.on('change', 'input.editor-dataRequiredFl', function () {
+		var rowTR = $(this).closest('tr');
+		var rowData = updateLabel.labelTypeFieldTable.row(rowTR).data();
+		rowData.dataRequiredFl = $(this).prop('checked') ? 'Y' : 'N';
+		updateLabel.labelTypeFieldTable.row(rowTR).data(rowData).draw(false);
+    } );
+	updateLabel.labelTypeFieldTable.on('change', 'input.editor-userInputRequiredFl', function () {
+		var rowTR = $(this).closest('tr');
+		var rowData = updateLabel.labelTypeFieldTable.row(rowTR).data();
+		rowData.userInputRequiredFl = $(this).prop('checked') ? 'Y' : 'N';
+		updateLabel.labelTypeFieldTable.row(rowTR).data(rowData).draw(false);
+    } );
 });
 
 UpdateLabel = function() {
@@ -139,9 +143,8 @@ UpdateLabel = function() {
 	}
 	
 	this.saveUpdateLabel = function() {
-		document.getElementById('errorMessage').innerHTML = 'Save not ready yet';
-		document.getElementById('errorMessageDiv').style.display = '';
-		$('#updateLabelModal').modal('hide');
+		document.getElementById('updateLabelErrorMessage').innerHTML = 'Save not ready yet';
+		document.getElementById('updateLabelErrorMessageDiv').style.display = '';
 	}
 	
 	this.loadLabelTypeFields = function() {
