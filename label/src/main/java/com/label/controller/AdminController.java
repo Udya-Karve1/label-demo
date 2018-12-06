@@ -5,9 +5,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.servlet.http.HttpServletRequest;
+
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.apache.logging.log4j.util.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.configurationprocessor.json.JSONArray;
+import org.springframework.boot.configurationprocessor.json.JSONObject;
 import org.springframework.context.MessageSource;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -19,6 +25,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.label.domain.Label;
+import com.label.domain.LabelField;
+import com.label.domain.LabelTypeField;
 import com.label.domain.User;
 import com.label.form.UpdateLabelSearch;
 import com.label.mapper.LabelDao;
@@ -139,6 +147,48 @@ public class AdminController {
 	public Map<String, Object> loadLabelTypeFields(@RequestParam(name="labelTypeId") Integer labelTypeId, Model model) {
 		Map<String, Object> map = new HashMap<>();
 		map.put("labelTypeFieldList", labelDao.getLabelTypeFieldList(labelTypeId));
+		return map;
+	}
+	
+	@RequestMapping(value = "/admin/updateLabelSave")
+	@ResponseBody
+	public Map<String, Object> updateLabelSave(@ModelAttribute Label label, HttpServletRequest request) {
+		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		Map<String, Object> map = new HashMap<>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+
+		List<LabelField> labelFieldList = new ArrayList<LabelField>();
+		label.setLabelFieldList(labelFieldList);
+		String labelFieldListJSON = request.getParameter("labelFieldListJSON");
+		if (!Strings.isBlank(labelFieldListJSON)) {
+			try {
+				JSONArray labelFieldListArray = new JSONArray(labelFieldListJSON);
+				for (int i = 0; i < labelFieldListArray.length(); i++) {
+					JSONObject obj = labelFieldListArray.getJSONObject(i);
+					LabelField labelField = new LabelField();
+					labelField.setDataRequiredFl(obj.getString("dataRequiredFl"));
+					LabelTypeField labelTypeField = new LabelTypeField();
+					labelField.setLabelTypeField(labelTypeField);
+					labelTypeField.setId(obj.getInt("labelTypeField.id"));
+					if (StringUtils.isNumeric(obj.getString("fieldMaxOccurrenceQt"))) labelField.setFieldMaxOccurrenceQt(new Integer(obj.getInt("fieldMaxOccurrenceQt")));
+					labelFieldList.add(labelField);
+				}
+			} catch (Exception e) {
+				log.error("Problem parsing JSON string for label fields", e);
+				errorMessages.add(messageSource.getMessage("set.warehouse.before.print", null, user.getLocale()));
+			}
+		}
+
+		if (label.getId() == null) {
+			// Label add
+			// Check if the label name already exists
+		} else {
+			// Label update
+		}
+		
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
 		return map;
 	}
 
