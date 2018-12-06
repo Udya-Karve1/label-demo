@@ -4,6 +4,7 @@ import java.util.Date;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Data @NoArgsConstructor
 public class CodeName {
@@ -17,8 +18,8 @@ public class CodeName {
 	private String code;
 	private String name;
 	
-	private User createUser;
-	private Date createDt;
-	private User updateUser;
-	private Date updateDt;
+	@ToString.Exclude private User createUser;
+	@ToString.Exclude private Date createDt;
+	@ToString.Exclude private User updateUser;
+	@ToString.Exclude private Date updateDt;
 }
