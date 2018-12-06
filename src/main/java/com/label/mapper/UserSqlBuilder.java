@@ -16,13 +16,13 @@ public class UserSqlBuilder {
 				if (updateLabelSearch != null) {
 					if (updateLabelSearch.getSearchLabelMapTypeId() != null && !Strings.isBlank(updateLabelSearch.getSearchLabelMapTypeValue())) {
 						INNER_JOIN("label_own.label_map lm on lm.label_id = l.label_id");
-						WHERE("lm.label_map_type_id = #{searchLabelMapTypeId}", "lm.label_map_value_tx like #{searchLabelMapTypeValue}");
+						WHERE("lm.label_map_type_id = #{searchLabelMapTypeId}", "lm.label_map_value_tx like '%" + updateLabelSearch.getSearchLabelMapTypeValue() + "%'");
 					}
 					if (!Strings.isBlank(updateLabelSearch.getSearchLabelTypeId())) {
 						WHERE("lt.label_type_id = #{searchLabelTypeId}");
 					}
 					if (!Strings.isBlank(updateLabelSearch.getSearchLabelName())) {
-						WHERE("l.label_nm like #{searchLabelName}");
+						WHERE("l.label_nm like '%" + updateLabelSearch.getSearchLabelName() + "%'");
 					}
 				}
 				ORDER_BY("label_nm");

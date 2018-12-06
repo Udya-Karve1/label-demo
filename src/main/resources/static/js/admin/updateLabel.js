@@ -138,6 +138,7 @@ UpdateLabel = function() {
 	}
 	
 	this.saveUpdateLabel = function() {
+		document.getElementById('updateLabelErrorMessageDiv').style.display = 'none';
 		
 	    var form = $("#updateLabelForm");
 	    if (form[0].checkValidity() === false) {

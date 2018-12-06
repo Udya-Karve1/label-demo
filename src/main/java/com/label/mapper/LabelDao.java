@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 import com.label.domain.CodeName;
 import com.label.domain.Country;
 import com.label.domain.Label;
+import com.label.domain.LabelField;
 import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
@@ -103,5 +104,17 @@ public class LabelDao {
 	
 	public List<Label> searchLabels(UpdateLabelSearch updateLabelSearch) {
 		return labelMapper.searchLabels(updateLabelSearch);
+	}
+	
+	public void insertLabel(Label label) {
+		labelMapper.insertLabel(label);
+		System.out.println("======= labelId " + label.getId());
+		if (label.getLabelFieldList() != null && label.getLabelFieldList().size() > 0) {
+			for (LabelField labelField : label.getLabelFieldList()) {
+				labelField.setCreateUser(label.getCreateUser());
+				labelField.setLabel(label);
+				labelMapper.insertLabelField(labelField);
+			}
+		}
 	}
 }

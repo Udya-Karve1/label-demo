@@ -14,6 +14,7 @@ import org.apache.ibatis.annotations.Update;
 import com.label.domain.CodeName;
 import com.label.domain.Country;
 import com.label.domain.Label;
+import com.label.domain.LabelField;
 import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
@@ -188,4 +189,20 @@ public interface LabelMapper {
 	})
 	@SelectProvider(type = UserSqlBuilder.class, method = "buildLabelSearch")
 	List<Label> searchLabels(UpdateLabelSearch updateLabelSearch);
+	
+	@Insert("insert into label_own.label "
+			+ "(label_id, default_label_fl, label_nm, label_type_id, create_user_id, create_dt, update_user_id, update_dt) "
+			+ "values "
+			+ "(#{id}, #{defaultLabelFl}, #{name}, #{labelType.id}, #{createUser.id}, "
+			+ "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE))")
+	@SelectKey(statement="select label_own.label_id.nextval from dual", keyProperty="id", before=true, resultType=int.class)
+	int insertLabel(Label label);
+	
+	@Insert("insert into label_own.label_field "
+			+ "(label_field_id, label_id, label_type_field_id, field_maximum_occurrence_qt, data_required_fl, create_user_id, create_dt, update_user_id, update_dt) "
+			+ "values "
+			+ "(#{id}, #{label.id}, #{labelTypeField.id}, #{fieldMaxOccurrenceQt}, #{dataRequiredFl}, #{createUser.id}, "
+			+ "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE))")
+	@SelectKey(statement="select label_own.label_field_id.nextval from dual", keyProperty="id", before=true, resultType=int.class)
+	int insertLabelField(LabelField labelField);
 }

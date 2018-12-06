@@ -30,6 +30,7 @@ import com.label.domain.LabelTypeField;
 import com.label.domain.User;
 import com.label.form.UpdateLabelSearch;
 import com.label.mapper.LabelDao;
+import com.label.mapper.UserSqlBuilder;
 import com.label.springconfig.YAMLConfig;
 import com.label.webservice.ECCShipLabelInstructionsVSClient;
 import com.label.webservice.LdapPersonVSClient;
@@ -127,7 +128,6 @@ public class AdminController {
 	@RequestMapping(value = "/admin/updateLabelSearch")
 	@ResponseBody
 	public Map<String, Object> updateLabelSearch(@ModelAttribute UpdateLabelSearch updateLabelSearch) {
-		log.info("------- go to updateLabelSearch " + updateLabelSearch.toString());
 		Map<String, Object> map = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
@@ -176,15 +176,25 @@ public class AdminController {
 				}
 			} catch (Exception e) {
 				log.error("Problem parsing JSON string for label fields", e);
-				errorMessages.add(messageSource.getMessage("set.warehouse.before.print", null, user.getLocale()));
+				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
 			}
 		}
 
-		if (label.getId() == null) {
-			// Label add
-			// Check if the label name already exists
-		} else {
-			// Label update
+		if (errorMessages.isEmpty()) {
+			if (label.getId() == null) {
+				UpdateLabelSearch updateLabelSearch = new UpdateLabelSearch();
+				updateLabelSearch.setSearchLabelTypeId(label.getLabelType().getId().toString());
+				updateLabelSearch.setSearchLabelName(label.getName());
+				List<Label> labelList = labelDao.searchLabels(updateLabelSearch);
+				if (labelList != null && labelList.size() > 0) {
+					errorMessages.add(messageSource.getMessage("error.label.already.exists", new Object []{label.getName()}, user.getLocale()));
+				} else {
+					label.setCreateUser(user);
+					labelDao.insertLabel(label);
+					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+				}
+			} else {
+			}
 		}
 		
 		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
