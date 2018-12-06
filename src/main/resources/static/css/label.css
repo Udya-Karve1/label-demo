@@ -4,3 +4,6 @@
 .ui-main {
   padding : 0.5rem 1rem;
 }
+table.dataTable tbody td {
+  padding: 0.1rem!important;
+}

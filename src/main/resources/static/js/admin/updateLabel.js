@@ -20,7 +20,7 @@ $(document).ready(function(){
 	updateLabel.labelTypeFieldTable = $('#labelTypeFieldTable').DataTable( {
 		order: [[ 1, "asc" ]],
     	columnDefs: [ 
-	        {targets: 0, className: "dt-body-center", data: "selected", 
+	        {targets: 0, className: "text-center", data: "selected", 
 	        	render: function (data, type, row, meta) {
 	        		if (type === 'display' || type === 'filter') {
 		        		return "<div class='custom-control custom-checkbox'>" +
@@ -32,7 +32,7 @@ $(document).ready(function(){
 	        	}
 	        },
     		{targets: 1, data: "labelApplicationFieldNm"},
-    		{targets: 2, className: "dt-body-center", data: "dataRequiredFl", 
+    		{targets: 2, className: "text-center ", data: "dataRequiredFl", 
     			render: function (data, type, row, meta) {
     				if (type === 'display' || type === 'filter') {
 			    		return "<div class='custom-control custom-checkbox'>" +
@@ -43,7 +43,7 @@ $(document).ready(function(){
     				return data; // this will be used for sorting
     			}
 	        },
-    		{targets: 3, className: "dt-body-center", data: "userInputRequiredFl", 
+    		{targets: 3, className: "text-center", data: "userInputRequiredFl", 
 	        	render: function (data, type, row, meta) {
 	        		if (type === 'display' || type === 'filter') {
 			    		return "<div class='custom-control custom-checkbox'>" +
