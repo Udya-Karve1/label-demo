@@ -179,7 +179,7 @@ public interface LabelMapper {
 			+ "where user_id = #{id} ")
 	void updateUser(User user);
 	
-	@Results(id = "labelResult", value = {
+	@Results(id = "searchLabelResult", value = {
 	  @Result(property = "id", column = "label_id", id = true),
 	  @Result(property = "name", column = "label_nm"),
 	  @Result(property = "defaultLabelFl", column = "default_label_fl"),
@@ -205,4 +205,43 @@ public interface LabelMapper {
 			+ "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE))")
 	@SelectKey(statement="select label_own.label_field_id.nextval from dual", keyProperty="id", before=true, resultType=int.class)
 	int insertLabelField(LabelField labelField);
+	
+	@Results(id = "labelResult", value = {
+	  @Result(property = "id", column = "label_id", id = true),
+	  @Result(property = "name", column = "label_nm"),
+	  @Result(property = "defaultLabelFl", column = "default_label_fl"),
+	  @Result(property = "labelType.id", column = "label_type_id"),
+	  @Result(property = "labelType.code", column = "label_type_cd"),
+	  @Result(property = "labelType.name", column = "label_type_nm")
+	})
+	@Select("select l.label_id, l.label_nm, l.default_label_fl, "
+			+ "lt.label_type_id, lt.label_type_cd, lt.label_type_nm "
+			+ "from label_own.label l "
+			+ "inner join label_own.label_type lt on lt.label_type_id = l.label_type_id "
+			+ "where l.label_id = #{labelId}")
+	Label getLabel(Integer labelId);
+	
+	@Results(id = "labelFieldResult", value = {
+	  @Result(property = "id", column = "label_field_id", id = true),
+	  @Result(property = "label.id", column = "label_id"),
+	  @Result(property = "fieldMaxOccurrenceQt", column = "field_maximum_occurrence_qt"),
+	  @Result(property = "dataRequiredFl", column = "data_required_fl"),
+	  @Result(property = "labelTypeField.id", column = "label_type_field_id"),
+	  @Result(property = "labelTypeField.displayFieldNm", column = "display_field_nm"),
+	  @Result(property = "labelTypeField.javaFieldNm", column = "global_shop_floor_field_nm"),
+	  @Result(property = "labelTypeField.labelApplicationFieldNm", column = "label_application_field_nm"),
+	  @Result(property = "labelTypeField.userInputRequiredFl", column = "user_input_required_fl"),
+	  @Result(property = "labelTypeField.labelType.id", column = "label_type_id"),
+	  @Result(property = "labelTypeField.labelType.code", column = "label_type_cd"),
+	  @Result(property = "labelTypeField.labelType.name", column = "label_type_nm"),
+	  @Result(property = "labelTypeField.labelType.directoryPathTx", column = "directory_path_tx")
+	})
+	@Select("select lf.label_field_id, lf.label_id, lf.field_maximum_occurrence_qt, lf.data_required_fl, "
+			+ "ltf.label_type_field_id, ltf.display_field_nm, ltf.global_shop_floor_field_nm, ltf.label_application_field_nm, ltf.user_input_required_fl, " 
+			+ "lt.label_type_id, lt.label_type_cd, lt.label_type_nm, lt.directory_path_tx "
+			+ "from label_own.label_field lf "
+			+ "inner join label_own.label_type_field ltf on ltf.label_type_field_id = lf.label_type_field_id "
+			+ "inner join label_own.label_type lt on lt.label_type_id = ltf.label_type_id "
+			+ "where lf.label_id = #{labelId}")
+	List<LabelField> getLabelFieldList(Integer labelId);
 }

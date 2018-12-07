@@ -108,7 +108,6 @@ public class LabelDao {
 	
 	public void insertLabel(Label label) {
 		labelMapper.insertLabel(label);
-		System.out.println("======= labelId " + label.getId());
 		if (label.getLabelFieldList() != null && label.getLabelFieldList().size() > 0) {
 			for (LabelField labelField : label.getLabelFieldList()) {
 				labelField.setCreateUser(label.getCreateUser());
@@ -116,5 +115,13 @@ public class LabelDao {
 				labelMapper.insertLabelField(labelField);
 			}
 		}
+	}
+	
+	public Label getLabel(Integer labelId) {
+		Label label = labelMapper.getLabel(labelId);
+		if (label != null) {
+			label.setLabelFieldList(labelMapper.getLabelFieldList(labelId));
+		}
+		return label;
 	}
 }
