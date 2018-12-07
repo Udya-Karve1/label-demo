@@ -30,7 +30,6 @@ import com.label.domain.LabelTypeField;
 import com.label.domain.User;
 import com.label.form.UpdateLabelSearch;
 import com.label.mapper.LabelDao;
-import com.label.mapper.UserSqlBuilder;
 import com.label.springconfig.YAMLConfig;
 import com.label.webservice.ECCShipLabelInstructionsVSClient;
 import com.label.webservice.LdapPersonVSClient;
@@ -147,6 +146,23 @@ public class AdminController {
 	public Map<String, Object> loadLabelTypeFields(@RequestParam(name="labelTypeId") Integer labelTypeId, Model model) {
 		Map<String, Object> map = new HashMap<>();
 		map.put("labelTypeFieldList", labelDao.getLabelTypeFieldList(labelTypeId));
+		return map;
+	}
+	
+	@RequestMapping(value = "/admin/getLabel")
+	@ResponseBody
+	public Map<String, Object> getLabel(@RequestParam(name="labelId") Integer labelId, Model model) {
+		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		Map<String, Object> map = new HashMap<>();
+		Label label = labelDao.getLabel(labelId);
+		if (label != null) {
+			map.put("label", label);
+			map.put("labelTypeFieldList", labelDao.getLabelTypeFieldList(label.getLabelType().getId()));
+		} else {
+			List<String> errorMessages = new ArrayList<String>();
+			errorMessages.add(messageSource.getMessage("error.label.not.found", new Object []{labelId}, user.getLocale()));
+			map.put("errorMessages", errorMessages);
+		}
 		return map;
 	}
 	
