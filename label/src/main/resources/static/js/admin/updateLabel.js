@@ -5,6 +5,8 @@ $(document).ready(function(){
 	document.getElementById('saveUpdateLabelButton').addEventListener('click', updateLabel.saveUpdateLabel);
 	document.getElementById('updateLabelTypeId').addEventListener("change", updateLabel.loadLabelTypeFields);
 	
+	document.getElementById('addLabelMapButton').addEventListener('click', updateLabel.addLabelMap);
+	
 	$('#processingModal').modal({
 		keyboard: false, // block escape from hiding modal
 		show: false, // do not show modal in this call
@@ -40,6 +42,7 @@ $(document).ready(function(){
 	updateLabel.labelTable.on('click', 'i.click-map', function () {
 		var rowTR = $(this).closest('tr');
 		var rowData = updateLabel.labelTable.row(rowTR).data();
+		updateLabel.getLabelMap(rowData.id);
     } );
 	updateLabel.labelTable.on('click', 'i.click-edit', function () {
 		var rowTR = $(this).closest('tr');
@@ -113,13 +116,35 @@ $(document).ready(function(){
 		updateLabel.labelTypeFieldTable.row(rowTR).data(rowData).draw(false);
     } );
 	// labelTypeFieldTable - END
+	
+	// labelMapTable - START
+	updateLabel.labelMapTable = $('#labelTable').DataTable( {
+    	columnDefs: [ 
+	        {targets: 0, data: "labelMapType.name"},
+    		{targets: 1, data: "labelMapValueTx"},
+    		{targets: 2, className: "text-center", orderable: false, data: "id", 
+	        	render: function (data, type, row, meta) {
+	        		return "<i class='far fa-trash click-map-trash' style='cursor: pointer;' />";
+	        	}
+	        }
+        ]
+    } );
+	
+	updateLabel.labelMapTable.on('click', 'i.click-map-trash', function () {
+		var rowTR = $(this).closest('tr');
+		var rowData = updateLabel.labelTable.row(rowTR).data();
+		updateLabel.deleteLabelMap(rowData.id);
+    } );
+	// labelMapTable - END
 });
 
 UpdateLabel = function() {
 	
 	var labelTable;
 	var labelTypeFieldTable;
+	var labelMapTable;
 	var savedLabel;
+	var savedLabelId;
 	
 	this.search = function() {
 		document.getElementById('errorMessageDiv').style.display = 'none';
@@ -311,6 +336,56 @@ UpdateLabel = function() {
 		};
 		xhr.send(formData);
 		return false;
+	}
+	
+	this.getLabelMap = function(labelId) {
+		savedLabelId = labelId;
+		$('#processingModal').modal('show');
+		
+		var formData = new FormData();
+		formData.append('labelId', labelId);
+		var xhr = new XMLHttpRequest();
+		xhr.open('POST', '/admin/getLabelMap', true);
+		xhr.onload = function () {
+			$('#processingModal').modal('hide');
+			updateLabel.labelTypeFieldTable.clear();
+			var result = JSON.parse(xhr.response);
+			
+    		if (result.errorMessages) {
+    			var errorMessage = '';
+    			for (var i=0;i<result.errorMessages.length;i++) {
+    				errorMessage += result.errorMessages[i] + "<br/>";
+    			}
+				document.getElementById('errorMessage').innerHTML = errorMessage;
+				document.getElementById('errorMessageDiv').style.display = '';
+    		} else {
+    			document.getElementById('errorMessageDiv').style.display = 'none';
+    			document.getElementById('successMessageDiv').style.display = 'none';
+    			document.getElementById('labelErrorMessageDiv').style.display = 'none';
+
+    			updateLabel.savedLabel = result.label;
+    			document.getElementById('labelMapTypeId').value = '';
+    			document.getElementById('mapValue').value = '';
+    			updateLabel.processLabelMapList(result.labelMapList);
+    			
+    			$("#labelMapForm").removeClass('was-validated');
+    			$('#labelMapModal').modal('show');
+    		}
+		};
+		xhr.send(formData);
+		return false;
+	}
+	
+	this.processLabelMapList = function(labelMapList) {
+		updateLabel.labelMapTable.clear();
+		updateLabel.labelMapTable.rows.add(labelMapList);
+		updateLabel.labelMapTable.draw();
+	}
+	
+	this.addLabelMap = function() {
+	}
+	
+	this.deleteLabelMap = function(labelMapId) {
 	}
 }
 var updateLabel = new UpdateLabel();
