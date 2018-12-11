@@ -129,12 +129,15 @@
 		<div class="modal-dialog modal-lg" role="document">
 			<div class="modal-content">
 				<div class="modal-header">
-					<h4 class="modal-title" id="labelMapModalLabel" th:text="#{update.label.map}">Update Label Map</h4>
+					<h4 class="modal-title" id="labelMapModalLabel" th:text="#{update.label.map}">Update Label Map For</h4>
 					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 						<span aria-hidden="true">&times;</span>
 					</button>
 				</div>
 				<div class="modal-body">
+					<div class="alert alert-success p-2" id="labelMapSuccessMessageDiv" style="display: none;">
+						<div id="labelMapSuccessMessage"></div>
+					</div>
 					<div class="alert alert-danger p-2" id="labelMapErrorMessageDiv" style="display: none;">
 						<div id="labelMapErrorMessage"></div>
 					</div>
@@ -145,16 +148,18 @@
 									<label for="labelMapTypeId" class="font-weight-bold" th:text="#{map.type}">Map Type</label>
 									<select class="form-control" id="labelMapTypeId" required>
 										<option value="" th:text="#{select.map.type}">Select Map Type</option>
-										<option th:each="labelType: ${labelMapTypeList}" th:value="${labelMapType.id}" th:text="${labelMapType.name}"></option>
+										<option th:each="labelMapType: ${labelMapTypeList}" th:value="${labelMapType.id}" th:text="${labelMapType.name}"></option>
 									</select>
 									<div class="invalid-feedback alert alert-danger" th:text="#{select.value}">Please select a value.</div>
 								</div>
 								<div class="form-group col-md-4 mb-1">
-									<label for="mapValue" class="font-weight-bold" th:text="#{map.value}">Map Value</label>
-									<input type="text" class="form-control" id="mapValue" required>
+									<label for="labelMapValueTx" class="font-weight-bold" th:text="#{map.value}">Map Value</label>
+									<input type="text" class="form-control" id="labelMapValueTx" required>
 									<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value</div>
 								</div>
 								<div class="form-group col-md-4 mb-1">
+									<label>&nbsp;</label>
+									<br/>
 									<button type="button" class="btn btn-primary" id="addLabelMapButton" th:text="#{add}">Add</button>
 								</div>
 							</div>

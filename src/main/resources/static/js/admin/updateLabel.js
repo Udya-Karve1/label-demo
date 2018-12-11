@@ -118,13 +118,13 @@ $(document).ready(function(){
 	// labelTypeFieldTable - END
 	
 	// labelMapTable - START
-	updateLabel.labelMapTable = $('#labelTable').DataTable( {
+	updateLabel.labelMapTable = $('#labelMapTable').DataTable( {
     	columnDefs: [ 
 	        {targets: 0, data: "labelMapType.name"},
     		{targets: 1, data: "labelMapValueTx"},
     		{targets: 2, className: "text-center", orderable: false, data: "id", 
 	        	render: function (data, type, row, meta) {
-	        		return "<i class='far fa-trash click-map-trash' style='cursor: pointer;' />";
+	        		return "<i class='far fa-trash-alt click-map-trash' style='cursor: pointer;' />";
 	        	}
 	        }
         ]
@@ -132,7 +132,7 @@ $(document).ready(function(){
 	
 	updateLabel.labelMapTable.on('click', 'i.click-map-trash', function () {
 		var rowTR = $(this).closest('tr');
-		var rowData = updateLabel.labelTable.row(rowTR).data();
+		var rowData = updateLabel.labelMapTable.row(rowTR).data();
 		updateLabel.deleteLabelMap(rowData.id);
     } );
 	// labelMapTable - END
@@ -339,16 +339,16 @@ UpdateLabel = function() {
 	}
 	
 	this.getLabelMap = function(labelId) {
-		savedLabelId = labelId;
+		updateLabel.savedLabelId = labelId;
 		$('#processingModal').modal('show');
 		
 		var formData = new FormData();
 		formData.append('labelId', labelId);
 		var xhr = new XMLHttpRequest();
-		xhr.open('POST', '/admin/getLabelMap', true);
+		xhr.open('POST', '/admin/getLabelMapList', true);
 		xhr.onload = function () {
 			$('#processingModal').modal('hide');
-			updateLabel.labelTypeFieldTable.clear();
+			updateLabel.labelMapTable.clear();
 			var result = JSON.parse(xhr.response);
 			
     		if (result.errorMessages) {
@@ -361,11 +361,11 @@ UpdateLabel = function() {
     		} else {
     			document.getElementById('errorMessageDiv').style.display = 'none';
     			document.getElementById('successMessageDiv').style.display = 'none';
-    			document.getElementById('labelErrorMessageDiv').style.display = 'none';
+    			document.getElementById('labelMapSuccessMessageDiv').style.display = 'none';
+    			document.getElementById('labelMapErrorMessageDiv').style.display = 'none';
 
-    			updateLabel.savedLabel = result.label;
     			document.getElementById('labelMapTypeId').value = '';
-    			document.getElementById('mapValue').value = '';
+    			document.getElementById('labelMapValueTx').value = '';
     			updateLabel.processLabelMapList(result.labelMapList);
     			
     			$("#labelMapForm").removeClass('was-validated');
@@ -378,14 +378,93 @@ UpdateLabel = function() {
 	
 	this.processLabelMapList = function(labelMapList) {
 		updateLabel.labelMapTable.clear();
-		updateLabel.labelMapTable.rows.add(labelMapList);
+		if (labelMapList) updateLabel.labelMapTable.rows.add(labelMapList);
 		updateLabel.labelMapTable.draw();
 	}
 	
 	this.addLabelMap = function() {
+		document.getElementById('labelMapErrorMessageDiv').style.display = 'none';
+		document.getElementById('labelMapSuccessMessageDiv').style.display = 'none';
+		
+	    var form = $("#labelMapForm");
+	    if (form[0].checkValidity() === false) {
+	    	form.addClass('was-validated');
+	    	return;
+	    }
+	    
+	    var formData = new FormData();
+	    formData.append('label.id', updateLabel.savedLabelId);
+	    formData.append('labelMapType.id', document.getElementById('labelMapTypeId').options[document.getElementById('labelMapTypeId').selectedIndex].value);
+	    formData.append('labelMapValueTx', document.getElementById('labelMapValueTx').value.trim());
+		
+		$('#processingModal').modal('show');
+		
+		var xhr = new XMLHttpRequest();
+		xhr.open('POST', '/admin/insertLabelMap', true);
+		xhr.onload = function () {
+			$('#processingModal').modal('hide');
+			
+			var result = JSON.parse(xhr.response);
+    		if (result.errorMessages) {
+    			var errorMessage = '';
+    			for (var i=0;i<result.errorMessages.length;i++) {
+    				errorMessage += result.errorMessages[i] + "<br/>";
+    			}
+				document.getElementById('labelMapErrorMessage').innerHTML = errorMessage;
+				document.getElementById('labelMapErrorMessageDiv').style.display = '';
+    		}
+    		if (result.successMessages) {
+    			$('#updateLabelModal').modal('hide');
+    			var successMessage = '';
+    			for (var i=0;i<result.successMessages.length;i++) {
+    				successMessage += result.successMessages[i] + "<br/>";
+    			}
+				document.getElementById('labelMapSuccessMessage').innerHTML = successMessage;
+				document.getElementById('labelMapSuccessMessageDiv').style.display = '';
+				updateLabel.processLabelMapList(result.labelMapList);
+    		}
+		};
+		xhr.send(formData);
+		return false;
 	}
 	
 	this.deleteLabelMap = function(labelMapId) {
+		document.getElementById('labelMapErrorMessageDiv').style.display = 'none';
+		document.getElementById('labelMapSuccessMessageDiv').style.display = 'none';
+	    
+	    var formData = new FormData();
+	    formData.append('id', labelMapId);
+	    formData.append('label.id', updateLabel.savedLabelId);
+		
+		$('#processingModal').modal('show');
+		
+		var xhr = new XMLHttpRequest();
+		xhr.open('POST', '/admin/deleteLabelMap', true);
+		xhr.onload = function () {
+			$('#processingModal').modal('hide');
+			
+			var result = JSON.parse(xhr.response);
+    		if (result.errorMessages) {
+    			var errorMessage = '';
+    			for (var i=0;i<result.errorMessages.length;i++) {
+    				errorMessage += result.errorMessages[i] + "<br/>";
+    			}
+				document.getElementById('labelMapErrorMessage').innerHTML = errorMessage;
+				document.getElementById('labelMapErrorMessageDiv').style.display = '';
+    		}
+    		if (result.successMessages) {
+    			$('#updateLabelModal').modal('hide');
+    			var successMessage = '';
+    			for (var i=0;i<result.successMessages.length;i++) {
+    				successMessage += result.successMessages[i] + "<br/>";
+    			}
+				document.getElementById('labelMapSuccessMessage').innerHTML = successMessage;
+				document.getElementById('labelMapSuccessMessageDiv').style.display = '';
+				updateLabel.processLabelMapList(result.labelMapList);
+    		}
+		};
+		xhr.send(formData);
+		return false;
 	}
 }
 var updateLabel = new UpdateLabel();

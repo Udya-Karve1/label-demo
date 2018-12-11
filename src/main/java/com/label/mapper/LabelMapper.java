@@ -2,6 +2,7 @@ package com.label.mapper;
 
 import java.util.List;
 
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Result;
@@ -15,6 +16,7 @@ import com.label.domain.CodeName;
 import com.label.domain.Country;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
+import com.label.domain.LabelMap;
 import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
@@ -244,4 +246,37 @@ public interface LabelMapper {
 			+ "inner join label_own.label_type lt on lt.label_type_id = ltf.label_type_id "
 			+ "where lf.label_id = #{labelId}")
 	List<LabelField> getLabelFieldList(Integer labelId);
+	
+	@Results(id = "labelMapResult", value = {
+	  @Result(property = "id", column = "label_map_id", id = true),
+	  @Result(property = "labelMapValueTx", column = "label_map_value_tx"),
+	  @Result(property = "labelMapType.id", column = "label_map_type_id"),
+	  @Result(property = "labelMapType.code", column = "label_map_type_cd"),
+	  @Result(property = "labelMapType.name", column = "label_map_type_nm")
+	})
+	@Select("select lm.label_map_id, lm.label_map_value_tx, "
+			+ "lmt.label_map_type_id, lmt.label_map_type_cd, lmt.label_map_type_nm "
+			+ "from label_own.label_map lm "
+			+ "inner join label_own.label_map_type lmt on lmt.label_map_type_id = lm.label_map_type_id "
+			+ "where lm.label_id = #{labelId} "
+			+ "order by lmt.label_map_type_nm, lm.label_map_value_tx")
+	List<LabelMap> getLabelMapList(Integer labelId);
+	
+	@Select("select lm.label_map_id "
+			+ "from label_own.label_map lm "
+			+ "where lm.label_id = #{labelId} "
+			+ "and lm.label_map_type_id = #{labelMapTypeId} "
+			+ "and lm.label_map_value_tx = #{labelMapValueTx}")
+	Integer getLabelMapId(Integer labelId, Integer labelMapTypeId, String labelMapValueTx);
+	
+	@Insert("insert into label_own.label_map "
+			+ "(label_map_id, label_id, label_map_type_id, label_map_value_tx, create_user_id, create_dt, update_user_id, update_dt) "
+			+ "values "
+			+ "(#{id}, #{label.id}, #{labelMapType.id}, #{labelMapValueTx}, #{createUser.id}, "
+			+ "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE))")
+	@SelectKey(statement="select label_own.label_map_id.nextval from dual", keyProperty="id", before=true, resultType=int.class)
+	int insertLabelMap(LabelMap labelMap);
+	
+	@Delete("delete from label_own.label_map where label_map_id = #{labelMapId}")
+	int deleteLabelMap(Integer labelMapId);
 }

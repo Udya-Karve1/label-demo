@@ -26,6 +26,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import com.label.domain.Label;
 import com.label.domain.LabelField;
+import com.label.domain.LabelMap;
 import com.label.domain.LabelTypeField;
 import com.label.domain.User;
 import com.label.form.UpdateLabelSearch;
@@ -213,6 +214,54 @@ public class AdminController {
 			}
 		}
 		
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+		return map;
+	}
+
+	@RequestMapping(value = "/admin/getLabelMapList")
+	@ResponseBody
+	public Map<String, Object> getLabelMapList(@RequestParam(name="labelId") Integer labelId, Model model) {
+		Map<String, Object> map = new HashMap<>();
+		map.put("labelMapList", labelDao.getLabelMapList(labelId));
+		return map;
+	}
+	
+	@RequestMapping(value = "/admin/insertLabelMap")
+	@ResponseBody
+	public Map<String, Object> insertLabelMap(@ModelAttribute LabelMap labelMap, HttpServletRequest request) {
+		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		Map<String, Object> map = new HashMap<>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+
+		Integer labelMapId = labelDao.getLabelMapId(labelMap.getLabel().getId(), labelMap.getLabelMapType().getId(), labelMap.getLabelMapValueTx());
+		if (labelMapId != null) {
+			errorMessages.add(messageSource.getMessage("error.label.map.already.exists", null, user.getLocale()));
+		} else {
+			labelMap.setCreateUser(user);
+			labelDao.insertLabelMap(labelMap);
+			map.put("labelMapList", labelDao.getLabelMapList(labelMap.getLabel().getId()));
+			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+		}
+
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+		return map;
+	}
+	
+	@RequestMapping(value = "/admin/deleteLabelMap")
+	@ResponseBody
+	public Map<String, Object> deleteLabelMap(@ModelAttribute LabelMap labelMap, HttpServletRequest request) {
+		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		Map<String, Object> map = new HashMap<>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+
+		labelDao.deleteLabelMap(labelMap.getId());
+		map.put("labelMapList", labelDao.getLabelMapList(labelMap.getLabel().getId()));
+		successMessages.add(messageSource.getMessage("delete.successful", null, user.getLocale()));
+
 		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
 		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
 		return map;
