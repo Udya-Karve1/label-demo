@@ -26,12 +26,12 @@ $(document).ready(function(){
     		{targets: 2, className: "text-center", data: "defaultLabelFl"},
     		{targets: 3, className: "text-center", orderable: false, data: "id", 
 	        	render: function (data, type, row, meta) {
-	        		return "<i class='far fa-edit click-map'/>";
+	        		return "<i class='far fa-edit click-map' style='cursor: pointer;' />";
 	        	}
 	        },
     		{targets: 4, className: "text-center", orderable: false, data: "id", 
 	        	render: function (data, type, row, meta) {
-	        		return "<i class='far fa-edit click-edit'/>";
+	        		return "<i class='far fa-edit click-edit' style='cursor: pointer;' />";
 	        	}
 	        }
         ]
@@ -301,7 +301,7 @@ UpdateLabel = function() {
 
     			updateLabel.savedLabel = result.label;
     			document.getElementById('updateLabelName').value = updateLabel.savedLabel.name;
-    			document.getElementById('updateLabelName').checked = (updateLabel.savedLabel.defaultLabelFl == 'Y' ? true : false);
+    			document.getElementById('defaultLabelFl').checked = (updateLabel.savedLabel.defaultLabelFl == 'Y' ? true : false);
     			document.getElementById('updateLabelTypeId').value = updateLabel.savedLabel.labelType.id;
     			updateLabel.processLabelTypeFields(result.labelTypeFieldList);
     			
