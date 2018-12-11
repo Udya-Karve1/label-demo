@@ -9,6 +9,7 @@ import com.label.domain.CodeName;
 import com.label.domain.Country;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
+import com.label.domain.LabelMap;
 import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
@@ -123,5 +124,21 @@ public class LabelDao {
 			label.setLabelFieldList(labelMapper.getLabelFieldList(labelId));
 		}
 		return label;
+	}
+	
+	public List<LabelMap> getLabelMapList(Integer labelId) {
+		return labelMapper.getLabelMapList(labelId);
+	}
+	
+	public Integer getLabelMapId(Integer labelId, Integer labelMapTypeId, String labelMapValueTx) {
+		return labelMapper.getLabelMapId(labelId, labelMapTypeId, labelMapValueTx);
+	}
+	
+	public void insertLabelMap(LabelMap labelMap) {
+		labelMapper.insertLabelMap(labelMap);
+	}
+	
+	public void deleteLabelMap(Integer labelMapId) {
+		labelMapper.deleteLabelMap(labelMapId);
 	}
 }
