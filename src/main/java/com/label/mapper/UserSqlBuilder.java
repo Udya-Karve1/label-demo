@@ -10,7 +10,7 @@ public class UserSqlBuilder {
 	public static String buildLabelSearch(final UpdateLabelSearch updateLabelSearch) {
 		return new SQL() {
 			{
-				SELECT("l.label_id, l.label_nm, l.default_label_fl, lt.label_type_id, lt.label_type_cd, lt.label_type_nm");
+				SELECT("distinct l.label_id, l.label_nm, l.default_label_fl, lt.label_type_id, lt.label_type_cd, lt.label_type_nm");
 				FROM("label_own.label l");
 				INNER_JOIN("label_own.label_type lt on lt.label_type_id = l.label_type_id");
 				if (updateLabelSearch != null) {
