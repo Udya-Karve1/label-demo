@@ -1,5 +1,5 @@
 $(document).ready(function(){
-	document.getElementById('searchButton').addEventListener('click', printLabel.search);
+	document.getElementById('DOSHCSearchButton').addEventListener('click', printLabel.search);
 	
 	$('#processingModal').modal({
 		keyboard: false, // block escape from hiding modal
