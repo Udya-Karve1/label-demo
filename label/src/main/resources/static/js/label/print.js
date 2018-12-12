@@ -67,10 +67,11 @@ PrintLabel = function() {
     		} else {
     			var searchLabelTypeCode = document.getElementById('searchLabelTypeCode').options[document.getElementById('searchLabelTypeCode').selectedIndex].value;
     			if (searchLabelTypeCode == 'DOSHC') {
-					if (result.shcText) {
-						document.getElementById('shcBody').innerHTML = result.shcText;
-						document.getElementById('shcDiv').style.display = '';
-					}
+
+    				document.getElementById('shcUrl').href = result.shcUrl;
+    				document.getElementById('shcUrl').innerHTML = result.shc;
+					document.getElementById('shcText').innerHTML = result.shcText;
+					document.getElementById('shcDiv').style.display = '';
 					
 					if (result.specialInstructions) {
 						document.getElementById('specialInstructionsBody').innerHTML = result.specialInstructions;

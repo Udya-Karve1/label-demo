@@ -98,6 +98,7 @@ public class LabelController {
 					errorMessages.add(messageSource.getMessage("error.no.labels.found.shc", new Object []{labelPrintData.getSpecialHandlingCode()}, user.getLocale()));
 				} else {
 					map.put("shc", labelPrintData.getSpecialHandlingCode());
+					map.put("shcUrl", user.getWarehouse().getShcUrl());
 					StringBuilder sb = new StringBuilder();
 					if (StringUtils.isNotBlank(labelPrintData.getSpecialHandlingText1())) sb.append(labelPrintData.getSpecialHandlingText1());
 					if (StringUtils.isNotBlank(labelPrintData.getSpecialHandlingText2())) sb.append(labelPrintData.getSpecialHandlingText2());

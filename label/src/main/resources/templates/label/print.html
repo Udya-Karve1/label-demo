@@ -50,7 +50,11 @@
 		<div class="col-md-8 p-0" id="shcDiv" style="display: none">
 			<div class="card">
 				<div class="card-header p-2" th:text="#{special.handling.instructions}">Special Handling Instructions</div>
-				<div class="card-body p-2" id="shcBody"></div>
+				<div class="card-body p-2">
+					<label th:text="#{special.handling.code}">Special Handling Code</label>:<a id="shcUrl" style="padding-left: 5px;" href="#" target="_blank"></a>
+					<br>
+					<div id="shcText"></div>
+				</div>
 			</div>
 		</div>
 		<div class="col-md-8 p-0" id="specialInstructionsDiv" style="display: none">
