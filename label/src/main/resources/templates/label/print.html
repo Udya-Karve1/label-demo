@@ -26,17 +26,17 @@
 					</div>
 					<div class="form-group col-md-6 mb-1">
 						<label for="labelPrinter" class="font-weight-bold" th:text="#{label.printer}">Label Printer</label>
-						<input type="text" class="form-control" id="labelPrinter">
+						<input type="text" class="form-control" id="labelPrinter" value="asasd">
 					</div>
 				</div>
 				<div class="form-row mb-2" id="DOSHCDiv">
 					<div class="form-group col-md-4 mb-1">
 						<label for="delivery" class="font-weight-bold" th:text="#{delivery}">Delivery</label>
-						<input type="text" class="form-control" id="delivery" maxlength="12">
+						<input type="text" class="form-control" id="delivery" maxlength="12" value="8004797152">
 					</div>
 					<div class="form-group col-md-4 mb-1">
 						<label for="deliveryLine" class="font-weight-bold" th:text="#{line}">Line</label>
-						<input type="text" class="form-control col-md-2" id="deliveryLine" maxlength="2">
+						<input type="text" class="form-control col-md-2" id="deliveryLine" maxlength="2" value="10">
 					</div>
 				</div>
 				<div class="form-row mb-1">
@@ -46,9 +46,17 @@
 				</div>
 			</div>
 		</div>
+		<br>
+		<div class="col-md-8 p-0">
+			<div class="card" id="shcDiv" style="display: none">
+				<div class="card-header p-2" th:text="#{special.handling.instructions}">Special Handling Instructions</div>
+				<div class="card-body p-2" id="shcBody"></div>
+			</div>
+		</div>
 	</div>
     
     <input type="hidden" id="enter.search.value" th:value="#{enter.search.value}">
+    <input type="hidden" id="enter.label.printer" th:value="#{enter.label.printer}">
     
     <div th:replace="fragments/general.html :: processingModal"></div>
     <th:block th:include="fragments/general.html :: jsScripts"></th:block>

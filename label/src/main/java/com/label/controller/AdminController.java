@@ -200,7 +200,7 @@ public class AdminController {
 		if (errorMessages.isEmpty()) {
 			if (label.getId() == null) {
 				UpdateLabelSearch updateLabelSearch = new UpdateLabelSearch();
-				updateLabelSearch.setSearchLabelTypeId(label.getLabelType().getId().toString());
+				updateLabelSearch.setSearchLabelTypeId(label.getLabelType().getId());
 				updateLabelSearch.setSearchLabelName(label.getName());
 				List<Label> labelList = labelDao.searchLabels(updateLabelSearch);
 				if (labelList != null && labelList.size() > 0) {

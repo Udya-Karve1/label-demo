@@ -1,20 +1,34 @@
 package com.label.controller;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.ui.ModelMap;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
-import com.label.mapper.LabelDao;
+import com.label.domain.CodeName;
+import com.label.domain.Label;
+import com.label.domain.LabelType;
 import com.label.domain.User;
+import com.label.form.PrintLabelSearch;
+import com.label.form.UpdateLabelSearch;
+import com.label.mapper.LabelDao;
+import com.label.webservice.ECCShipLabelInstructionsVSClient;
+
+import getECCShipLabelInstructionsVS.wsdl.ZLOG301ECCTOWBSSHPINSTResponse;
 
 @Controller
 public class LabelController {
@@ -23,6 +37,12 @@ public class LabelController {
 
 	@Autowired
 	LabelDao labelDao;
+	
+	@Autowired
+	ECCShipLabelInstructionsVSClient shipLabelClient;
+	
+	@Autowired 
+	MessageSource messageSource;
 
 	@RequestMapping(value = "/")
     public ModelAndView defaultLanding(Model model) {
@@ -34,6 +54,12 @@ public class LabelController {
 		}
     }
 	
+	@RequestMapping(value = "/label/history")
+    public ModelAndView labelHistory(Model model) {
+        Map<String, Object> params = new HashMap<>();
+        return new ModelAndView("label/history", params);
+    }
+
 	@RequestMapping(value = "/label/print")
     public ModelAndView labelPrint(ModelMap model) {
 		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
@@ -47,9 +73,38 @@ public class LabelController {
         return new ModelAndView("label/print", params);
     }
 	
-	@RequestMapping(value = "/label/history")
-    public ModelAndView labelHistory(Model model) {
-        Map<String, Object> params = new HashMap<>();
-        return new ModelAndView("label/history", params);
+	@RequestMapping(value = "/label/printLabelSearch")
+	@ResponseBody
+    public Map<String, Object> printLabelSearch(@ModelAttribute PrintLabelSearch printLabelSearch) {
+		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+
+		Map<String, Object> map = new HashMap<>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+		
+		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())) {
+			ZLOG301ECCTOWBSSHPINSTResponse deliveryBySHC = shipLabelClient.call(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine());
+			if (deliveryBySHC == null || StringUtils.isBlank(deliveryBySHC.getEOUTPUT().getVBELN())) {
+				errorMessages.add(messageSource.getMessage("error.delivery.line.not.found", new Object []{printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine()}, user.getLocale()));
+			} else {
+				LabelType labelType = labelDao.getLabelTypeByCode(printLabelSearch.getSearchLabelTypeCode());
+				CodeName labelMapType = labelDao.getLabelMapTypeByCode(CodeName.LABEL_MAP_TYPE_SHC_CD);
+				UpdateLabelSearch updateLabelSearch = new UpdateLabelSearch();
+				updateLabelSearch.setSearchLabelTypeId(labelType.getId());
+				updateLabelSearch.setSearchLabelMapTypeId(labelMapType.getId());
+				updateLabelSearch.setSearchLabelMapTypeValue(deliveryBySHC.getEOUTPUT().getSHCCODE());
+				List<Label> labelList = labelDao.searchLabels(updateLabelSearch);
+				if (labelList == null || labelList.size() == 0) {
+					errorMessages.add(messageSource.getMessage("error.no.labels.found.shc", new Object []{deliveryBySHC.getEOUTPUT().getSHCCODE()}, user.getLocale()));
+				} else {
+					map.put("deliveryBySHC", deliveryBySHC.getEOUTPUT());
+					map.put("labelList", labelList);
+				}
+			}
+		}
+		
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+		return map;
     }
 }

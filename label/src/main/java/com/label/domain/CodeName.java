@@ -14,6 +14,8 @@ public class CodeName {
 	
 	public static final String LANGUAGE_ENGLISH_CD = "EN";
 	
+	public static final String LABEL_MAP_TYPE_SHC_CD = "SHC";
+	
 	private Integer id;
 	private String code;
 	private String name;
