@@ -1,5 +1,7 @@
 package com.label.model;
 
+import java.util.Date;
+
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -13,11 +15,10 @@ public class LabelPrintData {
 	private String customerPoNumber;
 	private String customerRef1;
 	private String customerRef2;
-	private String deliveryCreationDate;
+	private Date deliveryCreationDate;
 	private String deliveryNumber;
 	private String deliveryQty;
 	private String drawingNumber;
-	private String firstLetterSCN;
 	private String inventoryPartNumber;
 	private String rohs;
 	private String green;

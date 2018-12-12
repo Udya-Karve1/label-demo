@@ -1,0 +1,82 @@
+package com.label.service;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import com.label.domain.User;
+import com.label.model.LabelPrintData;
+import com.label.webservice.ECCShipLabelInstructionsVSClient;
+
+import getECCShipLabelInstructionsVS.wsdl.ZLOG301ECCTOWBSSHPINSTResponse;
+
+@Component
+public class DeliveryDataService {
+
+	private SimpleDateFormat sdf = new SimpleDateFormat("MM/dd/yyyy");
+	
+	@Autowired
+	ECCShipLabelInstructionsVSClient shipLabelClient;
+	
+	public LabelPrintData getData(String delivery, String deliveryLine, User user) {
+		LabelPrintData labelPrintData = new LabelPrintData();
+		ZLOG301ECCTOWBSSHPINSTResponse deliveryBySHC = shipLabelClient.call(delivery, deliveryLine);
+		if (deliveryBySHC == null || StringUtils.isBlank(deliveryBySHC.getEOUTPUT().getVBELN())) {
+			return null;
+		}
+		
+		labelPrintData.setCommodityCode(deliveryBySHC.getEOUTPUT().getCOMMCODE());
+		labelPrintData.setCustomerNumber(deliveryBySHC.getEOUTPUT().getKUNNR());
+		labelPrintData.setCustomerPartDesc(deliveryBySHC.getEOUTPUT().getARKTX());
+		labelPrintData.setCustomerPartNumber(deliveryBySHC.getEOUTPUT().getMFGPNSP());
+		labelPrintData.setCustomerPoNumber(deliveryBySHC.getEOUTPUT().getBSTKD());
+		labelPrintData.setCustomerRef1(deliveryBySHC.getEOUTPUT().getZZCUSTREF01());
+		labelPrintData.setCustomerRef2(deliveryBySHC.getEOUTPUT().getZZCUSTREF02());
+		labelPrintData.setDeliveryCreationDate(parseDate(deliveryBySHC.getEOUTPUT().getERDAT()));
+		labelPrintData.setDeliveryNumber(deliveryBySHC.getEOUTPUT().getVBELN());
+		if (deliveryBySHC.getEOUTPUT().getQTY() != null) labelPrintData.setDeliveryQty(deliveryBySHC.getEOUTPUT().getQTY().toString());
+		labelPrintData.setDrawingNumber(deliveryBySHC.getEOUTPUT().getZZDAWN());
+		labelPrintData.setGreen(deliveryBySHC.getEOUTPUT().getMATGREEN());
+		labelPrintData.setInventoryPartNumber(deliveryBySHC.getEOUTPUT().getMATNR());
+		labelPrintData.setMfgCode(deliveryBySHC.getEOUTPUT().getMFGCODE());
+		labelPrintData.setMfgName(deliveryBySHC.getEOUTPUT().getMFGSNAME());
+		labelPrintData.setMfgPartNumber(deliveryBySHC.getEOUTPUT().getMFRPN());
+		labelPrintData.setOrderType(deliveryBySHC.getEOUTPUT().getAUART());
+		labelPrintData.setPartDesc(deliveryBySHC.getEOUTPUT().getCSTD1());
+		labelPrintData.setPbfree(deliveryBySHC.getEOUTPUT().getMATPBFREE());
+		labelPrintData.setPoLineNumber(deliveryBySHC.getEOUTPUT().getPOSEX());
+		labelPrintData.setReleaseNumber(deliveryBySHC.getEOUTPUT().getIHREZE());
+		labelPrintData.setRohs(deliveryBySHC.getEOUTPUT().getMATROHS());
+		labelPrintData.setSalesOrderNumber(deliveryBySHC.getEOUTPUT().getSCN());
+		labelPrintData.setShipFromCompany(deliveryBySHC.getEOUTPUT().getLGORT());
+		labelPrintData.setShipmentLineNumber(deliveryBySHC.getEOUTPUT().getSHPPOSNR());
+		labelPrintData.setShipToAddress1(deliveryBySHC.getEOUTPUT().getSHP2ADD1());
+		labelPrintData.setShipToAddress2(deliveryBySHC.getEOUTPUT().getSHP2ADD2());
+		labelPrintData.setShipToAddress3(deliveryBySHC.getEOUTPUT().getSHP2ADD3());
+		labelPrintData.setShipToAttn(deliveryBySHC.getEOUTPUT().getSHP2ATTN());
+		labelPrintData.setShipToCity(deliveryBySHC.getEOUTPUT().getSHP2CITY());
+		labelPrintData.setShipToCountryCode(deliveryBySHC.getEOUTPUT().getSHP2CTRY());
+		labelPrintData.setShipToName(deliveryBySHC.getEOUTPUT().getSHP2NAME());
+		labelPrintData.setShipToState(deliveryBySHC.getEOUTPUT().getREGION());
+		labelPrintData.setShipToZip(deliveryBySHC.getEOUTPUT().getSHP2ZIP());
+		labelPrintData.setShipVia(deliveryBySHC.getEOUTPUT().getZCARID());
+		labelPrintData.setSpecialHandlingCode(deliveryBySHC.getEOUTPUT().getSHCCODE());
+		labelPrintData.setSpecialHandlingText1(deliveryBySHC.getEOUTPUT().getSHCTEXT1());
+		labelPrintData.setSpecialHandlingText2(deliveryBySHC.getEOUTPUT().getSHCTEXT2());
+		labelPrintData.setSpecialHandlingText3(deliveryBySHC.getEOUTPUT().getSHCTEXT3());
+		labelPrintData.setSpecialInstructions(deliveryBySHC.getEOUTPUT().getSPINSTTXT());
+		
+		return labelPrintData;
+	}
+	
+	private Date parseDate(String stringDate) {
+		Date returnDate = null;
+		try {
+			returnDate = sdf.parse(stringDate);
+		} catch (Exception e) {}
+		return returnDate;
+	}
+}

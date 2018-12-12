@@ -26,20 +26,20 @@ import com.label.domain.User;
 import com.label.form.PrintLabelSearch;
 import com.label.form.UpdateLabelSearch;
 import com.label.mapper.LabelDao;
-import com.label.webservice.ECCShipLabelInstructionsVSClient;
-
-import getECCShipLabelInstructionsVS.wsdl.ZLOG301ECCTOWBSSHPINSTResponse;
+import com.label.model.LabelPrintData;
+import com.label.service.DeliveryDataService;
 
 @Controller
 public class LabelController {
 
+	@SuppressWarnings("unused")
 	private static final Log log = LogFactory.getLog(LabelController.class);
 
 	@Autowired
 	LabelDao labelDao;
 	
 	@Autowired
-	ECCShipLabelInstructionsVSClient shipLabelClient;
+	DeliveryDataService deliveryDataService;
 	
 	@Autowired 
 	MessageSource messageSource;
@@ -83,8 +83,8 @@ public class LabelController {
 		List<String> successMessages = new ArrayList<String>();
 		
 		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())) {
-			ZLOG301ECCTOWBSSHPINSTResponse deliveryBySHC = shipLabelClient.call(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine());
-			if (deliveryBySHC == null || StringUtils.isBlank(deliveryBySHC.getEOUTPUT().getVBELN())) {
+			LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user);
+			if (labelPrintData == null) {
 				errorMessages.add(messageSource.getMessage("error.delivery.line.not.found", new Object []{printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine()}, user.getLocale()));
 			} else {
 				LabelType labelType = labelDao.getLabelTypeByCode(printLabelSearch.getSearchLabelTypeCode());
@@ -92,12 +92,18 @@ public class LabelController {
 				UpdateLabelSearch updateLabelSearch = new UpdateLabelSearch();
 				updateLabelSearch.setSearchLabelTypeId(labelType.getId());
 				updateLabelSearch.setSearchLabelMapTypeId(labelMapType.getId());
-				updateLabelSearch.setSearchLabelMapTypeValue(deliveryBySHC.getEOUTPUT().getSHCCODE());
+				updateLabelSearch.setSearchLabelMapTypeValue(labelPrintData.getSpecialHandlingCode());
 				List<Label> labelList = labelDao.searchLabels(updateLabelSearch);
 				if (labelList == null || labelList.size() == 0) {
-					errorMessages.add(messageSource.getMessage("error.no.labels.found.shc", new Object []{deliveryBySHC.getEOUTPUT().getSHCCODE()}, user.getLocale()));
+					errorMessages.add(messageSource.getMessage("error.no.labels.found.shc", new Object []{labelPrintData.getSpecialHandlingCode()}, user.getLocale()));
 				} else {
-					map.put("deliveryBySHC", deliveryBySHC.getEOUTPUT());
+					map.put("shc", labelPrintData.getSpecialHandlingCode());
+					StringBuilder sb = new StringBuilder();
+					if (StringUtils.isNotBlank(labelPrintData.getSpecialHandlingText1())) sb.append(labelPrintData.getSpecialHandlingText1());
+					if (StringUtils.isNotBlank(labelPrintData.getSpecialHandlingText2())) sb.append(labelPrintData.getSpecialHandlingText2());
+					if (StringUtils.isNotBlank(labelPrintData.getSpecialHandlingText3())) sb.append(labelPrintData.getSpecialHandlingText3());
+					if (sb.length() > 0) map.put("shcText", sb.toString());
+					if (StringUtils.isNotBlank(labelPrintData.getSpecialInstructions())) map.put("specialInstructions", labelPrintData.getSpecialInstructions());
 					map.put("labelList", labelList);
 				}
 			}
