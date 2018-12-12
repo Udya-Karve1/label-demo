@@ -17,6 +17,7 @@ PrintLabel = function() {
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
 		document.getElementById('shcDiv').style.display = 'none';
+		document.getElementById('specialInstructionsDiv').style.display = 'none';
 		
 		var formData = new FormData();
 		var valid = true;
@@ -66,14 +67,15 @@ PrintLabel = function() {
     		} else {
     			var searchLabelTypeCode = document.getElementById('searchLabelTypeCode').options[document.getElementById('searchLabelTypeCode').selectedIndex].value;
     			if (searchLabelTypeCode == 'DOSHC') {
-    				var shcText = '';
-    				if (result.deliveryBySHC) {
-    					if (result.deliveryBySHC.shctext1 && result.deliveryBySHC.shctext1 != '') shcText += result.deliveryBySHC.shctext1;
-    					if (result.deliveryBySHC.shctext2 && result.deliveryBySHC.shctext2 != '') shcText += '<br>' + result.deliveryBySHC.shctext2;
-    					if (result.deliveryBySHC.shctext3 && result.deliveryBySHC.shctext3 != '') shcText += '<br>' + result.deliveryBySHC.shctext3;
-    					if (shcText != '') document.getElementById('shcBody').innerHTML = shcText;
-    					document.getElementById('shcDiv').style.display = '';
-    				}
+					if (result.shcText) {
+						document.getElementById('shcBody').innerHTML = result.shcText;
+						document.getElementById('shcDiv').style.display = '';
+					}
+					
+					if (result.specialInstructions) {
+						document.getElementById('specialInstructionsBody').innerHTML = result.specialInstructions;
+						document.getElementById('specialInstructionsDiv').style.display = '';
+					}
     			}
     		}
 		};
