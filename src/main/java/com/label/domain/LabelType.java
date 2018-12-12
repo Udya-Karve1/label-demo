@@ -8,5 +8,7 @@ import lombok.ToString;
 @Data @NoArgsConstructor @EqualsAndHashCode(callSuper=false) @ToString(callSuper=true)
 public class LabelType extends CodeName {
 
+	public static final String DELIVERY_BY_SHC = "DOSHC";
+	
 	private String directoryPathTx;
 }

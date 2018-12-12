@@ -18,7 +18,7 @@ public class UserSqlBuilder {
 						INNER_JOIN("label_own.label_map lm on lm.label_id = l.label_id");
 						WHERE("lm.label_map_type_id = #{searchLabelMapTypeId}", "lm.label_map_value_tx like '%" + updateLabelSearch.getSearchLabelMapTypeValue() + "%'");
 					}
-					if (!Strings.isBlank(updateLabelSearch.getSearchLabelTypeId())) {
+					if (updateLabelSearch.getSearchLabelTypeId() != null) {
 						WHERE("lt.label_type_id = #{searchLabelTypeId}");
 					}
 					if (!Strings.isBlank(updateLabelSearch.getSearchLabelName())) {

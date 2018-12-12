@@ -1,0 +1,12 @@
+package com.label.form;
+
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data @NoArgsConstructor
+public class PrintLabelSearch {
+
+	private String searchLabelTypeCode;
+	private String delivery;
+	private String deliveryLine;
+}
