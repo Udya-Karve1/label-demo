@@ -42,6 +42,7 @@ $(document).ready(function(){
 	updateLabel.labelTable.on('click', 'i.click-map', function () {
 		var rowTR = $(this).closest('tr');
 		var rowData = updateLabel.labelTable.row(rowTR).data();
+		document.getElementById('labelMapLabelName').innerHTML = rowData.name;
 		updateLabel.getLabelMap(rowData.id);
     } );
 	updateLabel.labelTable.on('click', 'i.click-edit', function () {
