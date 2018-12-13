@@ -1,5 +1,6 @@
 $(document).ready(function(){
 	document.getElementById('DOSHCSearchButton').addEventListener('click', printLabel.search);
+	document.getElementById('printButton').addEventListener('click', printLabel.print);
 	
 	$('#processingModal').modal({
 		keyboard: false, // block escape from hiding modal
@@ -8,10 +9,55 @@ $(document).ready(function(){
 	});
 
 	document.getElementById('delivery').focus();
+	document.getElementById('totalPackages').addEventListener("change", printLabel.totalPackagesChange);
+	
+	// packageQuantityTable - START
+	printLabel.packageQuantityTable = $('#packageQuantityTable').DataTable( {
+		paging: false,
+		ordering: false,
+		info: false,
+		searching: false,
+		language: { url: "/getDatatableLanguage" },
+		order: [[ 0, "asc" ]],
+    	columnDefs: [ 
+	        {targets: 0, className: "text-center", data: "packageNumber"},
+    		{targets: 1, data: "packageQuantity", 
+	        	render: function (data, type, row, meta) {
+	        		if (type === 'display' || type === 'filter') {
+	        			return "<input type='text' id='packageQuantity-" + row.packageNumber + "' value='" + data + "' class='form-control col-md-4 form-control-sm editor-packageQuantity'>";
+	        		} 
+	        		return data; // this will be used for sorting
+	        	}
+	        }
+        ],
+        rowCallback: function (row, data) {
+        	// Set the value of the field
+        	$('input.editor-packageQuantity', row).prop('value', data.packageQuantity);
+        },
+        footerCallback: function (row, data, start, end, display) {
+        	var api = this.api(), data;
+        	var total = 0;
+        	printLabel.packageQuantityTable.rows().eq(0).each(function (index) {
+    			var rowData = printLabel.packageQuantityTable.row(index).data();
+    			total += (rowData.packageQuantity*1);
+    		});
+        	$(api.column(1).footer()).html(total);
+        }
+    } );
+	
+	printLabel.packageQuantityTable.on('change', 'input.editor-packageQuantity', function () {
+		var rowTR = $(this).closest('tr');
+		var rowData = printLabel.packageQuantityTable.row(rowTR).data();
+		rowData.packageQuantity = $(this).prop('value');
+		printLabel.packageQuantityTable.row(rowTR).data(rowData).draw(false);
+    } );
+	// packageQuantityTable - END
 });
 
 PrintLabel = function() {
 	
+	var packageQuantityTable;
+
 	this.search = function() {
 		
 		document.getElementById('errorMessageDiv').style.display = 'none';
@@ -19,6 +65,7 @@ PrintLabel = function() {
 		document.getElementById('shcDiv').style.display = 'none';
 		document.getElementById('specialInstructionsDiv').style.display = 'none';
 		document.getElementById('labelFieldDiv').style.display = 'none';
+		document.getElementById('printErrorMessageDiv').style.display = 'none';
 		
 		var formData = new FormData();
 		var valid = true;
@@ -83,6 +130,14 @@ PrintLabel = function() {
 					document.getElementById('labelsPerPackage').value = 1;
 					document.getElementById('totalPackages').value = 1;
 					
+					printLabel.packageQuantityTable.clear();
+			    	var packageQuantityData = {
+			    		packageNumber: 1,
+			    		packageQuantity: result.totalQuantity
+		        	}
+			    	printLabel.packageQuantityTable.row.add(packageQuantityData);
+			    	printLabel.packageQuantityTable.draw();
+			    	
 					var labelListDiv = '';
 					// loop over the labels and added them to the screen
 					for (var l=0;l<result.labelList.length;l++) {
@@ -99,6 +154,31 @@ PrintLabel = function() {
 		};
 		xhr.send(formData);
 		return false;
+	}
+	
+	this.totalPackagesChange = function() {
+		var totalQuantity = document.getElementById('totalQuantity').value;
+		var totalPackages = document.getElementById('totalPackages').value;
+		
+		var qtyPerpackage = Math.floor(totalQuantity / totalPackages);
+		var addToLastPackage = totalQuantity - (qtyPerpackage * totalPackages);
+		
+		printLabel.packageQuantityTable.clear();
+		for (var p=0;p<totalPackages;p++) {
+	    	var packageQuantityData = {
+	    		packageNumber: p+1,
+	    		packageQuantity: qtyPerpackage
+	    	}
+	    	if (p+1 == totalPackages) packageQuantityData.packageQuantity += addToLastPackage;
+	    	printLabel.packageQuantityTable.row.add(packageQuantityData);
+		}
+    	printLabel.packageQuantityTable.draw();
+	}
+	
+	this.print = function() {
+		document.getElementById('printErrorMessage').innerHTML = 'Print is not ready yet';
+		document.getElementById('printErrorMessageDiv').style.display = '';
+		return;
 	}
 }
 var printLabel = new PrintLabel();
