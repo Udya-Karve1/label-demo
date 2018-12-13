@@ -106,6 +106,7 @@ public class LabelController {
 					if (sb.length() > 0) map.put("shcText", sb.toString());
 					if (StringUtils.isNotBlank(labelPrintData.getSpecialInstructions())) map.put("specialInstructions", labelPrintData.getSpecialInstructions());
 					map.put("labelList", labelList);
+					map.put("totalQuantity", labelPrintData.getDeliveryQty());
 				}
 			}
 		}
