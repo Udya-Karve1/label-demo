@@ -4,7 +4,7 @@
 <title th:text="#{print.label}">Print Label</title>
 <!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
 </head>
-<body>
+<body class="ui-body">
 	<header th:replace="fragments/general.html :: header"></header>
 	
     <div class='ui-main'>
@@ -44,8 +44,10 @@
 				</div>
 			</div>
 		</div>
+		
 		<br>
-		<div class="col-md-8 p-0" id="shcDiv" style="display: none">
+		
+		<div id="shcDiv" class="col-md-8 p-0" style="display: none">
 			<div class="card">
 				<div class="card-header p-2" th:text="#{special.handling.instructions}">Special Handling Instructions</div>
 				<div class="card-body p-2">
@@ -59,6 +61,32 @@
 			<div class="card">
 				<div class="card-header p-2" th:text="#{special.instructions}">Special Instructions</div>
 				<div class="card-body p-2" id="specialInstructionsBody"></div>
+			</div>
+		</div>
+		
+		<br>
+		
+		<div id="labelFieldDiv" class="col-md-8 p-0" style="display: none">
+			<div class="col-md-8 m-0 float-left p-0">
+				<div class="form-group row m-0">
+					<label for="labelsPerPackage" class="font-weight-bold col-md-6" th:text="#{label.print.per.package}">Labels To Print Per Package</label>
+					<input type="text" id="labelsPerPackage" class="form-control form-control-sm col-md-2" maxlength="2" value="1">
+				</div>
+				<div class="form-group row m-0">
+					<label for="totalPackages" class="font-weight-bold col-md-6" th:text="#{total.packages}">Total Packages</label>
+					<input type="text" id="totalPackages" class="form-control form-control-sm col-md-2" maxlength="3" value="1">
+				</div>
+				<div class="form-group row m-0">
+					<label for="totalQuantity" class="font-weight-bold col-md-6" th:text="#{quantity}">Quantity</label>
+					<input type="text" id="totalQuantity" readonly class="form-control-plaintext form-control-sm col-md-2">
+				</div>
+			</div>
+			<div class="col-md-4 p-0 float-right">
+				<div class="card">
+					<div class="card-header p-2" th:text="#{labels.checked.print}">Labels That Are Checked Will Print</div>
+					<div id="labelListDiv" class="card-body p-2">
+					</div>
+				</div>
 			</div>
 		</div>
 	</div>

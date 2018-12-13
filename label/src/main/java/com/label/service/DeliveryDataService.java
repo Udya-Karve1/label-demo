@@ -37,7 +37,7 @@ public class DeliveryDataService {
 		labelPrintData.setCustomerRef2(deliveryBySHC.getEOUTPUT().getZZCUSTREF02());
 		labelPrintData.setDeliveryCreationDate(parseDate(deliveryBySHC.getEOUTPUT().getERDAT()));
 		labelPrintData.setDeliveryNumber(deliveryBySHC.getEOUTPUT().getVBELN());
-		if (deliveryBySHC.getEOUTPUT().getQTY() != null) labelPrintData.setDeliveryQty(deliveryBySHC.getEOUTPUT().getQTY().toString());
+		if (deliveryBySHC.getEOUTPUT().getQTY() != null) labelPrintData.setDeliveryQty(String.valueOf(deliveryBySHC.getEOUTPUT().getQTY().intValue()));
 		labelPrintData.setDrawingNumber(deliveryBySHC.getEOUTPUT().getZZDAWN());
 		labelPrintData.setGreen(deliveryBySHC.getEOUTPUT().getMATGREEN());
 		labelPrintData.setInventoryPartNumber(deliveryBySHC.getEOUTPUT().getMATNR());

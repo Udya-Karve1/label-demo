@@ -4,7 +4,7 @@
 <title th:text="#{user.settings}">User Settings</title>
 <!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
 </head>
-<body>
+<body class="ui-body">
 	<header th:replace="fragments/general.html :: header"></header>
 
 	<div class='ui-main'>
@@ -15,7 +15,7 @@
 			<fieldset>
 				<div class="card col-md-4 p-1">
 					<div class="card-body p-1">
-						<div class="form-group row">
+						<div class="form-group row mb-0">
 							<label for="avnetGlobalUserId" class="col-form-label font-weight-bold col-md-5" th:text="#{employee.id}">Employee Id</label>
 							<div class="">
 								<input type="text" readonly class="form-control-plaintext" th:field="*{avnetGlobalUserId}" th:value="${user.avnetGlobalUserId}">

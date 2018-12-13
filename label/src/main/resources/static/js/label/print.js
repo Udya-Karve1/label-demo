@@ -18,6 +18,7 @@ PrintLabel = function() {
 		document.getElementById('successMessageDiv').style.display = 'none';
 		document.getElementById('shcDiv').style.display = 'none';
 		document.getElementById('specialInstructionsDiv').style.display = 'none';
+		document.getElementById('labelFieldDiv').style.display = 'none';
 		
 		var formData = new FormData();
 		var valid = true;
@@ -77,6 +78,22 @@ PrintLabel = function() {
 						document.getElementById('specialInstructionsBody').innerHTML = result.specialInstructions;
 						document.getElementById('specialInstructionsDiv').style.display = '';
 					}
+					
+					document.getElementById('totalQuantity').value = result.totalQuantity;
+					document.getElementById('labelsPerPackage').value = 1;
+					document.getElementById('totalPackages').value = 1;
+					
+					var labelListDiv = '';
+					// loop over the labels and added them to the screen
+					for (var l=0;l<result.labelList.length;l++) {
+						//if (l > 0) labelListDiv += "<br>";
+						labelListDiv += "<div class='custom-control custom-checkbox'>" +
+		        			"<input type='checkbox' value='Y' class='custom-control-input editor-selected' id='label-" + result.labelList[l].id + "' checked>" +
+		        			"<label class='custom-control-label' for='label-" + result.labelList[l].id + "'>" + result.labelList[l].name + "</label>" +
+		        			"</div>";
+					}
+					document.getElementById('labelListDiv').innerHTML = labelListDiv;
+					document.getElementById('labelFieldDiv').style.display = '';
     			}
     		}
 		};
