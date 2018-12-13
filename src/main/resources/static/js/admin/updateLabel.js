@@ -21,6 +21,7 @@ $(document).ready(function(){
 	
 	// labelTable - START
 	updateLabel.labelTable = $('#labelTable').DataTable( {
+		language: { url: "/getDatatableLanguage" },
 		order: [[ 1, "asc" ]],
     	columnDefs: [ 
 	        {targets: 0, data: "labelType.name"},
@@ -56,6 +57,7 @@ $(document).ready(function(){
 	
 	// labelTypeFieldTable - START
 	updateLabel.labelTypeFieldTable = $('#labelTypeFieldTable').DataTable( {
+		language: { url: "/getDatatableLanguage" },
 		order: [[ 1, "asc" ]],
     	columnDefs: [ 
 	        {targets: 0, className: "text-center", data: "selected", 
@@ -120,6 +122,7 @@ $(document).ready(function(){
 	
 	// labelMapTable - START
 	updateLabel.labelMapTable = $('#labelMapTable').DataTable( {
+		language: { url: "/getDatatableLanguage" },
     	columnDefs: [ 
 	        {targets: 0, data: "labelMapType.name"},
     		{targets: 1, data: "labelMapValueTx"},

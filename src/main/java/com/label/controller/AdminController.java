@@ -55,6 +55,13 @@ public class AdminController {
 	@Autowired 
 	MessageSource messageSource;
 	
+	@RequestMapping(value = "/getDatatableLanguage")
+    public String getDatatableLanguage() {
+		// FYI: the json file needs to save with UTF-8 encoding or special characters will not display correctly.
+		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		return "datatable_lang/" + user.getLanguage().getCode() + ".json";
+    }
+
 	@RequestMapping(value = "/admin/config")
 	public ModelAndView greeting(Model model) {
 		// Just a quick test
