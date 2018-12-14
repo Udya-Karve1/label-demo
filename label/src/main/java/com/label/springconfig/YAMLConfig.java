@@ -21,5 +21,7 @@ public class YAMLConfig {
 	private String LdapPersonVSURL;
 	private String LdapPersonVSUSer;
 	private String LdapPersonVSPassword;
+	private String bartenderServer;
+	private Integer bartenderServerPort;
 	private Map<String, String> datasources;
 }

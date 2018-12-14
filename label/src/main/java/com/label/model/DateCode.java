@@ -1,0 +1,14 @@
+package com.label.model;
+
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data @NoArgsConstructor
+public class DateCode {
+
+	private String dateCode;
+	private String lotCode;
+	private String traceCode;
+	private String coo;
+	private Integer quantity;
+}

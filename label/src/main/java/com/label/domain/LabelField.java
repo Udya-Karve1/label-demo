@@ -8,6 +8,18 @@ import lombok.ToString;
 @Data @NoArgsConstructor @EqualsAndHashCode(callSuper=false) @ToString(callSuper=true)
 public class LabelField extends LabelTypeField {
 
+	public static final String TOTAL_QUANTITY = "TOTAL_QUANTITY";
+	public static final String DATE_CODE_USER_SELECT_QTY = "DATE_CODE_USER_SELECT_QTY";
+	public static final String PACKAGE_NUMBER = "PACKAGE_NUMBER";
+	public static final String PACKAGE_WEIGHT = "PACKAGE_WEIGHT";
+	public static final String TOTAL_PACKAGES = "TOTAL_PACKAGES";
+	public static final String QTY_PER_PACKAGE = "QTY_PER_PACKAGE";
+	public static final String DATE_CODE = "DATE_CODE";
+	public static final String TRACE_CODE = "TRACE_CODE";
+	public static final String LOT_CODE = "LOT_CODE";
+	public static final String COO_CODE = "COO_CODE";
+	public static final String DATE_CODE_QTY = "DATE_CODE_QTY";
+	
 	private Label label;
 	private LabelTypeField labelTypeField;
 	private Integer fieldMaxOccurrenceQt;

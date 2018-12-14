@@ -1,0 +1,364 @@
+package com.label.service;
+
+import java.io.PrintWriter;
+import java.io.StringReader;
+import java.io.StringWriter;
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.net.Socket;
+import java.net.SocketTimeoutException;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+import javax.xml.bind.JAXBContext;
+import javax.xml.bind.JAXBElement;
+import javax.xml.bind.Marshaller;
+import javax.xml.bind.Unmarshaller;
+
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
+import org.springframework.stereotype.Component;
+import org.xml.sax.InputSource;
+
+import com.label.domain.LabelField;
+import com.label.domain.User;
+import com.label.model.DateCode;
+import com.label.model.LabelRequest;
+import com.label.model.LabelResponse;
+import com.label.springconfig.YAMLConfig;
+
+import bartender.xsd.FormatType;
+import bartender.xsd.MessageType;
+import bartender.xsd.NamedSubStringType;
+import bartender.xsd.Print;
+import bartender.xsd.PrintResponseType;
+import bartender.xsd.PrintSetupFullType;
+import bartender.xsd.Response;
+import bartender.xsd.Response.Command;
+import bartender.xsd.XMLScript;
+
+@Component
+public class BartenderLabelService {
+
+	private static final Log log = LogFactory.getLog(BartenderLabelService.class);
+	
+	private static final DateFormat PRINT_DATE_FORMAT = new SimpleDateFormat("MMM-dd-yyyy_kk:mm");
+	private static final byte EOT = 0x04;
+	private static final int SOCKET_TIMEOUT = 30000; // 30 seconds
+
+	@Autowired 
+	MessageSource messageSource;
+	
+	@Autowired
+	private YAMLConfig yamlConfig;
+	
+	public LabelResponse print(List<LabelRequest> labelRequests, User user) {
+		LabelResponse labelResponse = new LabelResponse();
+		try {
+			String requestXml = getRequestXml(labelRequests, user);
+			String responseXml = sendMessage(requestXml);
+			parseResponse(responseXml, labelResponse);
+		} catch (SocketTimeoutException to) {
+			log.info("Socket Timeout");
+			labelResponse.setSuccess(true);
+			labelResponse.setMessage(messageSource.getMessage("set.warehouse.before.print", null, user.getLocale()));
+		} catch (Exception e) {
+			log.error("Send Print Label Error", e);
+			labelResponse.setSuccess(false);
+			labelResponse.setMessage(e.getMessage());
+		}
+		return labelResponse;
+	}
+	
+	private String getRequestXml(List<LabelRequest> labelRequests, User user) throws Exception {
+		XMLScript xmlScript = new XMLScript();
+		xmlScript.setVersion("2.0");
+		XMLScript.Command command = new XMLScript.Command();
+		command.setName(user.getAvnetGlobalUserId() + PRINT_DATE_FORMAT.format(new Date()));
+		
+		for (LabelRequest labelRequest : labelRequests) {
+			labelRequest.getNamedSubStringMap().put(LabelField.TOTAL_QUANTITY, labelRequest.getTotalQuantityAcrossAllBoxes().toString());
+	
+			LabelField multiOccuranceField = labelRequest.getLabel().getMultiOccurrenceField();
+			if (multiOccuranceField != null) {
+				if (LabelField.DATE_CODE_USER_SELECT_QTY.equals(multiOccuranceField.getLabelApplicationFieldNm())) {
+					TreeMap<Integer, List<DateCode>> jobDateCodeBoxData = labelRequest.getDateCodeBoxData();
+					for (Integer boxNumber : jobDateCodeBoxData.keySet()) {
+						BigDecimal qtyInBox = new BigDecimal(0);
+						List<DateCode> dltcList = jobDateCodeBoxData.get(boxNumber);
+						for (DateCode dltc : dltcList) {
+							qtyInBox = qtyInBox.add(new BigDecimal(dltc.getQuantity()));
+						}
+						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, boxNumber.toString());
+						labelRequest.getNamedSubStringMap().put(LabelField.QTY_PER_PACKAGE, qtyInBox.toString());
+						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, labelRequest.getBoxWeightData().get(boxNumber));
+						
+						BigDecimal dataCount = new BigDecimal(dltcList.size());
+						int numberOfLabels =  dataCount.divide(new BigDecimal(multiOccuranceField.getFieldMaxOccurrenceQt()), BigDecimal.ROUND_UP).intValue();
+						for (int i=0;i<numberOfLabels;i++) {
+							int startIndex = multiOccuranceField.getFieldMaxOccurrenceQt().intValue()*i;
+							int endIndex = multiOccuranceField.getFieldMaxOccurrenceQt().intValue()*(i+1);
+							if (endIndex > dltcList.size()) {
+								endIndex = dltcList.size();
+							}
+							command.getFormatSetupOrPrintOrExportPrintPreviewToImage().add(getPrintObject(labelRequest, startIndex, endIndex, multiOccuranceField, dltcList));
+						}
+					}
+				}
+			} else if (labelRequest.getBoxQuantites() != null) {
+				int boxNumber = 1;
+				for (Integer boxQuantity : labelRequest.getBoxQuantites()) {
+					labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, Integer.toString(boxNumber));
+					labelRequest.getNamedSubStringMap().put(LabelField.QTY_PER_PACKAGE, boxQuantity.toString());
+					labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, labelRequest.getBoxWeightData().get(new Integer(boxNumber)));
+					
+					command.getFormatSetupOrPrintOrExportPrintPreviewToImage().add(getPrintObject(labelRequest, -1, -1, multiOccuranceField, null));
+					boxNumber++;
+				}
+			} else {
+				String totalPackages = labelRequest.getNamedSubStringMap().get(LabelField.TOTAL_PACKAGES);
+				if (totalPackages != null) {
+					int totalPackagesInt = Integer.parseInt(totalPackages);
+					for (int i=1;i<=totalPackagesInt;i++) {
+						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, Integer.toString(i));
+						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, labelRequest.getBoxWeightData().get(new Integer(i)));;
+						
+						command.getFormatSetupOrPrintOrExportPrintPreviewToImage().add(getPrintObject(labelRequest, -1, -1, multiOccuranceField, null));
+					}
+				} else {
+					labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, "1");
+					labelRequest.getNamedSubStringMap().put(LabelField.TOTAL_PACKAGES, "1");
+					labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, labelRequest.getBoxWeightData().get(new Integer("1")));
+
+					command.getFormatSetupOrPrintOrExportPrintPreviewToImage().add(getPrintObject(labelRequest, -1, -1, multiOccuranceField, null));
+				}
+			}
+		}
+		// Reorder the print objects so all the packages print together.
+		List<Object> ordered = new ArrayList<Object>();
+		int packageNumber = 1;
+		int toBoxRange = labelRequests.get(0).getBoxQuantites().size();
+		boolean packageFound = true;
+		while (packageFound) {
+			packageFound = false;
+			String packageNum = Integer.toString(packageNumber);
+			for (Object printObject : command.getFormatSetupOrPrintOrExportPrintPreviewToImage()) {
+				Print print = (Print)printObject;
+				for (Object subTypeObject : print.getFormatOrMediaHandlingOrLicenseServer()) {
+					if (subTypeObject instanceof NamedSubStringType) {
+						NamedSubStringType subType = (NamedSubStringType)subTypeObject;
+						if (LabelField.PACKAGE_NUMBER.equals(subType.getName())) {
+							if (packageNum.equals(subType.getValue())) {
+								packageFound = true;
+								ordered.add(print);
+							}
+						}
+					}
+				}
+			}
+			packageNumber++;
+			if (toBoxRange > 0 && packageNumber > toBoxRange) packageFound = false;
+		}
+		command.getFormatSetupOrPrintOrExportPrintPreviewToImage().clear();
+		command.getFormatSetupOrPrintOrExportPrintPreviewToImage().addAll(ordered);
+		
+		xmlScript.getCommand().add(command);
+		
+		JAXBContext jcMarshall = JAXBContext.newInstance("com.avnet.isfc.label.model.bartender.request");
+		Marshaller marshaller = jcMarshall.createMarshaller();
+		marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, Boolean.TRUE);
+		StringWriter writer = new StringWriter();
+		marshaller.marshal(xmlScript, writer);
+		String xmlOutput = writer.toString();
+		// Do not log label requests in prod
+		if (!"prod".equalsIgnoreCase(yamlConfig.getEnvironment())) { log.info(xmlOutput); }
+		return xmlOutput;
+	}
+	
+	private Print getPrintObject(
+			LabelRequest labelRequest, 
+			int startIndex, 
+			int endIndex, 
+			LabelField multiOccuranceField, 
+			List<?> multiOccruanceFields) {
+		Print print = new Print();
+		
+		PrintSetupFullType printSetup = new PrintSetupFullType();
+		printSetup.setPrinter(labelRequest.getPrinter());
+		printSetup.setIdenticalCopiesOfLabel(new BigInteger(labelRequest.getPrintQty().toString()));
+		print.getFormatOrMediaHandlingOrLicenseServer().add(printSetup);
+
+		FormatType formatType = new FormatType();
+		formatType.setValue(labelRequest.getLabelFilePath());
+		// The label must be closed so the next label print will always grab the latest label from the share directory
+		formatType.setCloseAtEndOfJob(true);
+		print.getFormatOrMediaHandlingOrLicenseServer().add(formatType);
+		
+		Map<String, String> namedSubStringMap = labelRequest.getNamedSubStringMap();
+		for (String name : namedSubStringMap.keySet()) {
+			NamedSubStringType subType = new NamedSubStringType();
+			subType.setName(name);
+			if (namedSubStringMap.get(name) != null) {
+				subType.setValue(namedSubStringMap.get(name));
+			} else {
+				subType.setValue("");
+			}
+			print.getFormatOrMediaHandlingOrLicenseServer().add(subType);
+		}
+		
+		if (startIndex > -1 && multiOccuranceField != null) {
+			int fieldIndex = 0;
+			for (int i=startIndex;i<endIndex;i++) {
+				DateCode dc = (DateCode)multiOccruanceFields.get(i);
+				if (dc.getQuantity() != null && dc.getQuantity().intValue() > 0) {
+					++fieldIndex;
+					if (LabelField.DATE_CODE_USER_SELECT_QTY.equals(multiOccuranceField.getLabelApplicationFieldNm())) {
+						NamedSubStringType subType = new NamedSubStringType();
+						if (!StringUtils.isBlank(dc.getDateCode())) {
+							subType = new NamedSubStringType();
+							subType.setName(LabelField.DATE_CODE + fieldIndex);
+							subType.setValue(dc.getDateCode());
+							print.getFormatOrMediaHandlingOrLicenseServer().add(subType);
+						}
+						if (!StringUtils.isBlank(dc.getLotCode())) {
+							subType = new NamedSubStringType();
+							subType.setName(LabelField.LOT_CODE + fieldIndex);
+							subType.setValue(dc.getLotCode());
+							print.getFormatOrMediaHandlingOrLicenseServer().add(subType);
+						}
+						if (!StringUtils.isBlank(dc.getTraceCode())) {
+							subType = new NamedSubStringType();
+							subType.setName(LabelField.TRACE_CODE + fieldIndex);
+							subType.setValue(dc.getTraceCode());
+							print.getFormatOrMediaHandlingOrLicenseServer().add(subType);
+						}
+						if (!StringUtils.isBlank(dc.getCoo())) {
+							subType = new NamedSubStringType();
+							subType.setName(LabelField.COO_CODE + fieldIndex);
+							subType.setValue(dc.getCoo());
+							print.getFormatOrMediaHandlingOrLicenseServer().add(subType);
+						}
+						subType = new NamedSubStringType();
+						subType.setName(LabelField.DATE_CODE_QTY + fieldIndex);
+						if (dc.getQuantity() != null) {
+							subType.setValue(dc.getQuantity().toString());
+						} else {
+							subType.setValue("");
+						}
+						print.getFormatOrMediaHandlingOrLicenseServer().add(subType);
+					}
+				}
+			}
+		}
+		return print;
+	}
+
+	private void parseResponse(String responseXml, LabelResponse labelResponse) {
+		//log.info("---- responseXml " + responseXml);
+		try {
+			JAXBContext jcUnmarshall = JAXBContext.newInstance("com.avnet.isfc.label.model.bartender.response");
+			Unmarshaller u = jcUnmarshall.createUnmarshaller();
+			Response reponse = (Response)u.unmarshal(new InputSource(new StringReader(responseXml)));
+			List<JAXBElement<?>> commands = reponse.getUserOrServerOrCommand();
+			if (commands.size() > 0) {
+				if (!"prod".equalsIgnoreCase(yamlConfig.getEnvironment())) log.info("---- commands.size() " + commands.size());
+				for (JAXBElement<?> responseType : commands) {
+					if (responseType.getValue() instanceof String) {
+						if (!"prod".equalsIgnoreCase(yamlConfig.getEnvironment())) log.info("---- responseType Name=[" + responseType.getName().getLocalPart() + "] Value=[" + responseType.getValue() + "]");
+					} else if (responseType.getValue() instanceof MessageType) {
+						MessageType messageType = (MessageType)responseType.getValue();
+						if (messageType.getSeverity().equals("Error")) {
+							labelResponse.setSuccess(false);
+							labelResponse.setMessage(messageType.getText());
+							log.info("!!! 1 Label Error - " + messageType.getText());
+						}
+					} else if (responseType.getValue() instanceof Response.Command) {
+						if (!"prod".equalsIgnoreCase(yamlConfig.getEnvironment())) log.info("---- responseType Name=[Command]");
+						Command responseCommand = (Command)responseType.getValue();
+						List<Object> responsePrintList = responseCommand.getBtSystemOrPrintOrReprint();
+						if (responsePrintList.size() > 0) {
+							if (!"prod".equalsIgnoreCase(yamlConfig.getEnvironment())) log.info("---- responsePrintList.size() " + responsePrintList.size());
+							for (Object responsePrint : responsePrintList) {
+								JAXBElement<?> temp = (JAXBElement<?>)responsePrint;
+								if (temp.getValue() instanceof PrintResponseType) {
+									PrintResponseType printResponseType = (PrintResponseType)temp.getValue();
+									List<Object> printDataList = printResponseType.getMessageOrJobStatusOrPrintData();
+									if (printDataList.size() > 0) {
+										for (Object printDataObj : printDataList) {
+											if (printDataObj instanceof PrintResponseType.JobStatus) {
+												PrintResponseType.JobStatus status = (PrintResponseType.JobStatus)printDataObj;
+												if (!"prod".equalsIgnoreCase(yamlConfig.getEnvironment())) log.info("---- PrintResponseType.JobStatus " + status.isCompleted());
+											} else if (printDataObj instanceof PrintResponseType.PrintData) {
+												PrintResponseType.PrintData printData = (PrintResponseType.PrintData)printDataObj;
+												if (!"prod".equalsIgnoreCase(yamlConfig.getEnvironment())) log.info("---- PrintResponseType.PrintData " + printData.getSummary().getFormatName());
+											} else if (printDataObj instanceof MessageType) {
+												MessageType messageType = (MessageType)printDataObj;
+												if ("Information".equals(messageType.getSeverity())) {
+													labelResponse.setSuccess(true);
+												} else if (StringUtils.isNotBlank(messageType.getText()) && !messageType.getText().contains("page size")){
+													labelResponse.setSuccess(false);
+													log.info("!!! 2 Label Error - " + messageType.getText());
+												} else {
+													labelResponse.setSuccess(true);
+												}
+												labelResponse.setMessage(messageType.getText());
+											} else {
+												log.info("---- !!! no match 1");
+											}
+										}
+									} else {
+										log.info("---- !!! no print response returned");
+									}
+								} else {
+									log.info("---- !!! no match");
+								}
+							}
+						} else {
+							log.info("---- !!! no print response returned");
+						}
+					}
+				}
+			} else {
+				log.info("---- !!! no commands returned");
+			}
+		} catch (Exception e) {
+			log.error("Parse Print Label Error", e);
+			labelResponse.setSuccess(false);
+			labelResponse.setMessage(e.getMessage());
+		}
+	}
+
+	private String sendMessage(String requestXml) throws Exception {
+		StringBuilder sbInput = new StringBuilder();
+		Socket s = null;
+		try {
+			s = new Socket(yamlConfig.getBartenderServer(), yamlConfig.getBartenderServerPort());
+			PrintWriter out = new PrintWriter(s.getOutputStream(), true);
+			out.println(requestXml);
+			out.write(EOT);
+			out.flush();
+
+			s.setSoTimeout(SOCKET_TIMEOUT);
+
+		    byte[] buff = new byte[1024];
+		    int bufLen = -1;
+		    while((bufLen = s.getInputStream().read(buff, 0, buff.length)) > -1) {
+		        sbInput.append(new String(Arrays.copyOf(buff, bufLen)));
+		        if (sbInput.indexOf("</Response>") > 0) break;
+		    }
+
+		} finally {
+			if (s != null) s.close();
+		}
+		return sbInput.toString();
+	}
+}
