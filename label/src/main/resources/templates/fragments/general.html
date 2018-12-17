@@ -21,7 +21,7 @@
 	  <div class="collapse navbar-collapse" id="navbarNavDropdown">
 	    <ul class="navbar-nav">
 	      <li class="nav-item" sec:authorize="hasAuthority('PRINT')">
-	        <a class="nav-link" href="/label/print" th:text="#{print.label}">Print Label</a>
+	        <a class="nav-link" href="/label/printScreen" th:text="#{print.label}">Print Label</a>
 	      </li>
 	      <li class="nav-item" sec:authorize="hasAuthority('REPRT')">
 	        <a class="nav-link" href="/label/history" th:text="#{label.history}">Label History</a>

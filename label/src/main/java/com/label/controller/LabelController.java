@@ -5,6 +5,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.servlet.http.HttpServletRequest;
+
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -50,7 +52,7 @@ public class LabelController {
 		if (user.getWarehouse() == null || user.getWarehouse().getId() == null) {
 			return new ModelAndView("redirect:/admin/userSettings");
 		} else {
-			return new ModelAndView("redirect:/label/print");
+			return new ModelAndView("redirect:/label/printScreen");
 		}
     }
 	
@@ -60,8 +62,8 @@ public class LabelController {
         return new ModelAndView("label/history", params);
     }
 
-	@RequestMapping(value = "/label/print")
-    public ModelAndView labelPrint(ModelMap model) {
+	@RequestMapping(value = "/label/printScreen")
+    public ModelAndView printScreen(ModelMap model) {
 		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
 		if (user.getWarehouse() == null || user.getWarehouse().getId() == null) {
 			// The user must have their warehouse set before they can print a label
@@ -73,9 +75,9 @@ public class LabelController {
         return new ModelAndView("label/print", params);
     }
 	
-	@RequestMapping(value = "/label/printLabelSearch")
+	@RequestMapping(value = "/label/printSearch")
 	@ResponseBody
-    public Map<String, Object> printLabelSearch(@ModelAttribute PrintLabelSearch printLabelSearch) {
+    public Map<String, Object> printSearch(@ModelAttribute PrintLabelSearch printLabelSearch) {
 		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
 
 		Map<String, Object> map = new HashMap<>();
@@ -109,6 +111,33 @@ public class LabelController {
 					map.put("totalQuantity", labelPrintData.getDeliveryQty());
 				}
 			}
+		} else {
+			errorMessages.add("Label type " + printLabelSearch.getSearchLabelTypeCode() + " not ready.");
+		}
+		
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+		return map;
+    }
+	
+	@RequestMapping(value = "/label/print")
+	@ResponseBody
+    public Map<String, Object> print(@ModelAttribute PrintLabelSearch printLabelSearch, HttpServletRequest request) {
+		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+
+		Map<String, Object> map = new HashMap<>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+		
+		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())) {
+			LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user);
+			if (labelPrintData == null) {
+				errorMessages.add(messageSource.getMessage("error.delivery.line.not.found", new Object []{printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine()}, user.getLocale()));
+			} else {
+				
+			}
+		} else {
+			errorMessages.add("Label type " + printLabelSearch.getSearchLabelTypeCode() + " not ready.");
 		}
 		
 		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
