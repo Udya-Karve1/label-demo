@@ -171,7 +171,9 @@ UpdateLabel = function() {
 			
 			var result = JSON.parse(xhr.response);
 			if (result.labelList && result.labelList.length > 0) {
-				updateLabel.labelTable.rows.add(result.labelList).draw();
+				updateLabel.labelTable.rows.add(result.labelList);
+				updateLabel.labelTable.order([ 1, "asc" ]);
+				updateLabel.labelTable.draw();
 				document.getElementById('labelTableDiv').style.display = '';
 			}
     		if (result.errorMessages) {
@@ -301,6 +303,7 @@ UpdateLabel = function() {
 			}
 	    	updateLabel.labelTypeFieldTable.row.add(data);
 		}
+		updateLabel.labelTypeFieldTable.order([ 1, "asc" ]);
 		updateLabel.labelTypeFieldTable.draw();
 	}
 	

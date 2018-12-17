@@ -218,6 +218,9 @@ public class AdminController {
 					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
 				}
 			} else {
+				label.setUpdateUser(user);
+				labelDao.updateLabel(label);
+				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
 			}
 		}
 		
