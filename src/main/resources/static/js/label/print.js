@@ -100,7 +100,7 @@ PrintLabel = function() {
 		$('#processingModal').modal('show');
 		
 		var xhr = new XMLHttpRequest();
-		xhr.open('POST', '/label/printLabelSearch', true);
+		xhr.open('POST', '/label/printSearch', true);
 		xhr.onload = function () {
 			$('#processingModal').modal('hide');
 			
@@ -130,13 +130,7 @@ PrintLabel = function() {
 					document.getElementById('labelsPerPackage').value = 1;
 					document.getElementById('totalPackages').value = 1;
 					
-					printLabel.packageQuantityTable.clear();
-			    	var packageQuantityData = {
-			    		packageNumber: 1,
-			    		packageQuantity: result.totalQuantity
-		        	}
-			    	printLabel.packageQuantityTable.row.add(packageQuantityData);
-			    	printLabel.packageQuantityTable.draw();
+					printLabel.totalPackagesChange();
 			    	
 					var labelListDiv = '';
 					// loop over the labels and added them to the screen
@@ -176,6 +170,10 @@ PrintLabel = function() {
 	}
 	
 	this.print = function() {
+		document.getElementById('errorMessageDiv').style.display = 'none';
+		document.getElementById('successMessageDiv').style.display = 'none';
+		document.getElementById('printErrorMessageDiv').style.display = 'none';
+		
 		document.getElementById('printErrorMessage').innerHTML = 'Print is not ready yet';
 		document.getElementById('printErrorMessageDiv').style.display = '';
 		return;
