@@ -200,6 +200,12 @@ public interface LabelMapper {
 	@SelectKey(statement="select label_own.label_id.nextval from dual", keyProperty="id", before=true, resultType=int.class)
 	int insertLabel(Label label);
 	
+	@Update("update label_own.label "
+			+ "set default_label_fl = #{defaultLabelFl}, label_nm = #{name}, label_type_id = #{labelType.id}, "
+			+ "update_user_id =  #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE) "
+			+ "where label_id =  #{id}")
+	int updateLabel(Label label);
+	
 	@Insert("insert into label_own.label_field "
 			+ "(label_field_id, label_id, label_type_field_id, field_maximum_occurrence_qt, data_required_fl, create_user_id, create_dt, update_user_id, update_dt) "
 			+ "values "
@@ -207,6 +213,9 @@ public interface LabelMapper {
 			+ "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE))")
 	@SelectKey(statement="select label_own.label_field_id.nextval from dual", keyProperty="id", before=true, resultType=int.class)
 	int insertLabelField(LabelField labelField);
+	
+	@Delete("delete from label_own.label_field where label_id = #{labelId}")
+	int deleteLabelFieldsByLabelId(Integer labelId);
 	
 	@Results(id = "labelResult", value = {
 	  @Result(property = "id", column = "label_id", id = true),

@@ -118,6 +118,21 @@ public class LabelDao {
 		}
 	}
 	
+	public void updateLabel(Label label) {
+		// Add diff logic for history
+		//Label curLabel = this.getLabel(label.getId());
+		
+		labelMapper.updateLabel(label);
+		labelMapper.deleteLabelFieldsByLabelId(label.getId());
+		if (label.getLabelFieldList() != null && label.getLabelFieldList().size() > 0) {
+			for (LabelField labelField : label.getLabelFieldList()) {
+				labelField.setCreateUser(label.getUpdateUser());
+				labelField.setLabel(label);
+				labelMapper.insertLabelField(labelField);
+			}
+		}
+	}
+	
 	public Label getLabel(Integer labelId) {
 		Label label = labelMapper.getLabel(labelId);
 		if (label != null) {
