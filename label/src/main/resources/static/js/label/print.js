@@ -2,6 +2,10 @@ $(document).ready(function(){
 	document.getElementById('DOSHCSearchButton').addEventListener('click', printLabel.search);
 	document.getElementById('printButton').addEventListener('click', printLabel.print);
 	
+	general.setInputFilter(document.getElementById("deliveryLine"), function(value) { return /^\d*$/.test(value); });
+	general.setInputFilter(document.getElementById("labelsPerPackage"), function(value) { return /^\d*$/.test(value); });
+	general.setInputFilter(document.getElementById("totalPackages"), function(value) { return /^\d*$/.test(value); });
+	
 	$('#processingModal').modal({
 		keyboard: false, // block escape from hiding modal
 		show: false, // do not show modal in this call
@@ -24,8 +28,8 @@ $(document).ready(function(){
     		{targets: 1, data: "packageQuantity", 
 	        	render: function (data, type, row, meta) {
 	        		if (type === 'display' || type === 'filter') {
-	        			return "<input type='text' id='packageQuantity-" + row.packageNumber + "' value='" + data + "' class='form-control col-md-4 form-control-sm editor-packageQuantity'>";
-	        		} 
+	        			return "<input type='text' id='packageQuantity-" + row.packageNumber + "' value='" + data + "' class='form-control col-md-4 form-control-sm editor-packageQuantity' required>";
+	        		}
 	        		return data; // this will be used for sorting
 	        	}
 	        }
@@ -57,6 +61,7 @@ $(document).ready(function(){
 PrintLabel = function() {
 	
 	var packageQuantityTable;
+	var labelList;
 
 	this.search = function() {
 		
@@ -133,6 +138,7 @@ PrintLabel = function() {
 					printLabel.totalPackagesChange();
 			    	
 					var labelListDiv = '';
+					printLabel.labelList = result.labelList;
 					// loop over the labels and added them to the screen
 					for (var l=0;l<result.labelList.length;l++) {
 						//if (l > 0) labelListDiv += "<br>";
@@ -143,6 +149,7 @@ PrintLabel = function() {
 					}
 					document.getElementById('labelListDiv').innerHTML = labelListDiv;
 					document.getElementById('labelFieldDiv').style.display = '';
+					$("#printForm").removeClass('was-validated');
     			}
     		}
 		};
@@ -174,9 +181,76 @@ PrintLabel = function() {
 		document.getElementById('successMessageDiv').style.display = 'none';
 		document.getElementById('printErrorMessageDiv').style.display = 'none';
 		
-		document.getElementById('printErrorMessage').innerHTML = 'Print is not ready yet';
-		document.getElementById('printErrorMessageDiv').style.display = '';
-		return;
+	    var form = $("#printForm");
+	    if (form[0].checkValidity() === false) {
+	    	form.addClass('was-validated');
+	    	return;
+	    }
+
+	    var formData = new FormData();
+	    
+		var packageQuantityList = [];
+		var idx = 0;
+		printLabel.packageQuantityTable.rows().eq(0).each(function (index) {
+			var rowData = printLabel.packageQuantityTable.row(index).data();
+			packageQuantityList.push({
+				"packageNumber": rowData.packageNumber,
+				"packageQuantity": rowData.packageQuantity
+        	});
+			idx++;
+		});
+		formData.append('packageQuantityListJSON', JSON.stringify(packageQuantityList));
+		
+		var labelIdList = [];
+		for (var l=0;l<printLabel.labelList.length;l++) {
+			if (document.getElementById('label-'+printLabel.labelList[l].id).checked) {
+				labelIdList.push(printLabel.labelList[l].id);
+			}
+		}
+		if (labelIdList.length == 0) {
+			document.getElementById('printErrorMessage').innerHTML = document.getElementById('select.label.to.print').value;
+			document.getElementById('printErrorMessageDiv').style.display = '';
+			return;
+		}
+		formData.append('labelIdListJSON', JSON.stringify(labelIdList));
+
+		var searchLabelTypeCode = document.getElementById('searchLabelTypeCode').options[document.getElementById('searchLabelTypeCode').selectedIndex].value;
+		if (searchLabelTypeCode == 'DOSHC') {
+			formData.append('searchLabelTypeCode', searchLabelTypeCode);
+			formData.append('delivery', document.getElementById('delivery').value.trim());
+			formData.append('deliveryLine', document.getElementById('deliveryLine').value.trim());
+		} else {
+			document.getElementById('printErrorMessage').innerHTML = 'Print is not ready yet for label type ' + searchLabelTypeCode;
+			document.getElementById('printErrorMessageDiv').style.display = '';
+			return;
+		}
+
+		$('#processingModal').modal('show');
+		
+		var xhr = new XMLHttpRequest();
+		xhr.open('POST', '/label/print', true);
+		xhr.onload = function () {
+			$('#processingModal').modal('hide');
+			
+			var result = JSON.parse(xhr.response);
+    		if (result.errorMessages) {
+    			var errorMessage = '';
+    			for (var i=0;i<result.errorMessages.length;i++) {
+    				errorMessage += result.errorMessages[i] + "<br/>";
+    			}
+				document.getElementById('errorMessage').innerHTML = errorMessage;
+				document.getElementById('errorMessageDiv').style.display = '';
+    		} else {
+    			var successMessage = '';
+    			for (var i=0;i<result.successMessages.length;i++) {
+    				successMessage += result.successMessages[i] + "<br/>";
+    			}
+				document.getElementById('successMessage').innerHTML = successMessage;
+				document.getElementById('successMessageDiv').style.display = '';
+    		}
+		};
+		xhr.send(formData);
+		return false;
 	}
 }
 var printLabel = new PrintLabel();
