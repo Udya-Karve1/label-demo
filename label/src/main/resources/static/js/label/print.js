@@ -224,6 +224,8 @@ PrintLabel = function() {
 			document.getElementById('printErrorMessageDiv').style.display = '';
 			return;
 		}
+		formData.append('printer', document.getElementById('labelPrinter').value.trim());
+		formData.append('labelsPerPackage', document.getElementById('labelsPerPackage').value);
 
 		$('#processingModal').modal('show');
 		

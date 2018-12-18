@@ -9,4 +9,7 @@ public class PrintLabelSearch {
 	private String searchLabelTypeCode;
 	private String delivery;
 	private String deliveryLine;
+
+	private String printer;
+	private Integer labelsPerPackage;
 }

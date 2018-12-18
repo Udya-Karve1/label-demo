@@ -17,20 +17,29 @@ public class LabelRequest {
 	private Label label;
 	private Map<String, String> namedSubStringMap = new HashMap<String, String>();
 	private Integer printQty;
-	private List<Integer> boxQuantites;
+	private List<PackageData> packageDataList;
 	private TreeMap<Integer, List<DateCode>> dateCodeBoxData;
-	private TreeMap<Integer, String> boxWeightData;
 	
 	public Integer getTotalQuantityAcrossAllBoxes() {
 		int total = 0;
-		if (boxQuantites != null) {
-			for (Integer boxQuantity : boxQuantites) {
-				total += boxQuantity.intValue();
+		if (packageDataList != null) {
+			for (PackageData packageData : packageDataList) {
+				total += packageData.getQuantity().intValue();
 			}
 		}
 		return new Integer(total);
 	}
 	
+	public String getPackageWeight(Integer packageNumber) {
+		if (packageDataList != null) {
+			for (PackageData packageData : packageDataList) {
+				if (packageData.getPackageNumber().equals(packageNumber) && packageData.getWeight() != null) return packageData.getWeight();
+			}
+		}
+		
+		return "";
+	}
+
 	public String getLabelFilePath() {
 		return label.getLabelType().getDirectoryPathTx() + label.getName();
 	}
