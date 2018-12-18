@@ -131,13 +131,13 @@ public class LabelController {
 								if (LabelField.PACKAGE_WEIGHT.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
 									packageWeightRequired = true;
 								} else if ("Y".equals(labelField.getLabelTypeField().getUserInputRequiredFl()) && !userInputFieldLMap.containsKey(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
-									userInputFieldLMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(), labelField.getLabelTypeField());
+									userInputFieldLMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(), labelField);
 								}
 							}
 						}
 					}
 					
-					if (userInputFieldLMap.size() > 0) map.put("userInputLabelTypeFieldList", userInputFieldLMap.values());
+					if (userInputFieldLMap.size() > 0) map.put("userInputLabelFieldList", userInputFieldLMap.values());
 					map.put("packageWeightRequired", packageWeightRequired);
 				}
 			}
@@ -183,6 +183,19 @@ public class LabelController {
 					errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
 				}
 				
+				Map<String, String> userInputStringMap = new HashMap<String, String>();
+				try {
+					String userInputListJSON = request.getParameter("userInputListJSON");
+					JSONArray userInputListArray = new JSONArray(userInputListJSON);
+					for (int i = 0; i < userInputListArray.length(); i++) {
+						JSONObject obj = userInputListArray.getJSONObject(i);
+						userInputStringMap.put(obj.getString("name"), obj.getString("value"));
+					}
+				} catch (Exception e) {
+					log.error("Problem parsing JSON string for user input fields", e);
+					errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+				}
+	
 				try {
 					Class<?> labelPrintDataClass = Class.forName("com.label.model.LabelPrintData");
 
@@ -213,6 +226,8 @@ public class LabelController {
 											namedSubStringMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(), "");
 										}
 									}
+								} else if (userInputStringMap.containsKey(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
+									namedSubStringMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(), userInputStringMap.get(labelField.getLabelTypeField().getLabelApplicationFieldNm()));
 								}
 							}
 							
