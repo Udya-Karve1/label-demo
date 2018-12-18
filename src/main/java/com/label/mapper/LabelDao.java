@@ -141,6 +141,10 @@ public class LabelDao {
 		return label;
 	}
 	
+	public List<LabelField> getLabelFieldListByLabelId(Integer labelId) {
+		return labelMapper.getLabelFieldList(labelId);
+	}
+	
 	public List<LabelMap> getLabelMapList(Integer labelId) {
 		return labelMapper.getLabelMapList(labelId);
 	}

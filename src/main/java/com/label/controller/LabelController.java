@@ -28,6 +28,7 @@ import com.label.domain.CodeName;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
 import com.label.domain.LabelType;
+import com.label.domain.LabelTypeField;
 import com.label.domain.User;
 import com.label.form.PrintLabelSearch;
 import com.label.form.UpdateLabelSearch;
@@ -42,7 +43,6 @@ import com.label.service.DeliveryDataService;
 @Controller
 public class LabelController {
 
-	@SuppressWarnings("unused")
 	private static final Log log = LogFactory.getLog(LabelController.class);
 
 	@Autowired
@@ -120,6 +120,25 @@ public class LabelController {
 					if (StringUtils.isNotBlank(labelPrintData.getSpecialInstructions())) map.put("specialInstructions", labelPrintData.getSpecialInstructions());
 					map.put("labelList", labelList);
 					map.put("totalQuantity", labelPrintData.getDeliveryQty());
+					
+					boolean packageWeightRequired = false;
+					Map<String, LabelTypeField> userInputFieldLMap = new HashMap<String, LabelTypeField>();
+					// Find fields that require user input
+					for (Label label : labelList) {
+						List<LabelField> labelFieldList = labelDao.getLabelFieldListByLabelId(label.getId());
+						if (labelFieldList != null) {
+							for (LabelField labelField : labelFieldList) {
+								if (LabelField.PACKAGE_WEIGHT.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
+									packageWeightRequired = true;
+								} else if ("Y".equals(labelField.getLabelTypeField().getUserInputRequiredFl()) && !userInputFieldLMap.containsKey(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
+									userInputFieldLMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(), labelField.getLabelTypeField());
+								}
+							}
+						}
+					}
+					
+					if (userInputFieldLMap.size() > 0) map.put("userInputLabelTypeFieldList", userInputFieldLMap.values());
+					if (packageWeightRequired) map.put("packageWeightRequired", packageWeightRequired);
 				}
 			}
 		} else {
@@ -156,7 +175,7 @@ public class LabelController {
 						PackageData packageData = new PackageData();
 						packageData.setPackageNumber(obj.getInt("packageNumber"));
 						packageData.setQuantity(obj.getInt("packageQuantity"));
-						if (obj.has("weight")) packageData.setWeight(obj.getString("packageWeight"));
+						if (obj.has("packageWeight")) packageData.setWeight(obj.getString("packageWeight"));
 						packageDataList.add(packageData);
 					}
 				} catch (Exception e) {

@@ -28,7 +28,17 @@ $(document).ready(function(){
     		{targets: 1, data: "packageQuantity", 
 	        	render: function (data, type, row, meta) {
 	        		if (type === 'display' || type === 'filter') {
-	        			return "<input type='text' id='packageQuantity-" + row.packageNumber + "' value='" + data + "' class='form-control col-md-4 form-control-sm editor-packageQuantity' required>";
+	        			return "<input type='text' id='packageQuantity-" + row.packageNumber + "' value='" + data + "' class='form-control col-md-4 form-control-sm editor-packageQuantity' required>" +
+	        			"<div class='invalid-feedback alert alert-danger mb-0 p-2'>" + document.getElementById('enter.value').value + "</div>";
+	        		}
+	        		return data; // this will be used for sorting
+	        	}
+	        },
+    		{targets: 2, data: "packageWeight", 
+	        	render: function (data, type, row, meta) {
+	        		if (type === 'display' || type === 'filter') {
+	        			return "<input type='text' id='packageWeight-" + row.packageNumber + "' value='" + data + "' class='form-control col-md-5 form-control-sm editor-packageWeight' required>" +
+	        			"<div class='invalid-feedback alert alert-danger mb-0 p-2'>" + document.getElementById('enter.value').value + "</div>";
 	        		}
 	        		return data; // this will be used for sorting
 	        	}
@@ -37,6 +47,10 @@ $(document).ready(function(){
         rowCallback: function (row, data) {
         	// Set the value of the field
         	$('input.editor-packageQuantity', row).prop('value', data.packageQuantity);
+        	$('input.editor-packageWeight', row).prop('value', data.packageWeight);
+        	// You have to set input filter here because it seems to remove it after an edit check
+        	var packageQuantity = document.getElementById("packageQuantity-"+data.packageNumber);
+        	if (packageQuantity) general.setInputFilter(packageQuantity, function(value) { return /^\d*$/.test(value); }); // Only numeric for package quantity	
         },
         footerCallback: function (row, data, start, end, display) {
         	var api = this.api(), data;
@@ -55,6 +69,12 @@ $(document).ready(function(){
 		rowData.packageQuantity = $(this).prop('value');
 		printLabel.packageQuantityTable.row(rowTR).data(rowData).draw(false);
     } );
+	printLabel.packageQuantityTable.on('change', 'input.editor-packageWeight', function () {
+		var rowTR = $(this).closest('tr');
+		var rowData = printLabel.packageQuantityTable.row(rowTR).data();
+		rowData.packageWeight = $(this).prop('value');
+		printLabel.packageQuantityTable.row(rowTR).data(rowData).draw(false);
+    } );
 	// packageQuantityTable - END
 });
 
@@ -71,6 +91,7 @@ PrintLabel = function() {
 		document.getElementById('specialInstructionsDiv').style.display = 'none';
 		document.getElementById('labelFieldDiv').style.display = 'none';
 		document.getElementById('printErrorMessageDiv').style.display = 'none';
+		document.getElementById('labelsCheckedErrorDiv').style.display = 'none';
 		
 		var formData = new FormData();
 		var valid = true;
@@ -134,7 +155,7 @@ PrintLabel = function() {
 					document.getElementById('totalQuantity').value = result.totalQuantity;
 					document.getElementById('labelsPerPackage').value = 1;
 					document.getElementById('totalPackages').value = 1;
-					
+					printLabel.packageQuantityTable.column(2).visible(result.packageWeightRequired); // show/hide weight column if it is needed
 					printLabel.totalPackagesChange();
 			    	
 					var labelListDiv = '';
@@ -168,18 +189,25 @@ PrintLabel = function() {
 		for (var p=0;p<totalPackages;p++) {
 	    	var packageQuantityData = {
 	    		packageNumber: p+1,
+	    		packageWeight: '',
 	    		packageQuantity: qtyPerpackage
 	    	}
 	    	if (p+1 == totalPackages) packageQuantityData.packageQuantity += addToLastPackage;
 	    	printLabel.packageQuantityTable.row.add(packageQuantityData);
 		}
     	printLabel.packageQuantityTable.draw();
+    	
+    	for (var p=0;p<totalPackages;p++) {
+        	var packageQuantity = document.getElementById("packageQuantity-"+(p+1));
+        	if (packageQuantity) general.setInputFilter(packageQuantity, function(value) { return /^\d*$/.test(value); }); // Only numeric for package quantity	
+    	}
 	}
 	
 	this.print = function() {
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
 		document.getElementById('printErrorMessageDiv').style.display = 'none';
+		document.getElementById('labelsCheckedErrorDiv').style.display = 'none';
 		
 	    var form = $("#printForm");
 	    if (form[0].checkValidity() === false) {
@@ -195,6 +223,7 @@ PrintLabel = function() {
 			var rowData = printLabel.packageQuantityTable.row(index).data();
 			packageQuantityList.push({
 				"packageNumber": rowData.packageNumber,
+				"packageWeight": rowData.packageWeight,
 				"packageQuantity": rowData.packageQuantity
         	});
 			idx++;
@@ -208,8 +237,7 @@ PrintLabel = function() {
 			}
 		}
 		if (labelIdList.length == 0) {
-			document.getElementById('printErrorMessage').innerHTML = document.getElementById('select.label.to.print').value;
-			document.getElementById('printErrorMessageDiv').style.display = '';
+			document.getElementById('labelsCheckedErrorDiv').style.display = '';
 			return;
 		}
 		formData.append('labelIdListJSON', JSON.stringify(labelIdList));
