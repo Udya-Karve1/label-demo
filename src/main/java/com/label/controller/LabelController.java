@@ -138,7 +138,7 @@ public class LabelController {
 					}
 					
 					if (userInputFieldLMap.size() > 0) map.put("userInputLabelTypeFieldList", userInputFieldLMap.values());
-					if (packageWeightRequired) map.put("packageWeightRequired", packageWeightRequired);
+					map.put("packageWeightRequired", packageWeightRequired);
 				}
 			}
 		} else {
