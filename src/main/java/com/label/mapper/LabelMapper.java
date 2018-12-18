@@ -223,10 +223,11 @@ public interface LabelMapper {
 	  @Result(property = "defaultLabelFl", column = "default_label_fl"),
 	  @Result(property = "labelType.id", column = "label_type_id"),
 	  @Result(property = "labelType.code", column = "label_type_cd"),
-	  @Result(property = "labelType.name", column = "label_type_nm")
+	  @Result(property = "labelType.name", column = "label_type_nm"),
+	  @Result(property = "labelType.directoryPathTx", column = "directory_path_tx")
 	})
 	@Select("select l.label_id, l.label_nm, l.default_label_fl, "
-			+ "lt.label_type_id, lt.label_type_cd, lt.label_type_nm "
+			+ "lt.label_type_id, lt.label_type_cd, lt.label_type_nm, lt.directory_path_tx "
 			+ "from label_own.label l "
 			+ "inner join label_own.label_type lt on lt.label_type_id = l.label_type_id "
 			+ "where l.label_id = #{labelId}")

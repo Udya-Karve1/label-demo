@@ -1,5 +1,6 @@
 package com.label.controller;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -11,6 +12,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.configurationprocessor.json.JSONArray;
+import org.springframework.boot.configurationprocessor.json.JSONObject;
 import org.springframework.context.MessageSource;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -23,12 +26,17 @@ import org.springframework.web.servlet.ModelAndView;
 
 import com.label.domain.CodeName;
 import com.label.domain.Label;
+import com.label.domain.LabelField;
 import com.label.domain.LabelType;
 import com.label.domain.User;
 import com.label.form.PrintLabelSearch;
 import com.label.form.UpdateLabelSearch;
 import com.label.mapper.LabelDao;
 import com.label.model.LabelPrintData;
+import com.label.model.LabelRequest;
+import com.label.model.LabelResponse;
+import com.label.model.PackageData;
+import com.label.service.BartenderLabelService;
 import com.label.service.DeliveryDataService;
 
 @Controller
@@ -45,6 +53,9 @@ public class LabelController {
 	
 	@Autowired 
 	MessageSource messageSource;
+	
+	@Autowired
+	BartenderLabelService bartenderLabelService;
 
 	@RequestMapping(value = "/")
     public ModelAndView defaultLanding(Model model) {
@@ -134,6 +145,74 @@ public class LabelController {
 			if (labelPrintData == null) {
 				errorMessages.add(messageSource.getMessage("error.delivery.line.not.found", new Object []{printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine()}, user.getLocale()));
 			} else {
+				List<LabelRequest> labelRequestList = new ArrayList<LabelRequest>();
+				List<PackageData> packageDataList = new ArrayList<PackageData>();
+				
+				try {
+					String packageQuantityListJSON = request.getParameter("packageQuantityListJSON");
+					JSONArray packageQuantityListArray = new JSONArray(packageQuantityListJSON);
+					for (int i = 0; i < packageQuantityListArray.length(); i++) {
+						JSONObject obj = packageQuantityListArray.getJSONObject(i);
+						PackageData packageData = new PackageData();
+						packageData.setPackageNumber(obj.getInt("packageNumber"));
+						packageData.setQuantity(obj.getInt("packageQuantity"));
+						if (obj.has("weight")) packageData.setWeight(obj.getString("packageWeight"));
+						packageDataList.add(packageData);
+					}
+				} catch (Exception e) {
+					log.error("Problem parsing JSON string for label IDs", e);
+					errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+				}
+				
+				try {
+					Class<?> labelPrintDataClass = Class.forName("com.label.model.LabelPrintData");
+
+					String labelIdListJSON = request.getParameter("labelIdListJSON");
+					JSONArray labelIdListArray = new JSONArray(labelIdListJSON);
+					for (int i = 0; i < labelIdListArray.length(); i++) {
+						Label label = labelDao.getLabel(labelIdListArray.getInt(i));
+						if (label != null) {
+							LabelRequest labelRequest = new LabelRequest();
+							labelRequest.setLabel(label);
+							labelRequest.setPrinter(printLabelSearch.getPrinter());
+							labelRequest.setPackageDataList(packageDataList);
+							labelRequest.setPrintQty(printLabelSearch.getLabelsPerPackage());
+							
+							Map<String, String> namedSubStringMap = new HashMap<String, String>();
+							labelRequest.setNamedSubStringMap(namedSubStringMap);
+
+							for (LabelField labelField : label.getLabelFieldList()) {
+								if (StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm())) {
+									Method method = labelPrintDataClass.getDeclaredMethod(labelField.getLabelTypeField().getJavaFieldNm());
+									if (method != null) {
+										Object value = method.invoke(labelPrintData);
+										if (value != null) {
+											namedSubStringMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(), value.toString());
+										} else if ("Y".equals(labelField.getDataRequiredFl())) {
+											errorMessages.add(messageSource.getMessage("error.data.required.label.field", new Object []{labelField.getDisplayFieldNm()}, user.getLocale()));
+										} else {
+											namedSubStringMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(), "");
+										}
+									}
+								}
+							}
+							
+							labelRequestList.add(labelRequest);
+						}
+					}
+					
+					if (errorMessages.size() == 0) {
+						LabelResponse labelReponse = bartenderLabelService.print(labelRequestList, user);
+						if (labelReponse.isSuccess()) {
+							successMessages.add(labelReponse.getMessage());
+						} else {
+							errorMessages.add(labelReponse.getMessage());
+						}
+					}
+				} catch (Exception e) {
+					log.error("Problem parsing JSON string for label IDs", e);
+					errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+				}
 				
 			}
 		} else {

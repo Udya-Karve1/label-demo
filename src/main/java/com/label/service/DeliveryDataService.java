@@ -68,6 +68,7 @@ public class DeliveryDataService {
 		labelPrintData.setSpecialHandlingText2(deliveryBySHC.getEOUTPUT().getSHCTEXT2());
 		labelPrintData.setSpecialHandlingText3(deliveryBySHC.getEOUTPUT().getSHCTEXT3());
 		labelPrintData.setSpecialInstructions(deliveryBySHC.getEOUTPUT().getSPINSTTXT());
+		labelPrintData.setWaybill(deliveryBySHC.getEOUTPUT().getZWAYBILL());
 		
 		return labelPrintData;
 	}

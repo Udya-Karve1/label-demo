@@ -34,6 +34,7 @@ import com.label.domain.User;
 import com.label.model.DateCode;
 import com.label.model.LabelRequest;
 import com.label.model.LabelResponse;
+import com.label.model.PackageData;
 import com.label.springconfig.YAMLConfig;
 
 import bartender.xsd.FormatType;
@@ -100,7 +101,7 @@ public class BartenderLabelService {
 						}
 						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, boxNumber.toString());
 						labelRequest.getNamedSubStringMap().put(LabelField.QTY_PER_PACKAGE, qtyInBox.toString());
-						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, labelRequest.getBoxWeightData().get(boxNumber));
+						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, labelRequest.getPackageWeight(boxNumber));
 						
 						BigDecimal dataCount = new BigDecimal(dltcList.size());
 						int numberOfLabels =  dataCount.divide(new BigDecimal(multiOccuranceField.getFieldMaxOccurrenceQt()), BigDecimal.ROUND_UP).intValue();
@@ -114,15 +115,13 @@ public class BartenderLabelService {
 						}
 					}
 				}
-			} else if (labelRequest.getBoxQuantites() != null) {
-				int boxNumber = 1;
-				for (Integer boxQuantity : labelRequest.getBoxQuantites()) {
-					labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, Integer.toString(boxNumber));
-					labelRequest.getNamedSubStringMap().put(LabelField.QTY_PER_PACKAGE, boxQuantity.toString());
-					labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, labelRequest.getBoxWeightData().get(new Integer(boxNumber)));
+			} else if (labelRequest.getPackageDataList() != null) {
+				for (PackageData packageData : labelRequest.getPackageDataList()) {
+					labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, packageData.getPackageNumber().toString());
+					labelRequest.getNamedSubStringMap().put(LabelField.QTY_PER_PACKAGE, packageData.getQuantity().toString());
+					labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, packageData.getWeight());
 					
 					command.getFormatSetupOrPrintOrExportPrintPreviewToImage().add(getPrintObject(labelRequest, -1, -1, multiOccuranceField, null));
-					boxNumber++;
 				}
 			} else {
 				String totalPackages = labelRequest.getNamedSubStringMap().get(LabelField.TOTAL_PACKAGES);
@@ -130,14 +129,14 @@ public class BartenderLabelService {
 					int totalPackagesInt = Integer.parseInt(totalPackages);
 					for (int i=1;i<=totalPackagesInt;i++) {
 						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, Integer.toString(i));
-						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, labelRequest.getBoxWeightData().get(new Integer(i)));;
+						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, labelRequest.getPackageWeight(new Integer(i)));;
 						
 						command.getFormatSetupOrPrintOrExportPrintPreviewToImage().add(getPrintObject(labelRequest, -1, -1, multiOccuranceField, null));
 					}
 				} else {
 					labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, "1");
 					labelRequest.getNamedSubStringMap().put(LabelField.TOTAL_PACKAGES, "1");
-					labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, labelRequest.getBoxWeightData().get(new Integer("1")));
+					labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, labelRequest.getPackageWeight(new Integer("1")));
 
 					command.getFormatSetupOrPrintOrExportPrintPreviewToImage().add(getPrintObject(labelRequest, -1, -1, multiOccuranceField, null));
 				}
@@ -146,7 +145,7 @@ public class BartenderLabelService {
 		// Reorder the print objects so all the packages print together.
 		List<Object> ordered = new ArrayList<Object>();
 		int packageNumber = 1;
-		int toBoxRange = labelRequests.get(0).getBoxQuantites().size();
+		int toBoxRange = labelRequests.get(0).getPackageDataList().size();
 		boolean packageFound = true;
 		while (packageFound) {
 			packageFound = false;
@@ -173,7 +172,7 @@ public class BartenderLabelService {
 		
 		xmlScript.getCommand().add(command);
 		
-		JAXBContext jcMarshall = JAXBContext.newInstance("com.avnet.isfc.label.model.bartender.request");
+		JAXBContext jcMarshall = JAXBContext.newInstance("bartender.xsd");
 		Marshaller marshaller = jcMarshall.createMarshaller();
 		marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, Boolean.TRUE);
 		StringWriter writer = new StringWriter();
@@ -265,7 +264,7 @@ public class BartenderLabelService {
 	private void parseResponse(String responseXml, LabelResponse labelResponse) {
 		//log.info("---- responseXml " + responseXml);
 		try {
-			JAXBContext jcUnmarshall = JAXBContext.newInstance("com.avnet.isfc.label.model.bartender.response");
+			JAXBContext jcUnmarshall = JAXBContext.newInstance("bartender.xsd");
 			Unmarshaller u = jcUnmarshall.createUnmarshaller();
 			Response reponse = (Response)u.unmarshal(new InputSource(new StringReader(responseXml)));
 			List<JAXBElement<?>> commands = reponse.getUserOrServerOrCommand();
