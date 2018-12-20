@@ -68,10 +68,15 @@ public class BartenderLabelService {
 			String requestXml = getRequestXml(labelRequests, user);
 			String responseXml = sendMessage(requestXml);
 			parseResponse(responseXml, labelResponse);
+			
+			if (labelResponse.isSuccess()) {
+				// use a generic success message instead of the one returned from BarTener
+				labelResponse.setMessage(messageSource.getMessage("label.print.success", null, user.getLocale()));
+			}
 		} catch (SocketTimeoutException to) {
 			log.info("Socket Timeout");
 			labelResponse.setSuccess(true);
-			labelResponse.setMessage(messageSource.getMessage("set.warehouse.before.print", null, user.getLocale()));
+			labelResponse.setMessage(messageSource.getMessage("label.print.success.sto", null, user.getLocale()));
 		} catch (Exception e) {
 			log.error("Send Print Label Error", e);
 			labelResponse.setSuccess(false);
