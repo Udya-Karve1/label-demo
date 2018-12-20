@@ -11,9 +11,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.apache.logging.log4j.util.Strings;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.configurationprocessor.json.JSONArray;
-import org.springframework.boot.configurationprocessor.json.JSONObject;
 import org.springframework.context.MessageSource;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -195,7 +195,7 @@ public class AdminController {
 					LabelTypeField labelTypeField = new LabelTypeField();
 					labelField.setLabelTypeField(labelTypeField);
 					labelTypeField.setId(obj.getInt("labelTypeField.id"));
-					if (StringUtils.isNumeric(obj.getString("fieldMaxOccurrenceQt"))) labelField.setFieldMaxOccurrenceQt(new Integer(obj.getInt("fieldMaxOccurrenceQt")));
+					if (StringUtils.isNumeric(obj.get("fieldMaxOccurrenceQt").toString())) labelField.setFieldMaxOccurrenceQt(new Integer(obj.getInt("fieldMaxOccurrenceQt")));
 					labelFieldList.add(labelField);
 				}
 			} catch (Exception e) {
