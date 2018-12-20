@@ -9,7 +9,13 @@
     
     <div class='ui-main'>
 	    <h1 th:text="#{current.config.values}">Current Config Values</h1>
-	    <table>
+	    <table id="configTable" class="table table-striped table-bordered compact" style="width:100%">
+			<thead>
+				<tr>
+					<th th:text="#{key}">Key</th>
+					<th th:text="#{value}">Value</th>
+				</tr>
+			</thead>
 			<tr>
 			    <td class="font-weight-bold">Environment</td>
 			    <td th:text="${yamlConfig.environment}"></td>
@@ -46,5 +52,18 @@
 	</div>
     
     <th:block th:include="fragments/general.html :: jsScripts"></th:block>
+	<script>
+		$(document).ready(function() {
+			// configTable - START
+			$('#configTable').DataTable( {
+				paging: false,
+				ordering: false,
+				info: false,
+				searching: false,
+				language: { url: "/getDatatableLanguage" }
+		    } );
+			// configTable - END
+		});
+	</script>
 </body>
 </html>
