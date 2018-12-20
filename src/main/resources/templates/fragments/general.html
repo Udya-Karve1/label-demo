@@ -24,11 +24,14 @@
 	      <li class="nav-item" sec:authorize="hasAuthority('PRINT')">
 	        <a class="nav-link" href="/label/printScreen" th:text="#{print.label}">Print Label</a>
 	      </li>
-	      <li class="nav-item" sec:authorize="hasAuthority('REPRT')">
-	        <a class="nav-link" href="/label/history" th:text="#{label.history}">Label History</a>
-	      </li>
 	      <li class="nav-item">
 	        <a class="nav-link" href="/admin/userSettings" th:text="#{user.settings}">User Settings</a>
+	      </li>
+	      <li class="nav-item dropdown" sec:authorize="hasAnyAuthority('REPRT')">
+	        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" th:text="#{reports}">Reports</a>
+	        <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+	          <a class="dropdown-item" href="/report/labelPrintHistory" th:text="#{label.print.history}" sec:authorize="hasAuthority('REPRT')">Label Print History</a>
+	        </div>
 	      </li>
 	      <li class="nav-item dropdown" sec:authorize="hasAnyAuthority('EDUSR','EDLAB','SYSCN')">
 	        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" th:text="#{admin}">Admin</a>

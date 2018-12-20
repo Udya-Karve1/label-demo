@@ -1,7 +1,12 @@
 $(document).ready(function() {
+	general.dateFormatOptions = { hour: 'numeric', minute: '2-digit', timeZoneName: 'short', month: 'short', day: 'numeric', year: 'numeric' };
+	general.locale = window.navigator.userLanguage || window.navigator.language;
 });
 
 General = function() {
+
+	var dateFormatOptions;
+	var locale;
 
 	// Restricts input for the given textbox to the given inputFilter.
 	/*
