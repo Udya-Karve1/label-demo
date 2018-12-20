@@ -3,6 +3,7 @@ package com.label.mapper;
 import org.apache.ibatis.jdbc.SQL;
 import org.apache.logging.log4j.util.Strings;
 
+import com.label.form.LabelPrintHistorySearch;
 import com.label.form.UpdateLabelSearch;
 
 public class UserSqlBuilder {
@@ -26,6 +27,26 @@ public class UserSqlBuilder {
 					}
 				}
 				ORDER_BY("label_nm");
+			}
+		}.toString();
+	}
+	
+	public static String buildLabelPrintHistDeliverySearch(final LabelPrintHistorySearch search) {
+		return new SQL() {
+			{
+				SELECT("lphd.label_print_hist_delivery_id, lphd.delivery_no, lphd.delivery_line_no, l.label_nm, lt.label_type_id, lt.label_type_cd, lt.label_type_nm, u.user_id, " +
+						"u.avnet_global_user_id, u.last_nm, u.first_nm, (lphd.create_dt-#{timezoneOffest}/24) as create_dt ");
+				FROM("label_own.label_print_hist_delivery lphd");
+				INNER_JOIN("label_own.label l on l.label_id = lphd.label_id");
+				INNER_JOIN("label_own.label_type lt on lt.label_type_id = l.label_type_id");
+				INNER_JOIN("label_own.users u on u.user_id = lphd.create_user_id");
+				if (search != null) {
+					WHERE("lphd.delivery_no = #{deliveryNo}");
+					if (Strings.isNotBlank(search.getDeliveryLineNo())) {
+						WHERE("lphd.delivery_line_no = #{deliveryLineNo}");
+					}
+				}
+				ORDER_BY("create_dt");
 			}
 		}.toString();
 	}

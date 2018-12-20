@@ -16,6 +16,7 @@ import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
 import com.label.domain.User;
 import com.label.domain.Warehouse;
+import com.label.form.LabelPrintHistorySearch;
 import com.label.form.UpdateLabelSearch;
 
 @Component
@@ -164,5 +165,9 @@ public class LabelDao {
 	
 	public void insertLabelPrintHistoryDelivery(LabelPrintHistDelivery labelPrintHistDelivery) {
 		labelMapper.insertLabelPrintHistoryDelivery(labelPrintHistDelivery);
+	}
+	
+	public List<LabelPrintHistDelivery> getLabelPrintHistDelivery(LabelPrintHistorySearch search) {
+		return labelMapper.getLabelPrintHistDelivery(search);
 	}
 }

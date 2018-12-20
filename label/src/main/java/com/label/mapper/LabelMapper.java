@@ -23,6 +23,7 @@ import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
 import com.label.domain.User;
 import com.label.domain.Warehouse;
+import com.label.form.LabelPrintHistorySearch;
 import com.label.form.UpdateLabelSearch;
 
 @Mapper
@@ -297,4 +298,20 @@ public interface LabelMapper {
 			+ "(#{id}, #{deliveryNo}, #{deliveryLineNo}, #{label.id}, #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE))")
 	@SelectKey(statement="select label_own.label_print_hist_delivery_id.nextval from dual", keyProperty="id", before=true, resultType=int.class)
 	int insertLabelPrintHistoryDelivery(LabelPrintHistDelivery labelPrintHistDelivery);
+	
+	@Results(id = "getLabelPrintHistDeliveryResult", value = {
+	  @Result(property = "id", column = "label_print_hist_delivery_id", id = true),
+	  @Result(property = "deliveryNo", column = "delivery_no"),
+	  @Result(property = "deliveryLineNo", column = "delivery_line_no"),
+	  @Result(property = "label.name", column = "label_nm"),
+	  @Result(property = "label.labelType.id", column = "label_type_id"),
+	  @Result(property = "label.labelType.code", column = "label_type_cd"),
+	  @Result(property = "label.labelType.name", column = "label_type_nm"),
+	  @Result(property = "createDt", column = "create_dt"),
+	  @Result(property = "createUser.avnetGlobalUserId", column = "avnet_global_user_id"),
+	  @Result(property = "createUser.firstNm", column = "first_nm"),
+	  @Result(property = "createUser.lastNm", column = "last_nm")
+	})
+	@SelectProvider(type = UserSqlBuilder.class, method = "buildLabelPrintHistDeliverySearch")
+	List<LabelPrintHistDelivery> getLabelPrintHistDelivery(LabelPrintHistorySearch search);
 }
