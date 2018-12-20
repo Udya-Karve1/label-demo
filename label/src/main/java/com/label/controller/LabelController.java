@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.label.domain.CodeName;
+import com.label.domain.Country;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
 import com.label.domain.LabelType;
@@ -122,6 +123,7 @@ public class LabelController {
 					map.put("totalQuantity", labelPrintData.getDeliveryQty());
 					
 					boolean packageWeightRequired = false;
+					boolean cooData = false;
 					Map<String, LabelTypeField> userInputFieldLMap = new HashMap<String, LabelTypeField>();
 					// Find fields that require user input
 					for (Label label : labelList) {
@@ -132,12 +134,24 @@ public class LabelController {
 									packageWeightRequired = true;
 								} else if ("Y".equals(labelField.getLabelTypeField().getUserInputRequiredFl()) && !userInputFieldLMap.containsKey(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
 									userInputFieldLMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(), labelField);
+									if (LabelField.COO_CODE.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm()) ||
+										LabelField.COO_NAME.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
+										cooData = true;
+									}
 								}
 							}
 						}
 					}
 					
 					if (userInputFieldLMap.size() > 0) map.put("userInputLabelFieldList", userInputFieldLMap.values());
+					if (cooData) {
+						List<Country> countryList = labelDao.getCountryList();
+						List<String> countryStringList = new ArrayList<String>();
+						for (Country country : countryList) {
+							countryStringList.add(country.getName() + " (" + country.getCountryIsoAlpha2Code() + ")");
+						}
+						map.put("cooData", countryStringList);
+					}
 					map.put("packageWeightRequired", packageWeightRequired);
 				}
 			}

@@ -63,12 +63,12 @@ public interface LabelMapper {
 			+ "from label_own.moisture_sensitivity_level order by moisture_sensitivity_level_nm")
 	List<MoistureSensitivityLevel> getMoistureSensitivityLevelList();
 
-	@Select("select country_id as id, country_iso_alpha_2_cd as code, country_iso_alpha_2_cd as countryIsoAlpha2Code, country_iso_alpha_3_cd as countryIsoAlpha3Code "
+	@Select("select country_id as id, country_iso_alpha_2_cd as code, country_iso_alpha_2_cd as countryIsoAlpha2Code, country_iso_alpha_3_cd as countryIsoAlpha3Code, "
 			+ "country_iso_no as countryIsoNo, country_nm as name "
 			+ "from label_own.country where country_cd = #{code}")
 	Country getCountryByCode(String code);
 	
-	@Select("select country_id as id, country_iso_alpha_2_cd as code, country_iso_alpha_2_cd as countryIsoAlpha2Code, country_iso_alpha_3_cd as countryIsoAlpha3Code "
+	@Select("select country_id as id, country_iso_alpha_2_cd as code, country_iso_alpha_2_cd as countryIsoAlpha2Code, country_iso_alpha_3_cd as countryIsoAlpha3Code, "
 			+ "country_iso_no as countryIsoNo, country_nm as name "
 			+ "from label_own.country order by country_nm")
 	List<Country> getCountryList();

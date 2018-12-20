@@ -171,22 +171,47 @@ PrintLabel = function() {
 					document.getElementById('labelListDiv').innerHTML = labelListDiv;
 					
 					// add field that user needs to add data for
+					var cooFound = false;
 					var userInputFieldDiv = '';
 					if (result.userInputLabelFieldList) {
 						for (var u=0;u<result.userInputLabelFieldList.length;u++) {
 							var fieldId = result.userInputLabelFieldList[u].labelTypeField.labelApplicationFieldNm;
 							var displayFieldNm = result.userInputLabelFieldList[u].labelTypeField.displayFieldNm;
-							userInputFieldDiv += "<div class='form-group row m-0 mb-1'>";
-							userInputFieldDiv += "<label for='" + fieldId + "' class='font-weight-bold col-md-6'>" + displayFieldNm + "</label>";
-							userInputFieldDiv += "<input type='text' id='" + fieldId + "' class='form-control form-control-sm col-md-2 user-input'";
-							if (result.userInputLabelFieldList[u].dataRequiredFl == 'Y') userInputFieldDiv += " required";
-							userInputFieldDiv += ">";
-							userInputFieldDiv += "<div class='invalid-feedback alert alert-danger m-2 ml-3 mr-3'>" + document.getElementById('enter.value').value + "</div>";
-							userInputFieldDiv += "</div>";
+							if ('COO_CODE' == fieldId || 'COO_NAME' == fieldId) {
+								if (!cooFound) {
+									cooFound = true;
+									userInputFieldDiv += "<div class='form-group row m-0 mb-1'>";
+									userInputFieldDiv += "<label for='COO_AUTO' class='font-weight-bold col-md-6'>" + displayFieldNm + "</label>";
+									userInputFieldDiv += "<input type='text' id='COO_AUTO' class='form-control form-control-sm col-md-5 user-input'";
+									if (result.userInputLabelFieldList[u].dataRequiredFl == 'Y') userInputFieldDiv += " required";
+									userInputFieldDiv += ">";
+									userInputFieldDiv += "<div class='invalid-feedback alert alert-danger m-2 ml-3 mr-3'>" + document.getElementById('enter.value').value + "</div>";
+									userInputFieldDiv += "<input type='hidden' id='COO_AUTO_VALUE'>";
+									userInputFieldDiv += "</div>";	
+								}
+							} else {
+								userInputFieldDiv += "<div class='form-group row m-0 mb-1'>";
+								userInputFieldDiv += "<label for='" + fieldId + "' class='font-weight-bold col-md-6'>" + displayFieldNm + "</label>";
+								userInputFieldDiv += "<input type='text' id='" + fieldId + "' class='form-control form-control-sm col-md-2 user-input'";
+								if (result.userInputLabelFieldList[u].dataRequiredFl == 'Y') userInputFieldDiv += " required";
+								userInputFieldDiv += ">";
+								userInputFieldDiv += "<div class='invalid-feedback alert alert-danger m-2 ml-3 mr-3'>" + document.getElementById('enter.value').value + "</div>";
+								userInputFieldDiv += "</div>";	
+							}
 						}
 					}
 					document.getElementById('userInputFieldDiv').innerHTML = userInputFieldDiv;
 
+					if (cooFound) {
+						$("#COO_AUTO").autocomplete({
+							source: result.cooData,
+					        change: function (event, ui) {
+					            if (!ui.item) {
+					                 $(this).val('');
+					             }
+					        }
+						});
+					}
 					document.getElementById('labelFieldDiv').style.display = '';
 					$("#printForm").removeClass('was-validated');
     			}
@@ -276,10 +301,21 @@ PrintLabel = function() {
 		var userInputList = [];
 		var elements = document.querySelectorAll('.user-input');
 		Array.prototype.forEach.call(elements, function(el, i) {
-			userInputList.push({
-				"name": el.id,
-				"value": el.value
-			});
+			if (el.id == 'COO_AUTO') {
+				userInputList.push({
+					"name": 'COO_CODE',
+					"value": el.value.substring(el.value.length-3, el.value.length-1)
+				});
+				userInputList.push({
+					"name": 'COO_NAME',
+					"value": el.value.substring(0, el.value.length-5)
+				});
+			} else {
+				userInputList.push({
+					"name": el.id,
+					"value": el.value
+				});
+			}
 		});
 		formData.append('userInputListJSON', JSON.stringify(userInputList));
 
