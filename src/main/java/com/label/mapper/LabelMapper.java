@@ -17,6 +17,7 @@ import com.label.domain.Country;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
 import com.label.domain.LabelMap;
+import com.label.domain.LabelPrintHistDelivery;
 import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
@@ -289,4 +290,11 @@ public interface LabelMapper {
 	
 	@Delete("delete from label_own.label_map where label_map_id = #{labelMapId}")
 	int deleteLabelMap(Integer labelMapId);
+	
+	@Insert("insert into label_own.label_print_hist_delivery "
+			+ "(label_print_hist_delivery_id, delivery_no, delivery_line_no, label_id, create_user_id, create_dt) "
+			+ "values "
+			+ "(#{id}, #{deliveryNo}, #{deliveryLineNo}, #{label.id}, #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE))")
+	@SelectKey(statement="select label_own.label_print_hist_delivery_id.nextval from dual", keyProperty="id", before=true, resultType=int.class)
+	int insertLabelPrintHistoryDelivery(LabelPrintHistDelivery labelPrintHistDelivery);
 }

@@ -1,0 +1,13 @@
+package com.label.domain;
+
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
+
+@Data @NoArgsConstructor @EqualsAndHashCode(callSuper=false) @ToString(callSuper=true)
+public class LabelPrintHistDelivery extends LabelPrintHist {
+
+	private String deliveryNo;
+	private String deliveryLineNo;
+}
