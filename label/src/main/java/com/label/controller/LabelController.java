@@ -28,6 +28,7 @@ import com.label.domain.CodeName;
 import com.label.domain.Country;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
+import com.label.domain.LabelPrintHistDelivery;
 import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.User;
@@ -252,6 +253,16 @@ public class LabelController {
 					if (errorMessages.size() == 0) {
 						LabelResponse labelReponse = bartenderLabelService.print(labelRequestList, user);
 						if (labelReponse.isSuccess()) {
+							try {
+								for (LabelRequest labelRequest : labelRequestList) {
+									LabelPrintHistDelivery hist = new LabelPrintHistDelivery();
+									hist.setCreateUser(user);
+									hist.setDeliveryLineNo(printLabelSearch.getDeliveryLine());
+									hist.setDeliveryNo(printLabelSearch.getDelivery());
+									hist.setLabel(labelRequest.getLabel());
+									labelDao.insertLabelPrintHistoryDelivery(hist);
+								}
+							} catch (Exception he) { log.error("Problem inserting label history", he);}
 							successMessages.add(labelReponse.getMessage());
 						} else {
 							errorMessages.add(labelReponse.getMessage());

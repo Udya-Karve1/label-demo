@@ -10,6 +10,7 @@ import com.label.domain.Country;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
 import com.label.domain.LabelMap;
+import com.label.domain.LabelPrintHistDelivery;
 import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
@@ -159,5 +160,9 @@ public class LabelDao {
 	
 	public void deleteLabelMap(Integer labelMapId) {
 		labelMapper.deleteLabelMap(labelMapId);
+	}
+	
+	public void insertLabelPrintHistoryDelivery(LabelPrintHistDelivery labelPrintHistDelivery) {
+		labelMapper.insertLabelPrintHistoryDelivery(labelPrintHistDelivery);
 	}
 }
