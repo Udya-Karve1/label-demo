@@ -18,6 +18,7 @@ public class LabelField extends LabelTypeField {
 	public static final String TRACE_CODE = "TRACE_CODE";
 	public static final String LOT_CODE = "LOT_CODE";
 	public static final String COO_CODE = "COO_CODE";
+	public static final String COO_NAME = "COO_NAME";
 	public static final String DATE_CODE_QTY = "DATE_CODE_QTY";
 	
 	private Label label;
