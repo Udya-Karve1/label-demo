@@ -21,9 +21,12 @@ public class DeliveryDataService {
 	@Autowired
 	ECCShipLabelInstructionsVSClient shipLabelClient;
 	
-	public LabelPrintData getData(String delivery, String deliveryLine, User user) {
+	@Autowired
+	RedPrairieService redPrairieService;
+	
+	public LabelPrintData getData(String deliveryNo, String deliveryLineNo, User user) {
 		LabelPrintData labelPrintData = new LabelPrintData();
-		ZLOG301ECCTOWBSSHPINSTResponse deliveryBySHC = shipLabelClient.call(delivery, deliveryLine);
+		ZLOG301ECCTOWBSSHPINSTResponse deliveryBySHC = shipLabelClient.call(deliveryNo, deliveryLineNo);
 		if (deliveryBySHC == null || StringUtils.isBlank(deliveryBySHC.getEOUTPUT().getVBELN())) {
 			return null;
 		}
@@ -69,6 +72,8 @@ public class DeliveryDataService {
 		labelPrintData.setSpecialHandlingText3(deliveryBySHC.getEOUTPUT().getSHCTEXT3());
 		labelPrintData.setSpecialInstructions(deliveryBySHC.getEOUTPUT().getSPINSTTXT());
 		labelPrintData.setWaybill(deliveryBySHC.getEOUTPUT().getZWAYBILL());
+		
+		labelPrintData.setDateCodeList(redPrairieService.getPickDetailsByDelivery(deliveryNo, deliveryLineNo));
 		
 		return labelPrintData;
 	}

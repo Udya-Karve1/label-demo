@@ -23,5 +23,8 @@ public class YAMLConfig {
 	private String LdapPersonVSPassword;
 	private String bartenderServer;
 	private Integer bartenderServerPort;
+	private String redprairie2012Url;
+	private String redprairie2012User;
+	private String redprairie2012Password;
 	private Map<String, String> datasources;
 }
