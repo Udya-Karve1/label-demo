@@ -44,8 +44,9 @@ public class RedPrairieService {
 				dateCode.setCoo(cleanNonAsciiAndTrim(results.getString(RedPrairieService.ORGCOD)));
 				dateCodeList.add(dateCode);
 			}
-			
-		} catch ( Exception e ) {
+		} catch (com.redprairie.moca.NotFoundException nfe) {
+			log.error("No RPM pick data found for " + deliveryNo + " " + deliveryLineNo);
+		} catch (Exception e) {
 			log.error("Problem getting pick data for " + deliveryNo + " " + deliveryLineNo, e);
 		} finally {
 			this.closeRedPrairieConnection(conn);
