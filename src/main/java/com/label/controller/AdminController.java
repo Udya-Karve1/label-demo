@@ -15,6 +15,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -52,8 +53,13 @@ public class AdminController {
 	@Autowired
 	LabelDao labelDao;
 
-	@Autowired 
+	@Autowired
 	MessageSource messageSource;
+	
+	@RequestMapping(value = "/accessDenied")
+	public ModelAndView accessDenied(Model model) {
+		return new ModelAndView("accessDenied");
+	}
 	
 	@RequestMapping(value = "/getDatatableLanguage")
     public String getDatatableLanguage() {
@@ -63,6 +69,7 @@ public class AdminController {
     }
 
 	@RequestMapping(value = "/admin/config")
+	@PreAuthorize("hasAuthority('SYSCN')")
 	public ModelAndView greeting(Model model) {
 		// Just a quick test
 		/*
@@ -125,6 +132,7 @@ public class AdminController {
 	}
 
 	@RequestMapping(value = "/admin/updateLabel")
+	@PreAuthorize("hasAuthority('EDLAB')")
 	public ModelAndView updateLabel(Model model) {
 		Map<String, Object> params = new HashMap<>();
 		params.put("labelTypeList", labelDao.getLabelTypeList());
@@ -278,6 +286,7 @@ public class AdminController {
 	}
 
 	@RequestMapping(value = "/admin/updateUser")
+	@PreAuthorize("hasAuthority('EDUSR')")
 	public ModelAndView updateUser(Model model) {
 		Map<String, Object> params = new HashMap<>();
 		return new ModelAndView("/admin/updateUser", params);
