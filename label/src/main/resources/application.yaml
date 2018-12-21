@@ -7,6 +7,9 @@ ECCShipLabelInstructionsVSPassword: sisWb$us3r
 LdapPersonVSURL: http://wmx-svs-prod.avnet.com:5555/ws/getLdapPersonVS
 LdapPersonVSUSer: gsf
 LdapPersonVSPassword: webship01
+redprairie2012Url: http://rplschdpusr:6500/service
+redprairie2012User: GLOBAL_SHOP_FLOOR
+redprairie2012Password: rpgsf1
 datasources:
   label:
     jdbcUrl: jdbc:oracle:thin:@(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST=redding-scan.avnet.com)(PORT=1521)))(CONNECT_DATA=(SERVICE_NAME=avd68db.avnet.com)))
@@ -17,6 +20,7 @@ datasources:
 spring:
     profiles: dev
 environment: dev
+redprairie2012Url: http://rplsevl1d:6500/service
 datasources:
   label:
     jdbcUrl: 
@@ -27,6 +31,7 @@ datasources:
 spring:
     profiles: test
 environment: test
+redprairie2012Url: http://rplsevl1t:6500/service
 datasources:
   label:
     jdbcUrl: 
@@ -37,6 +42,7 @@ datasources:
 spring:
     profiles: stage
 environment: stage
+redprairie2012Url: http://rplsevc1u:6500/service
 datasources:
   label:
     jdbcUrl: 
@@ -47,6 +53,7 @@ datasources:
 spring:
     profiles: prod
 environment: production
+redprairie2012Url: http://rplschdpusr:6500/service
 datasources:
   label:
     jdbcUrl: 

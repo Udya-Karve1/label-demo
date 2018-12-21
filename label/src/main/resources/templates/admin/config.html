@@ -44,6 +44,18 @@
 			    <td class="font-weight-bold">LdapPersonVSPassword</td>
 			    <td th:text="${yamlConfig.LdapPersonVSPassword}"></td>
 			</tr>
+			<tr>
+			    <td class="font-weight-bold">redprairie2012Url</td>
+			    <td th:text="${yamlConfig.redprairie2012Url}"></td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">redprairie2012User</td>
+			    <td th:text="${yamlConfig.redprairie2012User}"></td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">redprairie2012Password</td>
+			    <td th:text="${yamlConfig.redprairie2012Password}"></td>
+			</tr>
 			<tr th:each="instance : ${yamlConfig.datasources}">
 			    <td th:text="${instance.key}" class="font-weight-bold">keyvalue</td>
 			    <td th:text="${instance.value}">num</td>

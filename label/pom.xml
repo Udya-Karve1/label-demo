@@ -64,6 +64,11 @@
 			<version>18.3.0.0</version>
 		</dependency>
 		<dependency>
+			<groupId>com.redprairie.moca</groupId>
+			<artifactId>moca-core</artifactId>
+			<version>1.0</version>
+		</dependency>
+		<dependency>
 			<groupId>org.apache.httpcomponents</groupId>
 			<artifactId>httpclient</artifactId>
 		</dependency>

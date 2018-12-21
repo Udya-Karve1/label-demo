@@ -139,6 +139,7 @@ public class LabelController {
 										LabelField.COO_NAME.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
 										cooData = true;
 									}
+									if (StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm())) labelField.setUserInputStartValue(getLabalPrintData(labelPrintData, labelField));
 								}
 							}
 						}
@@ -229,7 +230,7 @@ public class LabelController {
 							labelRequest.setNamedSubStringMap(namedSubStringMap);
 
 							for (LabelField labelField : label.getLabelFieldList()) {
-								if (StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm())) {
+								if (!"Y".equals(labelField.getUserInputRequiredFl()) && StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm())) {
 									Method method = labelPrintDataClass.getDeclaredMethod(labelField.getLabelTypeField().getJavaFieldNm());
 									if (method != null) {
 										Object value = method.invoke(labelPrintData);
@@ -282,4 +283,19 @@ public class LabelController {
 		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
 		return map;
     }
+	
+	private String getLabalPrintData(LabelPrintData labelPrintData, LabelField labelField) {
+		String returnValue = null;
+		try {
+			Class<?> labelPrintDataClass = Class.forName("com.label.model.LabelPrintData");
+			Method method = labelPrintDataClass.getDeclaredMethod(labelField.getLabelTypeField().getJavaFieldNm());
+			if (method != null) {
+				Object value = method.invoke(labelPrintData);
+				if (value != null) returnValue = value.toString();
+			}
+		} catch (Exception e) {
+			log.error("Problem pulling label print data", e);
+		}
+		return returnValue;
+	}
 }

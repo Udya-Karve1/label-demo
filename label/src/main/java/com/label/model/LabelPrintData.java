@@ -1,6 +1,7 @@
 package com.label.model;
 
 import java.util.Date;
+import java.util.List;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -49,4 +50,37 @@ public class LabelPrintData {
 	private String specialHandlingText3;
 	private String specialInstructions;
 	private String waybill;
+	private List<DateCode> dateCodeList;
+	
+	public String getFirstDateCode() {
+		if (dateCodeList != null && dateCodeList.size() > 0) {
+			return dateCodeList.get(0).getDateCode();
+		} else {
+			return "";
+		}
+	}
+	
+	public String getFirstLotCode() {
+		if (dateCodeList != null && dateCodeList.size() > 0) {
+			return dateCodeList.get(0).getLotCode();
+		} else {
+			return "";
+		}
+	}
+	
+	public String getFirstCoo() {
+		if (dateCodeList != null && dateCodeList.size() > 0) {
+			return dateCodeList.get(0).getCoo();
+		} else {
+			return "";
+		}
+	}
+	
+	public Integer getFirstDateCodeQuantity() {
+		if (dateCodeList != null && dateCodeList.size() > 0) {
+			return dateCodeList.get(0).getQuantity();
+		} else {
+			return new Integer(0);
+		}
+	}
 }

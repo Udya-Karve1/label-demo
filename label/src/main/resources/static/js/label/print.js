@@ -172,6 +172,7 @@ PrintLabel = function() {
 					
 					// add field that user needs to add data for
 					var cooFound = false;
+					var cooStartValue = '';
 					var userInputFieldDiv = '';
 					if (result.userInputLabelFieldList) {
 						for (var u=0;u<result.userInputLabelFieldList.length;u++) {
@@ -183,6 +184,13 @@ PrintLabel = function() {
 									userInputFieldDiv += "<div class='form-group row m-0 mb-1'>";
 									userInputFieldDiv += "<label for='COO_AUTO' class='font-weight-bold col-md-6'>" + displayFieldNm + "</label>";
 									userInputFieldDiv += "<input type='text' id='COO_AUTO' class='form-control form-control-sm col-md-5 user-input'";
+									if (result.userInputLabelFieldList[u].userInputStartValue && result.userInputLabelFieldList[u].userInputStartValue != '') {
+										for (var c=0;c<result.cooData.length;c++) {
+											if (result.cooData[c].indexOf('('+result.userInputLabelFieldList[u].userInputStartValue+')') > -1) {
+												cooStartValue = result.cooData[c];
+											}
+										}
+									}
 									if (result.userInputLabelFieldList[u].dataRequiredFl == 'Y') userInputFieldDiv += " required";
 									userInputFieldDiv += ">";
 									userInputFieldDiv += "<div class='invalid-feedback alert alert-danger m-2 ml-3 mr-3'>" + document.getElementById('enter.value').value + "</div>";
@@ -193,6 +201,7 @@ PrintLabel = function() {
 								userInputFieldDiv += "<div class='form-group row m-0 mb-1'>";
 								userInputFieldDiv += "<label for='" + fieldId + "' class='font-weight-bold col-md-6'>" + displayFieldNm + "</label>";
 								userInputFieldDiv += "<input type='text' id='" + fieldId + "' class='form-control form-control-sm col-md-2 user-input'";
+								if (result.userInputLabelFieldList[u].userInputStartValue) userInputFieldDiv += " value='" + result.userInputLabelFieldList[u].userInputStartValue + "'";
 								if (result.userInputLabelFieldList[u].dataRequiredFl == 'Y') userInputFieldDiv += " required";
 								userInputFieldDiv += ">";
 								userInputFieldDiv += "<div class='invalid-feedback alert alert-danger m-2 ml-3 mr-3'>" + document.getElementById('enter.value').value + "</div>";
@@ -203,7 +212,7 @@ PrintLabel = function() {
 					document.getElementById('userInputFieldDiv').innerHTML = userInputFieldDiv;
 
 					if (cooFound) {
-						$("#COO_AUTO").autocomplete({
+						var cooAuto = $("#COO_AUTO").autocomplete({
 							source: result.cooData,
 					        change: function (event, ui) {
 					            if (!ui.item) {
@@ -211,6 +220,7 @@ PrintLabel = function() {
 					             }
 					        }
 						});
+						if (cooStartValue && cooStartValue != '') cooAuto.val(cooStartValue);
 					}
 					document.getElementById('labelFieldDiv').style.display = '';
 					$("#printForm").removeClass('was-validated');
