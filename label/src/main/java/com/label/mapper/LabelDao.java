@@ -105,6 +105,10 @@ public class LabelDao {
 		labelMapper.updateUser(user);
 	}
 	
+	public void updateUserLstLoginDate(Integer id) {
+		labelMapper.updateUserLstLoginDate(id);
+	}
+	
 	public List<Label> searchLabels(UpdateLabelSearch updateLabelSearch) {
 		return labelMapper.searchLabels(updateLabelSearch);
 	}

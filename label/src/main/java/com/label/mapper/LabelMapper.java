@@ -183,6 +183,11 @@ public interface LabelMapper {
 			+ "where user_id = #{id} ")
 	void updateUser(User user);
 	
+	@Update("update label_own.users "
+			+ "set last_login_dt = cast(sys_extract_utc(systimestamp) as DATE) "
+			+ "where user_id = #{id} ")
+	void updateUserLstLoginDate(Integer id);
+	
 	@Results(id = "searchLabelResult", value = {
 	  @Result(property = "id", column = "label_id", id = true),
 	  @Result(property = "name", column = "label_nm"),
