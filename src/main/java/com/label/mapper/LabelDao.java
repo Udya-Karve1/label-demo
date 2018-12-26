@@ -102,12 +102,27 @@ public class LabelDao {
 		return labelMapper.getPermissionsByUserId(id);
 	}
 	
-	public int insertUser(User user) {
-		return labelMapper.insertUser(user);
+	public void insertUser(User user) {
+		labelMapper.insertUser(user);
+		if (user.getOperationList() != null) {
+			for (CodeName operation : user.getOperationList()) {
+				labelMapper.insertUserOperation(user.getId(), operation.getId(), user.getCreateUser().getId());
+			}
+		}
 	}
 	
-	public void updatetUser(User user) {
+	public void updateUserSettings(User user) {
 		labelMapper.updateUser(user);
+	}
+	
+	public void updateUser(User user) {
+		labelMapper.updateUser(user);
+		labelMapper.deleteAllUserOperations(user.getId());
+		if (user.getOperationList() != null) {
+			for (CodeName operation : user.getOperationList()) {
+				labelMapper.insertUserOperation(user.getId(), operation.getId(), user.getCreateUser().getId());
+			}
+		}
 	}
 	
 	public void updateUserLstLoginDate(Integer id) {

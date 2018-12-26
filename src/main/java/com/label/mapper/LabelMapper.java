@@ -183,7 +183,8 @@ public interface LabelMapper {
 	int insertUser(User user);
 	
 	@Update("update label_own.users "
-			+ "set active_fl = #{activeFl}, user_role_id = #{userRole.id}, language_id = #{language.id}, warehouse_id = #{warehouse.id}, "
+			+ "set active_fl = #{activeFl}, user_role_id = #{userRole.id}, language_id = #{language.id}, warehouse_id = #{warehouse.id,javaType=int,jdbcType=NUMERIC}, "
+			+ "avnet_global_user_id = #{avnetGlobalUserId}, first_nm = #{firstNm}, last_nm = #{lastNm}, "
 			+ "update_user_id = #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE) "
 			+ "where user_id = #{id} ")
 	void updateUser(User user);
@@ -338,4 +339,13 @@ public interface LabelMapper {
 	})
 	@SelectProvider(type = UserSqlBuilder.class, method = "buildUserSearch")
 	List<User> searchUsers(UpdateUserSearch updateUserSearch);
+	
+	@Delete("delete from label_own.user_operation where user_id = #{userId}")
+	int deleteAllUserOperations(Integer userId);
+	
+	@Insert("insert into label_own.user_operation "
+			+ "(user_operation_id, user_id, operation_id, create_user_id, create_dt) "
+			+ "values "
+			+ "(label_own.user_operation_id.nextval, #{forUserId}, #{operationId}, #{saveUserId}, cast(sys_extract_utc(systimestamp) as DATE))")
+	int insertUserOperation(Integer forUserId, Integer operationId, Integer saveUserId);
 }
