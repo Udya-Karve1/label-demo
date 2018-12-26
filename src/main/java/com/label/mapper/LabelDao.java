@@ -18,6 +18,7 @@ import com.label.domain.User;
 import com.label.domain.Warehouse;
 import com.label.form.LabelPrintHistorySearch;
 import com.label.form.UpdateLabelSearch;
+import com.label.form.UpdateUserSearch;
 
 @Component
 public class LabelDao {
@@ -177,5 +178,9 @@ public class LabelDao {
 	
 	public List<LabelPrintHistDelivery> getLabelPrintHistDelivery(LabelPrintHistorySearch search) {
 		return labelMapper.getLabelPrintHistDelivery(search);
+	}
+	
+	public List<User> searchUsers(UpdateUserSearch updateUserSearch) {
+		return labelMapper.searchUsers(updateUserSearch);
 	}
 }

@@ -32,6 +32,7 @@ import com.label.domain.LabelMap;
 import com.label.domain.LabelTypeField;
 import com.label.domain.User;
 import com.label.form.UpdateLabelSearch;
+import com.label.form.UpdateUserSearch;
 import com.label.mapper.LabelDao;
 import com.label.springconfig.YAMLConfig;
 import com.label.webservice.ECCShipLabelInstructionsVSClient;
@@ -295,5 +296,21 @@ public class AdminController {
 		JSONArray jsonArray = new JSONArray(operationList);
 		params.put("operationListJSON", jsonArray.toString());
 		return new ModelAndView("/admin/updateUser", params);
+	}
+	
+	@RequestMapping(value = "/admin/updateUserSearch")
+	@ResponseBody
+	public Map<String, Object> updateUserSearch(@ModelAttribute UpdateUserSearch updateUserSearch) {
+		Map<String, Object> map = new HashMap<>();
+		map.put("userList", labelDao.searchUsers(updateUserSearch));
+		return map;
+	}
+	
+	@RequestMapping(value = "/admin/getUser")
+	@ResponseBody
+	public Map<String, Object> getUser(@RequestParam(name="avnetGlobalUserId") String avnetGlobalUserId) {
+		Map<String, Object> map = new HashMap<>();
+		map.put("user", labelDao.getUserByAvnetGlobalUserId(avnetGlobalUserId));
+		return map;
 	}
 }

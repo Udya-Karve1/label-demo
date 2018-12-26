@@ -24,11 +24,11 @@ $(document).ready(function(){
 	        {targets: 0, data: "avnetGlobalUserId"},
     		{targets: 1, data: "firstNm", 
 	        	render: function (data, type, row, meta) {
-	        		return data.firstNm + ' ' + data.lastNm;
+	        		return row.firstNm + ' ' + row.lastNm;
 	        	}
 	        },
     		{targets: 2, data: "userRole.name"},
-    		{targets: 3, data: "activeFl"},
+    		{targets: 3, className: "text-center", data: "activeFl"},
     		{targets: 4, className: "text-center", orderable: false, data: "id", 
 	        	render: function (data, type, row, meta) {
 	        		return "<i class='far fa-edit click-edit' style='cursor: pointer;' />";
@@ -40,7 +40,7 @@ $(document).ready(function(){
 	updateUser.userTable.on('click', 'i.click-edit', function () {
 		var rowTR = $(this).closest('tr');
 		var rowData = updateUser.userTable.row(rowTR).data();
-		updateUser.getUser(rowData.id);
+		updateUser.getUser(rowData.avnetGlobalUserId);
     } );
 	
 	document.getElementById('userTableDiv').style.display = 'none';
@@ -100,18 +100,18 @@ UpdateUser = function() {
 		updateUser.savedUser = null;
 		document.getElementById('userTableDiv').style.display = 'none';
 		
-		var searchAvnetGlobalUserId = document.getElementById('searchAvnetGlobalUserId').value.trim();
-		var searchLastName = document.getElementById('searchLastName').value.trim();
+		var avnetGlobalUserId = document.getElementById('searchAvnetGlobalUserId').value.trim();
+		var lastNm = document.getElementById('searchLastName').value.trim();
 		
-		if (searchAvnetGlobalUserId == '' && searchLastName == '') {
+		if (avnetGlobalUserId == '' && lastNm == '') {
 			document.getElementById('errorMessage').innerHTML = document.getElementById('enter.search.value').value;
 			document.getElementById('errorMessageDiv').style.display = '';
 			return;
 		}
 		
 		var formData = new FormData();
-		formData.append('searchAvnetGlobalUserId', searchAvnetGlobalUserId);
-		formData.append('searchLastName', searchLastName);
+		formData.append('avnetGlobalUserId', avnetGlobalUserId);
+		formData.append('lastNm', lastNm);
 
 		$('#processingModal').modal('show');
 		
@@ -145,8 +145,8 @@ UpdateUser = function() {
 		document.getElementById('successMessageDiv').style.display = 'none';
 		document.getElementById('updateUserErrorMessageDiv').style.display = 'none';
 		document.getElementById("updateUserForm").reset();
-		updateUser.updateUserOperationTable();
 		updateUser.savedUser = null;
+		updateUser.updateUserOperationTable();
 		$("#updateUserForm").removeClass('was-validated');
 		$('#updateUserModal').modal('show');
 	}
@@ -173,7 +173,7 @@ UpdateUser = function() {
 		updateUser.userOperationTable.draw();
 	}
 	
-	this.saveUpdateLabel = function() {
+	this.saveUpdateUser = function() {
 		document.getElementById('updateUserErrorMessageDiv').style.display = 'none';
 		
 	    var form = $("#updateUserForm");
@@ -233,7 +233,7 @@ UpdateUser = function() {
 		return false;
 	}
 	
-	this.getUser = function(userId) {
+	this.getUser = function(avnetGlobalUserId) {
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
 		document.getElementById('updateUserErrorMessageDiv').style.display = 'none';
@@ -241,12 +241,11 @@ UpdateUser = function() {
 		$('#processingModal').modal('show');
 		
 		var formData = new FormData();
-		formData.append('userId', userId);
+		formData.append('avnetGlobalUserId', avnetGlobalUserId);
 		var xhr = new XMLHttpRequest();
 		xhr.open('POST', '/admin/getUser', true);
 		xhr.onload = function () {
 			$('#processingModal').modal('hide');
-			updateUser.labelTypeFieldTable.clear();
 			var result = JSON.parse(xhr.response);
 			
     		if (result.errorMessages) {
@@ -259,9 +258,9 @@ UpdateUser = function() {
     		} else {
     			updateUser.savedUser = result.user;
     			updateUser.updateUserOperationTable();
-    			document.getElementById('avnetGlobalUserId').value = savedUser.avnetGlobalUserId;
-    			document.getElementById('firstNm').value = savedUser.firstNm;
-    			document.getElementById('lastNm').value = savedUser.lastNm;
+    			document.getElementById('avnetGlobalUserId').value = updateUser.savedUser.avnetGlobalUserId;
+    			document.getElementById('firstNm').value = updateUser.savedUser.firstNm;
+    			document.getElementById('lastNm').value = updateUser.savedUser.lastNm;
     			document.getElementById('userRoleId').value = updateUser.savedUser.userRole.id;
     			document.getElementById('activeFl').checked = (updateUser.savedUser.activeFl == 'Y' ? true : false);
     			
