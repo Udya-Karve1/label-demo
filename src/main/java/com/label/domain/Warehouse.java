@@ -12,5 +12,5 @@ public class Warehouse extends CodeName {
 	private String addressTx02;
 	private String addressTx03;
 	private String addressTx04;
-	private String shcUrl = "https://avtinc.sharepoint.com/:f:/r/sites/Global-Logistics/quality/CIIs/CIIs?csf=1&e=Wn3NKr";
+	private String shcUrl = "https://avtinc.sharepoint.com/sites/Global-Logistics/quality/CIIs/Forms/AllItems.aspx?RootFolder=%2Fsites%2FGlobal%2DLogistics%2Fquality%2FCIIs%2FCIIs&id=%2Fsites%2FGlobal%2DLogistics%2Fquality%2FCIIs%2FCIIs&view=7&q=";
 }

@@ -142,7 +142,7 @@ PrintLabel = function() {
     			var searchLabelTypeCode = document.getElementById('searchLabelTypeCode').options[document.getElementById('searchLabelTypeCode').selectedIndex].value;
     			if (searchLabelTypeCode == 'DOSHC') {
 
-    				document.getElementById('shcUrl').href = result.shcUrl;
+    				document.getElementById('shcUrl').href = result.shcUrl + result.shc;
     				document.getElementById('shcUrl').innerHTML = result.shc;
 					document.getElementById('shcText').innerHTML = result.shcText;
 					document.getElementById('shcDiv').style.display = '';
