@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
+import com.label.domain.CodeName;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
 import com.label.domain.LabelMap;
@@ -289,6 +290,10 @@ public class AdminController {
 	@PreAuthorize("hasAuthority('EDUSR')")
 	public ModelAndView updateUser(Model model) {
 		Map<String, Object> params = new HashMap<>();
+		params.put("userRoleList", labelDao.getUserRoleList());
+		List<CodeName> operationList = labelDao.getOperationList();
+		JSONArray jsonArray = new JSONArray(operationList);
+		params.put("operationListJSON", jsonArray.toString());
 		return new ModelAndView("/admin/updateUser", params);
 	}
 }

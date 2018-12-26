@@ -27,7 +27,7 @@ public class User implements UserDetails {
 	private CodeName userRole;
 	private CodeName language;
 	private Warehouse warehouse;
-	private List<CodeName> operations;
+	private List<CodeName> operationList;
 	
 	private User createUser;
 	private Date createDt;

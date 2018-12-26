@@ -69,7 +69,7 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
 			}
 			
 			labelDao.insertUser(user);
-			user.setOperations(labelDao.getPermissionsByUserId(user.getId()));
+			user.setOperationList(labelDao.getPermissionsByUserId(user.getId()));
 		}
 		
 		labelDao.updateUserLstLoginDate(user.getId());
@@ -78,8 +78,8 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
 		
 		if (user != null) {	
 			if (user.isEnabled()) {
-				if (user.getOperations() != null) {
-					for (CodeName operation : user.getOperations()) {
+				if (user.getOperationList() != null) {
+					for (CodeName operation : user.getOperationList()) {
 						authorities.add(new SimpleGrantedAuthority(operation.getCode()));
 					}
 				}
