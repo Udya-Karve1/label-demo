@@ -68,10 +68,11 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
 				user.setLastNm("Unknown");
 			}
 			
-			int id = labelDao.insertUser(user);
-			user.setId(id);
+			labelDao.insertUser(user);
 			user.setOperations(labelDao.getPermissionsByUserId(user.getId()));
 		}
+		
+		labelDao.updateUserLstLoginDate(user.getId());
 		
 		Set<GrantedAuthority> authorities = new HashSet<GrantedAuthority>();
 		
