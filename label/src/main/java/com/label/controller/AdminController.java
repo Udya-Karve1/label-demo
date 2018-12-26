@@ -31,6 +31,7 @@ import com.label.domain.LabelField;
 import com.label.domain.LabelMap;
 import com.label.domain.LabelTypeField;
 import com.label.domain.User;
+import com.label.domain.Warehouse;
 import com.label.form.UpdateLabelSearch;
 import com.label.form.UpdateUserSearch;
 import com.label.mapper.LabelDao;
@@ -122,7 +123,7 @@ public class AdminController {
 		user.setWarehouse(formUser.getWarehouse());
 		user.setLanguage(formUser.getLanguage());
 		user.setUpdateUser(user);
-		labelDao.updatetUser(user);
+		labelDao.updateUserSettings(user);
 		
 		user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
 		Map<String, Object> params = new HashMap<>();
@@ -311,6 +312,61 @@ public class AdminController {
 	public Map<String, Object> getUser(@RequestParam(name="avnetGlobalUserId") String avnetGlobalUserId) {
 		Map<String, Object> map = new HashMap<>();
 		map.put("user", labelDao.getUserByAvnetGlobalUserId(avnetGlobalUserId));
+		return map;
+	}
+	
+	@RequestMapping(value = "/admin/updateUserSave")
+	@ResponseBody
+	public Map<String, Object> updateUserSave(@ModelAttribute User saveUser, HttpServletRequest request) {
+		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		Map<String, Object> map = new HashMap<>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+
+		List<CodeName> operationList = new ArrayList<CodeName>();
+		user.setOperationList(operationList);
+		String userOperationIdListJSON = request.getParameter("userOperationIdListJSON");
+		if (!Strings.isBlank(userOperationIdListJSON)) {
+			try {
+				JSONArray userOperationIdListArray = new JSONArray(userOperationIdListJSON);
+				for (int i = 0; i < userOperationIdListArray.length(); i++) {
+					CodeName operation = new CodeName();
+					operation.setId(userOperationIdListArray.getInt(i));
+					operationList.add(operation);
+				}
+			} catch (Exception e) {
+				log.error("Problem parsing JSON string for operation IDs", e);
+				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+			}
+		}
+		
+		if (errorMessages.isEmpty()) {
+			User exisitngUser = labelDao.getUserByAvnetGlobalUserId(saveUser.getAvnetGlobalUserId());
+			if (saveUser.getId() == null) {
+				if (exisitngUser == null) {
+					saveUser.setCreateUser(user);
+					saveUser.setUpdateUser(user);
+					saveUser.setLanguage(labelDao.getLanguageByCode(CodeName.LANGUAGE_ENGLISH_CD)); // Default the language to English and the user can change it on the user setting screen
+					labelDao.insertUser(saveUser);
+					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+				} else {
+					errorMessages.add(messageSource.getMessage("error.user.already.exists", new Object []{user.getAvnetGlobalUserId()}, user.getLocale()));
+				}
+			} else {
+				saveUser.setUpdateUser(user);
+				saveUser.setLanguage(exisitngUser.getLanguage()); // The user sets this value on the user setting screen
+				if (exisitngUser.getWarehouse() == null) {
+					saveUser.setWarehouse(new Warehouse());
+				} else {
+					saveUser.setWarehouse(exisitngUser.getWarehouse()); // The user sets this value on the user setting screen
+				}
+				labelDao.updateUser(saveUser);
+				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+			}
+		}
+		
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
 		return map;
 	}
 }

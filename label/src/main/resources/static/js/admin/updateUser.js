@@ -145,6 +145,7 @@ UpdateUser = function() {
 		document.getElementById('successMessageDiv').style.display = 'none';
 		document.getElementById('updateUserErrorMessageDiv').style.display = 'none';
 		document.getElementById("updateUserForm").reset();
+		document.getElementById('activeFl').checked = true;
 		updateUser.savedUser = null;
 		updateUser.updateUserOperationTable();
 		$("#updateUserForm").removeClass('was-validated');
@@ -183,25 +184,21 @@ UpdateUser = function() {
 	    }
 	    
 	    var formData = new FormData();
-	    if (updateUser.savedLabel != null) formData.append('id', updateUser.savedLabel.id);
-	    formData.append('labelType.id', document.getElementById('updateUserTypeId').options[document.getElementById('updateUserTypeId').selectedIndex].value);
-	    formData.append('name', document.getElementById('updateUserName').value.trim());
-	    formData.append('defaultLabelFl', document.getElementById('defaultLabelFl').checked ? 'Y' : 'N');
+	    if (updateUser.savedUser != null) formData.append('id', updateUser.savedUser.id);
+	    formData.append('userRole.id', document.getElementById('userRoleId').options[document.getElementById('userRoleId').selectedIndex].value);
+	    formData.append('avnetGlobalUserId', document.getElementById('avnetGlobalUserId').value.trim().toUpperCase());
+	    formData.append('firstNm', document.getElementById('firstNm').value.trim());
+	    formData.append('lastNm', document.getElementById('lastNm').value.trim());
+	    formData.append('activeFl', document.getElementById('activeFl').checked ? 'Y' : 'N');
 
-		var labelFieldList = [];
-		var idx = 0;
-		updateUser.labelTypeFieldTable.rows().eq(0).each(function (index) {
-			var rowData = updateUser.labelTypeFieldTable.row(index).data();
+		var userOperationIdList = [];
+		updateUser.userOperationTable.rows().eq(0).each(function (index) {
+			var rowData = updateUser.userOperationTable.row(index).data();
 			if (rowData.selected == 'Y') {
-				labelFieldList.push({
-					"labelTypeField.id": rowData.labelTypeFieldId,
-					"fieldMaxOccurrenceQt": rowData.fieldMaxOccurrenceQt,
-					"dataRequiredFl": rowData.dataRequiredFl
-	        	});
-				idx++;
+				userOperationIdList.push(rowData.operationId);
 			}
 		});
-		formData.append('labelFieldListJSON', JSON.stringify(labelFieldList));
+		formData.append('userOperationIdListJSON', JSON.stringify(userOperationIdList));
 		
 		$('#processingModal').modal('show');
 		
