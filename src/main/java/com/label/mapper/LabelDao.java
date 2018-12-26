@@ -81,6 +81,10 @@ public class LabelDao {
 		return labelMapper.getLabelMapTypeList();
 	}
 	
+	public List<CodeName> getOperationList() {
+		return labelMapper.getOperationList();
+	}
+
 	public List<LabelTypeField> getLabelTypeFieldList(Integer labelTypeId) {
 		return labelMapper.getLabelTypeFieldList(labelTypeId);
 	}
@@ -88,7 +92,7 @@ public class LabelDao {
 	public User getUserByAvnetGlobalUserId(String avnetGlobalUserId) {
 		User user = labelMapper.getUserByAvnetGlobalUserId(avnetGlobalUserId);
 		if (user != null) {
-			user.setOperations(labelMapper.getPermissionsByUserId(user.getId()));
+			user.setOperationList(labelMapper.getPermissionsByUserId(user.getId()));
 		}
 		return user;
 	}

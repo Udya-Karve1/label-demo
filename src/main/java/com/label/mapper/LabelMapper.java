@@ -91,6 +91,10 @@ public interface LabelMapper {
 			+ "from label_own.label_map_type order by label_map_type_nm")
 	List<CodeName> getLabelMapTypeList();
 	
+	@Select("select operation_id as id, operation_cd as code, operation_nm as name "
+			+ "from label_own.operation order by operation_nm")
+	List<CodeName> getOperationList();
+	
 	@Results(id = "labelTypeFieldResult", value = {
 	  @Result(property = "id", column = "label_type_field_id", id = true),
 	  @Result(property = "displayFieldNm", column = "display_field_nm"),

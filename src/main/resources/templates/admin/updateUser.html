@@ -1,16 +1,132 @@
 <!DOCTYPE HTML>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
-<title th:text="#{update.label}">Update User</title>
+<title th:text="#{update.user}">Update User</title>
 <!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
 </head>
 <body class="ui-body">
     <header th:replace="fragments/general.html :: header"></header>
     
     <div class='ui-main'>
-	    <h1>future home of the update user screen</h1>
+	    <h3 th:text="#{update.user}">Update User</h3>
+		<div class="alert alert-success col-md-8 p-2" id="successMessageDiv" style="display: none;">
+			<div id="successMessage"></div>
+		</div>
+		<div class="alert alert-danger col-md-8 p-2" id="errorMessageDiv" style="display: none;">
+			<div id="errorMessage"></div>
+		</div>
+		<div class="card col-md-8 p-1" id="searchForm">
+			<div class="card-body p-1">
+				<div class="form-row mb-1">
+					<div class="form-group col-md-4 mb-1">
+						<label for="searchAvnetGlobalUserId" class="font-weight-bold" th:text="#{employee.id}">Employee ID</label>
+						<input type="text" class="form-control" id="searchAvnetGlobalUserId">
+					</div>
+					<div class="form-group col-md-4 mb-1">
+						<label for="searchLastName" class="font-weight-bold" th:text="#{last.name}">Last Name</label>
+						<input type="text" class="form-control" id="searchLastName">
+					</div>
+				</div>
+				<div class="form-row mb-1">
+					<div class="form-group col-md-4 mb-0">
+						<button type="button" class="btn btn-primary" id="searchButton" th:text="#{search}">Search</button>
+					</div>
+					<div class="form-group col-md-4 mb-0">
+						<button type="button" class="btn btn-success" id="addNewUserButton" th:text="#{add.new.user}">Add New User</button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<br/>
+		<div id="userTableDiv" class="col-md-8">
+			<table id="userTable" class="table table-striped table-bordered compact" style="width:100%">
+				<thead>
+					<tr>
+						<th th:text="#{employee.id}">Employee ID</th>
+						<th th:text="#{name}">Name</th>
+						<th th:text="#{role}">Role</th>
+						<th th:text="#{active}">Active</th>
+						<th th:text="#{edit}">Edit</th>
+					</tr>
+				</thead>
+			</table>
+		</div>
 	</div>
     
+    <div class="modal" id="updateUserModal" tabindex="-1" role="dialog" aria-labelledby="updateUserModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-lg" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h4 class="modal-title" id="updateUserModalLabel" th:text="#{update.user}">Update User</h4>
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body">
+					<div class="alert alert-danger p-2" id="updateUserErrorMessageDiv" style="display: none;">
+						<div id="updateUserErrorMessage"></div>
+					</div>
+					<div class="col-md-12 p-0">
+						<div class="col-md-6 p-0 float-left">
+							<form id="updateUserForm" class="col-md-12 p-1" novalidate>
+								<div class="pl-1 pr-4">
+									<div class="form-group row mb-0">
+										<label for="avnetGlobalUserId" class="font-weight-bold" th:text="#{employee.id}">Employee ID</label>
+										<input type="text" class="form-control" id="avnetGlobalUserId" required>
+										<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value</div>
+									</div>
+									<div class="form-group row mb-0">
+										<label for="firstNm" class="font-weight-bold" th:text="#{first.name}">First Name</label>
+										<input type="text" class="form-control" id="firstNm" required>
+										<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value</div>
+									</div>
+									<div class="form-group row mb-0">
+										<label for="lastNm" class="font-weight-bold" th:text="#{last.name}">Last Name</label>
+										<input type="text" class="form-control" id="lastNm" required>
+										<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value</div>
+									</div>
+									<div class="form-group row mb-0">
+										<label for="userRoleId" class="font-weight-bold" th:text="#{role}">Role</label>
+										<select class="form-control" id="userRoleId" required>
+											<option value="" th:text="#{select.role}">Select Role</option>
+											<option th:each="userRole: ${userRoleList}" th:value="${userRole.id}" th:text="${userRole.name}"></option>
+										</select>
+										<div class="invalid-feedback alert alert-danger" th:text="#{select.value}">Please select a value.</div>
+									</div>
+									<div class="form-group row mb-0 mt-3">
+										<label class="font-weight-bold">&nbsp;</label>
+										<div class="custom-control custom-checkbox">
+											<input type="checkbox" class="custom-control-input" id="activeFl">
+											<label class="custom-control-label font-weight-bold" for="activeFl" th:text="#{active}">Active</label>
+										</div>
+									</div>
+								</div>
+							</form>
+						</div>
+						<div class="col-md-6 p-0 float-right">
+							<table id="userOperationTable" class="table table-striped table-bordered compact" style="width:100%">
+								<thead>
+									<tr>
+										<th>Sel</th>
+										<th th:text="#{add.operation.to.role}">Additional Operations to the Role</th>
+									</tr>
+								</thead>
+							</table>
+						</div>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-primary" id="saveUpdateUserButton" th:text="#{save}">Save</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+    <input type="hidden" id="enter.search.value" th:value="#{enter.search.value}">
+    <input type="hidden" id="operationList" th:value="${operationListJSON}">
+    
+    <div th:replace="fragments/general.html :: processingModal"></div>
     <th:block th:include="fragments/general.html :: jsScripts"></th:block>
+    <script th:src="@{/js/admin/updateUser.js}"></script>
 </body>
 </html>
