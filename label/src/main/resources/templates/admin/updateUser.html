@@ -70,22 +70,22 @@
 						<div class="col-md-6 p-0 float-left">
 							<form id="updateUserForm" class="col-md-12 p-1" novalidate>
 								<div class="pl-1 pr-4">
-									<div class="form-group row mb-0">
+									<div class="form-group">
 										<label for="avnetGlobalUserId" class="font-weight-bold" th:text="#{employee.id}">Employee ID</label>
 										<input type="text" class="form-control" id="avnetGlobalUserId" required>
 										<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value</div>
 									</div>
-									<div class="form-group row mb-0">
+									<div class="form-group">
 										<label for="firstNm" class="font-weight-bold" th:text="#{first.name}">First Name</label>
 										<input type="text" class="form-control" id="firstNm" required>
 										<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value</div>
 									</div>
-									<div class="form-group row mb-0">
+									<div class="form-group">
 										<label for="lastNm" class="font-weight-bold" th:text="#{last.name}">Last Name</label>
 										<input type="text" class="form-control" id="lastNm" required>
 										<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value</div>
 									</div>
-									<div class="form-group row mb-0">
+									<div class="form-group">
 										<label for="userRoleId" class="font-weight-bold" th:text="#{role}">Role</label>
 										<select class="form-control" id="userRoleId" required>
 											<option value="" th:text="#{select.role}">Select Role</option>
@@ -93,8 +93,7 @@
 										</select>
 										<div class="invalid-feedback alert alert-danger" th:text="#{select.value}">Please select a value.</div>
 									</div>
-									<div class="form-group row mb-0 mt-3">
-										<label class="font-weight-bold">&nbsp;</label>
+									<div class="form-group mt-4">
 										<div class="custom-control custom-checkbox">
 											<input type="checkbox" class="custom-control-input" id="activeFl">
 											<label class="custom-control-label font-weight-bold" for="activeFl" th:text="#{active}">Active</label>

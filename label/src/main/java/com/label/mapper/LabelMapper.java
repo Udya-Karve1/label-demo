@@ -25,6 +25,7 @@ import com.label.domain.User;
 import com.label.domain.Warehouse;
 import com.label.form.LabelPrintHistorySearch;
 import com.label.form.UpdateLabelSearch;
+import com.label.form.UpdateUserSearch;
 
 @Mapper
 public interface LabelMapper {
@@ -323,4 +324,18 @@ public interface LabelMapper {
 	})
 	@SelectProvider(type = UserSqlBuilder.class, method = "buildLabelPrintHistDeliverySearch")
 	List<LabelPrintHistDelivery> getLabelPrintHistDelivery(LabelPrintHistorySearch search);
+	
+	@Results(id = "searchUserResult", value = {
+	  @Result(property = "id", column = "user_id", id = true),
+	  @Result(property = "activeFl", column = "active_fl"),
+	  @Result(property = "avnetGlobalUserId", column = "avnet_global_user_id"),
+	  @Result(property = "firstNm", column = "first_nm"),
+	  @Result(property = "lastNm", column = "last_nm"),
+	  @Result(property = "lastLoginDt", column = "last_login_dt"),
+	  @Result(property = "userRole.id", column = "user_role_id"),
+	  @Result(property = "userRole.code", column = "user_role_cd"),
+	  @Result(property = "userRole.name", column = "user_role_nm")
+	})
+	@SelectProvider(type = UserSqlBuilder.class, method = "buildUserSearch")
+	List<User> searchUsers(UpdateUserSearch updateUserSearch);
 }
