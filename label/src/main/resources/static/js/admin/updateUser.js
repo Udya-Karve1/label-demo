@@ -50,6 +50,8 @@ $(document).ready(function(){
 	updateUser.userOperationTable = $('#userOperationTable').DataTable( {
 		info: false,
 		searching: false,
+		pageLength: 10,
+		bLengthChange : false, // hide the length dropdown
 		language: { url: "/getDatatableLanguage" },
 		order: [[ 1, "asc" ]],
     	columnDefs: [ 
