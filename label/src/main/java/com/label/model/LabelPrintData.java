@@ -21,6 +21,7 @@ public class LabelPrintData {
 	private String customerRef2;
 	private Date deliveryCreationDate;
 	private String deliveryNumber;
+	private String deliveryLineNumber;
 	private String deliveryQty;
 	private String drawingNumber;
 	private String inventoryPartNumber;

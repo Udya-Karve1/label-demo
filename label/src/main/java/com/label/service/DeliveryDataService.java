@@ -30,6 +30,7 @@ public class DeliveryDataService {
 		if (deliveryBySHC == null || StringUtils.isBlank(deliveryBySHC.getEOUTPUT().getVBELN())) {
 			return null;
 		}
+		labelPrintData.setDeliveryLineNumber(deliveryLineNo);
 		
 		labelPrintData.setCommodityCode(deliveryBySHC.getEOUTPUT().getCOMMCODE());
 		labelPrintData.setCustomerNumber(deliveryBySHC.getEOUTPUT().getKUNNR());
