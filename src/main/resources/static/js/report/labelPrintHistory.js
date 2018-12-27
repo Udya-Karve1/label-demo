@@ -1,6 +1,9 @@
 $(document).ready(function(){
 	document.getElementById('DOSHCSearchButton').addEventListener('click', labelPrintHistory.search);
 	
+	general.addEnterEvent('deliveryNo', labelPrintHistory.search);
+	general.addEnterEvent('deliveryLineNo', labelPrintHistory.search);
+	
 	$('#processingModal').modal({
 		keyboard: false, // block escape from hiding modal
 		show: false, // do not show modal in this call

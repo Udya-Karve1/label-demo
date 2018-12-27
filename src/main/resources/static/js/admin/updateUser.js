@@ -4,12 +4,8 @@ $(document).ready(function(){
 	
 	document.getElementById('saveUpdateUserButton').addEventListener('click', updateUser.saveUpdateUser);
 	
-	document.getElementById('searchAvnetGlobalUserId').addEventListener('keypress', function (e) {
-	    var key = e.which || e.keyCode; if ((e.which || e.keyCode) === 13) updateUser.search();
-	});
-	document.getElementById('searchLastName').addEventListener('keypress', function (e) {
-	    var key = e.which || e.keyCode; if ((e.which || e.keyCode) === 13) updateUser.search();
-	});
+	general.addEnterEvent('searchAvnetGlobalUserId', updateUser.search);
+	general.addEnterEvent('searchLastName', updateUser.search);
 	
 	$('#processingModal').modal({
 		keyboard: false, // block escape from hiding modal
