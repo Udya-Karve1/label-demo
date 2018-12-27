@@ -324,7 +324,7 @@ public class AdminController {
 		List<String> successMessages = new ArrayList<String>();
 
 		List<CodeName> operationList = new ArrayList<CodeName>();
-		user.setOperationList(operationList);
+		saveUser.setOperationList(operationList);
 		String userOperationIdListJSON = request.getParameter("userOperationIdListJSON");
 		if (!Strings.isBlank(userOperationIdListJSON)) {
 			try {

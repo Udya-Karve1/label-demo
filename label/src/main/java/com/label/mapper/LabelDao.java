@@ -120,7 +120,7 @@ public class LabelDao {
 		labelMapper.deleteAllUserOperations(user.getId());
 		if (user.getOperationList() != null) {
 			for (CodeName operation : user.getOperationList()) {
-				labelMapper.insertUserOperation(user.getId(), operation.getId(), user.getCreateUser().getId());
+				labelMapper.insertUserOperation(user.getId(), operation.getId(), user.getUpdateUser().getId());
 			}
 		}
 	}
