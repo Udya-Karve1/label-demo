@@ -6,6 +6,10 @@ $(document).ready(function(){
 	general.setInputFilter(document.getElementById("labelsPerPackage"), function(value) { return /^\d*$/.test(value); });
 	general.setInputFilter(document.getElementById("totalPackages"), function(value) { return /^\d*$/.test(value); });
 	
+	general.addEnterEvent('labelPrinter', printLabel.search);
+	general.addEnterEvent('delivery', printLabel.search);
+	general.addEnterEvent('deliveryLine', printLabel.search);
+	
 	$('#processingModal').modal({
 		keyboard: false, // block escape from hiding modal
 		show: false, // do not show modal in this call

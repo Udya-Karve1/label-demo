@@ -25,11 +25,15 @@ General = function() {
 					this.oldSelectionEnd = this.selectionEnd;
 				} else if (this.hasOwnProperty("oldValue")) {
 					this.value = this.oldValue;
-					this.setSelectionRange(this.oldSelectionStart,
-							this.oldSelectionEnd);
+					this.setSelectionRange(this.oldSelectionStart, this.oldSelectionEnd);
 				}
 			});
 		});
+	}
+	
+	this.addEnterEvent = function(fiedlId, enterFunction) {
+		var field = document.getElementById(fiedlId);
+		if (field) field.addEventListener('keypress', function (e) { if ((e.which || e.keyCode) === 13) enterFunction(); });
 	}
 
 }
