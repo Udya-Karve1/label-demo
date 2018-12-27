@@ -344,8 +344,8 @@ public interface LabelMapper {
 	int deleteAllUserOperations(Integer userId);
 	
 	@Insert("insert into label_own.user_operation "
-			+ "(user_operation_id, user_id, operation_id, create_user_id, create_dt) "
+			+ "(user_operation_id, user_id, operation_id, create_user_id, create_dt, update_user_id, update_dt) "
 			+ "values "
-			+ "(label_own.user_operation_id.nextval, #{forUserId}, #{operationId}, #{saveUserId}, cast(sys_extract_utc(systimestamp) as DATE))")
+			+ "(label_own.user_operation_id.nextval, #{forUserId}, #{operationId}, #{saveUserId}, cast(sys_extract_utc(systimestamp) as DATE), #{saveUserId}, cast(sys_extract_utc(systimestamp) as DATE))")
 	int insertUserOperation(Integer forUserId, Integer operationId, Integer saveUserId);
 }
