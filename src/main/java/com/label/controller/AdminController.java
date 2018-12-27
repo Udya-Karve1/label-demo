@@ -34,6 +34,7 @@ import com.label.domain.User;
 import com.label.domain.Warehouse;
 import com.label.form.UpdateLabelSearch;
 import com.label.form.UpdateUserSearch;
+import com.label.form.UpdateWarehouseSearch;
 import com.label.mapper.LabelDao;
 import com.label.springconfig.YAMLConfig;
 import com.label.webservice.ECCShipLabelInstructionsVSClient;
@@ -363,6 +364,58 @@ public class AdminController {
 				labelDao.updateUser(saveUser);
 				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
 			}
+		}
+		
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+		return map;
+	}
+	
+	@RequestMapping(value = "/admin/updateWarehouse")
+	@PreAuthorize("hasAuthority('EDWAR')")
+	public ModelAndView updateWarehouse(Model model) {
+		Map<String, Object> params = new HashMap<>();
+		return new ModelAndView("/admin/updateWarehouse", params);
+	}
+	
+	@RequestMapping(value = "/admin/updateWarehouseSearch")
+	@ResponseBody
+	public Map<String, Object> updateWarehouseSearch(@ModelAttribute UpdateWarehouseSearch updateWarehouseSearch) {
+		Map<String, Object> map = new HashMap<>();
+		map.put("warehouseList", labelDao.searchWarehouse(updateWarehouseSearch));
+		return map;
+	}
+	
+	@RequestMapping(value = "/admin/getWarehouse")
+	@ResponseBody
+	public Map<String, Object> getWarehouse(@RequestParam(name="warehouseCd") String warehouseCd) {
+		Map<String, Object> map = new HashMap<>();
+		map.put("warehouse", labelDao.getWarehouseByCode(warehouseCd));
+		return map;
+	}
+	
+	@RequestMapping(value = "/admin/updateWarehouseSave")
+	@ResponseBody
+	public Map<String, Object> updateWarehouseSave(@ModelAttribute Warehouse warehouse, HttpServletRequest request) {
+		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		Map<String, Object> map = new HashMap<>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+		
+		if (warehouse.getId() == null) {
+			Warehouse exisitngWarehouse = labelDao.getWarehouseByCode(warehouse.getCode());
+			if (exisitngWarehouse == null) {
+				warehouse.setCreateUser(user);
+				warehouse.setUpdateUser(user);
+				labelDao.insertWarehouse(warehouse);
+				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+			} else {
+				errorMessages.add(messageSource.getMessage("error.warehouse.already.exists", new Object []{warehouse.getCode()}, user.getLocale()));
+			}
+		} else {
+			warehouse.setUpdateUser(user);
+			labelDao.updateWarehouse(warehouse);
+			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
 		}
 		
 		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);

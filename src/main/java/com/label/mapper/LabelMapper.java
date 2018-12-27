@@ -26,6 +26,7 @@ import com.label.domain.Warehouse;
 import com.label.form.LabelPrintHistorySearch;
 import com.label.form.UpdateLabelSearch;
 import com.label.form.UpdateUserSearch;
+import com.label.form.UpdateWarehouseSearch;
 
 @Mapper
 public interface LabelMapper {
@@ -348,4 +349,21 @@ public interface LabelMapper {
 			+ "values "
 			+ "(label_own.user_operation_id.nextval, #{forUserId}, #{operationId}, #{saveUserId}, cast(sys_extract_utc(systimestamp) as DATE), #{saveUserId}, cast(sys_extract_utc(systimestamp) as DATE))")
 	int insertUserOperation(Integer forUserId, Integer operationId, Integer saveUserId);
+	
+	@SelectProvider(type = UserSqlBuilder.class, method = "buildWarehouseSearch")
+	List<Warehouse> searchWarehouse(UpdateWarehouseSearch updateWarehouseSearch);
+	
+	@Insert("insert into label_own.warehouse "
+			+ "(warehouse_id, warehouse_cd, warehouse_nm, address_tx_01, address_tx_02, address_tx_03, address_tx_04, create_user_id, create_dt, update_user_id, update_dt) "
+			+ "values "
+			+ "(#{id}, #{code}, #{name}, #{addressTx01}, #{addressTx02}, #{addressTx03}, #{addressTx04}, #{createUser.id}, "
+			+ "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE))")
+	@SelectKey(statement="select label_own.warehouse_id.nextval from dual", keyProperty="id", before=true, resultType=int.class)
+	int insertWarehouse(Warehouse warehouse);
+	
+	@Update("update label_own.warehouse "
+			+ "set warehouse_cd = #{code}, warehouse_nm = #{name}, address_tx_01 = #{addressTx01}, address_tx_02 = #{addressTx02}, address_tx_03 = #{addressTx03}, address_tx_04 = #{addressTx04}, "
+			+ "update_user_id = #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE) "
+			+ "where warehouse_id = #{id} ")
+	void updateWarehouse(Warehouse warehouse);
 }

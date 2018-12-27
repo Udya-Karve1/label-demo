@@ -93,7 +93,7 @@
 								</div>
 								<div class="form-group col-md-4 mb-1">
 									<label for="updateLabelName" class="font-weight-bold" th:text="#{label.name}">Label Name</label>
-									<input type="text" class="form-control" id="updateLabelName" required>
+									<input type="text" class="form-control" id="updateLabelName" maxlength="100" required>
 									<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value</div>
 								</div>
 								<div class="form-group col-md-4 mb-1">
@@ -154,7 +154,7 @@
 								</div>
 								<div class="form-group col-md-4 mb-1">
 									<label for="labelMapValueTx" class="font-weight-bold" th:text="#{map.value}">Map Value</label>
-									<input type="text" class="form-control" id="labelMapValueTx" required>
+									<input type="text" class="form-control" id="labelMapValueTx" maxlength="100" required>
 									<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value</div>
 								</div>
 								<div class="form-group col-md-4 mb-1">
