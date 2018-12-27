@@ -4,6 +4,13 @@ $(document).ready(function(){
 	
 	document.getElementById('saveUpdateUserButton').addEventListener('click', updateUser.saveUpdateUser);
 	
+	document.getElementById('searchAvnetGlobalUserId').addEventListener('keypress', function (e) {
+	    var key = e.which || e.keyCode; if ((e.which || e.keyCode) === 13) updateUser.search();
+	});
+	document.getElementById('searchLastName').addEventListener('keypress', function (e) {
+	    var key = e.which || e.keyCode; if ((e.which || e.keyCode) === 13) updateUser.search();
+	});
+	
 	$('#processingModal').modal({
 		keyboard: false, // block escape from hiding modal
 		show: false, // do not show modal in this call
