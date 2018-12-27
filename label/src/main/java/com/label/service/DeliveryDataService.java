@@ -72,6 +72,7 @@ public class DeliveryDataService {
 		labelPrintData.setSpecialHandlingText3(deliveryBySHC.getEOUTPUT().getSHCTEXT3());
 		labelPrintData.setSpecialInstructions(deliveryBySHC.getEOUTPUT().getSPINSTTXT());
 		labelPrintData.setWaybill(deliveryBySHC.getEOUTPUT().getZWAYBILL());
+		labelPrintData.setWarehouse(user.getWarehouse());
 		
 		labelPrintData.setDateCodeList(redPrairieService.getPickDetailsByDelivery(deliveryNo, deliveryLineNo));
 		
