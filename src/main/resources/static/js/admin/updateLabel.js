@@ -7,6 +7,13 @@ $(document).ready(function(){
 	
 	document.getElementById('addLabelMapButton').addEventListener('click', updateLabel.addLabelMap);
 	
+	document.getElementById('searchLabelName').addEventListener('keypress', function (e) {
+	    var key = e.which || e.keyCode; if ((e.which || e.keyCode) === 13) updateLabel.search();
+	});
+	document.getElementById('searchLabelMapTypeValue').addEventListener('keypress', function (e) {
+	    var key = e.which || e.keyCode; if ((e.which || e.keyCode) === 13) updateLabel.search();
+	});
+	
 	$('#processingModal').modal({
 		keyboard: false, // block escape from hiding modal
 		show: false, // do not show modal in this call
