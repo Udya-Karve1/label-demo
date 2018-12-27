@@ -80,12 +80,15 @@ $(document).ready(function(){
 		printLabel.packageQuantityTable.row(rowTR).data(rowData).draw(false);
     } );
 	// packageQuantityTable - END
+	
+	document.getElementById('labelPrinter').value = general.getCookie(printLabel.LABEL_PRINTER_COOKIE);
 });
 
 PrintLabel = function() {
 	
 	var packageQuantityTable;
 	var labelList;
+	var LABEL_PRINTER_COOKIE = 'labelPrinter';
 
 	this.search = function() {
 		
@@ -332,6 +335,8 @@ PrintLabel = function() {
 			}
 		});
 		formData.append('userInputListJSON', JSON.stringify(userInputList));
+		
+		general.setCookie(printLabel.LABEL_PRINTER_COOKIE, document.getElementById('labelPrinter').value.trim(), 365);
 
 		$('#processingModal').modal('show');
 		
