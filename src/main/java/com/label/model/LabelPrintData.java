@@ -4,6 +4,7 @@ import java.util.Date;
 import java.util.List;
 
 import com.label.domain.Warehouse;
+import com.label.service.BartenderLabelService;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -55,6 +56,11 @@ public class LabelPrintData {
 	private List<DateCode> dateCodeList;
 	private Warehouse warehouse;
 	
+	public String getDeliveryCreationDate() {
+		if (deliveryCreationDate != null) return BartenderLabelService.BARTENDER_DATE_FROMAT.format(deliveryCreationDate);
+		return "";
+	}
+
 	public String getFirstDateCode() {
 		if (dateCodeList != null && dateCodeList.size() > 0) {
 			return dateCodeList.get(0).getDateCode();

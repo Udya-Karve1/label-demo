@@ -52,6 +52,8 @@ public class BartenderLabelService {
 
 	private static final Log log = LogFactory.getLog(BartenderLabelService.class);
 	
+	public static final DateFormat BARTENDER_DATE_FROMAT = new SimpleDateFormat("MMMM dd, yyyy");
+	
 	private static final DateFormat PRINT_DATE_FORMAT = new SimpleDateFormat("MMM-dd-yyyy_kk:mm");
 	private static final byte EOT = 0x04;
 	private static final int SOCKET_TIMEOUT = 30000; // 30 seconds
