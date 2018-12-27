@@ -19,6 +19,7 @@ import com.label.domain.Warehouse;
 import com.label.form.LabelPrintHistorySearch;
 import com.label.form.UpdateLabelSearch;
 import com.label.form.UpdateUserSearch;
+import com.label.form.UpdateWarehouseSearch;
 
 @Component
 public class LabelDao {
@@ -197,5 +198,17 @@ public class LabelDao {
 	
 	public List<User> searchUsers(UpdateUserSearch updateUserSearch) {
 		return labelMapper.searchUsers(updateUserSearch);
+	}
+	
+	public List<Warehouse> searchWarehouse(UpdateWarehouseSearch updateWarehouseSearch) {
+		return labelMapper.searchWarehouse(updateWarehouseSearch);
+	}
+	
+	public void insertWarehouse(Warehouse warehouse) {
+		labelMapper.insertWarehouse(warehouse);
+	}
+	
+	public void updateWarehouse(Warehouse warehouse) {
+		labelMapper.updateWarehouse(warehouse);
 	}
 }

@@ -6,6 +6,7 @@ import org.apache.logging.log4j.util.Strings;
 import com.label.form.LabelPrintHistorySearch;
 import com.label.form.UpdateLabelSearch;
 import com.label.form.UpdateUserSearch;
+import com.label.form.UpdateWarehouseSearch;
 
 public class UserSqlBuilder {
 
@@ -64,6 +65,20 @@ public class UserSqlBuilder {
 					}
 					if (!Strings.isBlank(updateUserSearch.getLastNm())) {
 						WHERE("upper(u.last_nm) like '%" + updateUserSearch.getLastNm().toUpperCase() + "%'");
+					}
+				}
+			}
+		}.toString();
+	}
+	
+	public static String buildWarehouseSearch(final UpdateWarehouseSearch updateWarehouseSearch) {
+		return new SQL() {
+			{
+				SELECT("warehouse_id as id, warehouse_cd as code, warehouse_nm as name, address_tx_01 as addressTx01, address_tx_02 as addressTx02, address_tx_03 as addressTx03, address_tx_04 as addressTx04");
+				FROM("label_own.warehouse");
+				if (updateWarehouseSearch != null) {
+					if (!Strings.isBlank(updateWarehouseSearch.getWarehouseCd())) {
+						WHERE("upper(warehouse_cd) like '%" + updateWarehouseSearch.getWarehouseCd().toUpperCase() + "%'");
 					}
 				}
 			}
