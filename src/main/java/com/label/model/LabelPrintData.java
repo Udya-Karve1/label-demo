@@ -3,6 +3,8 @@ package com.label.model;
 import java.util.Date;
 import java.util.List;
 
+import com.label.domain.Warehouse;
+
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -51,6 +53,7 @@ public class LabelPrintData {
 	private String specialInstructions;
 	private String waybill;
 	private List<DateCode> dateCodeList;
+	private Warehouse warehouse;
 	
 	public String getFirstDateCode() {
 		if (dateCodeList != null && dateCodeList.size() > 0) {
@@ -82,5 +85,35 @@ public class LabelPrintData {
 		} else {
 			return new Integer(0);
 		}
+	}
+	
+	public String getWarehouseCode() {
+		if (warehouse != null) return warehouse.getCode();
+		return "";
+	}
+	
+	public String getWarehouseName() {
+		if (warehouse != null) return warehouse.getName();
+		return "";
+	}
+	
+	public String getWarehouseAddress1() {
+		if (warehouse != null) return warehouse.getAddressTx01();
+		return "";
+	}
+	
+	public String getWarehouseAddress2() {
+		if (warehouse != null) return warehouse.getAddressTx02();
+		return "";
+	}
+	
+	public String getWarehouseAddress3() {
+		if (warehouse != null) return warehouse.getAddressTx03();
+		return "";
+	}
+	
+	public String getWarehouseAddress4() {
+		if (warehouse != null) return warehouse.getAddressTx04();
+		return "";
 	}
 }
