@@ -82,7 +82,7 @@ public class BartenderLabelService {
 		} catch (Exception e) {
 			log.error("Send Print Label Error", e);
 			labelResponse.setSuccess(false);
-			labelResponse.setMessage(e.getMessage());
+			labelResponse.setMessage(e.toString());
 		}
 		return labelResponse;
 	}
@@ -339,7 +339,7 @@ public class BartenderLabelService {
 		} catch (Exception e) {
 			log.error("Parse Print Label Error", e);
 			labelResponse.setSuccess(false);
-			labelResponse.setMessage(e.getMessage());
+			labelResponse.setMessage(e.toString());
 		}
 	}
 
