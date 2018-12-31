@@ -213,6 +213,7 @@ public class AdminController {
 			} catch (Exception e) {
 				log.error("Problem parsing JSON string for label fields", e);
 				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+				errorMessages.add(e.toString());
 			}
 		}
 
@@ -338,6 +339,7 @@ public class AdminController {
 			} catch (Exception e) {
 				log.error("Problem parsing JSON string for operation IDs", e);
 				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+				errorMessages.add(e.toString());
 			}
 		}
 		

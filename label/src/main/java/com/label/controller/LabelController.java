@@ -197,6 +197,7 @@ public class LabelController {
 				} catch (Exception e) {
 					log.error("Problem parsing JSON string for label IDs", e);
 					errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+					errorMessages.add(e.toString());
 				}
 				
 				Map<String, String> userInputStringMap = new HashMap<String, String>();
@@ -210,6 +211,7 @@ public class LabelController {
 				} catch (Exception e) {
 					log.error("Problem parsing JSON string for user input fields", e);
 					errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+					errorMessages.add(e.toString());
 				}
 	
 				try {
@@ -272,6 +274,7 @@ public class LabelController {
 				} catch (Exception e) {
 					log.error("Problem parsing JSON string for label IDs", e);
 					errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+					errorMessages.add(e.toString());
 				}
 				
 			}
