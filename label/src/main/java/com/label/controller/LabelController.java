@@ -125,6 +125,7 @@ public class LabelController {
 					
 					boolean packageWeightRequired = false;
 					boolean cooData = false;
+					boolean mslData = false;
 					Map<String, LabelTypeField> userInputFieldLMap = new HashMap<String, LabelTypeField>();
 					// Find fields that require user input
 					for (Label label : labelList) {
@@ -139,6 +140,10 @@ public class LabelController {
 										LabelField.COO_NAME.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
 										cooData = true;
 									}
+									if (LabelField.MSL_CODE.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm()) ||
+										LabelField.MSL_EXPOSED_HOURS.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
+										mslData = true;
+									}
 									if (StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm())) labelField.setUserInputStartValue(getLabalPrintData(labelPrintData, labelField));
 								}
 							}
@@ -152,7 +157,10 @@ public class LabelController {
 						for (Country country : countryList) {
 							countryStringList.add(country.getName() + " (" + country.getCountryIsoAlpha2Code() + ")");
 						}
-						map.put("cooData", countryStringList);
+						map.put("cooList", countryStringList);
+					}
+					if (mslData) {
+						map.put("mslList", labelDao.getMoistureSensitivityLevelList());
 					}
 					map.put("packageWeightRequired", packageWeightRequired);
 				}
@@ -206,7 +214,7 @@ public class LabelController {
 					JSONArray userInputListArray = new JSONArray(userInputListJSON);
 					for (int i = 0; i < userInputListArray.length(); i++) {
 						JSONObject obj = userInputListArray.getJSONObject(i);
-						userInputStringMap.put(obj.getString("name"), obj.getString("value"));
+						userInputStringMap.put(obj.getString("name"), obj.get("value").toString());
 					}
 				} catch (Exception e) {
 					log.error("Problem parsing JSON string for user input fields", e);

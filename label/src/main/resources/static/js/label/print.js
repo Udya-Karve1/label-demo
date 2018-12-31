@@ -88,6 +88,7 @@ PrintLabel = function() {
 	
 	var packageQuantityTable;
 	var labelList;
+	var mslList;
 	var LABEL_PRINTER_COOKIE = 'labelPrinter';
 
 	this.search = function() {
@@ -179,6 +180,7 @@ PrintLabel = function() {
 					
 					// add field that user needs to add data for
 					var cooFound = false;
+					var mslFound = false;
 					var cooStartValue = '';
 					var userInputFieldDiv = '';
 					if (result.userInputLabelFieldList) {
@@ -192,9 +194,9 @@ PrintLabel = function() {
 									userInputFieldDiv += "<label for='COO_AUTO' class='font-weight-bold col-md-6'>" + displayFieldNm + "</label>";
 									userInputFieldDiv += "<input type='text' id='COO_AUTO' class='form-control form-control-sm col-md-5 user-input'";
 									if (result.userInputLabelFieldList[u].userInputStartValue && result.userInputLabelFieldList[u].userInputStartValue != '') {
-										for (var c=0;c<result.cooData.length;c++) {
-											if (result.cooData[c].indexOf('('+result.userInputLabelFieldList[u].userInputStartValue+')') > -1) {
-												cooStartValue = result.cooData[c];
+										for (var c=0;c<result.cooList.length;c++) {
+											if (result.cooList[c].indexOf('('+result.userInputLabelFieldList[u].userInputStartValue+')') > -1) {
+												cooStartValue = result.cooList[c];
 											}
 										}
 									}
@@ -202,6 +204,27 @@ PrintLabel = function() {
 									userInputFieldDiv += ">";
 									userInputFieldDiv += "<div class='invalid-feedback alert alert-danger m-2 ml-3 mr-3'>" + document.getElementById('enter.value').value + "</div>";
 									userInputFieldDiv += "<input type='hidden' id='COO_AUTO_VALUE'>";
+									userInputFieldDiv += "</div>";	
+								}
+							} else if ('MSL_CODE' == fieldId || 'MSL_EXPOSED_HOURS' == fieldId) {
+								printLabel.mslList = result.mslList;
+								if (!mslFound) {
+									mslFound = true;
+									userInputFieldDiv += "<div class='form-group row m-0 mb-1'>";
+									userInputFieldDiv += "<label for='MSL_DROP' class='font-weight-bold col-md-6'>" + displayFieldNm + "</label>";
+									userInputFieldDiv += "<select class='form-control form-control-sm col-md-5 user-input' id='MSL_DROP' ";
+									if (result.userInputLabelFieldList[u].dataRequiredFl == 'Y') userInputFieldDiv += " required";
+									userInputFieldDiv += ">";
+									userInputFieldDiv += "<option value=''></option>";
+									for (var m=0;m<result.mslList.length;m++) {
+										userInputFieldDiv += "<option value='" + result.mslList[m].code + "'";
+										if (result.userInputLabelFieldList[u].userInputStartValue && result.mslList[m].code == result.userInputLabelFieldList[u].userInputStartValue) {
+											userInputFieldDiv += " selected";
+										}
+										userInputFieldDiv += ">" + result.mslList[m].code + "</option>";
+									}
+									userInputFieldDiv += "</select>";
+									userInputFieldDiv += "<div class='invalid-feedback alert alert-danger m-2 ml-3 mr-3'>" + document.getElementById('select.value').value + "</div>";
 									userInputFieldDiv += "</div>";	
 								}
 							} else {
@@ -220,7 +243,7 @@ PrintLabel = function() {
 
 					if (cooFound) {
 						var cooAuto = $("#COO_AUTO").autocomplete({
-							source: result.cooData,
+							source: result.cooList,
 					        change: function (event, ui) {
 					            if (!ui.item) {
 					                 $(this).val('');
@@ -327,6 +350,26 @@ PrintLabel = function() {
 					"name": 'COO_NAME',
 					"value": el.value.substring(0, el.value.length-5)
 				});
+			} else if (el.id == 'MSL_DROP') {
+				var mslData = null;
+				var aaa = el.value;
+				for (var m=0;m<printLabel.mslList.length;m++) {
+					if (printLabel.mslList[m].code == el.value) mslData = printLabel.mslList[m];
+				}
+				if (mslData) {
+					userInputList.push({
+						"name": 'MSL_CODE',
+						"value": mslData.code
+					});
+					userInputList.push({
+						"name": 'MSL_NAME',
+						"value": mslData.name
+					});
+					userInputList.push({
+						"name": 'MSL_EXPOSED_HOURS',
+						"value": mslData.maxExposeHoursAm
+					});
+				}
 			} else {
 				userInputList.push({
 					"name": el.id,
