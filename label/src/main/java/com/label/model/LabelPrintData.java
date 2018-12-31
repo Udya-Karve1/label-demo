@@ -16,7 +16,8 @@ public class LabelPrintData {
 	private String customerNumber;
 	private String customerPartDesc;
 	private String customerPartNumber;
-	private String customerPoNumber;
+	private String poNumber;
+	private String poLineNumber;
 	private String customerRef1;
 	private String customerRef2;
 	private Date deliveryCreationDate;
@@ -33,7 +34,6 @@ public class LabelPrintData {
 	private String mfgPartNumber;
 	private String orderType;
 	private String partDesc;
-	private String poLineNumber;
 	private String releaseNumber;
 	private String salesOrderNumber;
 	private String shipFromCompany;

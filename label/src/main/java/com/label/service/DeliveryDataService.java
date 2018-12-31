@@ -36,7 +36,7 @@ public class DeliveryDataService {
 		labelPrintData.setCustomerNumber(deliveryBySHC.getEOUTPUT().getKUNNR());
 		labelPrintData.setCustomerPartDesc(deliveryBySHC.getEOUTPUT().getARKTX());
 		labelPrintData.setCustomerPartNumber(deliveryBySHC.getEOUTPUT().getMFGPNSP());
-		labelPrintData.setCustomerPoNumber(deliveryBySHC.getEOUTPUT().getBSTKD());
+		labelPrintData.setPoNumber(deliveryBySHC.getEOUTPUT().getBSTKD());
 		labelPrintData.setCustomerRef1(deliveryBySHC.getEOUTPUT().getZZCUSTREF01());
 		labelPrintData.setCustomerRef2(deliveryBySHC.getEOUTPUT().getZZCUSTREF02());
 		labelPrintData.setDeliveryCreationDate(parseDate(deliveryBySHC.getEOUTPUT().getERDAT()));

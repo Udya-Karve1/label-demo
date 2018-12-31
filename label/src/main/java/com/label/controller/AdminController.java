@@ -10,7 +10,6 @@ import javax.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.apache.logging.log4j.util.Strings;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -197,7 +196,7 @@ public class AdminController {
 		List<LabelField> labelFieldList = new ArrayList<LabelField>();
 		label.setLabelFieldList(labelFieldList);
 		String labelFieldListJSON = request.getParameter("labelFieldListJSON");
-		if (!Strings.isBlank(labelFieldListJSON)) {
+		if (StringUtils.isNotBlank(labelFieldListJSON)) {
 			try {
 				JSONArray labelFieldListArray = new JSONArray(labelFieldListJSON);
 				for (int i = 0; i < labelFieldListArray.length(); i++) {
@@ -328,7 +327,7 @@ public class AdminController {
 		List<CodeName> operationList = new ArrayList<CodeName>();
 		saveUser.setOperationList(operationList);
 		String userOperationIdListJSON = request.getParameter("userOperationIdListJSON");
-		if (!Strings.isBlank(userOperationIdListJSON)) {
+		if (StringUtils.isNotBlank(userOperationIdListJSON)) {
 			try {
 				JSONArray userOperationIdListArray = new JSONArray(userOperationIdListJSON);
 				for (int i = 0; i < userOperationIdListArray.length(); i++) {
