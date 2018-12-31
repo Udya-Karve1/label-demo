@@ -20,6 +20,8 @@ public class LabelField extends LabelTypeField {
 	public static final String COO_CODE = "COO_CODE";
 	public static final String COO_NAME = "COO_NAME";
 	public static final String DATE_CODE_QTY = "DATE_CODE_QTY";
+	public static final String MSL_CODE = "MSL_CODE";
+	public static final String MSL_EXPOSED_HOURS = "MSL_EXPOSED_HOURS";
 	
 	private Label label;
 	private LabelTypeField labelTypeField;

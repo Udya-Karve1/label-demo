@@ -59,11 +59,11 @@ public interface LabelMapper {
 			+ "from label_own.warehouse order by warehouse_cd")
 	List<Warehouse> getWarehouseList();
 	
-	@Select("select moisture_sensitivity_level_id as id, moisture_sensitivity_level_cd as code, moisture_sensitivity_level_nm as name "
+	@Select("select moisture_sensitivity_level_id as id, moisture_sensitivity_level_cd as code, moisture_sensitivity_level_nm as name, max_expose_hours_am as maxExposeHoursAm "
 			+ "from label_own.moisture_sensitivity_level where moisture_sensitivity_level_cd = #{code}")
 	MoistureSensitivityLevel getMoistureSensitivityLevelByCode(String code);
 	
-	@Select("select moisture_sensitivity_level_id as id, moisture_sensitivity_level_cd as code, moisture_sensitivity_level_nm as name "
+	@Select("select moisture_sensitivity_level_id as id, moisture_sensitivity_level_cd as code, moisture_sensitivity_level_nm as name, max_expose_hours_am as maxExposeHoursAm "
 			+ "from label_own.moisture_sensitivity_level order by moisture_sensitivity_level_nm")
 	List<MoistureSensitivityLevel> getMoistureSensitivityLevelList();
 
