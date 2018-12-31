@@ -20,7 +20,7 @@ datasources:
 spring:
     profiles: dev
 environment: dev
-redprairie2012Url: http://rplsevl1d:6500/service
+redprairie2012Url: http://rplschdpusr:6500/service
 datasources:
   label:
     jdbcUrl: 
