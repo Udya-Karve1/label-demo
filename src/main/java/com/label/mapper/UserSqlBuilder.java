@@ -1,7 +1,7 @@
 package com.label.mapper;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.jdbc.SQL;
-import org.apache.logging.log4j.util.Strings;
 
 import com.label.form.LabelPrintHistorySearch;
 import com.label.form.UpdateLabelSearch;
@@ -17,15 +17,15 @@ public class UserSqlBuilder {
 				FROM("label_own.label l");
 				INNER_JOIN("label_own.label_type lt on lt.label_type_id = l.label_type_id");
 				if (updateLabelSearch != null) {
-					if (updateLabelSearch.getSearchLabelMapTypeId() != null && !Strings.isBlank(updateLabelSearch.getSearchLabelMapTypeValue())) {
+					if (updateLabelSearch.getSearchLabelMapTypeId() != null && StringUtils.isNotBlank(updateLabelSearch.getSearchLabelMapTypeValue())) {
 						INNER_JOIN("label_own.label_map lm on lm.label_id = l.label_id");
 						WHERE("lm.label_map_type_id = #{searchLabelMapTypeId}", "lm.label_map_value_tx like '%" + updateLabelSearch.getSearchLabelMapTypeValue() + "%'");
 					}
 					if (updateLabelSearch.getSearchLabelTypeId() != null) {
 						WHERE("lt.label_type_id = #{searchLabelTypeId}");
 					}
-					if (!Strings.isBlank(updateLabelSearch.getSearchLabelName())) {
-						WHERE("l.label_nm like '%" + updateLabelSearch.getSearchLabelName() + "%'");
+					if (StringUtils.isNotBlank(updateLabelSearch.getSearchLabelName())) {
+						WHERE("l.label_nm like '%" + updateLabelSearch.getSearchLabelName().toUpperCase() + "%'");
 					}
 				}
 				ORDER_BY("label_nm");
@@ -44,7 +44,7 @@ public class UserSqlBuilder {
 				INNER_JOIN("label_own.users u on u.user_id = lphd.create_user_id");
 				if (search != null) {
 					WHERE("lphd.delivery_no = #{deliveryNo}");
-					if (Strings.isNotBlank(search.getDeliveryLineNo())) {
+					if (StringUtils.isNotBlank(search.getDeliveryLineNo())) {
 						WHERE("lphd.delivery_line_no = #{deliveryLineNo}");
 					}
 				}
@@ -60,10 +60,10 @@ public class UserSqlBuilder {
 				FROM("label_own.users u");
 				INNER_JOIN("label_own.user_role ur on ur.user_role_id = u.user_role_id");
 				if (updateUserSearch != null) {
-					if (!Strings.isBlank(updateUserSearch.getAvnetGlobalUserId())) {
+					if (StringUtils.isNotBlank(updateUserSearch.getAvnetGlobalUserId())) {
 						WHERE("u.avnet_global_user_id = #{avnetGlobalUserId}");
 					}
-					if (!Strings.isBlank(updateUserSearch.getLastNm())) {
+					if (StringUtils.isNotBlank(updateUserSearch.getLastNm())) {
 						WHERE("upper(u.last_nm) like '%" + updateUserSearch.getLastNm().toUpperCase() + "%'");
 					}
 				}
@@ -77,7 +77,7 @@ public class UserSqlBuilder {
 				SELECT("warehouse_id as id, warehouse_cd as code, warehouse_nm as name, address_tx_01 as addressTx01, address_tx_02 as addressTx02, address_tx_03 as addressTx03, address_tx_04 as addressTx04");
 				FROM("label_own.warehouse");
 				if (updateWarehouseSearch != null) {
-					if (!Strings.isBlank(updateWarehouseSearch.getWarehouseCd())) {
+					if (StringUtils.isNotBlank(updateWarehouseSearch.getWarehouseCd())) {
 						WHERE("upper(warehouse_cd) like '%" + updateWarehouseSearch.getWarehouseCd().toUpperCase() + "%'");
 					}
 				}
