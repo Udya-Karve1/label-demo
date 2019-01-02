@@ -30,7 +30,6 @@ import com.label.domain.Label;
 import com.label.domain.LabelField;
 import com.label.domain.LabelPrintHistDelivery;
 import com.label.domain.LabelType;
-import com.label.domain.LabelTypeField;
 import com.label.domain.User;
 import com.label.form.PrintLabelSearch;
 import com.label.form.UpdateLabelSearch;
@@ -126,7 +125,7 @@ public class LabelController {
 					boolean packageWeightRequired = false;
 					boolean cooData = false;
 					boolean mslData = false;
-					Map<String, LabelTypeField> userInputFieldLMap = new HashMap<String, LabelTypeField>();
+					Map<String, LabelField> userInputFieldLMap = new HashMap<String, LabelField>();
 					// Find fields that require user input
 					for (Label label : labelList) {
 						List<LabelField> labelFieldList = labelDao.getLabelFieldListByLabelId(label.getId());
@@ -240,14 +239,14 @@ public class LabelController {
 							labelRequest.setNamedSubStringMap(namedSubStringMap);
 
 							for (LabelField labelField : label.getLabelFieldList()) {
-								if (!"Y".equals(labelField.getUserInputRequiredFl()) && StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm())) {
+								if (!"Y".equals(labelField.getLabelTypeField().getUserInputRequiredFl()) && StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm())) {
 									Method method = labelPrintDataClass.getDeclaredMethod(labelField.getLabelTypeField().getJavaFieldNm());
 									if (method != null) {
 										Object value = method.invoke(labelPrintData);
 										if (value != null) {
 											namedSubStringMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(), value.toString());
 										} else if ("Y".equals(labelField.getDataRequiredFl())) {
-											errorMessages.add(messageSource.getMessage("error.data.required.label.field", new Object []{labelField.getDisplayFieldNm()}, user.getLocale()));
+											errorMessages.add(messageSource.getMessage("error.data.required.label.field", new Object []{labelField.getLabelTypeField().getDisplayFieldNm()}, user.getLocale()));
 										} else {
 											namedSubStringMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(), "");
 										}

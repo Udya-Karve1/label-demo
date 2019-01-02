@@ -6,7 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.ToString;
 
 @Data @NoArgsConstructor @EqualsAndHashCode(callSuper=false) @ToString(callSuper=true)
-public class LabelField extends LabelTypeField {
+public class LabelField extends CodeName {
 
 	public static final String TOTAL_QUANTITY = "TOTAL_QUANTITY";
 	public static final String DATE_CODE_USER_SELECT_QTY = "DATE_CODE_USER_SELECT_QTY";
@@ -27,4 +27,5 @@ public class LabelField extends LabelTypeField {
 	private LabelTypeField labelTypeField;
 	private Integer fieldMaxOccurrenceQt;
 	private String dataRequiredFl;
+	private String userInputStartValue;
 }
