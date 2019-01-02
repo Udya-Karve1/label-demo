@@ -2,6 +2,8 @@ package com.label.service;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +26,34 @@ public class DeliveryDataService {
 	@Autowired
 	RedPrairieService redPrairieService;
 	
+	private static Map<String, String> rohsMap = new HashMap<String, String>();
+	private static Map<String, String> greenMap = new HashMap<String, String>();
+	private static Map<String, String> pbfreeMap = new HashMap<String, String>();
+	
+	static {
+		rohsMap.put("", "NODATA");
+		rohsMap.put("R", "NODATA");
+		rohsMap.put("U", "NODATA");
+		rohsMap.put("1", "YES1");
+		rohsMap.put("2", "YES2");
+		rohsMap.put("N", "NO");
+		rohsMap.put("X", "EXEMPT");
+		rohsMap.put("Y", "YES");
+		
+		greenMap.put("", "NODATA");
+		greenMap.put("G", "NODATA");
+		greenMap.put("U", "NODATA");
+		greenMap.put("Y", "YES");
+		greenMap.put("N", "NO");
+		
+		pbfreeMap.put("", "NODATA");
+		pbfreeMap.put("L", "NODATA");
+		pbfreeMap.put("U", "NODATA");
+		pbfreeMap.put("Y", "YES");
+		pbfreeMap.put("N", "NO");
+		pbfreeMap.put("X", "EXEMPT");
+	}
+	
 	public LabelPrintData getData(String deliveryNo, String deliveryLineNo, User user) {
 		LabelPrintData labelPrintData = new LabelPrintData();
 		ZLOG301ECCTOWBSSHPINSTResponse deliveryBySHC = shipLabelClient.call(deliveryNo, deliveryLineNo);
@@ -43,17 +73,17 @@ public class DeliveryDataService {
 		labelPrintData.setDeliveryNumber(deliveryBySHC.getEOUTPUT().getVBELN());
 		if (deliveryBySHC.getEOUTPUT().getQTY() != null) labelPrintData.setDeliveryQty(String.valueOf(deliveryBySHC.getEOUTPUT().getQTY().intValue()));
 		labelPrintData.setDrawingNumber(deliveryBySHC.getEOUTPUT().getZZDAWN());
-		labelPrintData.setGreen(deliveryBySHC.getEOUTPUT().getMATGREEN());
+		labelPrintData.setGreen(greenMap.get(deliveryBySHC.getEOUTPUT().getMATGREEN()));
 		labelPrintData.setInventoryPartNumber(deliveryBySHC.getEOUTPUT().getMATNR());
 		labelPrintData.setMfgCode(deliveryBySHC.getEOUTPUT().getMFGCODE());
 		labelPrintData.setMfgName(deliveryBySHC.getEOUTPUT().getMFGSNAME());
 		labelPrintData.setMfgPartNumber(deliveryBySHC.getEOUTPUT().getMFRPN());
 		labelPrintData.setOrderType(deliveryBySHC.getEOUTPUT().getAUART());
 		labelPrintData.setPartDesc(deliveryBySHC.getEOUTPUT().getCSTD1());
-		labelPrintData.setPbfree(deliveryBySHC.getEOUTPUT().getMATPBFREE());
+		labelPrintData.setPbfree(pbfreeMap.get(deliveryBySHC.getEOUTPUT().getMATPBFREE()));
 		labelPrintData.setPoLineNumber(deliveryBySHC.getEOUTPUT().getPOSEX());
 		labelPrintData.setReleaseNumber(deliveryBySHC.getEOUTPUT().getIHREZE());
-		labelPrintData.setRohs(deliveryBySHC.getEOUTPUT().getMATROHS());
+		labelPrintData.setRohs(rohsMap.get(deliveryBySHC.getEOUTPUT().getMATROHS()));
 		labelPrintData.setSalesOrderNumber(deliveryBySHC.getEOUTPUT().getSCN());
 		labelPrintData.setShipFromCompany(deliveryBySHC.getEOUTPUT().getLGORT());
 		labelPrintData.setShipmentLineNumber(deliveryBySHC.getEOUTPUT().getSHPPOSNR());
