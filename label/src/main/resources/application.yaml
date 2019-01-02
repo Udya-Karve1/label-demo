@@ -31,7 +31,7 @@ datasources:
 spring:
     profiles: test
 environment: test
-redprairie2012Url: http://rplsevl1t:6500/service
+redprairie2012Url: http://rplschdpusr:6500/service
 datasources:
   label:
     jdbcUrl: 
@@ -42,7 +42,7 @@ datasources:
 spring:
     profiles: stage
 environment: stage
-redprairie2012Url: http://rplsevc1u:6500/service
+redprairie2012Url: http://rplschdpusr:6500/service
 datasources:
   label:
     jdbcUrl: 
