@@ -114,9 +114,9 @@ public class LabelController {
 					map.put("shc", labelPrintData.getSpecialHandlingCode());
 					map.put("shcUrl", user.getWarehouse().getShcUrl());
 					StringBuilder sb = new StringBuilder();
-					if (StringUtils.isNotBlank(labelPrintData.getSpecialHandlingText1())) sb.append(labelPrintData.getSpecialHandlingText1());
-					if (StringUtils.isNotBlank(labelPrintData.getSpecialHandlingText2())) sb.append(labelPrintData.getSpecialHandlingText2());
-					if (StringUtils.isNotBlank(labelPrintData.getSpecialHandlingText3())) sb.append(labelPrintData.getSpecialHandlingText3());
+					if (StringUtils.isNotBlank(labelPrintData.getSpecialHandlingText1())) sb.append(labelPrintData.getSpecialHandlingText1()).append("<br>");
+					if (StringUtils.isNotBlank(labelPrintData.getSpecialHandlingText2())) sb.append(labelPrintData.getSpecialHandlingText2()).append("<br>");
+					if (StringUtils.isNotBlank(labelPrintData.getSpecialHandlingText3())) sb.append(labelPrintData.getSpecialHandlingText3()).append("<br>");
 					if (sb.length() > 0) map.put("shcText", sb.toString());
 					if (StringUtils.isNotBlank(labelPrintData.getSpecialInstructions())) map.put("specialInstructions", labelPrintData.getSpecialInstructions());
 					map.put("labelList", labelList);
