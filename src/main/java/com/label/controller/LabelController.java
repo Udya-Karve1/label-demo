@@ -162,6 +162,9 @@ public class LabelController {
 						map.put("mslList", labelDao.getMoistureSensitivityLevelList());
 					}
 					map.put("packageWeightRequired", packageWeightRequired);
+					if (labelPrintData.getDateCodeList() != null && labelPrintData.getDateCodeList().size() > 0) {
+						map.put("dateCodeList", labelPrintData.getDateCodeList());
+					}
 				}
 			}
 		} else {
