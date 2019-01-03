@@ -297,6 +297,7 @@ PrintLabel = function() {
 						printLabel.dateCodeListTable.order([ 0, "asc" ]);
 						printLabel.dateCodeListTable.draw();
 						document.getElementById('dateCodeListDiv').style.display = '';
+						 $("#dateCodeListTable tbody tr").css('cursor', 'pointer');
 					}
 					
 					document.getElementById('labelFieldDiv').style.display = '';
