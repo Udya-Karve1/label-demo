@@ -98,8 +98,18 @@ $(document).ready(function(){
     } );
 	
     $('#dateCodeListTable tbody').on('click', 'tr', function () {
-        var data = printLabel.dateCodeListTable.row(this).data();
-        alert('You clicked on '+data.dateCode+' row');
+    	var data = printLabel.dateCodeListTable.row(this).data();
+        if (document.getElementById('DATE_CODE')) document.getElementById('DATE_CODE').value = data.dateCode;
+        if (document.getElementById('LOT_CODE')) document.getElementById('LOT_CODE').value = data.lotCode;
+        if (document.getElementById('COO_AUTO')) {
+        	var cooStartValue = '';
+			for (var c=0;c<printLabel.cooList.length;c++) {
+				if (printLabel.cooList[c].indexOf('('+data.coo+')') > -1) {
+					cooStartValue = printLabel.cooList[c];
+				}
+			}
+        	printLabel.cooAuto.val(cooStartValue);
+        }
     });
 	// dateCodeListTable - END
 
@@ -112,6 +122,8 @@ PrintLabel = function() {
 	var dateCodeListTable;
 	var labelList;
 	var mslList;
+	var cooList;
+	var cooAuto;
 	var LABEL_PRINTER_COOKIE = 'labelPrinter';
 
 	this.search = function() {
@@ -207,11 +219,13 @@ PrintLabel = function() {
 					var mslFound = false;
 					var cooStartValue = '';
 					var userInputFieldDiv = '';
+					printLabel.cooList = null;
 					if (result.userInputLabelFieldList) {
 						for (var u=0;u<result.userInputLabelFieldList.length;u++) {
 							var fieldId = result.userInputLabelFieldList[u].labelTypeField.labelApplicationFieldNm;
 							var displayFieldNm = result.userInputLabelFieldList[u].labelTypeField.displayFieldNm;
 							if ('COO_CODE' == fieldId || 'COO_NAME' == fieldId) {
+								printLabel.cooList = result.cooList;
 								if (!cooFound) {
 									cooFound = true;
 									userInputFieldDiv += "<div class='form-group row m-0 mb-1'>";
@@ -266,7 +280,7 @@ PrintLabel = function() {
 					document.getElementById('userInputFieldDiv').innerHTML = userInputFieldDiv;
 
 					if (cooFound) {
-						var cooAuto = $("#COO_AUTO").autocomplete({
+						printLabel.cooAuto = $("#COO_AUTO").autocomplete({
 							source: result.cooList,
 					        change: function (event, ui) {
 					            if (!ui.item) {
@@ -274,7 +288,7 @@ PrintLabel = function() {
 					             }
 					        }
 						});
-						if (cooStartValue && cooStartValue != '') cooAuto.val(cooStartValue);
+						if (cooStartValue && cooStartValue != '') printLabel.cooAuto.val(cooStartValue);
 					}
 					
 					if (result.dateCodeList) {
