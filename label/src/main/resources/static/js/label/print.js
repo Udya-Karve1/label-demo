@@ -81,12 +81,30 @@ $(document).ready(function(){
     } );
 	// packageQuantityTable - END
 	
+	// packageQuantityTable - START
+	printLabel.dateCodeListTable = $('#dateCodeListTable').DataTable( {
+		paging: false,
+		ordering: false,
+		info: false,
+		searching: false,
+		language: { url: "/getDatatableLanguage" },
+		order: [[ 0, "asc" ]],
+    	columnDefs: [ 
+	        {targets: 0, data: "dateCode"},
+	        {targets: 1, data: "lotCode"},
+	        {targets: 2, data: "coo"},
+	        {targets: 3, data: "quantity"}
+        ]
+    } );
+	// dateCodeListTable - END
+
 	document.getElementById('labelPrinter').value = general.getCookie(printLabel.LABEL_PRINTER_COOKIE);
 });
 
 PrintLabel = function() {
 	
 	var packageQuantityTable;
+	var dateCodeListTable;
 	var labelList;
 	var mslList;
 	var LABEL_PRINTER_COOKIE = 'labelPrinter';
@@ -100,6 +118,7 @@ PrintLabel = function() {
 		document.getElementById('labelFieldDiv').style.display = 'none';
 		document.getElementById('printErrorMessageDiv').style.display = 'none';
 		document.getElementById('labelsCheckedErrorDiv').style.display = 'none';
+		document.getElementById('dateCodeListDiv').style.display = 'none';
 		
 		var formData = new FormData();
 		var valid = true;
@@ -252,6 +271,15 @@ PrintLabel = function() {
 						});
 						if (cooStartValue && cooStartValue != '') cooAuto.val(cooStartValue);
 					}
+					
+					if (result.dateCodeList) {
+						printLabel.dateCodeListTable.clear();
+						printLabel.dateCodeListTable.rows.add(result.dateCodeList);
+						printLabel.dateCodeListTable.order([ 0, "asc" ]);
+						printLabel.dateCodeListTable.draw();
+						document.getElementById('dateCodeListDiv').style.display = '';
+					}
+					
 					document.getElementById('labelFieldDiv').style.display = '';
 					$("#printForm").removeClass('was-validated');
     			}
