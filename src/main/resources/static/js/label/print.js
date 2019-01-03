@@ -96,6 +96,11 @@ $(document).ready(function(){
 	        {targets: 3, data: "quantity"}
         ]
     } );
+	
+    $('#dateCodeListTable tbody').on('click', 'tr', function () {
+        var data = printLabel.dateCodeListTable.row(this).data();
+        alert('You clicked on '+data.dateCode+' row');
+    });
 	// dateCodeListTable - END
 
 	document.getElementById('labelPrinter').value = general.getCookie(printLabel.LABEL_PRINTER_COOKIE);
