@@ -49,13 +49,12 @@ public class LabelPrintData {
 	private String shipVia;
 	private String shipmentLineNumber;
 	private String specialHandlingCode;
-	private String specialHandlingText1;
-	private String specialHandlingText2;
-	private String specialHandlingText3;
+	private List<String> specialHandlingTextList;
 	private String specialInstructions;
 	private String waybill;
 	private List<DateCode> dateCodeList;
 	private Warehouse warehouse;
+	private List<String> labelNoteList;
 	
 	public String getDeliveryCreationDate() {
 		if (deliveryCreationDate != null) return BartenderLabelService.BARTENDER_DATE_FROMAT.format(deliveryCreationDate);

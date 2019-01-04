@@ -136,6 +136,7 @@ PrintLabel = function() {
 		document.getElementById('printErrorMessageDiv').style.display = 'none';
 		document.getElementById('labelsCheckedErrorDiv').style.display = 'none';
 		document.getElementById('dateCodeListDiv').style.display = 'none';
+		document.getElementById('labelNotesDiv').style.display = 'none';
 		
 		var formData = new FormData();
 		var valid = true;
@@ -188,12 +189,30 @@ PrintLabel = function() {
 
     				document.getElementById('shcUrl').href = result.shcUrl + result.shc;
     				document.getElementById('shcUrl').innerHTML = result.shc;
-					document.getElementById('shcText').innerHTML = result.shcText;
+					document.getElementById('shcText').innerHTML = '';
+					if (result.specialHandlingTextList) {
+						var shcText = '';
+						for (var s=0;s<result.specialHandlingTextList.length;s++) {
+							if (shcText != '') shcText += '<br>';
+							shcText += result.specialHandlingTextList[s];
+						}
+						document.getElementById('shcText').innerHTML = shcText;
+					}
 					document.getElementById('shcDiv').style.display = '';
 					
 					if (result.specialInstructions) {
 						document.getElementById('specialInstructionsBody').innerHTML = result.specialInstructions;
 						document.getElementById('specialInstructionsDiv').style.display = '';
+					}
+					
+					if (result.labelNoteList) {
+						var labelNotesText = '';
+						for (var s=0;s<result.labelNoteList.length;s++) {
+							if (labelNotesText != '') labelNotesText += '<br>';
+							labelNotesText += result.labelNoteList[s];
+						}
+						document.getElementById('labelNotesBody').innerHTML = labelNotesText;
+						document.getElementById('labelNotesDiv').style.display = '';
 					}
 					
 					document.getElementById('totalQuantity').value = result.totalQuantity;

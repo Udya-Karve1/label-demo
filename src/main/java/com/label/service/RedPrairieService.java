@@ -24,6 +24,7 @@ public class RedPrairieService {
 	private static final String LOTNUM = "lotnum";
 	private static final String ORGCOD = "orgcod";
 	private static final String PCKQTY = "pckqty";
+	private static final String NOTTXT = "nottxt";
 	
 	@Autowired
 	private YAMLConfig yamlConfig;
@@ -52,6 +53,29 @@ public class RedPrairieService {
 			this.closeRedPrairieConnection(conn);
 		}	
 		return dateCodeList;
+	}
+	
+	public List<String> getLabelNotesByDelivery(String deliveryNo, String deliveryLineNo) {
+		MocaConnection conn = null;
+		List<String> returnList = new ArrayList<String>();
+		try {
+			conn = this.getNewRedPrairieConnection();
+
+			MocaResults results = 
+					conn.executeCommandWithArgs(MOCA_GET_LABEL_NOTES_BY_DELIVERY.replaceAll("@ordnum", deliveryNo).replaceAll("@ordlin", deliveryLineNo));
+			String labelNote = null;
+			while (results.next()) {
+				labelNote = cleanNonAsciiAndTrim(results.getString(RedPrairieService.NOTTXT));
+				if (StringUtils.isNoneBlank(labelNote)) returnList.add(labelNote);
+			}
+		} catch (com.redprairie.moca.NotFoundException nfe) {
+			log.error("No RPM label notes found for " + deliveryNo + " " + deliveryLineNo);
+		} catch (Exception e) {
+			log.error("Problem getting label notes for " + deliveryNo + " " + deliveryLineNo, e);
+		} finally {
+			this.closeRedPrairieConnection(conn);
+		}	
+		return returnList;
 	}
 
 	private String cleanNonAsciiAndTrim(String value) {
@@ -91,4 +115,13 @@ public class RedPrairieService {
 		+ "inner join invdtl id on id.wrkref = pd.wrkref "
 		+ "where pd.ordnum = '@ordnum' and pd.ordlin = '@ordlin' "
 		+ "group by id.inv_attr_str1, id.lotnum, id.orgcod]";
+	
+	private static final String MOCA_GET_LABEL_NOTES_BY_DELIVERY =
+		"[select distinct n.notlin, n.nottxt "
+		+ "from ord_line_note n "
+		+ "where n.wh_id = 'USMC' "
+		+ "and n.nottyp in ('I') "
+		+ "and n.ordnum = '@ordnum' "
+		+ "and n.ordlin = '@ordlin' "
+		+ "order by n.notlin]";
 }

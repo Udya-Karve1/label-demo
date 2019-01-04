@@ -100,7 +100,7 @@ public interface LabelMapper {
 	@Results(id = "labelTypeFieldResult", value = {
 	  @Result(property = "id", column = "label_type_field_id", id = true),
 	  @Result(property = "displayFieldNm", column = "display_field_nm"),
-	  @Result(property = "javaFieldNm", column = "global_shop_floor_field_nm"),
+	  @Result(property = "javaFieldNm", column = "java_method_nm"),
 	  @Result(property = "labelApplicationFieldNm", column = "label_application_field_nm"),
 	  @Result(property = "userInputRequiredFl", column = "user_input_required_fl"),
 	  @Result(property = "labelType.id", column = "label_type_id"),
@@ -108,7 +108,7 @@ public interface LabelMapper {
 	  @Result(property = "labelType.name", column = "label_type_nm"),
 	  @Result(property = "labelType.directoryPathTx", column = "directory_path_tx")
 	})
-	@Select("select ltf.label_type_field_id, ltf.display_field_nm, ltf.global_shop_floor_field_nm, ltf.label_application_field_nm, ltf.user_input_required_fl, "
+	@Select("select ltf.label_type_field_id, ltf.display_field_nm, ltf.java_method_nm, ltf.label_application_field_nm, ltf.user_input_required_fl, "
 			+ "lt.label_type_id, lt.label_type_cd, lt.label_type_nm, lt.directory_path_tx "
 			+ "from label_own.label_type_field ltf "
 			+ "inner join label_own.label_type lt on lt.label_type_id = ltf.label_type_id "
@@ -254,7 +254,7 @@ public interface LabelMapper {
 	  @Result(property = "dataRequiredFl", column = "data_required_fl"),
 	  @Result(property = "labelTypeField.id", column = "label_type_field_id"),
 	  @Result(property = "labelTypeField.displayFieldNm", column = "display_field_nm"),
-	  @Result(property = "labelTypeField.javaFieldNm", column = "global_shop_floor_field_nm"),
+	  @Result(property = "labelTypeField.javaFieldNm", column = "java_method_nm"),
 	  @Result(property = "labelTypeField.labelApplicationFieldNm", column = "label_application_field_nm"),
 	  @Result(property = "labelTypeField.userInputRequiredFl", column = "user_input_required_fl"),
 	  @Result(property = "labelTypeField.labelType.id", column = "label_type_id"),
@@ -263,7 +263,7 @@ public interface LabelMapper {
 	  @Result(property = "labelTypeField.labelType.directoryPathTx", column = "directory_path_tx")
 	})
 	@Select("select lf.label_field_id, lf.label_id, lf.field_maximum_occurrence_qt, lf.data_required_fl, "
-			+ "ltf.label_type_field_id, ltf.display_field_nm, ltf.global_shop_floor_field_nm, ltf.label_application_field_nm, ltf.user_input_required_fl, " 
+			+ "ltf.label_type_field_id, ltf.display_field_nm, ltf.java_method_nm, ltf.label_application_field_nm, ltf.user_input_required_fl, " 
 			+ "lt.label_type_id, lt.label_type_cd, lt.label_type_nm, lt.directory_path_tx "
 			+ "from label_own.label_field lf "
 			+ "inner join label_own.label_type_field ltf on ltf.label_type_field_id = lf.label_type_field_id "
