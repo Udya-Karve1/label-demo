@@ -83,7 +83,7 @@ public class LabelController {
 		}
 
         Map<String, Object> params = new HashMap<>();
-        params.put("labelTypeList", labelDao.getLabelTypeList());
+        params.put("labelTypeList", labelDao.getLabelTypeList(user.getLanguage().getId()));
         return new ModelAndView("label/print", params);
     }
 	
@@ -101,12 +101,13 @@ public class LabelController {
 			if (labelPrintData == null) {
 				errorMessages.add(messageSource.getMessage("error.delivery.line.not.found", new Object []{printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine()}, user.getLocale()));
 			} else {
-				LabelType labelType = labelDao.getLabelTypeByCode(printLabelSearch.getSearchLabelTypeCode());
+				LabelType labelType = labelDao.getLabelTypeByCode(printLabelSearch.getSearchLabelTypeCode(), user.getLanguage().getId());
 				CodeName labelMapType = labelDao.getLabelMapTypeByCode(CodeName.LABEL_MAP_TYPE_SHC_CD);
 				UpdateLabelSearch updateLabelSearch = new UpdateLabelSearch();
 				updateLabelSearch.setSearchLabelTypeId(labelType.getId());
 				updateLabelSearch.setSearchLabelMapTypeId(labelMapType.getId());
 				updateLabelSearch.setSearchLabelMapTypeValue(labelPrintData.getSpecialHandlingCode());
+				updateLabelSearch.setLanguageId(user.getLanguage().getId());
 				List<Label> labelList = labelDao.searchLabels(updateLabelSearch);
 				if (labelList == null || labelList.size() == 0) {
 					errorMessages.add(messageSource.getMessage("error.no.labels.found.shc", new Object []{labelPrintData.getSpecialHandlingCode()}, user.getLocale()));

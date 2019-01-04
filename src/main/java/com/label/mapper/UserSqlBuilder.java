@@ -13,9 +13,10 @@ public class UserSqlBuilder {
 	public static String buildLabelSearch(final UpdateLabelSearch updateLabelSearch) {
 		return new SQL() {
 			{
-				SELECT("distinct l.label_id, l.label_nm, l.default_label_fl, lt.label_type_id, lt.label_type_cd, lt.label_type_nm");
+				SELECT("distinct l.label_id, l.label_nm, l.default_label_fl, lt.label_type_id, lt.label_type_cd, nvl(ltl.label_type_nm, lt.label_type_nm) as label_type_nm");
 				FROM("label_own.label l");
 				INNER_JOIN("label_own.label_type lt on lt.label_type_id = l.label_type_id");
+				LEFT_OUTER_JOIN("label_own.label_type_lang ltl on ltl.label_type_id = lt.label_type_id and ltl.language_id = #{languageId}");
 				if (updateLabelSearch != null) {
 					if (updateLabelSearch.getSearchLabelMapTypeId() != null && StringUtils.isNotBlank(updateLabelSearch.getSearchLabelMapTypeValue())) {
 						INNER_JOIN("label_own.label_map lm on lm.label_id = l.label_id");
@@ -36,11 +37,12 @@ public class UserSqlBuilder {
 	public static String buildLabelPrintHistDeliverySearch(final LabelPrintHistorySearch search) {
 		return new SQL() {
 			{
-				SELECT("lphd.label_print_hist_delivery_id, lphd.delivery_no, lphd.delivery_line_no, l.label_nm, lt.label_type_id, lt.label_type_cd, lt.label_type_nm, u.user_id, " +
+				SELECT("lphd.label_print_hist_delivery_id, lphd.delivery_no, lphd.delivery_line_no, l.label_nm, lt.label_type_id, lt.label_type_cd, nvl(ltl.label_type_nm, lt.label_type_nm) as label_type_nm, u.user_id, " +
 						"u.avnet_global_user_id, u.last_nm, u.first_nm, (lphd.create_dt-#{timezoneOffest}/24) as create_dt ");
 				FROM("label_own.label_print_hist_delivery lphd");
 				INNER_JOIN("label_own.label l on l.label_id = lphd.label_id");
 				INNER_JOIN("label_own.label_type lt on lt.label_type_id = l.label_type_id");
+				LEFT_OUTER_JOIN("label_own.label_type_lang ltl on ltl.label_type_id = lt.label_type_id and ltl.language_id = #{languageId}");
 				INNER_JOIN("label_own.users u on u.user_id = lphd.create_user_id");
 				if (search != null) {
 					WHERE("lphd.delivery_no = #{deliveryNo}");

@@ -10,4 +10,5 @@ public class LabelPrintHistorySearch {
 	private String deliveryNo;
 	private String deliveryLineNo;
 	private Integer timezoneOffest;
+	private Integer languageId;
 }
