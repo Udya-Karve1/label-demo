@@ -140,7 +140,7 @@ public class AdminController {
 		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
 		Map<String, Object> params = new HashMap<>();
 		params.put("labelTypeList", labelDao.getLabelTypeList(user.getLanguage().getId()));
-		params.put("labelMapTypeList", labelDao.getLabelMapTypeList());
+		params.put("labelMapTypeList", labelDao.getLabelMapTypeList(user.getLanguage().getId()));
 		return new ModelAndView("/admin/updateLabel", params);
 	}
 	
@@ -249,8 +249,9 @@ public class AdminController {
 	@RequestMapping(value = "/admin/getLabelMapList")
 	@ResponseBody
 	public Map<String, Object> getLabelMapList(@RequestParam(name="labelId") Integer labelId, Model model) {
+		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
 		Map<String, Object> map = new HashMap<>();
-		map.put("labelMapList", labelDao.getLabelMapList(labelId));
+		map.put("labelMapList", labelDao.getLabelMapList(labelId, user.getLanguage().getId()));
 		return map;
 	}
 	
@@ -268,7 +269,7 @@ public class AdminController {
 		} else {
 			labelMap.setCreateUser(user);
 			labelDao.insertLabelMap(labelMap);
-			map.put("labelMapList", labelDao.getLabelMapList(labelMap.getLabel().getId()));
+			map.put("labelMapList", labelDao.getLabelMapList(labelMap.getLabel().getId(), user.getLanguage().getId()));
 			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
 		}
 
@@ -286,7 +287,7 @@ public class AdminController {
 		List<String> successMessages = new ArrayList<String>();
 
 		labelDao.deleteLabelMap(labelMap.getId());
-		map.put("labelMapList", labelDao.getLabelMapList(labelMap.getLabel().getId()));
+		map.put("labelMapList", labelDao.getLabelMapList(labelMap.getLabel().getId(), user.getLanguage().getId()));
 		successMessages.add(messageSource.getMessage("delete.successful", null, user.getLocale()));
 
 		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
