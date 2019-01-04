@@ -126,7 +126,7 @@ public class LabelController {
 					Map<String, LabelField> userInputFieldLMap = new HashMap<String, LabelField>();
 					// Find fields that require user input
 					for (Label label : labelList) {
-						List<LabelField> labelFieldList = labelDao.getLabelFieldListByLabelId(label.getId());
+						List<LabelField> labelFieldList = labelDao.getLabelFieldListByLabelId(label.getId(), user.getLanguage().getId());
 						if (labelFieldList != null) {
 							for (LabelField labelField : labelFieldList) {
 								if (LabelField.PACKAGE_WEIGHT.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
@@ -228,7 +228,7 @@ public class LabelController {
 					String labelIdListJSON = request.getParameter("labelIdListJSON");
 					JSONArray labelIdListArray = new JSONArray(labelIdListJSON);
 					for (int i = 0; i < labelIdListArray.length(); i++) {
-						Label label = labelDao.getLabel(labelIdListArray.getInt(i));
+						Label label = labelDao.getLabel(labelIdListArray.getInt(i), user.getLanguage().getId());
 						if (label != null) {
 							LabelRequest labelRequest = new LabelRequest();
 							labelRequest.setLabel(label);

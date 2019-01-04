@@ -108,13 +108,14 @@ public interface LabelMapper {
 	  @Result(property = "labelType.name", column = "label_type_nm"),
 	  @Result(property = "labelType.directoryPathTx", column = "directory_path_tx")
 	})
-	@Select("select ltf.label_type_field_id, ltf.display_field_nm, ltf.java_method_nm, ltf.label_application_field_nm, ltf.user_input_required_fl, "
+	@Select("select ltf.label_type_field_id, nvl(ltfl.display_field_nm, ltf.display_field_nm) as display_field_nm, ltf.java_method_nm, ltf.label_application_field_nm, ltf.user_input_required_fl, "
 			+ "lt.label_type_id, lt.label_type_cd, lt.label_type_nm, lt.directory_path_tx "
 			+ "from label_own.label_type_field ltf "
 			+ "inner join label_own.label_type lt on lt.label_type_id = ltf.label_type_id "
+			+ "left outer join label_own.label_type_field_lang ltfl on ltfl.label_type_field_id = ltf.label_type_field_id and ltfl.language_id = #{languageId} "
 			+ "where ltf.label_type_id = #{labelTypeId} "
 			+ "order by ltf.label_application_field_nm")
-	List<LabelTypeField> getLabelTypeFieldList(Integer labelTypeId);
+	List<LabelTypeField> getLabelTypeFieldList(Integer labelTypeId, Integer languageId);
 	
 	@Results(id = "userResult", value = {
 	  @Result(property = "id", column = "user_id", id = true),
@@ -263,13 +264,14 @@ public interface LabelMapper {
 	  @Result(property = "labelTypeField.labelType.directoryPathTx", column = "directory_path_tx")
 	})
 	@Select("select lf.label_field_id, lf.label_id, lf.field_maximum_occurrence_qt, lf.data_required_fl, "
-			+ "ltf.label_type_field_id, ltf.display_field_nm, ltf.java_method_nm, ltf.label_application_field_nm, ltf.user_input_required_fl, " 
+			+ "ltf.label_type_field_id, nvl(ltfl.display_field_nm, ltf.display_field_nm) as display_field_nm, ltf.java_method_nm, ltf.label_application_field_nm, ltf.user_input_required_fl, " 
 			+ "lt.label_type_id, lt.label_type_cd, lt.label_type_nm, lt.directory_path_tx "
 			+ "from label_own.label_field lf "
 			+ "inner join label_own.label_type_field ltf on ltf.label_type_field_id = lf.label_type_field_id "
+			+ "left outer join label_own.label_type_field_lang ltfl on ltfl.label_type_field_id = ltf.label_type_field_id and ltfl.language_id = #{languageId} "
 			+ "inner join label_own.label_type lt on lt.label_type_id = ltf.label_type_id "
 			+ "where lf.label_id = #{labelId}")
-	List<LabelField> getLabelFieldList(Integer labelId);
+	List<LabelField> getLabelFieldList(Integer labelId, Integer languageId);
 	
 	@Results(id = "labelMapResult", value = {
 	  @Result(property = "id", column = "label_map_id", id = true),

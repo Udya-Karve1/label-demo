@@ -163,8 +163,9 @@ public class AdminController {
 	@RequestMapping(value = "/admin/loadLabelTypeFields")
 	@ResponseBody
 	public Map<String, Object> loadLabelTypeFields(@RequestParam(name="labelTypeId") Integer labelTypeId, Model model) {
+		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
 		Map<String, Object> map = new HashMap<>();
-		map.put("labelTypeFieldList", labelDao.getLabelTypeFieldList(labelTypeId));
+		map.put("labelTypeFieldList", labelDao.getLabelTypeFieldList(labelTypeId, user.getLanguage().getId()));
 		return map;
 	}
 	
@@ -173,10 +174,10 @@ public class AdminController {
 	public Map<String, Object> getLabel(@RequestParam(name="labelId") Integer labelId, Model model) {
 		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
 		Map<String, Object> map = new HashMap<>();
-		Label label = labelDao.getLabel(labelId);
+		Label label = labelDao.getLabel(labelId, user.getLanguage().getId());
 		if (label != null) {
 			map.put("label", label);
-			map.put("labelTypeFieldList", labelDao.getLabelTypeFieldList(label.getLabelType().getId()));
+			map.put("labelTypeFieldList", labelDao.getLabelTypeFieldList(label.getLabelType().getId(), user.getLanguage().getId()));
 		} else {
 			List<String> errorMessages = new ArrayList<String>();
 			errorMessages.add(messageSource.getMessage("error.label.not.found", new Object []{labelId}, user.getLocale()));
