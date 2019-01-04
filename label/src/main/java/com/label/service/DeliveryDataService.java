@@ -1,8 +1,10 @@
 package com.label.service;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
@@ -98,14 +100,18 @@ public class DeliveryDataService {
 		labelPrintData.setShipToZip(deliveryBySHC.getEOUTPUT().getSHP2ZIP());
 		labelPrintData.setShipVia(deliveryBySHC.getEOUTPUT().getZCARID());
 		labelPrintData.setSpecialHandlingCode(deliveryBySHC.getEOUTPUT().getSHCCODE());
-		labelPrintData.setSpecialHandlingText1(deliveryBySHC.getEOUTPUT().getSHCTEXT1());
-		labelPrintData.setSpecialHandlingText2(deliveryBySHC.getEOUTPUT().getSHCTEXT2());
-		labelPrintData.setSpecialHandlingText3(deliveryBySHC.getEOUTPUT().getSHCTEXT3());
 		labelPrintData.setSpecialInstructions(deliveryBySHC.getEOUTPUT().getSPINSTTXT());
 		labelPrintData.setWaybill(deliveryBySHC.getEOUTPUT().getZWAYBILL());
 		labelPrintData.setWarehouse(user.getWarehouse());
 		
+		List<String> specialHandlingTextList = new ArrayList<String>();
+		if (StringUtils.isNoneBlank(deliveryBySHC.getEOUTPUT().getSHCTEXT1())) specialHandlingTextList.add(deliveryBySHC.getEOUTPUT().getSHCTEXT1());
+		if (StringUtils.isNoneBlank(deliveryBySHC.getEOUTPUT().getSHCTEXT2())) specialHandlingTextList.add(deliveryBySHC.getEOUTPUT().getSHCTEXT2());
+		if (StringUtils.isNoneBlank(deliveryBySHC.getEOUTPUT().getSHCTEXT3())) specialHandlingTextList.add(deliveryBySHC.getEOUTPUT().getSHCTEXT3());
+		labelPrintData.setSpecialHandlingTextList(specialHandlingTextList);
+		
 		labelPrintData.setDateCodeList(redPrairieService.getPickDetailsByDelivery(deliveryNo, deliveryLineNo));
+		labelPrintData.setLabelNoteList(redPrairieService.getLabelNotesByDelivery(deliveryNo, deliveryLineNo));
 		
 		return labelPrintData;
 	}

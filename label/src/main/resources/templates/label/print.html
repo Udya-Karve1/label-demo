@@ -32,7 +32,7 @@
 				<div class="form-row mb-2" id="DOSHCDiv">
 					<div class="form-group col-md-4 mb-0">
 						<label for="delivery" class="font-weight-bold" th:text="#{delivery}">Delivery</label>
-						<input type="text" class="form-control" id="delivery" maxlength="12" value="8007469488">
+						<input type="text" class="form-control" id="delivery" maxlength="12" value="8007525178">
 					</div>
 					<div class="form-group col-md-6 mb-0">
 						<label for="deliveryLine" class="font-weight-bold" th:text="#{line}">Line</label>
@@ -63,12 +63,18 @@
 				<div class="card-body p-2" id="specialInstructionsBody"></div>
 			</div>
 		</div>
+		<div class="col-md-10 p-0 mt-2" id="labelNotesDiv" style="display: none">
+			<div class="card">
+				<div class="card-header p-2" th:text="#{label.notes}">Label Notes</div>
+				<div class="card-body p-2" id="labelNotesBody"></div>
+			</div>
+		</div>
 		
 		<br>
 		
 		<form id="printForm" novalidate>
 			<div id="labelFieldDiv" class="col-md-10 p-0" style="display: none">
-				<div class="col-md-8 m-0 float-left p-0 pr-1">
+				<div class="col-md-8 m-0 float-left p-0 pr-1 pb-4">
 					<div class="card">
 						<div class="card-header p-2" th:text="#{label.data}">Label Data</div>
 						<div class="card-body p-2">
