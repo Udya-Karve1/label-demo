@@ -87,8 +87,8 @@ public class LabelDao {
 		return labelMapper.getOperationList();
 	}
 
-	public List<LabelTypeField> getLabelTypeFieldList(Integer labelTypeId) {
-		return labelMapper.getLabelTypeFieldList(labelTypeId);
+	public List<LabelTypeField> getLabelTypeFieldList(Integer labelTypeId, Integer languageId) {
+		return labelMapper.getLabelTypeFieldList(labelTypeId, languageId);
 	}
 
 	public User getUserByAvnetGlobalUserId(String avnetGlobalUserId) {
@@ -160,16 +160,16 @@ public class LabelDao {
 		}
 	}
 	
-	public Label getLabel(Integer labelId) {
+	public Label getLabel(Integer labelId, Integer languageId) {
 		Label label = labelMapper.getLabel(labelId);
 		if (label != null) {
-			label.setLabelFieldList(labelMapper.getLabelFieldList(labelId));
+			label.setLabelFieldList(labelMapper.getLabelFieldList(labelId, languageId));
 		}
 		return label;
 	}
 	
-	public List<LabelField> getLabelFieldListByLabelId(Integer labelId) {
-		return labelMapper.getLabelFieldList(labelId);
+	public List<LabelField> getLabelFieldListByLabelId(Integer labelId, Integer languageId) {
+		return labelMapper.getLabelFieldList(labelId, languageId);
 	}
 	
 	public List<LabelMap> getLabelMapList(Integer labelId) {
