@@ -77,13 +77,17 @@ public interface LabelMapper {
 			+ "from label_own.country order by country_nm")
 	List<Country> getCountryList();
 
-	@Select("select label_type_id as id, label_type_cd as code, label_type_nm as name, directory_path_tx as directoryPathTx "
-			+ "from label_own.label_type where label_type_cd = #{code}")
-	LabelType getLabelTypeByCode(String code);
+	@Select("select lt.label_type_id as id, lt.label_type_cd as code, nvl(ltl.label_type_nm, lt.label_type_nm) as name, lt.directory_path_tx as directoryPathTx "
+			+ "from label_own.label_type lt "
+			+ "left outer join label_own.label_type_lang ltl on ltl.label_type_id = lt.label_type_id and ltl.language_id = #{languageId} "
+			+ "where label_type_cd = #{code}")
+	LabelType getLabelTypeByCode(String code, Integer languageId);
 	
-	@Select("select label_type_id as id, label_type_cd as code, label_type_nm as name, directory_path_tx as directoryPathTx "
-			+ "from label_own.label_type order by label_type_nm")
-	List<LabelType> getLabelTypeList();
+	@Select("select lt.label_type_id as id, lt.label_type_cd as code, nvl(ltl.label_type_nm, lt.label_type_nm) as name, lt.directory_path_tx as directoryPathTx "
+			+ "from label_own.label_type lt "
+			+ "left outer join label_own.label_type_lang ltl on ltl.label_type_id = lt.label_type_id and ltl.language_id = #{languageId} "
+			+ "order by nvl(ltl.label_type_nm, lt.label_type_nm)")
+	List<LabelType> getLabelTypeList(Integer languageId);
 	
 	@Select("select label_map_type_id as id, label_map_type_cd as code, label_map_type_nm as name "
 			+ "from label_own.label_map_type where label_map_type_cd = #{code}")
@@ -109,10 +113,11 @@ public interface LabelMapper {
 	  @Result(property = "labelType.directoryPathTx", column = "directory_path_tx")
 	})
 	@Select("select ltf.label_type_field_id, nvl(ltfl.display_field_nm, ltf.display_field_nm) as display_field_nm, ltf.java_method_nm, ltf.label_application_field_nm, ltf.user_input_required_fl, "
-			+ "lt.label_type_id, lt.label_type_cd, lt.label_type_nm, lt.directory_path_tx "
+			+ "lt.label_type_id, lt.label_type_cd, nvl(ltl.label_type_nm, lt.label_type_nm) as label_type_nm, lt.directory_path_tx "
 			+ "from label_own.label_type_field ltf "
 			+ "inner join label_own.label_type lt on lt.label_type_id = ltf.label_type_id "
 			+ "left outer join label_own.label_type_field_lang ltfl on ltfl.label_type_field_id = ltf.label_type_field_id and ltfl.language_id = #{languageId} "
+			+ "left outer join label_own.label_type_lang ltl on ltl.label_type_id = lt.label_type_id and ltl.language_id = #{languageId} "
 			+ "where ltf.label_type_id = #{labelTypeId} "
 			+ "order by ltf.label_application_field_nm")
 	List<LabelTypeField> getLabelTypeFieldList(Integer labelTypeId, Integer languageId);
@@ -242,11 +247,12 @@ public interface LabelMapper {
 	  @Result(property = "labelType.directoryPathTx", column = "directory_path_tx")
 	})
 	@Select("select l.label_id, l.label_nm, l.default_label_fl, "
-			+ "lt.label_type_id, lt.label_type_cd, lt.label_type_nm, lt.directory_path_tx "
+			+ "lt.label_type_id, lt.label_type_cd, nvl(ltl.label_type_nm, lt.label_type_nm) as label_type_nm, lt.directory_path_tx "
 			+ "from label_own.label l "
 			+ "inner join label_own.label_type lt on lt.label_type_id = l.label_type_id "
+			+ "left outer join label_own.label_type_lang ltl on ltl.label_type_id = lt.label_type_id and ltl.language_id = #{languageId} "
 			+ "where l.label_id = #{labelId}")
-	Label getLabel(Integer labelId);
+	Label getLabel(Integer labelId, Integer languageId);
 	
 	@Results(id = "labelFieldResult", value = {
 	  @Result(property = "id", column = "label_field_id", id = true),
@@ -265,11 +271,12 @@ public interface LabelMapper {
 	})
 	@Select("select lf.label_field_id, lf.label_id, lf.field_maximum_occurrence_qt, lf.data_required_fl, "
 			+ "ltf.label_type_field_id, nvl(ltfl.display_field_nm, ltf.display_field_nm) as display_field_nm, ltf.java_method_nm, ltf.label_application_field_nm, ltf.user_input_required_fl, " 
-			+ "lt.label_type_id, lt.label_type_cd, lt.label_type_nm, lt.directory_path_tx "
+			+ "lt.label_type_id, lt.label_type_cd, nvl(ltl.label_type_nm, lt.label_type_nm) as label_type_nm, lt.directory_path_tx "
 			+ "from label_own.label_field lf "
 			+ "inner join label_own.label_type_field ltf on ltf.label_type_field_id = lf.label_type_field_id "
 			+ "left outer join label_own.label_type_field_lang ltfl on ltfl.label_type_field_id = ltf.label_type_field_id and ltfl.language_id = #{languageId} "
 			+ "inner join label_own.label_type lt on lt.label_type_id = ltf.label_type_id "
+			+ "left outer join label_own.label_type_lang ltl on ltl.label_type_id = lt.label_type_id and ltl.language_id = #{languageId} "
 			+ "where lf.label_id = #{labelId}")
 	List<LabelField> getLabelFieldList(Integer labelId, Integer languageId);
 	

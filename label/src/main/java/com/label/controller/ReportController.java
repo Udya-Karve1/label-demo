@@ -32,14 +32,17 @@ public class ReportController {
 	
 	@RequestMapping(value = "/report/labelPrintHistory")
     public ModelAndView printHistory(ModelMap model) {
+		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
         Map<String, Object> params = new HashMap<>();
-        params.put("labelTypeList", labelDao.getLabelTypeList());
+        params.put("labelTypeList", labelDao.getLabelTypeList(user.getLanguage().getId()));
         return new ModelAndView("report/labelPrintHistory", params);
     }
 
 	@RequestMapping(value = "/report/getLabelPrintHistory")
 	@ResponseBody
 	public Map<String, Object> getPrintHistory(@ModelAttribute LabelPrintHistorySearch search) {
+		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		search.setLanguageId(user.getLanguage().getId());
 		Map<String, Object> map = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
 		
@@ -48,7 +51,6 @@ public class ReportController {
 			if (historyList != null && historyList.size() > 0) {
 				map.put("historyList", labelDao.getLabelPrintHistDelivery(search));
 			} else {
-				User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
 				errorMessages.add(messageSource.getMessage("error.no.label.print.history", null, user.getLocale()));
 			}
 		}

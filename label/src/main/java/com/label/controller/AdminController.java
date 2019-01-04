@@ -137,8 +137,9 @@ public class AdminController {
 	@RequestMapping(value = "/admin/updateLabel")
 	@PreAuthorize("hasAuthority('EDLAB')")
 	public ModelAndView updateLabel(Model model) {
+		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
 		Map<String, Object> params = new HashMap<>();
-		params.put("labelTypeList", labelDao.getLabelTypeList());
+		params.put("labelTypeList", labelDao.getLabelTypeList(user.getLanguage().getId()));
 		params.put("labelMapTypeList", labelDao.getLabelMapTypeList());
 		return new ModelAndView("/admin/updateLabel", params);
 	}
@@ -146,10 +147,12 @@ public class AdminController {
 	@RequestMapping(value = "/admin/updateLabelSearch")
 	@ResponseBody
 	public Map<String, Object> updateLabelSearch(@ModelAttribute UpdateLabelSearch updateLabelSearch) {
+		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
 		Map<String, Object> map = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
 		
+		updateLabelSearch.setLanguageId(user.getLanguage().getId());
 		List<Label> labelList = labelDao.searchLabels(updateLabelSearch);
 		map.put("labelList", labelList);
 		
@@ -222,6 +225,7 @@ public class AdminController {
 				UpdateLabelSearch updateLabelSearch = new UpdateLabelSearch();
 				updateLabelSearch.setSearchLabelTypeId(label.getLabelType().getId());
 				updateLabelSearch.setSearchLabelName(label.getName());
+				updateLabelSearch.setLanguageId(user.getLanguage().getId());
 				List<Label> labelList = labelDao.searchLabels(updateLabelSearch);
 				if (labelList != null && labelList.size() > 0) {
 					errorMessages.add(messageSource.getMessage("error.label.already.exists", new Object []{label.getName()}, user.getLocale()));

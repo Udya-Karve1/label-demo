@@ -69,11 +69,11 @@ public class LabelDao {
 		return labelMapper.getCountryList();
 	}
 
-	public LabelType getLabelTypeByCode(String code) {
-		return labelMapper.getLabelTypeByCode(code);
+	public LabelType getLabelTypeByCode(String code, Integer languageId) {
+		return labelMapper.getLabelTypeByCode(code, languageId);
 	}
-	public List<LabelType> getLabelTypeList() {
-		return labelMapper.getLabelTypeList();
+	public List<LabelType> getLabelTypeList(Integer languageId) {
+		return labelMapper.getLabelTypeList(languageId);
 	}
 	
 	public CodeName getLabelMapTypeByCode(String code) {
@@ -161,7 +161,7 @@ public class LabelDao {
 	}
 	
 	public Label getLabel(Integer labelId, Integer languageId) {
-		Label label = labelMapper.getLabel(labelId);
+		Label label = labelMapper.getLabel(labelId, languageId);
 		if (label != null) {
 			label.setLabelFieldList(labelMapper.getLabelFieldList(labelId, languageId));
 		}
