@@ -89,13 +89,17 @@ public interface LabelMapper {
 			+ "order by nvl(ltl.label_type_nm, lt.label_type_nm)")
 	List<LabelType> getLabelTypeList(Integer languageId);
 	
-	@Select("select label_map_type_id as id, label_map_type_cd as code, label_map_type_nm as name "
-			+ "from label_own.label_map_type where label_map_type_cd = #{code}")
-	CodeName getLabelMapTypeByCode(String code);
+	@Select("select lmt.label_map_type_id as id, lmt.label_map_type_cd as code, nvl(lmtl.label_map_type_nm, lmt.label_map_type_nm) as name "
+			+ "from label_own.label_map_type lmt "
+			+ "left outer join label_own.label_map_type_lang lmtl on lmtl.label_map_type_id = lmt.label_map_type_id and lmtl.language_id = #{languageId} "
+			+ "where lmt.label_map_type_cd = #{code}")
+	CodeName getLabelMapTypeByCode(String code, Integer languageId);
 	
-	@Select("select label_map_type_id as id, label_map_type_cd as code, label_map_type_nm as name "
-			+ "from label_own.label_map_type order by label_map_type_nm")
-	List<CodeName> getLabelMapTypeList();
+	@Select("select lmt.label_map_type_id as id, lmt.label_map_type_cd as code, nvl(lmtl.label_map_type_nm, lmt.label_map_type_nm) as name "
+			+ "from label_own.label_map_type lmt "
+			+ "left outer join label_own.label_map_type_lang lmtl on lmtl.label_map_type_id = lmt.label_map_type_id and lmtl.language_id = #{languageId} "
+			+ "order by nvl(lmtl.label_map_type_nm, lmt.label_map_type_nm)")
+	List<CodeName> getLabelMapTypeList(Integer languageId);
 	
 	@Select("select operation_id as id, operation_cd as code, operation_nm as name "
 			+ "from label_own.operation order by operation_nm")
@@ -288,12 +292,13 @@ public interface LabelMapper {
 	  @Result(property = "labelMapType.name", column = "label_map_type_nm")
 	})
 	@Select("select lm.label_map_id, lm.label_map_value_tx, "
-			+ "lmt.label_map_type_id, lmt.label_map_type_cd, lmt.label_map_type_nm "
+			+ "lmt.label_map_type_id, lmt.label_map_type_cd, nvl(lmtl.label_map_type_nm, lmt.label_map_type_nm) as label_map_type_nm "
 			+ "from label_own.label_map lm "
 			+ "inner join label_own.label_map_type lmt on lmt.label_map_type_id = lm.label_map_type_id "
+			+ "left outer join label_own.label_map_type_lang lmtl on lmtl.label_map_type_id = lmt.label_map_type_id and lmtl.language_id = #{languageId} "
 			+ "where lm.label_id = #{labelId} "
 			+ "order by lmt.label_map_type_nm, lm.label_map_value_tx")
-	List<LabelMap> getLabelMapList(Integer labelId);
+	List<LabelMap> getLabelMapList(Integer labelId, Integer languageId);
 	
 	@Select("select lm.label_map_id "
 			+ "from label_own.label_map lm "

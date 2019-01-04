@@ -102,7 +102,7 @@ public class LabelController {
 				errorMessages.add(messageSource.getMessage("error.delivery.line.not.found", new Object []{printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine()}, user.getLocale()));
 			} else {
 				LabelType labelType = labelDao.getLabelTypeByCode(printLabelSearch.getSearchLabelTypeCode(), user.getLanguage().getId());
-				CodeName labelMapType = labelDao.getLabelMapTypeByCode(CodeName.LABEL_MAP_TYPE_SHC_CD);
+				CodeName labelMapType = labelDao.getLabelMapTypeByCode(CodeName.LABEL_MAP_TYPE_SHC_CD, user.getLanguage().getId());
 				UpdateLabelSearch updateLabelSearch = new UpdateLabelSearch();
 				updateLabelSearch.setSearchLabelTypeId(labelType.getId());
 				updateLabelSearch.setSearchLabelMapTypeId(labelMapType.getId());
