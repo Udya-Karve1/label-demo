@@ -153,7 +153,8 @@ public interface LabelMapper {
 	  @Result(property = "warehouse.addressTx01", column = "address_tx_01"),
 	  @Result(property = "warehouse.addressTx02", column = "address_tx_02"),
 	  @Result(property = "warehouse.addressTx03", column = "address_tx_03"),
-	  @Result(property = "warehouse.addressTx04", column = "address_tx_04")
+	  @Result(property = "warehouse.addressTx04", column = "address_tx_04"),
+	  @Result(property = "warehouse.shcUrl", column = "shc_url_tx")
 	})
 	@Select("select u.user_id, "
 			+ "u.active_fl, "
@@ -174,7 +175,7 @@ public interface LabelMapper {
 			+ "w.address_tx_02, "
 			+ "w.address_tx_03, "
 			+ "w.address_tx_04, "
-			+ "shc_url_tx as shcUrl "
+			+ "w.shc_url_tx "
 			+ "from label_own.users u "
 			+ "inner join label_own.user_role ur on ur.user_role_id = u.user_role_id "
 			+ "left outer join label_own.user_role_lang url on url.user_role_id = ur.user_role_id and url.language_id = #{languageId} "
