@@ -8,22 +8,33 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.label.domain.User;
+import com.label.model.DateCode;
 import com.label.model.LabelPrintData;
 import com.label.webservice.ECCShipLabelInstructionsVSClient;
+import com.label.webservice.EvolveFreightCarrierVSClient;
 
 import getECCShipLabelInstructionsVS.wsdl.ZLOG301ECCTOWBSSHPINSTResponse;
+import getEvolveFreightCarrierVS.wsdl.ZPTPCARRIERFREIGHTResponse;
+import getEvolveFreightCarrierVS.wsdl.ZSPTPFRECARRIERITM;
 
 @Component
 public class DeliveryDataService {
 
+	private static final Log log = LogFactory.getLog(DeliveryDataService.class);
+	
 	private SimpleDateFormat sdf = new SimpleDateFormat("MM/dd/yyyy");
 	
 	@Autowired
 	ECCShipLabelInstructionsVSClient shipLabelClient;
+	
+	@Autowired
+	EvolveFreightCarrierVSClient evolveFreightCarrierVSClient;
 	
 	@Autowired
 	RedPrairieService redPrairieService;
@@ -113,6 +124,59 @@ public class DeliveryDataService {
 		labelPrintData.setDateCodeList(redPrairieService.getPickDetailsByDelivery(deliveryNo, deliveryLineNo));
 		labelPrintData.setLabelNoteList(redPrairieService.getLabelNotesByDelivery(deliveryNo, deliveryLineNo));
 		
+		// If there are no date codes from RedPrairie check Evolve
+		if (labelPrintData.getDateCodeList() == null || labelPrintData.getDateCodeList().size() == 0) {
+			try {
+				List<DateCode> dateCodeList = new ArrayList<DateCode>();
+				ZPTPCARRIERFREIGHTResponse freightResponse = evolveFreightCarrierVSClient.call(deliveryNo);
+				if (freightResponse != null) {
+					for (ZSPTPFRECARRIERITM feightItem : freightResponse.getFREIGHTOUTITM().getItem()) {
+						// The delivery line number from Evolve comes with leading zeros
+						if (StringUtils.equals(deliveryLineNo, StringUtils.stripStart(feightItem.getDELIVERYITEM(), "0"))) {
+							if (feightItem.getPICKQTY().intValue() > 0) {
+								DateCode dateCode = new DateCode();
+								dateCode.setDateCode(feightItem.getDATECODE());
+								dateCode.setLotCode(feightItem.getLOTCODE());
+								dateCode.setCoo(feightItem.getCOO());
+								dateCode.setQuantity(feightItem.getPICKQTY().intValue());
+								dateCodeList.add(dateCode);
+							}
+						}
+					}
+					// No date codes were found using the delivery line number because there were multiple picks.  We need to match on MATNR.
+					if (dateCodeList.size() == 0) {
+						boolean dateCodeMatch = false;
+						for (ZSPTPFRECARRIERITM feightItem : freightResponse.getFREIGHTOUTITM().getItem()) {
+							if (StringUtils.equals(labelPrintData.getInventoryPartNumber(), feightItem.getMATERIAL())) {
+								if (feightItem.getPICKQTY().intValue() > 0) {
+									// Multiple picks are based on batch number.  Different batches might have the same date/lot/coo combination.  Add them together.
+									dateCodeMatch = false;
+									for (DateCode curDateCode : dateCodeList) {
+										if (StringUtils.equals(curDateCode.getDateCode(), feightItem.getDATECODE()) &&
+											StringUtils.equals(curDateCode.getLotCode(), feightItem.getLOTCODE()) &&
+											StringUtils.equals(curDateCode.getCoo(), feightItem.getCOO())) {
+											curDateCode.setQuantity(curDateCode.getQuantity() + feightItem.getPICKQTY().intValue());
+											dateCodeMatch = true;
+										}
+									}
+									if (!dateCodeMatch) {
+										DateCode dateCode = new DateCode();
+										dateCode.setDateCode(feightItem.getDATECODE());
+										dateCode.setLotCode(feightItem.getLOTCODE());
+										dateCode.setCoo(feightItem.getCOO());
+										dateCode.setQuantity(feightItem.getPICKQTY().intValue());
+										dateCodeList.add(dateCode);
+									}
+								}
+							}
+						}
+					}
+				}
+				labelPrintData.setDateCodeList(dateCodeList);
+			} catch (Exception e) {
+				log.error("Problem processing line item data from Evolve", e);
+			}
+		}
 		return labelPrintData;
 	}
 	
