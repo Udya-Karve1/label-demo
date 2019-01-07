@@ -41,14 +41,14 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
 		 * Either local or through WebSeal we assume the user is authenticated.
 		 */
 		String username = authentication.getName();
-		User user = labelDao.getUserByAvnetGlobalUserId(username);
+		User user = labelDao.getUserByAvnetGlobalUserId(username, CodeName.LANGUAGE_ENGLISH_ID);
 		
 		if (user == null) {
 			log.info("+++ about to insert employee ID " + username);
 
-			User createUser = labelDao.getUserByAvnetGlobalUserId(PreAuthenticatedProcessingFilter.DEAFULT_NO_ACCESS_USER_ID);
+			User createUser = labelDao.getUserByAvnetGlobalUserId(PreAuthenticatedProcessingFilter.DEAFULT_NO_ACCESS_USER_ID, CodeName.LANGUAGE_ENGLISH_ID);
 			CodeName language = labelDao.getLanguageByCode(CodeName.LANGUAGE_ENGLISH_CD);
-			CodeName userRole = labelDao.getUserRoleByCode(CodeName.USER_ROLE_LABEL_PRINTER_CD);
+			CodeName userRole = labelDao.getUserRoleByCode(CodeName.USER_ROLE_LABEL_PRINTER_CD, language.getId());
 			
 			user = new User();
 			user.setActiveFl("Y");

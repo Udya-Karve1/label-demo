@@ -31,11 +31,17 @@ import com.label.form.UpdateWarehouseSearch;
 @Mapper
 public interface LabelMapper {
 	
-	@Select("select user_role_id as id, user_role_cd as code, user_role_nm as name from label_own.user_role where user_role_cd = #{code}")
-	CodeName getUserRoleByCode(String code);
+	@Select("select ur.user_role_id as id, ur.user_role_cd as code, nvl(url.user_role_nm, ur.user_role_nm) as name "
+			+ "from label_own.user_role ur "
+			+ "left outer join label_own.user_role_lang url on url.user_role_id = ur.user_role_id and url.language_id = #{languageId} "
+			+ "where ur.user_role_cd = #{code}")
+	CodeName getUserRoleByCode(String code, Integer languageId);
 	
-	@Select("select user_role_id as id, user_role_cd as code, user_role_nm as name from label_own.user_role order by user_role_nm")
-	List<CodeName> getUserRoleList();
+	@Select("select ur.user_role_id as id, ur.user_role_cd as code, nvl(url.user_role_nm, ur.user_role_nm) as name "
+			+ "from label_own.user_role ur "
+			+ "left outer join label_own.user_role_lang url on url.user_role_id = ur.user_role_id and url.language_id = #{languageId} "
+			+ "order by nvl(url.user_role_nm, ur.user_role_nm)")
+	List<CodeName> getUserRoleList(Integer languageId);
 	
 	@Select("select language_id as id, language_cd as code, language_nm as name from label_own.language where language_cd = #{code}")
 	CodeName getLanguageByCode(String code);
@@ -157,7 +163,7 @@ public interface LabelMapper {
 			+ "u.last_login_dt, "
 			+ "ur.user_role_id, "
 			+ "ur.user_role_cd, "
-			+ "ur.user_role_nm, "
+			+ "nvl(url.user_role_nm, ur.user_role_nm) as user_role_nm, "
 			+ "l.language_id, "
 			+ "l.language_cd, "
 			+ "l.language_nm, "
@@ -170,10 +176,11 @@ public interface LabelMapper {
 			+ "w.address_tx_04 "
 			+ "from label_own.users u "
 			+ "inner join label_own.user_role ur on ur.user_role_id = u.user_role_id "
+			+ "left outer join label_own.user_role_lang url on url.user_role_id = ur.user_role_id and url.language_id = #{languageId} "
 			+ "inner join label_own.language l on l.language_id = u.language_id "
 			+ "left outer join label_own.warehouse w on w.warehouse_id = u.warehouse_id "
 			+ "where avnet_global_user_id = #{avnetGlobalUserId}")
-	User getUserByAvnetGlobalUserId(String avnetGlobalUserId);
+	User getUserByAvnetGlobalUserId(String avnetGlobalUserId, Integer languageId);
 	
 	@Select("select o.operation_id as id, o.operation_cd as code, nvl(ol.operation_nm, o.operation_nm) as name "
 			+ "from label_own.users u "

@@ -8,4 +8,5 @@ public class UpdateUserSearch {
 
 	private String avnetGlobalUserId;
 	private String lastNm;
+	private Integer languageId;
 }

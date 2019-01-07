@@ -6,12 +6,10 @@ import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 
-import com.label.mapper.LabelDao;
 import com.label.domain.User;
+import com.label.mapper.LabelDao;
 
 @Configuration
 public class AppSessionLocaleResolver extends SessionLocaleResolver {
@@ -21,9 +19,7 @@ public class AppSessionLocaleResolver extends SessionLocaleResolver {
 
 	@Override
 	public Locale resolveLocale(HttpServletRequest request) {
-		SecurityContext securityContext = SecurityContextHolder.getContext();
-		String avnetGlobalUserId = securityContext.getAuthentication().getName();
-		User user = labelDao.getUserByAvnetGlobalUserId(avnetGlobalUserId);
+		User user = labelDao.getAuthenticatedlUser();
 		return user.getLocale();
 	}
 }
