@@ -298,9 +298,10 @@ public class AdminController {
 	@RequestMapping(value = "/admin/updateUser")
 	@PreAuthorize("hasAuthority('EDUSR')")
 	public ModelAndView updateUser(Model model) {
+		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
 		Map<String, Object> params = new HashMap<>();
 		params.put("userRoleList", labelDao.getUserRoleList());
-		List<CodeName> operationList = labelDao.getOperationList();
+		List<CodeName> operationList = labelDao.getOperationList(user.getLanguage().getId());
 		JSONArray jsonArray = new JSONArray(operationList);
 		params.put("operationListJSON", jsonArray.toString());
 		return new ModelAndView("/admin/updateUser", params);

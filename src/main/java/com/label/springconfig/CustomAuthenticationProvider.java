@@ -69,7 +69,7 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
 			}
 			
 			labelDao.insertUser(user);
-			user.setOperationList(labelDao.getPermissionsByUserId(user.getId()));
+			user.setOperationList(labelDao.getPermissionsByUserId(user.getId(), user.getLanguage().getId()));
 		}
 		
 		labelDao.updateUserLstLoginDate(user.getId());
