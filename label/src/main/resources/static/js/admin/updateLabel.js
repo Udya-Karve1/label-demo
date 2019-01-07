@@ -87,12 +87,22 @@ $(document).ready(function(){
     			}
 	        },
     		{targets: 3, className: "text-center", data: "userInputRequiredFl"},
-    		{targets: 4, data: "fieldMaxOccurrenceQt", 
+    		{targets: 4, data: "fieldMaximumOccurrenceQt", 
 	        	render: function (data, type, row, meta) {
 	        		if (type === 'display' || type === 'filter') {
-	        			return "<input type='text' id='fieldMaxOccurrenceQt-" + row.labelTypeFieldId + "' value='" + data + "' maxlength='2' class='form-control col-md-4 form-control-sm editor-fieldMaxOccurrenceQt'>";
-	        		} 
-	        		return data; // this will be used for sorting
+	        			if (row.maximumOccurrenceFl == 'Y') {
+	        				return "<input type='text' id='fieldMaximumOccurrenceQt-" + row.labelTypeFieldId + "' value='" + data + "' maxlength='2' class='form-control col-md-4 form-control-sm editor-fieldMaximumOccurrenceQt'>";
+	        			} else {
+	        				return '';
+	        			}
+	        		} else {
+	        			// this will be used for sorting
+	        			if (row.maximumOccurrenceFl == 'Y') {
+	        				return data;
+	        			} else {
+	        				return 0;
+	        			}
+	        		}
 	        	}
 	        }
         ],
@@ -115,10 +125,10 @@ $(document).ready(function(){
 		rowData.dataRequiredFl = $(this).prop('checked') ? 'Y' : 'N';
 		updateLabel.labelTypeFieldTable.row(rowTR).data(rowData).draw(false);
     } );
-	updateLabel.labelTypeFieldTable.on('change', 'input.editor-fieldMaxOccurrenceQt', function () {
+	updateLabel.labelTypeFieldTable.on('change', 'input.editor-fieldMaximumOccurrenceQt', function () {
 		var rowTR = $(this).closest('tr');
 		var rowData = updateLabel.labelTypeFieldTable.row(rowTR).data();
-		rowData.fieldMaxOccurrenceQt = $(this).prop('value');
+		rowData.fieldMaximumOccurrenceQt = $(this).prop('value');
 		updateLabel.labelTypeFieldTable.row(rowTR).data(rowData).draw(false);
     } );
 	// labelTypeFieldTable - END
@@ -225,7 +235,7 @@ UpdateLabel = function() {
 			if (rowData.selected == 'Y') {
 				labelFieldList.push({
 					"labelTypeField.id": rowData.labelTypeFieldId,
-					"fieldMaxOccurrenceQt": rowData.fieldMaxOccurrenceQt,
+					"fieldMaximumOccurrenceQt": rowData.fieldMaximumOccurrenceQt,
 					"dataRequiredFl": rowData.dataRequiredFl
 	        	});
 				idx++;
@@ -286,11 +296,14 @@ UpdateLabel = function() {
 	this.processLabelTypeFields = function(labelTypeFieldList) {
 		updateLabel.labelTypeFieldTable.clear();
 		for (var i = 0; i < labelTypeFieldList.length; i++) {
+			var fieldMaximumOccurrenceQt = 0;
+			if (labelTypeFieldList[i].maximumOccurrenceFl == 'Y') fieldMaximumOccurrenceQt = 1;
 	    	var data = {
 	    		labelTypeFieldId: labelTypeFieldList[i].id,
 	    		labelApplicationFieldNm: labelTypeFieldList[i].labelApplicationFieldNm,
 	    		userInputRequiredFl: labelTypeFieldList[i].userInputRequiredFl,
-	    		fieldMaxOccurrenceQt: 1,
+	    		maximumOccurrenceFl: labelTypeFieldList[i].maximumOccurrenceFl,
+	    		fieldMaximumOccurrenceQt: fieldMaximumOccurrenceQt,
 	    		selected: 'N',
 	    		dataRequiredFl: 'N'
         	}
@@ -298,7 +311,7 @@ UpdateLabel = function() {
 				for (var f=0;f<updateLabel.savedLabel.labelFieldList.length;f++) {
 					if (updateLabel.savedLabel.labelFieldList[f].labelTypeField.id == labelTypeFieldList[i].id) {
 						data.selected = 'Y';
-						data.fieldMaxOccurrenceQt = updateLabel.savedLabel.labelFieldList[f].fieldMaxOccurrenceQt;
+						data.fieldMaximumOccurrenceQt = updateLabel.savedLabel.labelFieldList[f].fieldMaximumOccurrenceQt;
 						data.dataRequiredFl = updateLabel.savedLabel.labelFieldList[f].dataRequiredFl;
 						break;
 					}

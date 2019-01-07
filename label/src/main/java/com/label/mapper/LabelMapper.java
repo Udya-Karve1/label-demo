@@ -119,12 +119,13 @@ public interface LabelMapper {
 	  @Result(property = "javaFieldNm", column = "java_method_nm"),
 	  @Result(property = "labelApplicationFieldNm", column = "label_application_field_nm"),
 	  @Result(property = "userInputRequiredFl", column = "user_input_required_fl"),
+	  @Result(property = "maximumOccurrenceFl", column = "maximum_occurrence_fl"),
 	  @Result(property = "labelType.id", column = "label_type_id"),
 	  @Result(property = "labelType.code", column = "label_type_cd"),
 	  @Result(property = "labelType.name", column = "label_type_nm"),
 	  @Result(property = "labelType.directoryPathTx", column = "directory_path_tx")
 	})
-	@Select("select ltf.label_type_field_id, nvl(ltfl.display_field_nm, ltf.display_field_nm) as display_field_nm, ltf.java_method_nm, ltf.label_application_field_nm, ltf.user_input_required_fl, "
+	@Select("select ltf.label_type_field_id, nvl(ltfl.display_field_nm, ltf.display_field_nm) as display_field_nm, ltf.java_method_nm, ltf.label_application_field_nm, ltf.user_input_required_fl, ltf.maximum_occurrence_fl, "
 			+ "lt.label_type_id, lt.label_type_cd, nvl(ltl.label_type_nm, lt.label_type_nm) as label_type_nm, lt.directory_path_tx "
 			+ "from label_own.label_type_field ltf "
 			+ "inner join label_own.label_type lt on lt.label_type_id = ltf.label_type_id "
@@ -246,7 +247,7 @@ public interface LabelMapper {
 	@Insert("insert into label_own.label_field "
 			+ "(label_field_id, label_id, label_type_field_id, field_maximum_occurrence_qt, data_required_fl, create_user_id, create_dt, update_user_id, update_dt) "
 			+ "values "
-			+ "(#{id}, #{label.id}, #{labelTypeField.id}, #{fieldMaxOccurrenceQt}, #{dataRequiredFl}, #{createUser.id}, "
+			+ "(#{id}, #{label.id}, #{labelTypeField.id}, #{fieldMaximumOccurrenceQt}, #{dataRequiredFl}, #{createUser.id}, "
 			+ "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE))")
 	@SelectKey(statement="select label_own.label_field_id.nextval from dual", keyProperty="id", before=true, resultType=int.class)
 	int insertLabelField(LabelField labelField);
@@ -274,20 +275,21 @@ public interface LabelMapper {
 	@Results(id = "labelFieldResult", value = {
 	  @Result(property = "id", column = "label_field_id", id = true),
 	  @Result(property = "label.id", column = "label_id"),
-	  @Result(property = "fieldMaxOccurrenceQt", column = "field_maximum_occurrence_qt"),
+	  @Result(property = "fieldMaximumOccurrenceQt", column = "field_maximum_occurrence_qt"),
 	  @Result(property = "dataRequiredFl", column = "data_required_fl"),
 	  @Result(property = "labelTypeField.id", column = "label_type_field_id"),
 	  @Result(property = "labelTypeField.displayFieldNm", column = "display_field_nm"),
 	  @Result(property = "labelTypeField.javaFieldNm", column = "java_method_nm"),
 	  @Result(property = "labelTypeField.labelApplicationFieldNm", column = "label_application_field_nm"),
 	  @Result(property = "labelTypeField.userInputRequiredFl", column = "user_input_required_fl"),
+	  @Result(property = "labelTypeField.maximumOccurrenceFl", column = "maximum_occurrence_fl"),
 	  @Result(property = "labelTypeField.labelType.id", column = "label_type_id"),
 	  @Result(property = "labelTypeField.labelType.code", column = "label_type_cd"),
 	  @Result(property = "labelTypeField.labelType.name", column = "label_type_nm"),
 	  @Result(property = "labelTypeField.labelType.directoryPathTx", column = "directory_path_tx")
 	})
 	@Select("select lf.label_field_id, lf.label_id, lf.field_maximum_occurrence_qt, lf.data_required_fl, "
-			+ "ltf.label_type_field_id, nvl(ltfl.display_field_nm, ltf.display_field_nm) as display_field_nm, ltf.java_method_nm, ltf.label_application_field_nm, ltf.user_input_required_fl, " 
+			+ "ltf.label_type_field_id, nvl(ltfl.display_field_nm, ltf.display_field_nm) as display_field_nm, ltf.java_method_nm, ltf.label_application_field_nm, ltf.user_input_required_fl, ltf.maximum_occurrence_fl, " 
 			+ "lt.label_type_id, lt.label_type_cd, nvl(ltl.label_type_nm, lt.label_type_nm) as label_type_nm, lt.directory_path_tx "
 			+ "from label_own.label_field lf "
 			+ "inner join label_own.label_type_field ltf on ltf.label_type_field_id = lf.label_type_field_id "
