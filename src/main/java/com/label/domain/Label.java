@@ -18,7 +18,7 @@ public class Label extends CodeName {
 		if (labelFieldList != null) {
 			for (LabelField labelField : labelFieldList) {
 				// A label can only have multi occurance field
-				if (labelField.getFieldMaxOccurrenceQt().intValue() > 1) {
+				if (labelField.getFieldMaximumOccurrenceQt().intValue() > 1) {
 					return labelField;
 				}
 			}

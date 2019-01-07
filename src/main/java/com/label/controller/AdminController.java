@@ -209,7 +209,7 @@ public class AdminController {
 					LabelTypeField labelTypeField = new LabelTypeField();
 					labelField.setLabelTypeField(labelTypeField);
 					labelTypeField.setId(obj.getInt("labelTypeField.id"));
-					if (StringUtils.isNumeric(obj.get("fieldMaxOccurrenceQt").toString())) labelField.setFieldMaxOccurrenceQt(new Integer(obj.getInt("fieldMaxOccurrenceQt")));
+					if (StringUtils.isNumeric(obj.get("fieldMaximumOccurrenceQt").toString())) labelField.setFieldMaximumOccurrenceQt(new Integer(obj.getInt("fieldMaximumOccurrenceQt")));
 					labelFieldList.add(labelField);
 				}
 			} catch (Exception e) {

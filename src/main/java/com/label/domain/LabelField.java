@@ -25,7 +25,7 @@ public class LabelField extends CodeName {
 	
 	private Label label;
 	private LabelTypeField labelTypeField;
-	private Integer fieldMaxOccurrenceQt;
+	private Integer fieldMaximumOccurrenceQt;
 	private String dataRequiredFl;
 	private String userInputStartValue;
 }

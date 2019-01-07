@@ -111,10 +111,10 @@ public class BartenderLabelService {
 						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, labelRequest.getPackageWeight(boxNumber));
 						
 						BigDecimal dataCount = new BigDecimal(dltcList.size());
-						int numberOfLabels =  dataCount.divide(new BigDecimal(multiOccuranceField.getFieldMaxOccurrenceQt()), BigDecimal.ROUND_UP).intValue();
+						int numberOfLabels =  dataCount.divide(new BigDecimal(multiOccuranceField.getFieldMaximumOccurrenceQt()), BigDecimal.ROUND_UP).intValue();
 						for (int i=0;i<numberOfLabels;i++) {
-							int startIndex = multiOccuranceField.getFieldMaxOccurrenceQt().intValue()*i;
-							int endIndex = multiOccuranceField.getFieldMaxOccurrenceQt().intValue()*(i+1);
+							int startIndex = multiOccuranceField.getFieldMaximumOccurrenceQt().intValue()*i;
+							int endIndex = multiOccuranceField.getFieldMaximumOccurrenceQt().intValue()*(i+1);
 							if (endIndex > dltcList.size()) {
 								endIndex = dltcList.size();
 							}
