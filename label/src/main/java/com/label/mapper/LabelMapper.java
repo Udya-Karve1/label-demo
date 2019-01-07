@@ -101,9 +101,11 @@ public interface LabelMapper {
 			+ "order by nvl(lmtl.label_map_type_nm, lmt.label_map_type_nm)")
 	List<CodeName> getLabelMapTypeList(Integer languageId);
 	
-	@Select("select operation_id as id, operation_cd as code, operation_nm as name "
-			+ "from label_own.operation order by operation_nm")
-	List<CodeName> getOperationList();
+	@Select("select o.operation_id as id, o.operation_cd as code, nvl(ol.operation_nm, o.operation_nm) as name "
+			+ "from label_own.operation o "
+			+ "left outer join label_own.operation_lang ol on ol.operation_id = o.operation_id and ol.language_id = #{languageId} "
+			+ "order by nvl(ol.operation_nm, o.operation_nm)")
+	List<CodeName> getOperationList(Integer languageId);
 	
 	@Results(id = "labelTypeFieldResult", value = {
 	  @Result(property = "id", column = "label_type_field_id", id = true),
@@ -173,17 +175,19 @@ public interface LabelMapper {
 			+ "where avnet_global_user_id = #{avnetGlobalUserId}")
 	User getUserByAvnetGlobalUserId(String avnetGlobalUserId);
 	
-	@Select("select o.operation_id as id, o.operation_cd as code, o.operation_nm as name "
+	@Select("select o.operation_id as id, o.operation_cd as code, nvl(ol.operation_nm, o.operation_nm) as name "
 			+ "from label_own.users u "
 			+ "inner join label_own.user_role_operation uro on uro.user_role_id = u.user_role_id "
 			+ "inner join label_own.operation o on o.operation_id = uro.operation_id "
+			+ "left outer join label_own.operation_lang ol on ol.operation_id = o.operation_id and ol.language_id = #{languageId} "
 			+ "where u.user_id = #{id} "
 			+ "union "
-			+ "select o.operation_id as id, o.operation_cd as code, o.operation_nm as name "
+			+ "select o.operation_id as id, o.operation_cd as code, nvl(ol.operation_nm, o.operation_nm) as name "
 			+ "from label_own.user_operation uo "
 			+ "inner join label_own.operation o on o.operation_id = uo.operation_id "
+			+ "left outer join label_own.operation_lang ol on ol.operation_id = o.operation_id and ol.language_id = #{languageId} "
 			+ "where uo.user_id = #{id}")
-	List<CodeName> getPermissionsByUserId(int id);
+	List<CodeName> getPermissionsByUserId(int id, Integer languageId);
 	
 	@Insert("insert into label_own.users "
 			+ "(user_id, active_fl, avnet_global_user_id, user_role_id, first_nm, last_nm, language_id, create_user_id, create_dt, update_user_id, update_dt) "
