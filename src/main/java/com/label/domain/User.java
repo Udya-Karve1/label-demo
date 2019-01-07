@@ -6,9 +6,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.util.StringUtils;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -28,6 +28,7 @@ public class User implements UserDetails {
 	private CodeName language;
 	private Warehouse warehouse;
 	private List<CodeName> operationList;
+	private String themeTx;
 	
 	private User createUser;
 	private Date createDt;
@@ -37,10 +38,15 @@ public class User implements UserDetails {
 	private Set<GrantedAuthority> authorities;
 
 	public Locale getLocale() {
-		if (language != null && !StringUtils.isEmpty(language.getCode())) {
+		if (language != null && StringUtils.isNotBlank(language.getCode())) {
 			return Locale.forLanguageTag(language.getCode());
 		}
 		return Locale.ENGLISH;
+	}
+	
+	public String getThemeTxPath() {
+		if (StringUtils.isBlank(themeTx)) return "light-bootstrap.min.css";
+		return themeTx + "-bootstrap.min.css";
 	}
 
 	@Override

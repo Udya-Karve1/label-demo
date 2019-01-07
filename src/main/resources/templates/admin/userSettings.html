@@ -41,6 +41,13 @@
 								<option th:each="language: ${languageList}" th:value="${language.id}" th:text="${language.name}" th:selected="${language.id==user.language.id}"></option>
 							</select>
 						</div>
+						<div class="form-group row">
+							<label for="language.id" class="font-weight-bold col-md-5" th:text="#{theme}">Theme</label>
+							<select class="form-control col-md-5"  th:field="*{themeTx}">
+								<option value="light" th:text="#{light}" th:selected="${themeTx=='light'}"></option>
+								<option value="dark" th:text="#{dark}" th:selected="${themeTx=='dark'}"></option>
+							</select>
+						</div>
 						<button type="submit" class="btn btn-primary" th:text="#{save}">Save</button>
 					</div>
 				</div>

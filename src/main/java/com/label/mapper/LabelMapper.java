@@ -142,6 +142,7 @@ public interface LabelMapper {
 	  @Result(property = "firstNm", column = "first_nm"),
 	  @Result(property = "lastNm", column = "last_nm"),
 	  @Result(property = "lastLoginDt", column = "last_login_dt"),
+	  @Result(property = "themeTx", column = "theme_tx"),
 	  @Result(property = "userRole.id", column = "user_role_id"),
 	  @Result(property = "userRole.code", column = "user_role_cd"),
 	  @Result(property = "userRole.name", column = "user_role_nm"),
@@ -163,6 +164,7 @@ public interface LabelMapper {
 			+ "u.first_nm, "
 			+ "u.last_nm, "
 			+ "u.last_login_dt, "
+			+ "u.theme_tx, "
 			+ "ur.user_role_id, "
 			+ "ur.user_role_cd, "
 			+ "nvl(url.user_role_nm, ur.user_role_nm) as user_role_nm, "
@@ -208,7 +210,7 @@ public interface LabelMapper {
 	int insertUser(User user);
 	
 	@Update("update label_own.users "
-			+ "set active_fl = #{activeFl}, user_role_id = #{userRole.id}, language_id = #{language.id}, warehouse_id = #{warehouse.id,javaType=int,jdbcType=NUMERIC}, "
+			+ "set active_fl = #{activeFl}, user_role_id = #{userRole.id}, language_id = #{language.id}, warehouse_id = #{warehouse.id,javaType=int,jdbcType=NUMERIC}, theme_tx = #{themeTx,javaType=String,jdbcType=VARCHAR}, "
 			+ "avnet_global_user_id = #{avnetGlobalUserId}, first_nm = #{firstNm}, last_nm = #{lastNm}, "
 			+ "update_user_id = #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE) "
 			+ "where user_id = #{id} ")
