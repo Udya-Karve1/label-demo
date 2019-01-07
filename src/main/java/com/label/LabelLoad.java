@@ -39,7 +39,8 @@ public class LabelLoad {
 			wbsCon = DriverManager.getConnection(WBS_DB_URL, WBS_DB_USER, WBS_DB_PASSWORD);
 			con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
 			
-			mapSHC(wbsCon, con);
+			//mapSHC(wbsCon, con);
+			//updateWarehouseSHCURL(con);
 			
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -125,6 +126,18 @@ public class LabelLoad {
 		insertLabelMapStmt.close();
 		
 		System.out.println("---- COMPLETE mapSHC");
+	}
+	
+	private static void updateWarehouseSHCURL(Connection con) throws Exception {
+		System.out.println("---- START updateWarehouseSHCURL");
+		
+		String updateSql = "update label_own.warehouse set shc_url_tx = ?";
+		PreparedStatement updateStmt = con.prepareStatement(updateSql);
+		updateStmt.setString(1, "https://avtinc.sharepoint.com/sites/Global-Logistics/quality/CIIs/Forms/AllItems.aspx?RootFolder=%2Fsites%2FGlobal%2DLogistics%2Fquality%2FCIIs%2FCIIs&id=%2Fsites%2FGlobal%2DLogistics%2Fquality%2FCIIs%2FCIIs&view=7&q=");;
+		System.out.println(updateStmt.executeUpdate());
+		updateStmt.close();
+		
+		System.out.println("---- COMPLETE updateWarehouseSHCURL");
 	}
 
 }
