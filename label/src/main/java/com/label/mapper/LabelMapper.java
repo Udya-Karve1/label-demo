@@ -56,12 +56,12 @@ public interface LabelMapper {
 	List<CodeName> getManufacturerList();
 	
 	@Select("select warehouse_id as id, warehouse_cd as code, warehouse_nm as name, "
-			+ "address_tx_01 as addressTx01, address_tx_02 as addressTx02, address_tx_03 as addressTx03, address_tx_04 as addressTx04 "
+			+ "address_tx_01 as addressTx01, address_tx_02 as addressTx02, address_tx_03 as addressTx03, address_tx_04 as addressTx04, shc_url_tx as shcUrl "
 			+ "from label_own.warehouse where warehouse_cd = #{code}")
 	Warehouse getWarehouseByCode(String code);
 	
 	@Select("select warehouse_id as id, warehouse_cd as code, warehouse_nm as name, "
-			+ "address_tx_01 as addressTx01, address_tx_02 as addressTx02, address_tx_03 as addressTx03, address_tx_04 as addressTx04 "
+			+ "address_tx_01 as addressTx01, address_tx_02 as addressTx02, address_tx_03 as addressTx03, address_tx_04 as addressTx04, shc_url_tx as shcUrl "
 			+ "from label_own.warehouse order by warehouse_cd")
 	List<Warehouse> getWarehouseList();
 	
@@ -173,7 +173,8 @@ public interface LabelMapper {
 			+ "w.address_tx_01, "
 			+ "w.address_tx_02, "
 			+ "w.address_tx_03, "
-			+ "w.address_tx_04 "
+			+ "w.address_tx_04, "
+			+ "shc_url_tx as shcUrl "
 			+ "from label_own.users u "
 			+ "inner join label_own.user_role ur on ur.user_role_id = u.user_role_id "
 			+ "left outer join label_own.user_role_lang url on url.user_role_id = ur.user_role_id and url.language_id = #{languageId} "
@@ -379,16 +380,16 @@ public interface LabelMapper {
 	List<Warehouse> searchWarehouse(UpdateWarehouseSearch updateWarehouseSearch);
 	
 	@Insert("insert into label_own.warehouse "
-			+ "(warehouse_id, warehouse_cd, warehouse_nm, address_tx_01, address_tx_02, address_tx_03, address_tx_04, create_user_id, create_dt, update_user_id, update_dt) "
+			+ "(warehouse_id, warehouse_cd, warehouse_nm, address_tx_01, address_tx_02, address_tx_03, address_tx_04, shc_url_tx, create_user_id, create_dt, update_user_id, update_dt) "
 			+ "values "
-			+ "(#{id}, #{code}, #{name}, #{addressTx01}, #{addressTx02}, #{addressTx03}, #{addressTx04}, #{createUser.id}, "
+			+ "(#{id}, #{code}, #{name}, #{addressTx01}, #{addressTx02}, #{addressTx03}, #{addressTx04}, #{shcUrl}, #{createUser.id}, "
 			+ "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE))")
 	@SelectKey(statement="select label_own.warehouse_id.nextval from dual", keyProperty="id", before=true, resultType=int.class)
 	int insertWarehouse(Warehouse warehouse);
 	
 	@Update("update label_own.warehouse "
 			+ "set warehouse_cd = #{code}, warehouse_nm = #{name}, address_tx_01 = #{addressTx01}, address_tx_02 = #{addressTx02}, address_tx_03 = #{addressTx03}, address_tx_04 = #{addressTx04}, "
-			+ "update_user_id = #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE) "
-			+ "where warehouse_id = #{id} ")
+			+ "shc_url_tx = #{shcUrl}, update_user_id = #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE) "
+			+ "where warehouse_id = #{id}")
 	void updateWarehouse(Warehouse warehouse);
 }
