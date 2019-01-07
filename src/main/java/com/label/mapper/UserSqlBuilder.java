@@ -28,6 +28,9 @@ public class UserSqlBuilder {
 					if (StringUtils.isNotBlank(updateLabelSearch.getSearchLabelName())) {
 						WHERE("l.label_nm like '%" + updateLabelSearch.getSearchLabelName().toUpperCase() + "%'");
 					}
+					if (StringUtils.isNotBlank(updateLabelSearch.getDefaultLabelFl())) {
+						WHERE("l.default_label_fl = #{defaultLabelFl}");
+					}
 				}
 				ORDER_BY("label_nm");
 			}
