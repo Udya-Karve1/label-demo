@@ -109,6 +109,13 @@ public class LabelController {
 				updateLabelSearch.setLanguageId(user.getLanguage().getId());
 				List<Label> labelList = labelDao.searchLabels(updateLabelSearch);
 				if (labelList == null || labelList.size() == 0) {
+					// Look for default labels
+					updateLabelSearch.setSearchLabelMapTypeId(null);
+					updateLabelSearch.setSearchLabelMapTypeValue(null);
+					updateLabelSearch.setDefaultLabelFl("Y");
+					labelList = labelDao.searchLabels(updateLabelSearch);
+				}
+				if (labelList == null || labelList.size() == 0) {
 					errorMessages.add(messageSource.getMessage("error.no.labels.found.shc", new Object []{labelPrintData.getSpecialHandlingCode()}, user.getLocale()));
 				} else {
 					map.put("shc", labelPrintData.getSpecialHandlingCode());
