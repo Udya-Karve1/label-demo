@@ -15,7 +15,6 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.ui.ModelMap;
@@ -60,7 +59,7 @@ public class LabelController {
 
 	@RequestMapping(value = "/")
     public ModelAndView defaultLanding(Model model) {
-		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		User user = labelDao.getAuthenticatedlUser();
 		if (user.getWarehouse() == null || user.getWarehouse().getId() == null) {
 			return new ModelAndView("redirect:/admin/userSettings");
 		} else {
@@ -76,7 +75,7 @@ public class LabelController {
 
 	@RequestMapping(value = "/label/printScreen")
     public ModelAndView printScreen(ModelMap model) {
-		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		User user = labelDao.getAuthenticatedlUser();
 		if (user.getWarehouse() == null || user.getWarehouse().getId() == null) {
 			// The user must have their warehouse set before they can print a label
 			return new ModelAndView("redirect:../admin/userSettings");
@@ -90,7 +89,7 @@ public class LabelController {
 	@RequestMapping(value = "/label/printSearch")
 	@ResponseBody
     public Map<String, Object> printSearch(@ModelAttribute PrintLabelSearch printLabelSearch) {
-		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		User user = labelDao.getAuthenticatedlUser();
 
 		Map<String, Object> map = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
@@ -178,7 +177,7 @@ public class LabelController {
 	@RequestMapping(value = "/label/print")
 	@ResponseBody
     public Map<String, Object> print(@ModelAttribute PrintLabelSearch printLabelSearch, HttpServletRequest request) {
-		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		User user = labelDao.getAuthenticatedlUser();
 
 		Map<String, Object> map = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();

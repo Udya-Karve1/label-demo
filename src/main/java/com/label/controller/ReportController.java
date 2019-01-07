@@ -7,7 +7,6 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -32,7 +31,7 @@ public class ReportController {
 	
 	@RequestMapping(value = "/report/labelPrintHistory")
     public ModelAndView printHistory(ModelMap model) {
-		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		User user = labelDao.getAuthenticatedlUser();
         Map<String, Object> params = new HashMap<>();
         params.put("labelTypeList", labelDao.getLabelTypeList(user.getLanguage().getId()));
         return new ModelAndView("report/labelPrintHistory", params);
@@ -41,7 +40,7 @@ public class ReportController {
 	@RequestMapping(value = "/report/getLabelPrintHistory")
 	@ResponseBody
 	public Map<String, Object> getPrintHistory(@ModelAttribute LabelPrintHistorySearch search) {
-		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		User user = labelDao.getAuthenticatedlUser();
 		search.setLanguageId(user.getLanguage().getId());
 		Map<String, Object> map = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();

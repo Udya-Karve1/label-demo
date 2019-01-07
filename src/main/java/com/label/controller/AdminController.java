@@ -15,7 +15,6 @@ import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -67,7 +66,7 @@ public class AdminController {
 	@RequestMapping(value = "/getDatatableLanguage")
     public String getDatatableLanguage() {
 		// FYI: the json file needs to save with UTF-8 encoding or special characters will not display correctly.
-		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		User user = labelDao.getAuthenticatedlUser();
 		return "datatable_lang/" + user.getLanguage().getCode() + ".json";
     }
 
@@ -105,7 +104,7 @@ public class AdminController {
 
 	@RequestMapping(value = "/admin/userSettings")
 	public ModelAndView userSettings(Model model) {
-		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		User user = labelDao.getAuthenticatedlUser();
 		
 		Map<String, Object> params = new HashMap<>();
 		params.put("user", user);
@@ -119,13 +118,13 @@ public class AdminController {
 	
 	@RequestMapping(value = "/admin/userSettingsSave")
 	public ModelAndView userSettingsSave(@ModelAttribute User formUser) {
-		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		User user = labelDao.getAuthenticatedlUser();
 		user.setWarehouse(formUser.getWarehouse());
 		user.setLanguage(formUser.getLanguage());
 		user.setUpdateUser(user);
 		labelDao.updateUserSettings(user);
 		
-		user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
 		params.put("user", user);
 		params.put("languageList", labelDao.getLanguageList());
@@ -137,7 +136,7 @@ public class AdminController {
 	@RequestMapping(value = "/admin/updateLabel")
 	@PreAuthorize("hasAuthority('EDLAB')")
 	public ModelAndView updateLabel(Model model) {
-		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
 		params.put("labelTypeList", labelDao.getLabelTypeList(user.getLanguage().getId()));
 		params.put("labelMapTypeList", labelDao.getLabelMapTypeList(user.getLanguage().getId()));
@@ -147,7 +146,7 @@ public class AdminController {
 	@RequestMapping(value = "/admin/updateLabelSearch")
 	@ResponseBody
 	public Map<String, Object> updateLabelSearch(@ModelAttribute UpdateLabelSearch updateLabelSearch) {
-		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> map = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
@@ -166,7 +165,7 @@ public class AdminController {
 	@RequestMapping(value = "/admin/loadLabelTypeFields")
 	@ResponseBody
 	public Map<String, Object> loadLabelTypeFields(@RequestParam(name="labelTypeId") Integer labelTypeId, Model model) {
-		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> map = new HashMap<>();
 		map.put("labelTypeFieldList", labelDao.getLabelTypeFieldList(labelTypeId, user.getLanguage().getId()));
 		return map;
@@ -175,7 +174,7 @@ public class AdminController {
 	@RequestMapping(value = "/admin/getLabel")
 	@ResponseBody
 	public Map<String, Object> getLabel(@RequestParam(name="labelId") Integer labelId, Model model) {
-		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> map = new HashMap<>();
 		Label label = labelDao.getLabel(labelId, user.getLanguage().getId());
 		if (label != null) {
@@ -192,7 +191,7 @@ public class AdminController {
 	@RequestMapping(value = "/admin/updateLabelSave")
 	@ResponseBody
 	public Map<String, Object> updateLabelSave(@ModelAttribute Label label, HttpServletRequest request) {
-		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> map = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
@@ -249,7 +248,7 @@ public class AdminController {
 	@RequestMapping(value = "/admin/getLabelMapList")
 	@ResponseBody
 	public Map<String, Object> getLabelMapList(@RequestParam(name="labelId") Integer labelId, Model model) {
-		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> map = new HashMap<>();
 		map.put("labelMapList", labelDao.getLabelMapList(labelId, user.getLanguage().getId()));
 		return map;
@@ -258,7 +257,7 @@ public class AdminController {
 	@RequestMapping(value = "/admin/insertLabelMap")
 	@ResponseBody
 	public Map<String, Object> insertLabelMap(@ModelAttribute LabelMap labelMap, HttpServletRequest request) {
-		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> map = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
@@ -281,7 +280,7 @@ public class AdminController {
 	@RequestMapping(value = "/admin/deleteLabelMap")
 	@ResponseBody
 	public Map<String, Object> deleteLabelMap(@ModelAttribute LabelMap labelMap, HttpServletRequest request) {
-		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> map = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
@@ -298,9 +297,9 @@ public class AdminController {
 	@RequestMapping(value = "/admin/updateUser")
 	@PreAuthorize("hasAuthority('EDUSR')")
 	public ModelAndView updateUser(Model model) {
-		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
-		params.put("userRoleList", labelDao.getUserRoleList());
+		params.put("userRoleList", labelDao.getUserRoleList(user.getLanguage().getId()));
 		List<CodeName> operationList = labelDao.getOperationList(user.getLanguage().getId());
 		JSONArray jsonArray = new JSONArray(operationList);
 		params.put("operationListJSON", jsonArray.toString());
@@ -310,6 +309,8 @@ public class AdminController {
 	@RequestMapping(value = "/admin/updateUserSearch")
 	@ResponseBody
 	public Map<String, Object> updateUserSearch(@ModelAttribute UpdateUserSearch updateUserSearch) {
+		User user = labelDao.getAuthenticatedlUser();
+		updateUserSearch.setLanguageId(user.getLanguage().getId());
 		Map<String, Object> map = new HashMap<>();
 		map.put("userList", labelDao.searchUsers(updateUserSearch));
 		return map;
@@ -318,15 +319,16 @@ public class AdminController {
 	@RequestMapping(value = "/admin/getUser")
 	@ResponseBody
 	public Map<String, Object> getUser(@RequestParam(name="avnetGlobalUserId") String avnetGlobalUserId) {
+		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> map = new HashMap<>();
-		map.put("user", labelDao.getUserByAvnetGlobalUserId(avnetGlobalUserId));
+		map.put("user", labelDao.getUserByAvnetGlobalUserId(avnetGlobalUserId, user.getLanguage().getId()));
 		return map;
 	}
 	
 	@RequestMapping(value = "/admin/updateUserSave")
 	@ResponseBody
 	public Map<String, Object> updateUserSave(@ModelAttribute User saveUser, HttpServletRequest request) {
-		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> map = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
@@ -350,7 +352,7 @@ public class AdminController {
 		}
 		
 		if (errorMessages.isEmpty()) {
-			User exisitngUser = labelDao.getUserByAvnetGlobalUserId(saveUser.getAvnetGlobalUserId());
+			User exisitngUser = labelDao.getUserByAvnetGlobalUserId(saveUser.getAvnetGlobalUserId(), user.getLanguage().getId());
 			if (saveUser.getId() == null) {
 				if (exisitngUser == null) {
 					saveUser.setCreateUser(user);
@@ -405,7 +407,7 @@ public class AdminController {
 	@RequestMapping(value = "/admin/updateWarehouseSave")
 	@ResponseBody
 	public Map<String, Object> updateWarehouseSave(@ModelAttribute Warehouse warehouse, HttpServletRequest request) {
-		User user = labelDao.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName());
+		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> map = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();

@@ -12,6 +12,7 @@ public class CodeName {
 	public static final String USER_ROLE_ADMIN_CD = "ADMIN";
 	public static final String USER_ROLE_LABEL_PRINTER_CD = "PRINT";
 	
+	public static final Integer LANGUAGE_ENGLISH_ID = new Integer(1);
 	public static final String LANGUAGE_ENGLISH_CD = "EN";
 	
 	public static final String LABEL_MAP_TYPE_SHC_CD = "SHC";

@@ -3,6 +3,7 @@ package com.label.mapper;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 import com.label.domain.CodeName;
@@ -27,11 +28,11 @@ public class LabelDao {
 	@Autowired
 	LabelMapper labelMapper;
 	
-	public CodeName getUserRoleByCode(String code) {
-		return labelMapper.getUserRoleByCode(code);
+	public CodeName getUserRoleByCode(String code, Integer languageId) {
+		return labelMapper.getUserRoleByCode(code, languageId);
 	}
-	public List<CodeName> getUserRoleList() {
-		return labelMapper.getUserRoleList();
+	public List<CodeName> getUserRoleList(Integer languageId) {
+		return labelMapper.getUserRoleList(languageId);
 	}
 	
 	public CodeName getLanguageByCode(String code) {
@@ -91,8 +92,12 @@ public class LabelDao {
 		return labelMapper.getLabelTypeFieldList(labelTypeId, languageId);
 	}
 
-	public User getUserByAvnetGlobalUserId(String avnetGlobalUserId) {
-		User user = labelMapper.getUserByAvnetGlobalUserId(avnetGlobalUserId);
+	public User getAuthenticatedlUser() {
+		return this.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName(), CodeName.LANGUAGE_ENGLISH_ID);
+	}
+
+	public User getUserByAvnetGlobalUserId(String avnetGlobalUserId, Integer languageId) {
+		User user = labelMapper.getUserByAvnetGlobalUserId(avnetGlobalUserId, languageId);
 		if (user != null) {
 			user.setOperationList(labelMapper.getPermissionsByUserId(user.getId(), user.getLanguage().getId()));
 		}

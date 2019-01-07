@@ -58,9 +58,10 @@ public class UserSqlBuilder {
 	public static String buildUserSearch(final UpdateUserSearch updateUserSearch) {
 		return new SQL() {
 			{
-				SELECT("u.user_id, u.first_nm, u.last_nm, u.active_fl, u.last_login_dt, u.avnet_global_user_id, ur.user_role_id, ur.user_role_cd, ur.user_role_nm");
+				SELECT("u.user_id, u.first_nm, u.last_nm, u.active_fl, u.last_login_dt, u.avnet_global_user_id, ur.user_role_id, ur.user_role_cd, nvl(url.user_role_nm, ur.user_role_nm) as user_role_nm");
 				FROM("label_own.users u");
 				INNER_JOIN("label_own.user_role ur on ur.user_role_id = u.user_role_id");
+				LEFT_OUTER_JOIN("label_own.user_role_lang url on url.user_role_id = ur.user_role_id and url.language_id = #{languageId}");
 				if (updateUserSearch != null) {
 					if (StringUtils.isNotBlank(updateUserSearch.getAvnetGlobalUserId())) {
 						WHERE("u.avnet_global_user_id = #{avnetGlobalUserId}");
