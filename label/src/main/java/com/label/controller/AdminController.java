@@ -60,7 +60,10 @@ public class AdminController {
 	
 	@RequestMapping(value = "/accessDenied")
 	public ModelAndView accessDenied(Model model) {
-		return new ModelAndView("accessDenied");
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> params = new HashMap<>();
+		params.put("themeTxPath", user.getThemeTxPath());
+		return new ModelAndView("accessDenied", params);
 	}
 	
 	@RequestMapping(value = "/getDatatableLanguage")
@@ -97,8 +100,10 @@ public class AdminController {
 		}
 		*/
 
+		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
 		params.put("yamlConfig", yamlConfig);
+		params.put("themeTxPath", user.getThemeTxPath());
 		return new ModelAndView("admin/config", params);
 	}
 
@@ -108,6 +113,7 @@ public class AdminController {
 		
 		Map<String, Object> params = new HashMap<>();
 		params.put("user", user);
+		params.put("themeTxPath", user.getThemeTxPath());
 		params.put("languageList", labelDao.getLanguageList());
 		params.put("warehouseList", labelDao.getWarehouseList());
 		if (user.getWarehouse() == null || user.getWarehouse().getId() == null) {
@@ -121,12 +127,14 @@ public class AdminController {
 		User user = labelDao.getAuthenticatedlUser();
 		user.setWarehouse(formUser.getWarehouse());
 		user.setLanguage(formUser.getLanguage());
+		user.setThemeTx(formUser.getThemeTx());
 		user.setUpdateUser(user);
 		labelDao.updateUserSettings(user);
 		
 		user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
 		params.put("user", user);
+		params.put("themeTxPath", user.getThemeTxPath());
 		params.put("languageList", labelDao.getLanguageList());
 		params.put("warehouseList", labelDao.getWarehouseList());
 		params.put("successMessage", messageSource.getMessage("save.successful", null, user.getLocale()));
@@ -138,6 +146,7 @@ public class AdminController {
 	public ModelAndView updateLabel(Model model) {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
+		params.put("themeTxPath", user.getThemeTxPath());
 		params.put("labelTypeList", labelDao.getLabelTypeList(user.getLanguage().getId()));
 		params.put("labelMapTypeList", labelDao.getLabelMapTypeList(user.getLanguage().getId()));
 		return new ModelAndView("/admin/updateLabel", params);
@@ -303,6 +312,7 @@ public class AdminController {
 		List<CodeName> operationList = labelDao.getOperationList(user.getLanguage().getId());
 		JSONArray jsonArray = new JSONArray(operationList);
 		params.put("operationListJSON", jsonArray.toString());
+		params.put("themeTxPath", user.getThemeTxPath());
 		return new ModelAndView("/admin/updateUser", params);
 	}
 	
@@ -384,7 +394,9 @@ public class AdminController {
 	@RequestMapping(value = "/admin/updateWarehouse")
 	@PreAuthorize("hasAuthority('EDWAR')")
 	public ModelAndView updateWarehouse(Model model) {
+		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
+		params.put("themeTxPath", user.getThemeTxPath());
 		return new ModelAndView("/admin/updateWarehouse", params);
 	}
 	

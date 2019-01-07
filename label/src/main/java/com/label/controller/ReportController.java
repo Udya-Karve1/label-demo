@@ -34,6 +34,7 @@ public class ReportController {
 		User user = labelDao.getAuthenticatedlUser();
         Map<String, Object> params = new HashMap<>();
         params.put("labelTypeList", labelDao.getLabelTypeList(user.getLanguage().getId()));
+        params.put("themeTxPath", user.getThemeTxPath());
         return new ModelAndView("report/labelPrintHistory", params);
     }
 

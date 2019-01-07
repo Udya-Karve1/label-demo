@@ -69,7 +69,9 @@ public class LabelController {
 	
 	@RequestMapping(value = "/label/history")
     public ModelAndView labelHistory(Model model) {
+		User user = labelDao.getAuthenticatedlUser();
         Map<String, Object> params = new HashMap<>();
+        params.put("themeTxPath", user.getThemeTxPath());
         return new ModelAndView("label/history", params);
     }
 
@@ -83,6 +85,7 @@ public class LabelController {
 
         Map<String, Object> params = new HashMap<>();
         params.put("labelTypeList", labelDao.getLabelTypeList(user.getLanguage().getId()));
+        params.put("themeTxPath", user.getThemeTxPath());
         return new ModelAndView("label/print", params);
     }
 	
