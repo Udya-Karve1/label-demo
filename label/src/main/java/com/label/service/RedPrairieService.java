@@ -46,7 +46,7 @@ public class RedPrairieService {
 				dateCodeList.add(dateCode);
 			}
 		} catch (com.redprairie.moca.NotFoundException nfe) {
-			log.error("No RPM pick data found for " + deliveryNo + " " + deliveryLineNo);
+			// No need log an error this is expected for non RPM orders
 		} catch (Exception e) {
 			log.error("Problem getting pick data for " + deliveryNo + " " + deliveryLineNo, e);
 		} finally {
@@ -69,7 +69,7 @@ public class RedPrairieService {
 				if (StringUtils.isNoneBlank(labelNote)) returnList.add(labelNote);
 			}
 		} catch (com.redprairie.moca.NotFoundException nfe) {
-			log.error("No RPM label notes found for " + deliveryNo + " " + deliveryLineNo);
+			// No need log an error this is expected for non RPM orders
 		} catch (Exception e) {
 			log.error("Problem getting label notes for " + deliveryNo + " " + deliveryLineNo, e);
 		} finally {

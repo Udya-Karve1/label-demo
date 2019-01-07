@@ -16,11 +16,14 @@ import lombok.NoArgsConstructor;
 public class YAMLConfig {
 	private String environment;
 	private String ECCShipLabelInstructionsVSURL;
-	private String ECCShipLabelInstructionsVSUSer;
+	private String ECCShipLabelInstructionsVSUser;
 	private String ECCShipLabelInstructionsVSPassword;
 	private String LdapPersonVSURL;
-	private String LdapPersonVSUSer;
+	private String LdapPersonVSUser;
 	private String LdapPersonVSPassword;
+	private String EvolveFreightCarrierVSURL;
+	private String EvolveFreightCarrierVSUser;
+	private String EvolveFreightCarrierVSPassword;
 	private String bartenderServer;
 	private Integer bartenderServerPort;
 	private String redprairie2012Url;

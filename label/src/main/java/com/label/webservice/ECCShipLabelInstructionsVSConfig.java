@@ -13,7 +13,7 @@ public class ECCShipLabelInstructionsVSConfig {
 	@Value("${ECCShipLabelInstructionsVSURL}")
 	private String defaultUri;
 
-	@Value("${ECCShipLabelInstructionsVSUSer}")
+	@Value("${ECCShipLabelInstructionsVSUser}")
 	private String userName;
 
 	@Value("${ECCShipLabelInstructionsVSPassword}")

@@ -110,7 +110,10 @@ public class LabelController {
 				updateLabelSearch.setSearchLabelMapTypeId(labelMapType.getId());
 				updateLabelSearch.setSearchLabelMapTypeValue(labelPrintData.getSpecialHandlingCode());
 				updateLabelSearch.setLanguageId(user.getLanguage().getId());
-				List<Label> labelList = labelDao.searchLabels(updateLabelSearch);
+				List<Label> labelList = null;
+				if (StringUtils.isNotBlank(labelPrintData.getSpecialHandlingCode())) {
+					labelList = labelDao.searchLabels(updateLabelSearch);
+				}
 				if (labelList == null || labelList.size() == 0) {
 					// Look for default labels
 					updateLabelSearch.setSearchLabelMapTypeId(null);
