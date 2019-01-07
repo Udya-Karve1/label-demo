@@ -13,7 +13,7 @@ public class LdapPersonVSConfig {
 	@Value("${LdapPersonVSURL}")
 	private String defaultUri;
 
-	@Value("${LdapPersonVSUSer}")
+	@Value("${LdapPersonVSUser}")
 	private String userName;
 
 	@Value("${LdapPersonVSPassword}")
