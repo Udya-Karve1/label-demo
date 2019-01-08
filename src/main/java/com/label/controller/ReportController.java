@@ -49,7 +49,7 @@ public class ReportController {
 		if (LabelType.DELIVERY_BY_SHC.equals(search.getSearchLabelTypeCode())) {
 			List<LabelPrintHistDelivery> historyList = labelDao.getLabelPrintHistDelivery(search);
 			if (historyList != null && historyList.size() > 0) {
-				map.put("historyList", labelDao.getLabelPrintHistDelivery(search));
+				map.put("historyList", historyList);
 			} else {
 				errorMessages.add(messageSource.getMessage("error.no.label.print.history", null, user.getLocale()));
 			}
