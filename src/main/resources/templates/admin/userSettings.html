@@ -4,7 +4,7 @@
 <title th:text="#{user.settings}">User Settings</title>
 <!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
 </head>
-<body class="ui-body">
+<body>
 	<header th:replace="fragments/general.html :: header"></header>
 
 	<div class='ui-main'>
@@ -16,19 +16,19 @@
 				<div class="card col-md-4 p-1">
 					<div class="card-body p-1">
 						<div class="form-group row mb-0">
-							<label for="avnetGlobalUserId" class="col-form-label font-weight-bold col-md-5" th:text="#{employee.id}">Employee Id</label>
+							<label for="avnetGlobalUserId" class="col-form-label font-weight-bold col-md-5 text-right" th:text="#{employee.id}">Employee Id</label>
 							<div class="">
 								<input type="text" readonly class="form-control-plaintext" th:field="*{avnetGlobalUserId}" th:value="${user.avnetGlobalUserId}">
 							</div>
 						</div>
 						<div class="form-group row">
-							<label for="employeeName" class="col-form-label font-weight-bold col-md-5" th:text="#{name}">Name</label>
+							<label for="employeeName" class="col-form-label font-weight-bold col-md-5 text-right" th:text="#{name}">Name</label>
 							<div class="">
 								<input type="text" readonly class="form-control-plaintext" id="employeeName" th:value="${user.firstNm}+' '+${user.lastNm}">
 							</div>
 						</div>
 						<div class="form-group row">
-							<label for="warehouse.id" class="font-weight-bold col-md-5" th:text="#{warehouse}">Warehouse</label>
+							<label for="warehouse.id" class="font-weight-bold col-md-5 text-right" th:text="#{warehouse}">Warehouse</label>
 							<select class="form-control col-md-5" th:field="*{warehouse.id}" required>
 								<option value=""></option>
 								<option th:each="warehouse: ${warehouseList}" th:value="${warehouse.id}" th:text="${warehouse.code}" th:selected="${warehouse.id==user.warehouse.id}"></option>
@@ -36,13 +36,13 @@
 							<div class="invalid-feedback alert alert-danger m-2 ml-3 mr-3" th:text="#{select.warehouse}">Please select a warehouse.</div>
 						</div>
 						<div class="form-group row">
-							<label for="language.id" class="font-weight-bold col-md-5" th:text="#{language}">Language</label>
+							<label for="language.id" class="font-weight-bold col-md-5 text-right" th:text="#{language}">Language</label>
 							<select class="form-control col-md-5"  th:field="*{language.id}">
 								<option th:each="language: ${languageList}" th:value="${language.id}" th:text="${language.name}" th:selected="${language.id==user.language.id}"></option>
 							</select>
 						</div>
 						<div class="form-group row">
-							<label for="language.id" class="font-weight-bold col-md-5" th:text="#{theme}">Theme</label>
+							<label for="language.id" class="font-weight-bold col-md-5 text-right" th:text="#{theme}">Theme</label>
 							<select class="form-control col-md-5"  th:field="*{themeTx}">
 								<option value="light" th:text="#{light}" th:selected="${themeTx=='light'}"></option>
 								<option value="dark" th:text="#{dark}" th:selected="${themeTx=='dark'}"></option>

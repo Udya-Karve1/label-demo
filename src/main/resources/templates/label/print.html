@@ -4,7 +4,7 @@
 <title th:text="#{print.label}">Print Label</title>
 <!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
 </head>
-<body class="ui-body">
+<body>
 	<header th:replace="fragments/general.html :: header"></header>
 	
     <div class='ui-main'>
@@ -45,52 +45,48 @@
 			</div>
 		</div>
 		
-		<br>
-		
-		<div id="shcDiv" class="col-md-10 p-0" style="display: none">
+		<div id="shcDiv" class="col-md-10 p-0 mt-2" style="display: none">
 			<div class="card">
 				<div class="card-header p-2" th:text="#{special.handling.instructions}">Special Handling Instructions</div>
 				<div class="card-body p-2">
 					<label th:text="#{special.handling.code}">Special Handling Code</label>:<a id="shcUrl" style="padding-left: 5px;" href="#" target="_blank"></a>
 					<br>
-					<div id="shcText" style="line-height: 1.25!important;"></div>
+					<div id="shcText"></div>
 				</div>
 			</div>
 		</div>
 		<div class="col-md-10 p-0 mt-2" id="specialInstructionsDiv" style="display: none">
 			<div class="card">
 				<div class="card-header p-2" th:text="#{special.instructions}">Special Instructions</div>
-				<div class="card-body p-2" id="specialInstructionsBody" style="line-height: 1.25!important;"></div>
+				<div class="card-body p-2" id="specialInstructionsBody"></div>
 			</div>
 		</div>
 		<div class="col-md-10 p-0 mt-2" id="labelNotesDiv" style="display: none">
 			<div class="card">
 				<div class="card-header p-2" th:text="#{label.notes}">Label Notes</div>
-				<div class="card-body p-2" id="labelNotesBody" style="line-height: 1.25!important;"></div>
+				<div class="card-body p-2" id="labelNotesBody"></div>
 			</div>
 		</div>
 		
-		<br>
-		
 		<form id="printForm" novalidate>
-			<div id="labelFieldDiv" class="col-md-10 p-0" style="display: none">
+			<div id="labelFieldDiv" class="col-md-10 p-0 mt-2" style="display: none">
 				<div class="col-md-8 m-0 float-left p-0 pr-1 pb-4">
 					<div class="card">
 						<div class="card-header p-2" th:text="#{label.data}">Label Data</div>
 						<div class="card-body p-2">
 							<div class="form-group row m-0 mb-1">
-								<label for="labelsPerPackage" class="font-weight-bold col-md-6" th:text="#{label.print.per.package}">Labels To Print Per Package</label>
+								<label for="labelsPerPackage" class="font-weight-bold col-md-6 text-right" th:text="#{label.print.per.package}">Labels To Print Per Package</label>
 								<input type="text" id="labelsPerPackage" class="form-control form-control-sm col-md-2" maxlength="2" value="1" required>
 								<div class="invalid-feedback alert alert-danger m-2 ml-3 mr-3" th:text="#{enter.value}">Please enter a value.</div>
 							</div>
 							<div class="form-group row m-0 mb-1">
-								<label for="totalPackages" class="font-weight-bold col-md-6" th:text="#{total.packages}">Total Packages</label>
+								<label for="totalPackages" class="font-weight-bold col-md-6 text-right" th:text="#{total.packages}">Total Packages</label>
 								<input type="text" id="totalPackages" class="form-control form-control-sm col-md-2" maxlength="3" value="1" required>
 								<div class="invalid-feedback alert alert-danger m-2 ml-3 mr-3" th:text="#{enter.value}">Please enter a value.</div>
 							</div>
 							<div class="form-group row m-0 mb-1">
-								<label for="totalQuantity" class="font-weight-bold col-md-6" th:text="#{quantity}">Quantity</label>
-								<input type="text" id="totalQuantity" readonly class="form-control-plaintext form-control-sm col-md-2">
+								<label for="totalQuantity" class="font-weight-bold col-md-6 text-right" th:text="#{quantity}">Quantity</label>
+								<input type="text" id="totalQuantity" class="form-control form-control-sm col-md-2" readonly>
 							</div>
 							<div id="userInputFieldDiv"></div>
 						</div>
