@@ -32,13 +32,12 @@ $(document).ready(function(){
 	        	render: function (data, type, row, meta) {
 	        		if (type === 'display' || type === 'filter') {
 	        			try {
-	        				var date = new Date(data);
+	        				var date = general.dateStringToDate(data);
 	        				return date.toLocaleDateString(general.locale, general.dateFormatOptions);
 	        			} catch (error) {}
 	        			return data;
 	        		}
-        			try { return new Date(data); } catch (error) {}
-        			return data;
+        			return general.dateStringToDate(data);
 	        	}
 	        },
     		{targets: 3, data: "createUser", 
@@ -81,8 +80,8 @@ LabelPrintHistory = function() {
 			document.getElementById('errorMessageDiv').style.display = '';
 			return;
 		}
-		var sss = (new Date()).getTimezoneOffset()/60;
-		formData.append('timezoneOffest', (new Date()).getTimezoneOffset()/60);
+
+		formData.append('timezoneOffest', general.timezoneOffest);
 		
 		$('#processingModal').modal('show');
 		

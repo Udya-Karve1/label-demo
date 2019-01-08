@@ -1,13 +1,16 @@
 $(document).ready(function() {
 	general.dateFormatOptions = { hour: 'numeric', minute: '2-digit', timeZoneName: 'short', month: 'short', day: 'numeric', year: 'numeric' };
 	general.locale = window.navigator.userLanguage || window.navigator.language;
+	// This will pass the numbers hours from UTC.  All dates are stored in the database as UTC.
+	general.timezoneOffest = (new Date()).getTimezoneOffset()/60;
 });
 
 General = function() {
 
 	var dateFormatOptions;
 	var locale;
-
+	var timezoneOffest;
+	
 	// Restricts input for the given textbox to the given inputFilter.
 	/*
 	 * /^-?\d*$/ restricts input to integer numbers
@@ -56,6 +59,20 @@ General = function() {
 			}
 		}
 		return "";
+	}
+	
+	this.dateStringToDate = function(dtString) {
+		// 2019-01-07T17:46:53.000+0000
+		// I have to do this for IE
+		var date = new Date(
+				dtString.substring(0, 4),
+				(dtString.substring(5, 7) - 1),
+				dtString.substring(8, 10),
+				dtString.substring(11, 13),
+				dtString.substring(14, 16),
+				dtString.substring(17, 19));
+		date.setHours(date.getHours() - general.timezoneOffest);
+		return date;
 	}
 }
 var general = new General();
