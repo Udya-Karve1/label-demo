@@ -248,7 +248,7 @@ PrintLabel = function() {
 								if (!cooFound) {
 									cooFound = true;
 									userInputFieldDiv += "<div class='form-group row m-0 mb-1'>";
-									userInputFieldDiv += "<label for='COO_AUTO' class='font-weight-bold col-md-6'>" + displayFieldNm + "</label>";
+									userInputFieldDiv += "<label for='COO_AUTO' class='font-weight-bold col-md-6  text-right'>" + displayFieldNm + "</label>";
 									userInputFieldDiv += "<input type='text' id='COO_AUTO' class='form-control form-control-sm col-md-5 user-input'";
 									if (result.userInputLabelFieldList[u].userInputStartValue && result.userInputLabelFieldList[u].userInputStartValue != '') {
 										for (var c=0;c<result.cooList.length;c++) {
@@ -268,7 +268,7 @@ PrintLabel = function() {
 								if (!mslFound) {
 									mslFound = true;
 									userInputFieldDiv += "<div class='form-group row m-0 mb-1'>";
-									userInputFieldDiv += "<label for='MSL_DROP' class='font-weight-bold col-md-6'>" + displayFieldNm + "</label>";
+									userInputFieldDiv += "<label for='MSL_DROP' class='font-weight-bold col-md-6  text-right'>" + displayFieldNm + "</label>";
 									userInputFieldDiv += "<select class='form-control form-control-sm col-md-5 user-input' id='MSL_DROP' ";
 									if (result.userInputLabelFieldList[u].dataRequiredFl == 'Y') userInputFieldDiv += " required";
 									userInputFieldDiv += ">";
@@ -286,7 +286,7 @@ PrintLabel = function() {
 								}
 							} else {
 								userInputFieldDiv += "<div class='form-group row m-0 mb-1'>";
-								userInputFieldDiv += "<label for='" + fieldId + "' class='font-weight-bold col-md-6'>" + displayFieldNm + "</label>";
+								userInputFieldDiv += "<label for='" + fieldId + "' class='font-weight-bold col-md-6  text-right'>" + displayFieldNm + "</label>";
 								userInputFieldDiv += "<input type='text' id='" + fieldId + "' class='form-control form-control-sm col-md-2 user-input'";
 								if (result.userInputLabelFieldList[u].userInputStartValue) userInputFieldDiv += " value='" + result.userInputLabelFieldList[u].userInputStartValue + "'";
 								if (result.userInputLabelFieldList[u].dataRequiredFl == 'Y') userInputFieldDiv += " required";
