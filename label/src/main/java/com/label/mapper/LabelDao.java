@@ -2,6 +2,8 @@ package com.label.mapper;
 
 import java.util.List;
 
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -25,6 +27,8 @@ import com.label.form.UpdateWarehouseSearch;
 @Component
 public class LabelDao {
 
+	private static final Log log = LogFactory.getLog(LabelDao.class);
+	
 	@Autowired
 	LabelMapper labelMapper;
 	
@@ -93,7 +97,12 @@ public class LabelDao {
 	}
 
 	public User getAuthenticatedlUser() {
-		return this.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName(), CodeName.LANGUAGE_ENGLISH_ID);
+		try {
+			return this.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName(), CodeName.LANGUAGE_ENGLISH_ID);
+		} catch (Exception e) {
+			log.error("Problem getting authenticate user - " + e.getLocalizedMessage());
+		}
+		return null;
 	}
 
 	public User getUserByAvnetGlobalUserId(String avnetGlobalUserId, Integer languageId) {
