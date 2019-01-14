@@ -20,6 +20,10 @@ public class AppSessionLocaleResolver extends SessionLocaleResolver {
 	@Override
 	public Locale resolveLocale(HttpServletRequest request) {
 		User user = labelDao.getAuthenticatedlUser();
-		return user.getLocale();
+		if (user != null) {
+			return user.getLocale();
+		} else {
+			return Locale.ENGLISH;
+		}
 	}
 }
