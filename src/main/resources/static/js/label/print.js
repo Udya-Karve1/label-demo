@@ -440,10 +440,44 @@ PrintLabel = function() {
 	    	return;
 	    }
 
+	    // Check package data
+	    var dcPackageList = [];
+	    if (document.getElementById('dcPackageDiv').style.display == '') {
+	    	var packagesInTable = [];
+	    	var totalPackagesInTable = 0;
+			printLabel.dcPackageTable.rows().eq(0).each(function (index) {
+				var rowData = printLabel.dcPackageTable.row(index).data();
+				dcPackageList.push({
+					"packageNumber": rowData.packageNumber,
+					"dateCode": rowData.dateCode,
+					"lotCode": rowData.lotCode,
+					"coo": rowData.coo,
+					"quantity": rowData.quantity
+	        	});
+				var curPackageNumber = (rowData.packageNumber * 1);
+				if (curPackageNumber > totalPackagesInTable) totalPackagesInTable = curPackageNumber;
+				if (packagesInTable.indexOf(curPackageNumber) == -1) packagesInTable.push(curPackageNumber);
+			});
+			
+			var totalPackages = document.getElementById('totalPackages').value;
+			if (totalPackagesInTable != totalPackages) {
+				document.getElementById('printErrorMessage').innerHTML = document.getElementById('package.count.do.not.match').value;
+				document.getElementById('printErrorMessageDiv').style.display = '';
+				return;
+			}
+			// Check if there is a missing package
+			for (var p=1;p<=totalPackages;p++) {
+				if (packagesInTable.indexOf(p) == -1) {
+					document.getElementById('printErrorMessage').innerHTML = document.getElementById('data.missing.from.package').value + ' ' + p;
+					document.getElementById('printErrorMessageDiv').style.display = '';
+					return;
+				}
+			}
+	    }
+
 	    var formData = new FormData();
 	    
 		var packageQuantityList = [];
-		var idx = 0;
 		printLabel.packageQuantityTable.rows().eq(0).each(function (index) {
 			var rowData = printLabel.packageQuantityTable.row(index).data();
 			packageQuantityList.push({
@@ -451,7 +485,6 @@ PrintLabel = function() {
 				"packageWeight": rowData.packageWeight,
 				"packageQuantity": rowData.packageQuantity
         	});
-			idx++;
 		});
 		formData.append('packageQuantityListJSON', JSON.stringify(packageQuantityList));
 		
