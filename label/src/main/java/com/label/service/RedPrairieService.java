@@ -21,9 +21,10 @@ public class RedPrairieService {
 
 	private static final Log log = LogFactory.getLog(RedPrairieService.class);
 	private static final String INV_ATTR_STR1 = "inv_attr_str1";
+	private static final String INV_ATTR_STR2 = "inv_attr_str2";
 	private static final String LOTNUM = "lotnum";
 	private static final String ORGCOD = "orgcod";
-	private static final String PCKQTY = "pckqty";
+	private static final String UNTQTY = "untqty";
 	private static final String NOTTXT = "nottxt";
 	
 	@Autowired
@@ -41,8 +42,9 @@ public class RedPrairieService {
 				DateCode dateCode = new DateCode();
 				dateCode.setDateCode(cleanNonAsciiAndTrim(results.getString(RedPrairieService.INV_ATTR_STR1)));
 				dateCode.setLotCode(StringUtils.replace(cleanNonAsciiAndTrim(results.getString(RedPrairieService.LOTNUM)), "-", ""));
-				dateCode.setQuantity(new Integer(results.getInt(RedPrairieService.PCKQTY)));
+				dateCode.setQuantity(new Integer(results.getInt(RedPrairieService.UNTQTY)));
 				dateCode.setCoo(cleanNonAsciiAndTrim(results.getString(RedPrairieService.ORGCOD)));
+				dateCode.setLoadId(cleanNonAsciiAndTrim(results.getString(RedPrairieService.INV_ATTR_STR2)));
 				dateCodeList.add(dateCode);
 			}
 		} catch (com.redprairie.moca.NotFoundException nfe) {
@@ -110,11 +112,10 @@ public class RedPrairieService {
 	}
 	
 	private static final String MOCA_GET_PICK_DETAILS_BY_DELIVERY =
-		"[select id.inv_attr_str1, id.lotnum, id.orgcod, sum(id.untqty) as pckqty "
+		"[select id.inv_attr_str1, id.lotnum, id.orgcod, id.untqty, id.inv_attr_str2 "
 		+ "from pckwrk_dtl pd "
 		+ "inner join invdtl id on id.wrkref = pd.wrkref "
-		+ "where pd.ordnum = '@ordnum' and pd.ordlin = '@ordlin' "
-		+ "group by id.inv_attr_str1, id.lotnum, id.orgcod]";
+		+ "where pd.ordnum = '@ordnum' and pd.ordlin = '@ordlin']";
 	
 	private static final String MOCA_GET_LABEL_NOTES_BY_DELIVERY =
 		"[select distinct n.notlin, n.nottxt "

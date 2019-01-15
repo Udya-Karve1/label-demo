@@ -90,10 +90,11 @@ $(document).ready(function(){
 		language: { url: "/getDatatableLanguage" },
 		order: [[ 0, "asc" ]],
     	columnDefs: [ 
-	        {targets: 0, data: "dateCode"},
-	        {targets: 1, data: "lotCode"},
-	        {targets: 2, data: "coo"},
-	        {targets: 3, data: "quantity"}
+	        {targets: 0, data: "loadId"},
+	        {targets: 1, data: "dateCode"},
+	        {targets: 2, data: "lotCode"},
+	        {targets: 3, data: "coo"},
+	        {targets: 4, data: "quantity"}
         ]
     } );
 	
