@@ -9,7 +9,6 @@ import lombok.ToString;
 public class LabelField extends CodeName {
 
 	public static final String TOTAL_QUANTITY = "TOTAL_QUANTITY";
-	public static final String DATE_CODE_USER_SELECT_QTY = "DATE_CODE_USER_SELECT_QTY";
 	public static final String PACKAGE_NUMBER = "PACKAGE_NUMBER";
 	public static final String PACKAGE_WEIGHT = "PACKAGE_WEIGHT";
 	public static final String TOTAL_PACKAGES = "TOTAL_PACKAGES";
@@ -22,6 +21,7 @@ public class LabelField extends CodeName {
 	public static final String DATE_CODE_QTY = "DATE_CODE_QTY";
 	public static final String MSL_CODE = "MSL_CODE";
 	public static final String MSL_EXPOSED_HOURS = "MSL_EXPOSED_HOURS";
+	public static final String DATE_LOT_COO_PER_PACKAGE = "DATE_LOT_COO_PER_PACKAGE";
 	
 	private Label label;
 	private LabelTypeField labelTypeField;

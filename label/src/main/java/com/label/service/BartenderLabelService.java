@@ -98,7 +98,7 @@ public class BartenderLabelService {
 	
 			LabelField multiOccuranceField = labelRequest.getLabel().getMultiOccurrenceField();
 			if (multiOccuranceField != null) {
-				if (LabelField.DATE_CODE_USER_SELECT_QTY.equals(multiOccuranceField.getLabelTypeField().getLabelApplicationFieldNm())) {
+				if (LabelField.DATE_LOT_COO_PER_PACKAGE.equals(multiOccuranceField.getLabelTypeField().getLabelApplicationFieldNm())) {
 					TreeMap<Integer, List<DateCode>> jobDateCodeBoxData = labelRequest.getDateCodeBoxData();
 					for (Integer boxNumber : jobDateCodeBoxData.keySet()) {
 						BigDecimal qtyInBox = new BigDecimal(0);
@@ -227,7 +227,7 @@ public class BartenderLabelService {
 				DateCode dc = (DateCode)multiOccruanceFields.get(i);
 				if (dc.getQuantity() != null && dc.getQuantity().intValue() > 0) {
 					++fieldIndex;
-					if (LabelField.DATE_CODE_USER_SELECT_QTY.equals(multiOccuranceField.getLabelTypeField().getLabelApplicationFieldNm())) {
+					if (LabelField.DATE_LOT_COO_PER_PACKAGE.equals(multiOccuranceField.getLabelTypeField().getLabelApplicationFieldNm())) {
 						NamedSubStringType subType = new NamedSubStringType();
 						if (!StringUtils.isBlank(dc.getDateCode())) {
 							subType = new NamedSubStringType();

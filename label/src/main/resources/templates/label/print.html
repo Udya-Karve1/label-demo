@@ -68,9 +68,9 @@
 			</div>
 		</div>
 		
-		<form id="printForm" novalidate>
-			<div id="labelFieldDiv" class="col-md-12 p-0 mt-2" style="display: none">
-				<div class="col-md-7 m-0 float-left p-0 pr-1 pb-4">
+		<div id="labelFieldDiv" class="col-md-12 p-0 mt-2" style="display: none">
+			<div class="col-md-7 m-0 float-left p-0 pr-1 pb-4">
+				<form id="printForm" novalidate>
 					<div class="card">
 						<div class="card-header p-2" th:text="#{label.data}">Label Data</div>
 						<div class="card-body p-2">
@@ -91,54 +91,107 @@
 							<div id="userInputFieldDiv"></div>
 						</div>
 					</div>
-					<table id="packageQuantityTable" class="table table-striped table-bordered compact" style="width: 100%!important;">
-						<thead>
-							<tr>
-								<th th:text="#{package}">Package</th>
-								<th th:text="#{quantity}">Quantity</th>
-								<th th:text="#{weight}">Weight</th>
-							</tr>
-						</thead>
-						<tfoot>
-							<tr>
-								<th style="text-align:right!important" th:text="#{quantity}">Quantity</th>
-								<th style="text-align:left"></th>
-								<th></th>
-							</tr>
-						</tfoot>
-					</table>
-					<div class="alert alert-danger p-2" id="printErrorMessageDiv" style="display: none;">
-						<div id="printErrorMessage"></div>
+				</form>
+				<table id="packageQuantityTable" class="table table-striped table-bordered compact" style="width: 100%!important;">
+					<thead>
+						<tr>
+							<th th:text="#{package}">Package</th>
+							<th th:text="#{quantity}">Quantity</th>
+							<th th:text="#{weight}">Weight</th>
+						</tr>
+					</thead>
+					<tfoot>
+						<tr>
+							<th style="text-align:right!important" th:text="#{quantity}">Quantity</th>
+							<th style="text-align:left"></th>
+							<th></th>
+						</tr>
+					</tfoot>
+				</table>
+				<div class="card mt-2 mb-2" id="dcPackageDiv">
+					<div class="card-header p-2" th:text="#{date.code.data.package}">Date Code Data For Each Package</div>
+					<div class="card-body p-2">
+						<form id="dcPackageForm" novalidate>
+							<div class="form-row mb-1">
+								<div class="form-group col-md-2 mb-1">
+									<label for="dcPackageNumber" class="font-weight-bold" th:text="#{package}">Package</label>
+									<input type="text" id="dcPackageNumber" class="form-control form-control-sm" maxlength="2" value="1" required>
+									<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value.</div>
+								</div>
+								<div class="form-group col-md-4 mb-1">
+									<label for="dcDateCode" class="font-weight-bold" th:text="#{date.code}">Date Code</label>
+									<input type="text" id="dcDateCode" class="form-control form-control-sm" required>
+									<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value.</div>
+								</div>
+								<div class="form-group col-md-4 mb-1">
+									<label for="dcLotCode" class="font-weight-bold" th:text="#{lot.code}">Lot Code</label>
+									<input type="text" id="dcLotCode" class="form-control form-control-sm">
+									<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value.</div>
+								</div>
+							</div>
+							<div class="form-row mb-1">
+								<div class="form-group col-md-6 mb-1">
+									<label for="dcCooAuto" class="font-weight-bold" th:text="#{country.of.origin}">Country Of Origin</label>
+									<input type="text" id="dcCooAuto" class="form-control form-control-sm" required>
+									<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value.</div>
+									<input type='hidden' id='dcCooAutoValue'>
+								</div>
+								<div class="form-group col-md-4 mb-1">
+									<label for="dcQuantity" class="font-weight-bold" th:text="#{quantity}">Quantity</label>
+									<input type="text" id="dcQuantity" class="form-control form-control-sm" required>
+									<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value.</div>
+								</div>
+								<div class="form-group col-md-2 mb-1">
+									<label>&nbsp;</label>
+									<button type="button" class="btn btn-primary" id="addDcPackageButton" th:text="#{add}">Add</button>
+								</div>
+							</div>
+						</form>
+						<table id="dcPackageTable" class="table table-striped table-bordered compact" style="width: 100%!important;">
+							<thead>
+								<tr>
+									<th th:text="#{package}">Package</th>
+									<th th:text="#{date.code}">Date Code</th>
+									<th th:text="#{lot.code}">Lot Code</th>
+									<th th:text="#{country.of.origin}">Country Of Origin</th>
+									<th th:text="#{quantity}">Quantity</th>
+									<th th:text="#{delete}">Delete</th>
+								</tr>
+							</thead>
+						</table>
 					</div>
-					<button type="button" class="btn btn-primary" id="printButton" th:text="#{print}">Print</button>
 				</div>
-				<div class="col-md-5 p-0 float-right">
-					<div class="card">
-						<div class="card-header p-2" th:text="#{labels.checked.print}">Labels That Are Checked Will Print</div>
-						<div id="labelListDiv" class="card-body p-2"></div>
-						<div class="card-footer alert alert-danger p-2" id="labelsCheckedErrorDiv" style="display: none;">
-							<div th:text="#{select.label.to.print}"></div>
-						</div>
+				<div class="alert alert-danger p-2" id="printErrorMessageDiv" style="display: none;">
+					<div id="printErrorMessage"></div>
+				</div>
+				<button type="button" class="btn btn-primary" id="printButton" th:text="#{print}">Print</button>
+			</div>
+			<div class="col-md-5 p-0 float-right">
+				<div class="card">
+					<div class="card-header p-2" th:text="#{labels.checked.print}">Labels That Are Checked Will Print</div>
+					<div id="labelListDiv" class="card-body p-2"></div>
+					<div class="card-footer alert alert-danger p-2" id="labelsCheckedErrorDiv" style="display: none;">
+						<div th:text="#{select.label.to.print}"></div>
 					</div>
-					<div class="card mt-2" id="dateCodeListDiv">
-						<div class="card-header p-2" th:text="#{date.code.row.click}">Date Code Data - Click Row To Load Data</div>
-						<div class="card-body p-0">
-							<table id="dateCodeListTable" class="table table-striped table-bordered compact" style="width: 100%!important;">
-								<thead>
-									<tr>
-										<th th:text="#{load.id}">Load ID</th>
-										<th th:text="#{date.code}">Date Code</th>
-										<th th:text="#{lot.code}">Lot Code</th>
-										<th th:text="#{country.of.origin}">Country Of Origin</th>
-										<th th:text="#{quantity}">Quantity</th>
-									</tr>
-								</thead>
-							</table>
-						</div>
+				</div>
+				<div class="card mt-2" id="dateCodeListDiv">
+					<div class="card-header p-2" th:text="#{date.code.row.click}">Date Code Data - Click Row To Load Data</div>
+					<div class="card-body p-0">
+						<table id="dateCodeListTable" class="table table-striped table-bordered compact" style="width: 100%!important;">
+							<thead>
+								<tr>
+									<th th:text="#{load.id}">Load ID</th>
+									<th th:text="#{date.code}">Date Code</th>
+									<th th:text="#{lot.code}">Lot Code</th>
+									<th th:text="#{country.of.origin}">Country Of Origin</th>
+									<th th:text="#{quantity}">Quantity</th>
+								</tr>
+							</thead>
+						</table>
 					</div>
 				</div>
 			</div>
-		</form>
+		</div>
 	</div>
     
     <input type="hidden" id="enter.search.value" th:value="#{enter.search.value}">
