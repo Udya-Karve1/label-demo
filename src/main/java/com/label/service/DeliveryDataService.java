@@ -123,9 +123,11 @@ public class DeliveryDataService {
 		
 		labelPrintData.setDateCodeList(redPrairieService.getPickDetailsByDelivery(deliveryNo, deliveryLineNo));
 		labelPrintData.setLabelNoteList(redPrairieService.getLabelNotesByDelivery(deliveryNo, deliveryLineNo));
+		labelPrintData.setRpmOrderFl(true);
 		
 		// If there are no date codes from RedPrairie check Evolve
 		if (labelPrintData.getDateCodeList() == null || labelPrintData.getDateCodeList().size() == 0) {
+			labelPrintData.setRpmOrderFl(false);
 			try {
 				List<DateCode> dateCodeList = new ArrayList<DateCode>();
 				ZPTPCARRIERFREIGHTResponse freightResponse = evolveFreightCarrierVSClient.call(deliveryNo);

@@ -318,6 +318,7 @@ PrintLabel = function() {
 						printLabel.dateCodeListTable.draw();
 						document.getElementById('dateCodeListDiv').style.display = '';
 						 $("#dateCodeListTable tbody tr").css('cursor', 'pointer');
+						 printLabel.dateCodeListTable.column(0).visible(result.rpmOrderFl); // show/hide load ID column if not RPM
 					}
 					
 					document.getElementById('labelFieldDiv').style.display = '';
