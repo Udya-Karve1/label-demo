@@ -11,4 +11,5 @@ public class DateCode {
 	private String traceCode;
 	private String coo;
 	private Integer quantity;
+	private String loadId;
 }
