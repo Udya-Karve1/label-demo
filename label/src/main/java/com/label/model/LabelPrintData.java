@@ -55,6 +55,7 @@ public class LabelPrintData {
 	private List<DateCode> dateCodeList;
 	private Warehouse warehouse;
 	private List<String> labelNoteList;
+	private boolean rpmOrderFl;
 	
 	public String getDeliveryCreationDate() {
 		if (deliveryCreationDate != null) return BartenderLabelService.BARTENDER_DATE_FROMAT.format(deliveryCreationDate);

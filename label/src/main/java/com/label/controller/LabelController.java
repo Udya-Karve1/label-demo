@@ -132,6 +132,7 @@ public class LabelController {
 					if (StringUtils.isNotBlank(labelPrintData.getSpecialInstructions())) map.put("specialInstructions", labelPrintData.getSpecialInstructions());
 					map.put("labelList", labelList);
 					map.put("totalQuantity", labelPrintData.getDeliveryQty());
+					map.put("rpmOrderFl", labelPrintData.isRpmOrderFl());
 					
 					boolean packageWeightRequired = false;
 					boolean cooData = false;
