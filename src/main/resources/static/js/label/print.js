@@ -1,14 +1,23 @@
 $(document).ready(function(){
 	document.getElementById('DOSHCSearchButton').addEventListener('click', printLabel.search);
 	document.getElementById('printButton').addEventListener('click', printLabel.print);
+	document.getElementById('addDcPackageButton').addEventListener('click', printLabel.addDcPackage);
 	
 	general.setInputFilter(document.getElementById("deliveryLine"), function(value) { return /^\d*$/.test(value); });
 	general.setInputFilter(document.getElementById("labelsPerPackage"), function(value) { return /^\d*$/.test(value); });
 	general.setInputFilter(document.getElementById("totalPackages"), function(value) { return /^\d*$/.test(value); });
 	
+	general.setInputFilter(document.getElementById("dcPackageNumber"), function(value) { return /^\d*$/.test(value); });
+	general.setInputFilter(document.getElementById("dcQuantity"), function(value) { return /^\d*$/.test(value); });
+	
 	general.addEnterEvent('labelPrinter', printLabel.search);
 	general.addEnterEvent('delivery', printLabel.search);
 	general.addEnterEvent('deliveryLine', printLabel.search);
+	
+	general.addEnterEvent('dcPackageNumber', printLabel.addDcPackage);
+	general.addEnterEvent('dcDateCode', printLabel.addDcPackage);
+	general.addEnterEvent('dcLotCode', printLabel.addDcPackage);
+	general.addEnterEvent('dcQuantity', printLabel.addDcPackage);
 	
 	$('#processingModal').modal({
 		keyboard: false, // block escape from hiding modal
@@ -100,9 +109,10 @@ $(document).ready(function(){
 	
     $('#dateCodeListTable tbody').on('click', 'tr', function () {
     	var data = printLabel.dateCodeListTable.row(this).data();
-        if (document.getElementById('DATE_CODE')) document.getElementById('DATE_CODE').value = data.dateCode;
-        if (document.getElementById('LOT_CODE')) document.getElementById('LOT_CODE').value = data.lotCode;
-        if (document.getElementById('COO_AUTO')) {
+        if (document.getElementById('dcDateCode')) document.getElementById('dcDateCode').value = data.dateCode;
+        if (document.getElementById('dcLotCode')) document.getElementById('dcLotCode').value = data.lotCode;
+        if (document.getElementById('dcQuantity')) document.getElementById('dcQuantity').value = data.quantity;
+        if (document.getElementById('COO_AUTO') && printLabel.cooAuto) {
         	var cooStartValue = '';
 			for (var c=0;c<printLabel.cooList.length;c++) {
 				if (printLabel.cooList[c].indexOf('('+data.coo+')') > -1) {
@@ -111,19 +121,58 @@ $(document).ready(function(){
 			}
         	printLabel.cooAuto.val(cooStartValue);
         }
+        if (document.getElementById('dcCooAuto')) {
+        	var cooStartValue = '';
+			for (var c=0;c<printLabel.cooList.length;c++) {
+				if (printLabel.cooList[c].indexOf('('+data.coo+')') > -1) {
+					cooStartValue = printLabel.cooList[c];
+				}
+			}
+        	printLabel.dcCooAuto.val(cooStartValue);
+        }
     });
 	// dateCodeListTable - END
+    
+	// dcPackageTable - START
+    printLabel.dcPackageTable = $('#dcPackageTable').DataTable( {
+		paging: false,
+		info: false,
+		searching: false,
+		language: { url: "/getDatatableLanguage" },
+		order: [[ 0, "asc" ]],
+    	columnDefs: [ 
+	        {targets: 0, className: "text-center", data: "packageNumber"},
+	        {targets: 1, data: "dateCode", orderable: false},
+	        {targets: 2, data: "lotCode", orderable: false},
+    		{targets: 3, className: "text-center", data: "coo", orderable: false},
+    		{targets: 4, data: "quantity", orderable: false},
+    		{targets: 5, className: "text-center", orderable: false, data: "id", 
+	        	render: function (data, type, row, meta) {
+	        		return "<i class='far fa-trash-alt click-map-trash' style='cursor: pointer;' />";
+	        	}
+	        }
+        ]
+    } );
+	
+    printLabel.dcPackageTable.on('click', 'i.click-map-trash', function () {
+		printLabel.dcPackageTable.row($(this).closest('tr')).remove().draw();
+    } );
+	// dcPackageTable - END
 
 	document.getElementById('labelPrinter').value = general.getCookie(printLabel.LABEL_PRINTER_COOKIE);
+	
+	printLabel.loadCooAutocomplete();
 });
 
 PrintLabel = function() {
 	
 	var packageQuantityTable;
 	var dateCodeListTable;
+	var dcPackageTable;
 	var labelList;
 	var mslList;
 	var cooList;
+	var dcCooAuto;
 	var cooAuto;
 	var LABEL_PRINTER_COOKIE = 'labelPrinter';
 
@@ -138,6 +187,9 @@ PrintLabel = function() {
 		document.getElementById('labelsCheckedErrorDiv').style.display = 'none';
 		document.getElementById('dateCodeListDiv').style.display = 'none';
 		document.getElementById('labelNotesDiv').style.display = 'none';
+		document.getElementById('packageQuantityTable').style.display = 'none';
+		document.getElementById('dcPackageDiv').style.display = 'none';
+		document.getElementById("dcPackageForm").reset();
 		
 		var formData = new FormData();
 		var valid = true;
@@ -219,8 +271,31 @@ PrintLabel = function() {
 					document.getElementById('totalQuantity').value = result.totalQuantity;
 					document.getElementById('labelsPerPackage').value = 1;
 					document.getElementById('totalPackages').value = 1;
-					printLabel.packageQuantityTable.column(2).visible(result.packageWeightRequired); // show/hide weight column if it is needed
-					printLabel.totalPackagesChange();
+					
+					if (result.dcPerPackage) {
+						printLabel.dcPackageTable.clear();
+						if (result.rpmOrderFl && result.dateCodeList) {
+							document.getElementById('totalPackages').value = result.dateCodeList.length;
+							for (var d=0;d<result.dateCodeList.length;d++) {
+						    	var data = {
+					        		packageNumber: d+1,
+					        		dateCode: result.dateCodeList[d].dateCode,
+					        		lotCode: result.dateCodeList[d].lotCode,
+					        		coo: result.dateCodeList[d].coo,
+					        		quantity: result.dateCodeList[d].quantity
+					        	}
+					        	printLabel.dcPackageTable.row.add(data);
+							}
+						}
+			    		printLabel.dcPackageTable.order([ 0, "asc" ]);
+			    		printLabel.dcPackageTable.draw();
+			    		document.getElementById('dcPackageDiv').style.display = '';
+					}
+					if (result.packageWeightRequired || !result.dcPerPackage) {
+						printLabel.packageQuantityTable.column(2).visible(result.packageWeightRequired); // show/hide weight column if it is needed
+						printLabel.totalPackagesChange();
+						document.getElementById('packageQuantityTable').style.display = '';
+					}
 			    	
 					var labelListDiv = '';
 					printLabel.labelList = result.labelList;
@@ -239,22 +314,20 @@ PrintLabel = function() {
 					var mslFound = false;
 					var cooStartValue = '';
 					var userInputFieldDiv = '';
-					printLabel.cooList = null;
 					if (result.userInputLabelFieldList) {
 						for (var u=0;u<result.userInputLabelFieldList.length;u++) {
 							var fieldId = result.userInputLabelFieldList[u].labelTypeField.labelApplicationFieldNm;
 							var displayFieldNm = result.userInputLabelFieldList[u].labelTypeField.displayFieldNm;
 							if ('COO_CODE' == fieldId || 'COO_NAME' == fieldId) {
-								printLabel.cooList = result.cooList;
 								if (!cooFound) {
 									cooFound = true;
 									userInputFieldDiv += "<div class='form-group row m-0 mb-1'>";
 									userInputFieldDiv += "<label for='COO_AUTO' class='font-weight-bold col-md-6  text-right'>" + displayFieldNm + "</label>";
 									userInputFieldDiv += "<input type='text' id='COO_AUTO' class='form-control form-control-sm col-md-5 user-input'";
 									if (result.userInputLabelFieldList[u].userInputStartValue && result.userInputLabelFieldList[u].userInputStartValue != '') {
-										for (var c=0;c<result.cooList.length;c++) {
-											if (result.cooList[c].indexOf('('+result.userInputLabelFieldList[u].userInputStartValue+')') > -1) {
-												cooStartValue = result.cooList[c];
+										for (var c=0;c<printLabel.cooList.length;c++) {
+											if (printLabel.cooList[c].indexOf('('+result.userInputLabelFieldList[u].userInputStartValue+')') > -1) {
+												cooStartValue = printLabel.cooList[c];
 											}
 										}
 									}
@@ -301,7 +374,7 @@ PrintLabel = function() {
 
 					if (cooFound) {
 						printLabel.cooAuto = $("#COO_AUTO").autocomplete({
-							source: result.cooList,
+							source: printLabel.cooList,
 					        change: function (event, ui) {
 					            if (!ui.item) {
 					                 $(this).val('');
@@ -475,6 +548,46 @@ PrintLabel = function() {
     		}
 		};
 		xhr.send(formData);
+		return false;
+	}
+	
+	this.addDcPackage = function() {
+	    var form = $("#dcPackageForm");
+	    if (form[0].checkValidity() === false) {
+	    	form.addClass('was-validated');
+	    	return;
+	    }
+
+		var cooData = document.getElementById('dcCooAuto').value;
+		var coo = cooData.substring(cooData.length-3, cooData.length-1);
+    	var data = {
+    		packageNumber: document.getElementById('dcPackageNumber').value,
+    		dateCode: document.getElementById('dcDateCode').value,
+    		lotCode: document.getElementById('dcLotCode').value,
+    		coo: coo,
+    		quantity: document.getElementById('dcQuantity').value
+    	}
+    	printLabel.dcPackageTable.row.add(data);
+		printLabel.dcPackageTable.order([ 0, "asc" ]);
+		printLabel.dcPackageTable.draw();
+	}
+
+	this.loadCooAutocomplete = function() {
+		var xhr = new XMLHttpRequest();
+		xhr.open('POST', '/label/getCooList', true);
+		xhr.onload = function () {
+			var result = JSON.parse(xhr.response);
+			printLabel.cooList = result.cooList;
+			printLabel.dcCooAuto = $("#dcCooAuto").autocomplete({
+				source: printLabel.cooList,
+		        change: function (event, ui) {
+		            if (!ui.item) {
+		                 $(this).val('');
+		             }
+		        }
+			});
+		};
+		xhr.send();
 		return false;
 	}
 }

@@ -89,6 +89,19 @@ public class LabelController {
         return new ModelAndView("label/print", params);
     }
 	
+	@RequestMapping(value = "/label/getCooList")
+	@ResponseBody
+    public Map<String, Object> getCooList() {
+		Map<String, Object> map = new HashMap<>();
+		List<Country> countryList = labelDao.getCountryList();
+		List<String> countryStringList = new ArrayList<String>();
+		for (Country country : countryList) {
+			countryStringList.add(country.getName() + " (" + country.getCountryIsoAlpha2Code() + ")");
+		}
+		map.put("cooList", countryStringList);
+		return map;
+	}
+	
 	@RequestMapping(value = "/label/printSearch")
 	@ResponseBody
     public Map<String, Object> printSearch(@ModelAttribute PrintLabelSearch printLabelSearch) {
@@ -135,8 +148,8 @@ public class LabelController {
 					map.put("rpmOrderFl", labelPrintData.isRpmOrderFl());
 					
 					boolean packageWeightRequired = false;
-					boolean cooData = false;
 					boolean mslData = false;
+					boolean dcPerPackage = false;
 					Map<String, LabelField> userInputFieldLMap = new HashMap<String, LabelField>();
 					// Find fields that require user input
 					for (Label label : labelList) {
@@ -145,12 +158,10 @@ public class LabelController {
 							for (LabelField labelField : labelFieldList) {
 								if (LabelField.PACKAGE_WEIGHT.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
 									packageWeightRequired = true;
+								} else if (LabelField.DATE_LOT_COO_PER_PACKAGE.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
+									dcPerPackage = true;
 								} else if ("Y".equals(labelField.getLabelTypeField().getUserInputRequiredFl()) && !userInputFieldLMap.containsKey(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
 									userInputFieldLMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(), labelField);
-									if (LabelField.COO_CODE.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm()) ||
-										LabelField.COO_NAME.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
-										cooData = true;
-									}
 									if (LabelField.MSL_CODE.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm()) ||
 										LabelField.MSL_EXPOSED_HOURS.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
 										mslData = true;
@@ -162,18 +173,11 @@ public class LabelController {
 					}
 					
 					if (userInputFieldLMap.size() > 0) map.put("userInputLabelFieldList", userInputFieldLMap.values());
-					if (cooData) {
-						List<Country> countryList = labelDao.getCountryList();
-						List<String> countryStringList = new ArrayList<String>();
-						for (Country country : countryList) {
-							countryStringList.add(country.getName() + " (" + country.getCountryIsoAlpha2Code() + ")");
-						}
-						map.put("cooList", countryStringList);
-					}
 					if (mslData) {
 						map.put("mslList", labelDao.getMoistureSensitivityLevelList());
 					}
 					map.put("packageWeightRequired", packageWeightRequired);
+					map.put("dcPerPackage", dcPerPackage);
 					if (labelPrintData.getDateCodeList() != null && labelPrintData.getDateCodeList().size() > 0) {
 						map.put("dateCodeList", labelPrintData.getDateCodeList());
 					}
