@@ -440,6 +440,8 @@ PrintLabel = function() {
 	    	return;
 	    }
 
+	    var formData = new FormData();
+	    
 	    // Check package data
 	    var dcPackageList = [];
 	    if (document.getElementById('dcPackageDiv').style.display == '') {
@@ -473,20 +475,21 @@ PrintLabel = function() {
 					return;
 				}
 			}
+			formData.append('dcPackageListJSON', JSON.stringify(dcPackageList));
 	    }
-
-	    var formData = new FormData();
 	    
-		var packageQuantityList = [];
-		printLabel.packageQuantityTable.rows().eq(0).each(function (index) {
-			var rowData = printLabel.packageQuantityTable.row(index).data();
-			packageQuantityList.push({
-				"packageNumber": rowData.packageNumber,
-				"packageWeight": rowData.packageWeight,
-				"packageQuantity": rowData.packageQuantity
-        	});
-		});
-		formData.append('packageQuantityListJSON', JSON.stringify(packageQuantityList));
+	    if (document.getElementById('packageQuantityTable').style.display == '') {
+			var packageQuantityList = [];
+			printLabel.packageQuantityTable.rows().eq(0).each(function (index) {
+				var rowData = printLabel.packageQuantityTable.row(index).data();
+				packageQuantityList.push({
+					"packageNumber": rowData.packageNumber,
+					"packageWeight": rowData.packageWeight,
+					"packageQuantity": rowData.packageQuantity
+	        	});
+			});
+			formData.append('packageQuantityListJSON', JSON.stringify(packageQuantityList));
+	    }
 		
 		var labelIdList = [];
 		for (var l=0;l<printLabel.labelList.length;l++) {

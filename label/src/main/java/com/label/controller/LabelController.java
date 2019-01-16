@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -33,6 +34,7 @@ import com.label.domain.User;
 import com.label.form.PrintLabelSearch;
 import com.label.form.UpdateLabelSearch;
 import com.label.mapper.LabelDao;
+import com.label.model.DateCode;
 import com.label.model.LabelPrintData;
 import com.label.model.LabelRequest;
 import com.label.model.LabelResponse;
@@ -208,22 +210,65 @@ public class LabelController {
 			} else {
 				List<LabelRequest> labelRequestList = new ArrayList<LabelRequest>();
 				List<PackageData> packageDataList = new ArrayList<PackageData>();
+				TreeMap<Integer, List<DateCode>> dateCodeBoxData = new TreeMap<Integer, List<DateCode>>();
 				
 				try {
 					String packageQuantityListJSON = request.getParameter("packageQuantityListJSON");
-					JSONArray packageQuantityListArray = new JSONArray(packageQuantityListJSON);
-					for (int i = 0; i < packageQuantityListArray.length(); i++) {
-						JSONObject obj = packageQuantityListArray.getJSONObject(i);
-						PackageData packageData = new PackageData();
-						packageData.setPackageNumber(obj.getInt("packageNumber"));
-						packageData.setQuantity(obj.getInt("packageQuantity"));
-						if (obj.has("packageWeight")) packageData.setWeight(obj.getString("packageWeight"));
-						packageDataList.add(packageData);
+					if (StringUtils.isNotBlank(packageQuantityListJSON)) {
+						JSONArray packageQuantityListArray = new JSONArray(packageQuantityListJSON);
+						for (int i = 0; i < packageQuantityListArray.length(); i++) {
+							JSONObject obj = packageQuantityListArray.getJSONObject(i);
+							PackageData packageData = new PackageData();
+							packageData.setPackageNumber(obj.getInt("packageNumber"));
+							packageData.setQuantity(obj.getInt("packageQuantity"));
+							if (obj.has("packageWeight")) packageData.setWeight(obj.getString("packageWeight"));
+							packageDataList.add(packageData);
+						}
 					}
 				} catch (Exception e) {
 					log.error("Problem parsing JSON string for label IDs", e);
 					errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
 					errorMessages.add(e.toString());
+				}
+				
+				try {
+					String dcPackageListJSON = request.getParameter("dcPackageListJSON");
+					if (StringUtils.isNotBlank(dcPackageListJSON)) {
+						JSONArray dcPackageListArray = new JSONArray(dcPackageListJSON);
+						for (int i = 0; i < dcPackageListArray.length(); i++) {
+							JSONObject obj = dcPackageListArray.getJSONObject(i);
+
+							DateCode dc = new DateCode();
+							dc.setDateCode(obj.getString("dateCode"));
+							dc.setLotCode(obj.getString("lotCode"));
+							dc.setCoo(obj.getString("coo"));
+							dc.setQuantity(obj.getInt("quantity"));
+							
+							Integer packageNumber = obj.getInt("packageNumber");
+							List<DateCode> dcList = dateCodeBoxData.get(packageNumber);
+							if (dcList == null) dcList = new ArrayList<DateCode>();
+							dcList.add(dc);
+							dateCodeBoxData.put(packageNumber, dcList);
+						}
+					}
+				} catch (Exception e) {
+					log.error("Problem parsing JSON string for label IDs", e);
+					errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+					errorMessages.add(e.toString());
+				}
+				
+				if (packageDataList.size() == 0 && dateCodeBoxData.size() > 0) {
+					for (Integer packageNumber : dateCodeBoxData.keySet()) {
+						List<DateCode> dcList = dateCodeBoxData.get(packageNumber);
+						int quantity = 0;
+						for (DateCode dc : dcList) {
+							quantity += dc.getQuantity();
+						}
+						PackageData packageData = new PackageData();
+						packageData.setPackageNumber(packageNumber);
+						packageData.setQuantity(quantity);
+						packageDataList.add(packageData);
+					}
 				}
 				
 				Map<String, String> userInputStringMap = new HashMap<String, String>();
@@ -253,9 +298,11 @@ public class LabelController {
 							labelRequest.setPrinter(printLabelSearch.getPrinter());
 							labelRequest.setPackageDataList(packageDataList);
 							labelRequest.setPrintQty(printLabelSearch.getLabelsPerPackage());
+							labelRequest.setDateCodeBoxData(dateCodeBoxData);
 							
 							Map<String, String> namedSubStringMap = new HashMap<String, String>();
 							labelRequest.setNamedSubStringMap(namedSubStringMap);
+							namedSubStringMap.put(LabelField.TOTAL_PACKAGES, Integer.toString(packageDataList.size()));
 
 							for (LabelField labelField : label.getLabelFieldList()) {
 								if (!"Y".equals(labelField.getLabelTypeField().getUserInputRequiredFl()) && StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm())) {
