@@ -184,6 +184,7 @@ PrintLabel = function() {
 		document.getElementById('specialInstructionsDiv').style.display = 'none';
 		document.getElementById('labelFieldDiv').style.display = 'none';
 		document.getElementById('printErrorMessageDiv').style.display = 'none';
+		document.getElementById('printSuccessMessageDiv').style.display = 'none';
 		document.getElementById('labelsCheckedErrorDiv').style.display = 'none';
 		document.getElementById('dateCodeListDiv').style.display = 'none';
 		document.getElementById('labelNotesDiv').style.display = 'none';
@@ -432,6 +433,7 @@ PrintLabel = function() {
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
 		document.getElementById('printErrorMessageDiv').style.display = 'none';
+		document.getElementById('printSuccessMessageDiv').style.display = 'none';
 		document.getElementById('labelsCheckedErrorDiv').style.display = 'none';
 		
 	    var form = $("#printForm");
@@ -572,15 +574,15 @@ PrintLabel = function() {
     			for (var i=0;i<result.errorMessages.length;i++) {
     				errorMessage += result.errorMessages[i] + "<br/>";
     			}
-				document.getElementById('errorMessage').innerHTML = errorMessage;
-				document.getElementById('errorMessageDiv').style.display = '';
+				document.getElementById('printErrorMessage').innerHTML = errorMessage;
+				document.getElementById('printErrorMessageDiv').style.display = '';
     		} else {
     			var successMessage = '';
     			for (var i=0;i<result.successMessages.length;i++) {
     				successMessage += result.successMessages[i] + "<br/>";
     			}
-				document.getElementById('successMessage').innerHTML = successMessage;
-				document.getElementById('successMessageDiv').style.display = '';
+				document.getElementById('printSuccessMessage').innerHTML = successMessage;
+				document.getElementById('printSuccessMessageDiv').style.display = '';
     		}
 		};
 		xhr.send(formData);
