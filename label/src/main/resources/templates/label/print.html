@@ -146,6 +146,9 @@
 									<button type="button" class="btn btn-primary" id="addDcPackageButton" th:text="#{add}">Add</button>
 								</div>
 							</div>
+							<div class="alert alert-danger p-2" id="dcErrorMessageDiv" style="display: none;">
+								<div id="dcErrorMessage"></div>
+							</div>
 						</form>
 						<table id="dcPackageTable" class="table table-striped table-bordered compact" style="width: 100%!important;">
 							<thead>
@@ -203,6 +206,7 @@
     <input type="hidden" id="select.value" th:value="#{select.value}">
     <input type="hidden" id="package.count.do.not.match" th:value="#{package.count.do.not.match}">
     <input type="hidden" id="data.missing.from.package" th:value="#{data.missing.from.package}">
+    <input type="hidden" id="row.already.exist.in.table" th:value="#{row.already.exist.in.table}">
     
     <div th:replace="fragments/general.html :: processingModal"></div>
     <th:block th:include="fragments/general.html :: jsScripts"></th:block>
