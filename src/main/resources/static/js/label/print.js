@@ -183,6 +183,7 @@ PrintLabel = function() {
 		document.getElementById('shcDiv').style.display = 'none';
 		document.getElementById('specialInstructionsDiv').style.display = 'none';
 		document.getElementById('labelFieldDiv').style.display = 'none';
+		document.getElementById('dcErrorMessageDiv').style.display = 'none';
 		document.getElementById('printErrorMessageDiv').style.display = 'none';
 		document.getElementById('printSuccessMessageDiv').style.display = 'none';
 		document.getElementById('labelsCheckedErrorDiv').style.display = 'none';
@@ -432,6 +433,7 @@ PrintLabel = function() {
 	this.print = function() {
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
+		document.getElementById('dcErrorMessageDiv').style.display = 'none';
 		document.getElementById('printErrorMessageDiv').style.display = 'none';
 		document.getElementById('printSuccessMessageDiv').style.display = 'none';
 		document.getElementById('labelsCheckedErrorDiv').style.display = 'none';
@@ -590,6 +592,8 @@ PrintLabel = function() {
 	}
 	
 	this.addDcPackage = function() {
+		document.getElementById('dcErrorMessageDiv').style.display = 'none';
+		
 	    var form = $("#dcPackageForm");
 	    if (form[0].checkValidity() === false) {
 	    	form.addClass('was-validated');
@@ -598,12 +602,30 @@ PrintLabel = function() {
 
 		var cooData = document.getElementById('dcCooAuto').value;
 		var coo = cooData.substring(cooData.length-3, cooData.length-1);
+		
+	    var dupFound = 'N';
+		printLabel.dcPackageTable.rows().eq(0).each(function (index) {
+			var rowData = printLabel.dcPackageTable.row(index).data();
+			if (document.getElementById('dcPackageNumber').value.trim() == rowData.packageNumber &&
+				document.getElementById('dcDateCode').value.trim() == rowData.dateCode &&
+				document.getElementById('dcLotCode').value.trim() == rowData.lotCode &&
+				coo == rowData.coo) {
+				dupFound = 'Y';
+			}
+		});
+
+		if (dupFound == 'Y') {
+			document.getElementById('dcErrorMessage').innerHTML = document.getElementById('row.already.exist.in.table').value;
+			document.getElementById('dcErrorMessageDiv').style.display = '';
+			return;
+		}
+
     	var data = {
-    		packageNumber: document.getElementById('dcPackageNumber').value,
-    		dateCode: document.getElementById('dcDateCode').value,
-    		lotCode: document.getElementById('dcLotCode').value,
+    		packageNumber: document.getElementById('dcPackageNumber').value.trim(),
+    		dateCode: document.getElementById('dcDateCode').value.trim(),
+    		lotCode: document.getElementById('dcLotCode').value.trim(),
     		coo: coo,
-    		quantity: document.getElementById('dcQuantity').value
+    		quantity: document.getElementById('dcQuantity').value.trim()
     	}
     	printLabel.dcPackageTable.row.add(data);
 		printLabel.dcPackageTable.order([ 0, "asc" ]);
