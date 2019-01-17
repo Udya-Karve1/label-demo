@@ -305,7 +305,7 @@ PrintLabel = function() {
 					for (var l=0;l<result.labelList.length;l++) {
 						//if (l > 0) labelListDiv += "<br>";
 						labelListDiv += "<div class='custom-control custom-checkbox'>" +
-		        			"<input type='checkbox' value='Y' class='custom-control-input editor-selected' id='label-" + result.labelList[l].id + "' checked>" +
+		        			"<input type='checkbox' value='Y' class='custom-control-input editor-selected' id='label-" + result.labelList[l].id + "'>" +
 		        			"<label class='custom-control-label' for='label-" + result.labelList[l].id + "'>" + result.labelList[l].name + "</label>" +
 		        			"</div>";
 					}
