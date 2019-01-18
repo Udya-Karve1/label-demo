@@ -444,6 +444,13 @@ PrintLabel = function() {
 	    	return;
 	    }
 
+	    var totalPackages = document.getElementById('totalPackages').value;
+	    if ((totalPackages*1) == 0) {
+			document.getElementById('printErrorMessage').innerHTML = document.getElementById('total.packages.cannot.be.zero').value;
+			document.getElementById('printErrorMessageDiv').style.display = '';
+			return;
+	    }
+	    
 	    var formData = new FormData();
 	    
 	    // Check package data
@@ -465,7 +472,6 @@ PrintLabel = function() {
 				if (packagesInTable.indexOf(curPackageNumber) == -1) packagesInTable.push(curPackageNumber);
 			});
 			
-			var totalPackages = document.getElementById('totalPackages').value;
 			if (totalPackagesInTable != totalPackages) {
 				document.getElementById('printErrorMessage').innerHTML = document.getElementById('package.count.do.not.match').value;
 				document.getElementById('printErrorMessageDiv').style.display = '';
@@ -503,6 +509,8 @@ PrintLabel = function() {
 		}
 		if (labelIdList.length == 0) {
 			document.getElementById('labelsCheckedErrorDiv').style.display = '';
+			document.getElementById('printErrorMessage').innerHTML = document.getElementById('labelsCheckedError').innerHTML;
+			document.getElementById('printErrorMessageDiv').style.display = '';
 			return;
 		}
 		formData.append('labelIdListJSON', JSON.stringify(labelIdList));

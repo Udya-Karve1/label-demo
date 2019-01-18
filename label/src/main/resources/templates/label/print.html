@@ -177,7 +177,7 @@
 					<div class="card-header p-2" th:text="#{labels.checked.print}">Labels That Are Checked Will Print</div>
 					<div id="labelListDiv" class="card-body p-2"></div>
 					<div class="card-footer alert alert-danger p-2" id="labelsCheckedErrorDiv" style="display: none;">
-						<div th:text="#{select.label.to.print}"></div>
+						<div id="labelsCheckedError" th:text="#{select.label.to.print}"></div>
 					</div>
 				</div>
 				<div class="card mt-2" id="dateCodeListDiv">
@@ -207,6 +207,7 @@
     <input type="hidden" id="package.count.do.not.match" th:value="#{package.count.do.not.match}">
     <input type="hidden" id="data.missing.from.package" th:value="#{data.missing.from.package}">
     <input type="hidden" id="row.already.exist.in.table" th:value="#{row.already.exist.in.table}">
+    <input type="hidden" id="total.packages.cannot.be.zero" th:value="#{total.packages.cannot.be.zero}">
     
     <div th:replace="fragments/general.html :: processingModal"></div>
     <th:block th:include="fragments/general.html :: jsScripts"></th:block>
