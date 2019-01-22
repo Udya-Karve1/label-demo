@@ -41,6 +41,7 @@ import com.label.model.LabelResponse;
 import com.label.model.PackageData;
 import com.label.service.BartenderLabelService;
 import com.label.service.DeliveryDataService;
+import com.label.springconfig.YAMLConfig;
 
 @Controller
 public class LabelController {
@@ -58,6 +59,9 @@ public class LabelController {
 	
 	@Autowired
 	BartenderLabelService bartenderLabelService;
+	
+	@Autowired
+	private YAMLConfig yamlConfig;
 
 	@RequestMapping(value = "/")
     public ModelAndView defaultLanding(Model model) {
@@ -88,6 +92,11 @@ public class LabelController {
         Map<String, Object> params = new HashMap<>();
         params.put("labelTypeList", labelDao.getLabelTypeList(user.getLanguage().getId()));
         params.put("themeTxPath", user.getThemeTxPath());
+        if (!StringUtils.equals(yamlConfig.getEnvironment(), "prod")) {
+        	// makes testing easier so i don't have to enter a value each time
+        	params.put("delivery", "8007525178");
+        	params.put("deliveryLine", "10");
+        }
         return new ModelAndView("label/print", params);
     }
 	
