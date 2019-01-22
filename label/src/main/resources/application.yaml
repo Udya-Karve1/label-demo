@@ -55,7 +55,7 @@ datasources:
 ---
 spring:
     profiles: prod
-environment: production
+environment: prod
 redprairie2012Url: http://rplschdpusr:6500/service
 datasources:
   label:
