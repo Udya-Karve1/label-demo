@@ -149,6 +149,22 @@ public class LabelController {
 					map.put("totalQuantity", labelPrintData.getDeliveryQty());
 					map.put("rpmOrderFl", labelPrintData.isRpmOrderFl());
 					
+					List<String> ciiList = new ArrayList<String>();
+					// Search through the SHC test for CII=.  The next 5 digits will be the CII.  There can be multiple CII= on each line.
+					if (labelPrintData.getSpecialHandlingTextList() != null) {
+						int idx = -1;
+						for (String text : labelPrintData.getSpecialHandlingTextList()) {
+							idx = StringUtils.indexOf(text, "CII=");
+							while (idx > -1) {
+								try {
+									ciiList.add(text.substring(idx+4, idx+9));
+									idx = StringUtils.indexOf(text, "CII=", idx+9);
+								} catch (Exception e) { idx = -1;}
+							}
+						}
+					}
+					map.put("ciiList", ciiList);
+					
 					boolean packageWeightRequired = false;
 					boolean mslData = false;
 					boolean dcPerPackage = false;

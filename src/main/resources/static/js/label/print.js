@@ -253,6 +253,20 @@ PrintLabel = function() {
 						}
 						document.getElementById('shcText').innerHTML = shcText;
 					}
+					document.getElementById('ciiUrlSpan').innerHTML = '';
+					document.getElementById('ciiUrlLabel').style.display = 'none';
+					if (result.ciiList && result.ciiList.length > 0) {
+						for (var c=0;c<result.ciiList.length;c++) {
+					        var link = document.createElement("a");
+					        link.setAttribute("href", result.shcUrl + result.ciiList[c]);
+					        link.setAttribute("target", "_blank");
+					        link.setAttribute("style", "padding-left: 5px;");
+					        link.innerHTML = result.ciiList[c];
+					        document.getElementById('ciiUrlSpan').appendChild(link);
+						}
+						document.getElementById('ciiUrlLabel').display = '';
+					}
+			        
 					document.getElementById('shcDiv').style.display = '';
 					
 					if (result.specialInstructions) {
