@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="Build and Deploy EAR" default="installEar" basedir=".">
+	<property file="${basedir}/app64.properties" />
+	<target name="init">
+		<!-- Create the dist directory where the output files are placed -->
+		<mkdir dir="${dist}" />
+		<condition property="move.contribs">
+			<equals arg1="true" arg2="${should_move_contribs}" />
+		</condition>
+	</target>
+
+	<target name="getCredentials" depends="init">
+		<!-- Get input from user for server deploy -->
+		<input message="What host is this for?"
+		       addproperty="host.name"
+		       validargs="verbena1,venice1,valencia1" />
+		<input message="Please enter user id for host '${host.name}':"
+		       addproperty="user.id" />
+		<input message="Please enter password for user id '${user.id}':"
+		       addproperty="user.pwd" />
+	</target>
+
+	<target name="buildAll" depends="getCredentials,setServerProps">
+		<!-- Use the standard workspace build - simplify things -->
+		<workspaceBuild />
+	</target>
+
+	<target name="setServerProps" depends="">
+		<condition property="ear.server_location" value="${verbena1.ear.server_location}">
+			<equals arg1="verbena1" arg2="${host.name}" />
+		</condition>
+		<condition property="ear.server_location" value="${venice1.ear.server_location}">
+			<equals arg1="venice1" arg2="${host.name}" />
+		</condition>
+		<condition property="ear.server_location" value="${valencia1.ear.server_location}">
+			<equals arg1="valencia1" arg2="${host.name}" />
+		</condition>
+		<condition property="install_ear_command" value="${verbena1.install_ear_command}">
+			<equals arg1="verbena1" arg2="${host.name}" />
+		</condition>
+		<condition property="install_ear_command" value="${venice1.install_ear_command}">
+			<equals arg1="venice1" arg2="${host.name}" />
+		</condition>
+		<condition property="install_ear_command" value="${valencia1.install_ear_command}">
+			<equals arg1="valencia1" arg2="${host.name}" />
+		</condition>
+		<echo>
+			EAR server location '${ear.server_location}'
+			EAR server command '${install_ear_command}'
+		</echo>
+	</target>
+
+	<target name="moveContribs" depends="buildAll" if="move.contribs">
+		<property name="contrib_search_dir"
+		          value="${basedir}${root.relative_to_build_script}" />
+		<echo>
+			Moving contrib and keep files at '${contrib_search_dir}' to
+			'${contrib_move_to_dir}'.
+		</echo>
+		<mkdir dir="${contrib_move_to_dir}" />
+		<move todir="${contrib_move_to_dir}"
+		      flatten="true"
+		      verbose="true">
+			<fileset dir="${contrib_search_dir}"
+			         includes="**/*.contrib" />
+			<fileset dir="${contrib_search_dir}" includes="**/*.keep" />
+		</move>
+		<echo>
+			Done with moving. Please delete the moved files if you
+			desire.
+		</echo>
+	</target>
+
+	<target name="exportEar" depends="moveContribs">
+		<echo message="Exporting EAR file to ${dist}/${ear.file.name}" />
+		<earExport earprojectname="${ear.project.name}"
+		           earexportfile="${dist}/${ear.file.name}"
+		           exportsource="${ear.export.source}"
+		           IncludeProjectMetaFiles="${ear.export.meta_data}"
+		           overwrite="true" />
+		<echo message="Export EAR complete." />
+	</target>
+
+	<target name="scpEar" depends="exportEar">
+		<echo message="Connecting to ${host.name}...." />
+		<scp 
+			knownhosts="${basedir}/known_hosts" 
+			file="${dist}/${ear.file.name}" 
+			todir="${user.id}:${user.pwd}@${host.name}:${ear.server_location}" />
+		<echo message="${dist}/${ear.file.name}" />
+		<echo message="${ear.file.name} file has been sent to ${host.name}." />
+	</target>
+	
+	<target name="svnRevision" description="Sets property 'revision.number' to the head svn revision">
+	
+	        <property name="revision" value="HEAD"/>	 
+	        <exec executable="svn" outputproperty="svnlog.out">
+	            <arg line="log -r ${revision} -q ${basedir}${root.relative_to_build_script} "/>
+	        </exec>
+			<echo>svn log output: ${svnlog.out}</echo>
+
+		    <taskdef resource="net/sf/antcontrib/antcontrib.properties"/>
+	        <propertyregex property="revision.number" input="${svnlog.out}" select="\1" override="true">
+	            <regexp pattern="r([0-9]+)*"/>
+	        </propertyregex>
+	        <echo>SVN Revision found: ${revision.number}</echo>
+	    </target>
+	
+	<target name="installEar" depends="scpEar">
+		<echo message="SSH to ${host.name}...." />
+		<sshexec 
+			knownhosts="${basedir}/known_hosts" 
+			host="${host.name}" 
+			username="${user.id}" 
+			password="${user.pwd}" 
+			command="cd ${ear.server_location};chmod 777 ${ear.file.name};${install_ear_command} ${app.name} ${app.name} 3" />
+		<echo message="Done installing ${ear.file.name} on ${host.name} revision ${revision.number}." />
+	</target>
+		
+</project>
