@@ -127,6 +127,7 @@
                     <outputDirectory>../labelEAR/labelEAR/</outputDirectory>
                     <failOnMissingWebXml>false</failOnMissingWebXml>
                     <warName>${artifactId}</warName>
+					<packagingExcludes>WEB-INF/lib/log4j-api-2.11.1.jar</packagingExcludes>
                 </configuration>
             </plugin>
 			<!-- Leave commented out until you need to regen the code.  For some reason it will always regen for no reason.
