@@ -42,6 +42,11 @@
 						</div>
 					</div>
 				</div>
+				<div class="form-row mb-2" id="RECWYDiv">
+					<div class="form-group col-md-6 mb-0">
+						<button type="button" class="btn btn-primary" id="RECWYSearchButton" th:text="#{search}">Search</button>
+					</div>
+				</div>
 			</div>
 		</div>
 		
@@ -71,11 +76,11 @@
 		
 		<div id="labelFieldDiv" class="col-md-12 p-0 mt-2" style="display: none">
 			<div class="col-md-7 m-0 float-left p-0 pr-1 pb-4">
-				<form id="printForm" novalidate>
+				<form id="printForm" class="mb-2" novalidate>
 					<div class="card">
 						<div class="card-header p-2" th:text="#{label.data}">Label Data</div>
 						<div class="card-body p-2">
-							<div class="form-group row m-0 mb-1">
+							<div class="form-group row m-0 mb-1" id="labelToPrintPerPackageDiv">
 								<label for="labelsPerPackage" class="font-weight-bold col-md-6 text-right" th:text="#{label.print.per.package}">Labels To Print Per Package</label>
 								<input type="text" id="labelsPerPackage" class="form-control form-control-sm col-md-2" maxlength="2" value="1" required>
 								<div class="invalid-feedback alert alert-danger m-2 ml-3 mr-3" th:text="#{enter.value}">Please enter a value.</div>
@@ -85,7 +90,7 @@
 								<input type="text" id="totalPackages" class="form-control form-control-sm col-md-2" maxlength="3" value="1" required>
 								<div class="invalid-feedback alert alert-danger m-2 ml-3 mr-3" th:text="#{enter.value}">Please enter a value.</div>
 							</div>
-							<div class="form-group row m-0 mb-1">
+							<div class="form-group row m-0 mb-1" id="quantityDiv">
 								<label for="totalQuantity" class="font-weight-bold col-md-6 text-right" th:text="#{quantity}">Quantity</label>
 								<input type="text" id="totalQuantity" class="form-control form-control-sm col-md-2" readonly>
 							</div>
@@ -109,7 +114,7 @@
 						</tr>
 					</tfoot>
 				</table>
-				<div class="card mt-2 mb-2" id="dcPackageDiv">
+				<div class="card mb-2" id="dcPackageDiv">
 					<div class="card-header p-2" th:text="#{date.code.data.package}">Date Code Data For Each Package</div>
 					<div class="card-body p-2">
 						<form id="dcPackageForm" novalidate>

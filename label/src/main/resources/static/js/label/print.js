@@ -1,7 +1,9 @@
 $(document).ready(function(){
 	document.getElementById('DOSHCSearchButton').addEventListener('click', printLabel.search);
+	document.getElementById('RECWYSearchButton').addEventListener('click', printLabel.search);
 	document.getElementById('printButton').addEventListener('click', printLabel.print);
 	document.getElementById('addDcPackageButton').addEventListener('click', printLabel.addDcPackage);
+	document.getElementById('searchLabelTypeCode').addEventListener("change", printLabel.searchLabelTypeCodeChange);
 	
 	general.setInputFilter(document.getElementById("deliveryLine"), function(value) { return /^\d*$/.test(value); });
 	general.setInputFilter(document.getElementById("labelsPerPackage"), function(value) { return /^\d*$/.test(value); });
@@ -159,7 +161,12 @@ $(document).ready(function(){
     } );
 	// dcPackageTable - END
 
-	document.getElementById('labelPrinter').value = general.getCookie(printLabel.LABEL_PRINTER_COOKIE);
+	document.getElementById('labelPrinter').value = general.getCookie('labelPrinter');
+	var labelTypeCode = general.getCookie('labelTypeCode');
+	if (labelTypeCode && labelTypeCode != '') {
+		document.getElementById('searchLabelTypeCode').value = labelTypeCode;
+	}
+	printLabel.searchLabelTypeCodeChange();
 	
 	printLabel.loadCooAutocomplete();
 });
@@ -174,7 +181,6 @@ PrintLabel = function() {
 	var cooList;
 	var dcCooAuto;
 	var cooAuto;
-	var LABEL_PRINTER_COOKIE = 'labelPrinter';
 
 	this.search = function() {
 		
@@ -215,6 +221,8 @@ PrintLabel = function() {
 				formData.append('delivery', delivery);
 				formData.append('deliveryLine', deliveryLine);
 			}
+		} else if (searchLabelTypeCode == 'RECWY') {
+			// no additional fields are needed
 		}
 
 		if (!valid) {
@@ -241,177 +249,9 @@ PrintLabel = function() {
     		} else {
     			var searchLabelTypeCode = document.getElementById('searchLabelTypeCode').options[document.getElementById('searchLabelTypeCode').selectedIndex].value;
     			if (searchLabelTypeCode == 'DOSHC') {
-
-    				document.getElementById('shcUrl').href = result.shcUrl + result.shc;
-    				document.getElementById('shcUrl').innerHTML = result.shc;
-					document.getElementById('shcText').innerHTML = '';
-					if (result.specialHandlingTextList) {
-						var shcText = '';
-						for (var s=0;s<result.specialHandlingTextList.length;s++) {
-							if (shcText != '') shcText += '<br>';
-							shcText += result.specialHandlingTextList[s];
-						}
-						document.getElementById('shcText').innerHTML = shcText;
-					}
-					document.getElementById('ciiUrlSpan').innerHTML = '';
-					document.getElementById('ciiUrlLabel').style.display = 'none';
-					if (result.ciiList && result.ciiList.length > 0) {
-						for (var c=0;c<result.ciiList.length;c++) {
-					        var link = document.createElement("a");
-					        link.setAttribute("href", result.shcUrl + result.ciiList[c]);
-					        link.setAttribute("target", "_blank");
-					        link.setAttribute("style", "padding-left: 5px;");
-					        link.innerHTML = result.ciiList[c];
-					        document.getElementById('ciiUrlSpan').appendChild(link);
-						}
-						document.getElementById('ciiUrlLabel').display = '';
-					}
-			        
-					document.getElementById('shcDiv').style.display = '';
-					
-					if (result.specialInstructions) {
-						document.getElementById('specialInstructionsBody').innerHTML = result.specialInstructions;
-						document.getElementById('specialInstructionsDiv').style.display = '';
-					}
-					
-					if (result.labelNoteList) {
-						var labelNotesText = '';
-						for (var s=0;s<result.labelNoteList.length;s++) {
-							if (labelNotesText != '') labelNotesText += '<br>';
-							labelNotesText += result.labelNoteList[s];
-						}
-						document.getElementById('labelNotesBody').innerHTML = labelNotesText;
-						document.getElementById('labelNotesDiv').style.display = '';
-					}
-					
-					document.getElementById('totalQuantity').value = result.totalQuantity;
-					document.getElementById('labelsPerPackage').value = 1;
-					document.getElementById('totalPackages').value = 1;
-					
-					if (result.dcPerPackage) {
-						printLabel.dcPackageTable.clear();
-						if (result.rpmOrderFl && result.dateCodeList) {
-							document.getElementById('totalPackages').value = result.dateCodeList.length;
-							for (var d=0;d<result.dateCodeList.length;d++) {
-						    	var data = {
-					        		packageNumber: d+1,
-					        		dateCode: result.dateCodeList[d].dateCode,
-					        		lotCode: result.dateCodeList[d].lotCode,
-					        		coo: result.dateCodeList[d].coo,
-					        		quantity: result.dateCodeList[d].quantity
-					        	}
-					        	printLabel.dcPackageTable.row.add(data);
-							}
-						}
-			    		printLabel.dcPackageTable.order([ 0, "asc" ]);
-			    		printLabel.dcPackageTable.draw();
-			    		document.getElementById('dcPackageDiv').style.display = '';
-					}
-					if (result.packageWeightRequired || !result.dcPerPackage) {
-						printLabel.packageQuantityTable.column(2).visible(result.packageWeightRequired); // show/hide weight column if it is needed
-						printLabel.totalPackagesChange();
-						document.getElementById('packageQuantityTable').style.display = '';
-					}
-			    	
-					var labelListDiv = '';
-					printLabel.labelList = result.labelList;
-					// loop over the labels and added them to the screen
-					for (var l=0;l<result.labelList.length;l++) {
-						//if (l > 0) labelListDiv += "<br>";
-						labelListDiv += "<div class='custom-control custom-checkbox'>" +
-		        			"<input type='checkbox' value='Y' class='custom-control-input editor-selected' id='label-" + result.labelList[l].id + "'>" +
-		        			"<label class='custom-control-label' for='label-" + result.labelList[l].id + "'>" + result.labelList[l].name + "</label>" +
-		        			"</div>";
-					}
-					document.getElementById('labelListDiv').innerHTML = labelListDiv;
-					
-					// add field that user needs to add data for
-					var cooFound = false;
-					var mslFound = false;
-					var cooStartValue = '';
-					var userInputFieldDiv = '';
-					if (result.userInputLabelFieldList) {
-						for (var u=0;u<result.userInputLabelFieldList.length;u++) {
-							var fieldId = result.userInputLabelFieldList[u].labelTypeField.labelApplicationFieldNm;
-							var displayFieldNm = result.userInputLabelFieldList[u].labelTypeField.displayFieldNm;
-							if ('COO_CODE' == fieldId || 'COO_NAME' == fieldId) {
-								if (!cooFound) {
-									cooFound = true;
-									userInputFieldDiv += "<div class='form-group row m-0 mb-1'>";
-									userInputFieldDiv += "<label for='COO_AUTO' class='font-weight-bold col-md-6  text-right'>" + displayFieldNm + "</label>";
-									userInputFieldDiv += "<input type='text' id='COO_AUTO' class='form-control form-control-sm col-md-5 user-input'";
-									if (result.userInputLabelFieldList[u].userInputStartValue && result.userInputLabelFieldList[u].userInputStartValue != '') {
-										for (var c=0;c<printLabel.cooList.length;c++) {
-											if (printLabel.cooList[c].indexOf('('+result.userInputLabelFieldList[u].userInputStartValue+')') > -1) {
-												cooStartValue = printLabel.cooList[c];
-											}
-										}
-									}
-									if (result.userInputLabelFieldList[u].dataRequiredFl == 'Y') userInputFieldDiv += " required";
-									userInputFieldDiv += ">";
-									userInputFieldDiv += "<div class='invalid-feedback alert alert-danger m-2 ml-3 mr-3'>" + document.getElementById('enter.value').value + "</div>";
-									userInputFieldDiv += "<input type='hidden' id='COO_AUTO_VALUE'>";
-									userInputFieldDiv += "</div>";	
-								}
-							} else if ('MSL_CODE' == fieldId || 'MSL_EXPOSED_HOURS' == fieldId) {
-								printLabel.mslList = result.mslList;
-								if (!mslFound) {
-									mslFound = true;
-									userInputFieldDiv += "<div class='form-group row m-0 mb-1'>";
-									userInputFieldDiv += "<label for='MSL_DROP' class='font-weight-bold col-md-6  text-right'>" + displayFieldNm + "</label>";
-									userInputFieldDiv += "<select class='form-control form-control-sm col-md-5 user-input' id='MSL_DROP' ";
-									if (result.userInputLabelFieldList[u].dataRequiredFl == 'Y') userInputFieldDiv += " required";
-									userInputFieldDiv += ">";
-									userInputFieldDiv += "<option value=''></option>";
-									for (var m=0;m<result.mslList.length;m++) {
-										userInputFieldDiv += "<option value='" + result.mslList[m].code + "'";
-										if (result.userInputLabelFieldList[u].userInputStartValue && result.mslList[m].code == result.userInputLabelFieldList[u].userInputStartValue) {
-											userInputFieldDiv += " selected";
-										}
-										userInputFieldDiv += ">" + result.mslList[m].code + "</option>";
-									}
-									userInputFieldDiv += "</select>";
-									userInputFieldDiv += "<div class='invalid-feedback alert alert-danger m-2 ml-3 mr-3'>" + document.getElementById('select.value').value + "</div>";
-									userInputFieldDiv += "</div>";	
-								}
-							} else {
-								userInputFieldDiv += "<div class='form-group row m-0 mb-1'>";
-								userInputFieldDiv += "<label for='" + fieldId + "' class='font-weight-bold col-md-6  text-right'>" + displayFieldNm + "</label>";
-								userInputFieldDiv += "<input type='text' id='" + fieldId + "' class='form-control form-control-sm col-md-2 user-input'";
-								if (result.userInputLabelFieldList[u].userInputStartValue) userInputFieldDiv += " value='" + result.userInputLabelFieldList[u].userInputStartValue + "'";
-								if (result.userInputLabelFieldList[u].dataRequiredFl == 'Y') userInputFieldDiv += " required";
-								userInputFieldDiv += ">";
-								userInputFieldDiv += "<div class='invalid-feedback alert alert-danger m-2 ml-3 mr-3'>" + document.getElementById('enter.value').value + "</div>";
-								userInputFieldDiv += "</div>";	
-							}
-						}
-					}
-					document.getElementById('userInputFieldDiv').innerHTML = userInputFieldDiv;
-
-					if (cooFound) {
-						printLabel.cooAuto = $("#COO_AUTO").autocomplete({
-							source: printLabel.cooList,
-					        change: function (event, ui) {
-					            if (!ui.item) {
-					                 $(this).val('');
-					             }
-					        }
-						});
-						if (cooStartValue && cooStartValue != '') printLabel.cooAuto.val(cooStartValue);
-					}
-					
-					if (result.dateCodeList) {
-						printLabel.dateCodeListTable.clear();
-						printLabel.dateCodeListTable.rows.add(result.dateCodeList);
-						printLabel.dateCodeListTable.order([ 0, "asc" ]);
-						printLabel.dateCodeListTable.draw();
-						document.getElementById('dateCodeListDiv').style.display = '';
-						 $("#dateCodeListTable tbody tr").css('cursor', 'pointer');
-						 printLabel.dateCodeListTable.column(0).visible(result.rpmOrderFl); // show/hide load ID column if not RPM
-					}
-					
-					document.getElementById('labelFieldDiv').style.display = '';
-					$("#printForm").removeClass('was-validated');
+    				printLabel.searchResultDOSHC(result);
+    			} else if (searchLabelTypeCode == 'RECWY') {
+    				printLabel.searchResultRECWY(result);
     			}
     		}
 		};
@@ -419,29 +259,249 @@ PrintLabel = function() {
 		return false;
 	}
 	
-	this.totalPackagesChange = function() {
-		var totalQuantity = document.getElementById('totalQuantity').value;
-		var totalPackages = document.getElementById('totalPackages').value;
-		
-		var qtyPerpackage = Math.floor(totalQuantity / totalPackages);
-		var addToLastPackage = totalQuantity - (qtyPerpackage * totalPackages);
-		
-		printLabel.packageQuantityTable.clear();
-		for (var p=0;p<totalPackages;p++) {
-	    	var packageQuantityData = {
-	    		packageNumber: p+1,
-	    		packageWeight: '',
-	    		packageQuantity: qtyPerpackage
-	    	}
-	    	if (p+1 == totalPackages) packageQuantityData.packageQuantity += addToLastPackage;
-	    	printLabel.packageQuantityTable.row.add(packageQuantityData);
+	this.searchResultDOSHC = function(result) {
+		document.getElementById('quantityDiv').style.display = '';
+		document.getElementById('labelToPrintPerPackageDiv').style.display = '';
+		document.getElementById('shcUrl').href = result.shcUrl + result.shc;
+		document.getElementById('shcUrl').innerHTML = result.shc;
+		document.getElementById('shcText').innerHTML = '';
+		if (result.specialHandlingTextList) {
+			var shcText = '';
+			for (var s=0;s<result.specialHandlingTextList.length;s++) {
+				if (shcText != '') shcText += '<br>';
+				shcText += result.specialHandlingTextList[s];
+			}
+			document.getElementById('shcText').innerHTML = shcText;
 		}
-    	printLabel.packageQuantityTable.draw();
+		document.getElementById('ciiUrlSpan').innerHTML = '';
+		document.getElementById('ciiUrlLabel').style.display = 'none';
+		if (result.ciiList && result.ciiList.length > 0) {
+			for (var c=0;c<result.ciiList.length;c++) {
+		        var link = document.createElement("a");
+		        link.setAttribute("href", result.shcUrl + result.ciiList[c]);
+		        link.setAttribute("target", "_blank");
+		        link.setAttribute("style", "padding-left: 5px;");
+		        link.innerHTML = result.ciiList[c];
+		        document.getElementById('ciiUrlSpan').appendChild(link);
+			}
+			document.getElementById('ciiUrlLabel').display = '';
+		}
+        
+		document.getElementById('shcDiv').style.display = '';
+		
+		if (result.specialInstructions) {
+			document.getElementById('specialInstructionsBody').innerHTML = result.specialInstructions;
+			document.getElementById('specialInstructionsDiv').style.display = '';
+		}
+		
+		if (result.labelNoteList) {
+			var labelNotesText = '';
+			for (var s=0;s<result.labelNoteList.length;s++) {
+				if (labelNotesText != '') labelNotesText += '<br>';
+				labelNotesText += result.labelNoteList[s];
+			}
+			document.getElementById('labelNotesBody').innerHTML = labelNotesText;
+			document.getElementById('labelNotesDiv').style.display = '';
+		}
+		
+		document.getElementById('totalQuantity').value = result.totalQuantity;
+		document.getElementById('labelsPerPackage').value = 1;
+		document.getElementById('totalPackages').value = 1;
+		
+		if (result.dcPerPackage) {
+			printLabel.dcPackageTable.clear();
+			if (result.rpmOrderFl && result.dateCodeList) {
+				document.getElementById('totalPackages').value = result.dateCodeList.length;
+				for (var d=0;d<result.dateCodeList.length;d++) {
+			    	var data = {
+		        		packageNumber: d+1,
+		        		dateCode: result.dateCodeList[d].dateCode,
+		        		lotCode: result.dateCodeList[d].lotCode,
+		        		coo: result.dateCodeList[d].coo,
+		        		quantity: result.dateCodeList[d].quantity
+		        	}
+		        	printLabel.dcPackageTable.row.add(data);
+				}
+			}
+    		printLabel.dcPackageTable.order([ 0, "asc" ]);
+    		printLabel.dcPackageTable.draw();
+    		document.getElementById('dcPackageDiv').style.display = '';
+		}
+		if (result.packageWeightRequired || !result.dcPerPackage) {
+			printLabel.packageQuantityTable.column(2).visible(result.packageWeightRequired); // show/hide weight column if it is needed
+			printLabel.totalPackagesChange();
+			document.getElementById('packageQuantityTable').style.display = '';
+		}
     	
-    	for (var p=0;p<totalPackages;p++) {
-        	var packageQuantity = document.getElementById("packageQuantity-"+(p+1));
-        	if (packageQuantity) general.setInputFilter(packageQuantity, function(value) { return /^\d*$/.test(value); }); // Only numeric for package quantity	
-    	}
+		var labelListDiv = '';
+		printLabel.labelList = result.labelList;
+		// loop over the labels and added them to the screen
+		for (var l=0;l<result.labelList.length;l++) {
+			//if (l > 0) labelListDiv += "<br>";
+			labelListDiv += "<div class='custom-control custom-checkbox'>" +
+    			"<input type='checkbox' value='Y' class='custom-control-input editor-selected' id='label-" + result.labelList[l].id + "'>" +
+    			"<label class='custom-control-label' for='label-" + result.labelList[l].id + "'>" + result.labelList[l].name + "</label>" +
+    			"</div>";
+		}
+		document.getElementById('labelListDiv').innerHTML = labelListDiv;
+		
+		// add field that user needs to add data for
+		var cooFound = false;
+		var mslFound = false;
+		var cooStartValue = '';
+		var userInputFieldDiv = '';
+		if (result.userInputLabelFieldList) {
+			for (var u=0;u<result.userInputLabelFieldList.length;u++) {
+				var fieldId = result.userInputLabelFieldList[u].labelTypeField.labelApplicationFieldNm;
+				var displayFieldNm = result.userInputLabelFieldList[u].labelTypeField.displayFieldNm;
+				if ('COO_CODE' == fieldId || 'COO_NAME' == fieldId) {
+					if (!cooFound) {
+						cooFound = true;
+						userInputFieldDiv += "<div class='form-group row m-0 mb-1'>";
+						userInputFieldDiv += "<label for='COO_AUTO' class='font-weight-bold col-md-6  text-right'>" + displayFieldNm + "</label>";
+						userInputFieldDiv += "<input type='text' id='COO_AUTO' class='form-control form-control-sm col-md-5 user-input'";
+						if (result.userInputLabelFieldList[u].userInputStartValue && result.userInputLabelFieldList[u].userInputStartValue != '') {
+							for (var c=0;c<printLabel.cooList.length;c++) {
+								if (printLabel.cooList[c].indexOf('('+result.userInputLabelFieldList[u].userInputStartValue+')') > -1) {
+									cooStartValue = printLabel.cooList[c];
+								}
+							}
+						}
+						if (result.userInputLabelFieldList[u].dataRequiredFl == 'Y') userInputFieldDiv += " required";
+						userInputFieldDiv += ">";
+						userInputFieldDiv += "<div class='invalid-feedback alert alert-danger m-2 ml-3 mr-3'>" + document.getElementById('enter.value').value + "</div>";
+						userInputFieldDiv += "<input type='hidden' id='COO_AUTO_VALUE'>";
+						userInputFieldDiv += "</div>";	
+					}
+				} else if ('MSL_CODE' == fieldId || 'MSL_EXPOSED_HOURS' == fieldId) {
+					printLabel.mslList = result.mslList;
+					if (!mslFound) {
+						mslFound = true;
+						userInputFieldDiv += "<div class='form-group row m-0 mb-1'>";
+						userInputFieldDiv += "<label for='MSL_DROP' class='font-weight-bold col-md-6  text-right'>" + displayFieldNm + "</label>";
+						userInputFieldDiv += "<select class='form-control form-control-sm col-md-5 user-input' id='MSL_DROP' ";
+						if (result.userInputLabelFieldList[u].dataRequiredFl == 'Y') userInputFieldDiv += " required";
+						userInputFieldDiv += ">";
+						userInputFieldDiv += "<option value=''></option>";
+						for (var m=0;m<result.mslList.length;m++) {
+							userInputFieldDiv += "<option value='" + result.mslList[m].code + "'";
+							if (result.userInputLabelFieldList[u].userInputStartValue && result.mslList[m].code == result.userInputLabelFieldList[u].userInputStartValue) {
+								userInputFieldDiv += " selected";
+							}
+							userInputFieldDiv += ">" + result.mslList[m].code + "</option>";
+						}
+						userInputFieldDiv += "</select>";
+						userInputFieldDiv += "<div class='invalid-feedback alert alert-danger m-2 ml-3 mr-3'>" + document.getElementById('select.value').value + "</div>";
+						userInputFieldDiv += "</div>";	
+					}
+				} else {
+					userInputFieldDiv += "<div class='form-group row m-0 mb-1'>";
+					userInputFieldDiv += "<label for='" + fieldId + "' class='font-weight-bold col-md-6  text-right'>" + displayFieldNm + "</label>";
+					userInputFieldDiv += "<input type='text' id='" + fieldId + "' class='form-control form-control-sm col-md-2 user-input'";
+					if (result.userInputLabelFieldList[u].userInputStartValue) userInputFieldDiv += " value='" + result.userInputLabelFieldList[u].userInputStartValue + "'";
+					if (result.userInputLabelFieldList[u].dataRequiredFl == 'Y') userInputFieldDiv += " required";
+					userInputFieldDiv += ">";
+					userInputFieldDiv += "<div class='invalid-feedback alert alert-danger m-2 ml-3 mr-3'>" + document.getElementById('enter.value').value + "</div>";
+					userInputFieldDiv += "</div>";	
+				}
+			}
+		}
+		document.getElementById('userInputFieldDiv').innerHTML = userInputFieldDiv;
+
+		if (cooFound) {
+			printLabel.cooAuto = $("#COO_AUTO").autocomplete({
+				source: printLabel.cooList,
+		        change: function (event, ui) {
+		            if (!ui.item) {
+		                 $(this).val('');
+		             }
+		        }
+			});
+			if (cooStartValue && cooStartValue != '') printLabel.cooAuto.val(cooStartValue);
+		}
+		
+		if (result.dateCodeList) {
+			printLabel.dateCodeListTable.clear();
+			printLabel.dateCodeListTable.rows.add(result.dateCodeList);
+			printLabel.dateCodeListTable.order([ 0, "asc" ]);
+			printLabel.dateCodeListTable.draw();
+			document.getElementById('dateCodeListDiv').style.display = '';
+			 $("#dateCodeListTable tbody tr").css('cursor', 'pointer');
+			 printLabel.dateCodeListTable.column(0).visible(result.rpmOrderFl); // show/hide load ID column if not RPM
+		}
+		
+		document.getElementById('labelFieldDiv').style.display = '';
+		$("#printForm").removeClass('was-validated');
+	}
+	
+	this.searchResultRECWY = function(result) {
+		document.getElementById('shcDiv').style.display = 'none';
+		document.getElementById('specialInstructionsDiv').style.display = 'none';
+		document.getElementById('labelNotesDiv').style.display = 'none';
+		document.getElementById('packageQuantityTable').style.display = 'none';
+		document.getElementById('dcPackageDiv').style.display = 'none';
+		document.getElementById('dateCodeListDiv').style.display = 'none';
+		document.getElementById('quantityDiv').style.display = 'none';
+		document.getElementById('labelToPrintPerPackageDiv').style.display = 'none';
+		
+		var userInputFieldDiv = '';
+		if (result.userInputLabelFieldList) {
+			for (var u=0;u<result.userInputLabelFieldList.length;u++) {
+				var fieldId = result.userInputLabelFieldList[u].labelTypeField.labelApplicationFieldNm;
+				var displayFieldNm = result.userInputLabelFieldList[u].labelTypeField.displayFieldNm;
+				userInputFieldDiv += "<div class='form-group row m-0 mb-1'>";
+				userInputFieldDiv += "<label for='" + fieldId + "' class='font-weight-bold col-md-6  text-right'>" + displayFieldNm + "</label>";
+				userInputFieldDiv += "<input type='text' id='" + fieldId + "' class='form-control form-control-sm col-md-4 user-input'";
+				if (result.userInputLabelFieldList[u].userInputStartValue) userInputFieldDiv += " value='" + result.userInputLabelFieldList[u].userInputStartValue + "'";
+				if (result.userInputLabelFieldList[u].dataRequiredFl == 'Y') userInputFieldDiv += " required";
+				userInputFieldDiv += ">";
+				userInputFieldDiv += "<div class='invalid-feedback alert alert-danger m-2 ml-3 mr-3'>" + document.getElementById('enter.value').value + "</div>";
+				userInputFieldDiv += "</div>";	
+			}
+		}
+		document.getElementById('userInputFieldDiv').innerHTML = userInputFieldDiv;
+		
+		var labelListDiv = '';
+		printLabel.labelList = result.labelList;
+		// loop over the labels and added them to the screen
+		for (var l=0;l<result.labelList.length;l++) {
+			//if (l > 0) labelListDiv += "<br>";
+			labelListDiv += "<div class='custom-control custom-checkbox'>" +
+    			"<input type='checkbox' value='Y' class='custom-control-input editor-selected' id='label-" + result.labelList[l].id + "' checked>" +
+    			"<label class='custom-control-label' for='label-" + result.labelList[l].id + "'>" + result.labelList[l].name + "</label>" +
+    			"</div>";
+		}
+		document.getElementById('labelListDiv').innerHTML = labelListDiv;
+
+		document.getElementById('labelFieldDiv').style.display = '';
+		$("#printForm").removeClass('was-validated');
+	}
+	
+	this.totalPackagesChange = function() {
+		if (document.getElementById('packageQuantityTable').style.display == '') {
+			var totalQuantity = document.getElementById('totalQuantity').value;
+			var totalPackages = document.getElementById('totalPackages').value;
+			
+			var qtyPerpackage = Math.floor(totalQuantity / totalPackages);
+			var addToLastPackage = totalQuantity - (qtyPerpackage * totalPackages);
+			
+			printLabel.packageQuantityTable.clear();
+			for (var p=0;p<totalPackages;p++) {
+		    	var packageQuantityData = {
+		    		packageNumber: p+1,
+		    		packageWeight: '',
+		    		packageQuantity: qtyPerpackage
+		    	}
+		    	if (p+1 == totalPackages) packageQuantityData.packageQuantity += addToLastPackage;
+		    	printLabel.packageQuantityTable.row.add(packageQuantityData);
+			}
+	    	printLabel.packageQuantityTable.draw();
+	    	
+	    	for (var p=0;p<totalPackages;p++) {
+	        	var packageQuantity = document.getElementById("packageQuantity-"+(p+1));
+	        	if (packageQuantity) general.setInputFilter(packageQuantity, function(value) { return /^\d*$/.test(value); }); // Only numeric for package quantity	
+	    	}	
+		}
 	}
 	
 	this.print = function() {
@@ -465,8 +525,10 @@ PrintLabel = function() {
 			return;
 	    }
 	    
-	    var formData = new FormData();
+	    var searchLabelTypeCode = document.getElementById('searchLabelTypeCode').options[document.getElementById('searchLabelTypeCode').selectedIndex].value;
 	    
+	    var formData = new FormData();
+
 	    // Check package data
 	    var dcPackageList = [];
 	    if (document.getElementById('dcPackageDiv').style.display == '') {
@@ -529,11 +591,12 @@ PrintLabel = function() {
 		}
 		formData.append('labelIdListJSON', JSON.stringify(labelIdList));
 
-		var searchLabelTypeCode = document.getElementById('searchLabelTypeCode').options[document.getElementById('searchLabelTypeCode').selectedIndex].value;
+		formData.append('searchLabelTypeCode', searchLabelTypeCode);
 		if (searchLabelTypeCode == 'DOSHC') {
-			formData.append('searchLabelTypeCode', searchLabelTypeCode);
 			formData.append('delivery', document.getElementById('delivery').value.trim());
 			formData.append('deliveryLine', document.getElementById('deliveryLine').value.trim());
+		} else if (searchLabelTypeCode == 'RECWY') {
+			// No additional data is required
 		} else {
 			document.getElementById('printErrorMessage').innerHTML = 'Print is not ready yet for label type ' + searchLabelTypeCode;
 			document.getElementById('printErrorMessageDiv').style.display = '';
@@ -541,6 +604,7 @@ PrintLabel = function() {
 		}
 		formData.append('printer', document.getElementById('labelPrinter').value.trim());
 		formData.append('labelsPerPackage', document.getElementById('labelsPerPackage').value);
+		formData.append('totalPackages', document.getElementById('totalPackages').value);
 		
 		var userInputList = [];
 		var elements = document.querySelectorAll('.user-input');
@@ -583,7 +647,8 @@ PrintLabel = function() {
 		});
 		formData.append('userInputListJSON', JSON.stringify(userInputList));
 		
-		general.setCookie(printLabel.LABEL_PRINTER_COOKIE, document.getElementById('labelPrinter').value.trim(), 365);
+		general.setCookie('labelPrinter', document.getElementById('labelPrinter').value.trim(), 365);
+		general.setCookie('labelTypeCode', searchLabelTypeCode, 365);
 
 		$('#processingModal').modal('show');
 		
@@ -671,6 +736,17 @@ PrintLabel = function() {
 		};
 		xhr.send();
 		return false;
+	}
+	
+	this.searchLabelTypeCodeChange = function() {
+		var options = document.getElementById('searchLabelTypeCode');
+		for (var i=0; i < options.length; i++) {
+			if (options[i].selected) {
+				document.getElementById(options[i].value + 'Div').style.display = '';
+			} else {
+				document.getElementById(options[i].value + 'Div').style.display = 'none';
+			}
+		}
 	}
 }
 var printLabel = new PrintLabel();
