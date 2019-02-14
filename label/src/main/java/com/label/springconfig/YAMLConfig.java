@@ -29,5 +29,8 @@ public class YAMLConfig {
 	private String redprairie2012Url;
 	private String redprairie2012User;
 	private String redprairie2012Password;
+	private String redprairie2009EVUrl;
+	private String redprairie2009EVUser;
+	private String redprairie2009EVPassword;
 	private Map<String, String> datasources;
 }

@@ -13,6 +13,9 @@ EvolveFreightCarrierVSPassword: webship1
 redprairie2012Url: http://rplschdpusr:6500/service
 redprairie2012User: GLOBAL_SHOP_FLOOR
 redprairie2012Password: rpgsf1
+redprairie2009EVUrl: rplseve1p:5500
+redprairie2009EVUser: GLOBAL_SHOP_FLOOR
+redprairie2009EVPassword: Rpgsf001
 datasources:
   label:
     jdbcUrl: jdbc:oracle:thin:@(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST=redding-scan.avnet.com)(PORT=1521)))(CONNECT_DATA=(SERVICE_NAME=avd68db.avnet.com)))
@@ -24,6 +27,7 @@ spring:
     profiles: dev
 environment: dev
 redprairie2012Url: http://rplschdpusr:6500/service
+redprairie2009EVUrl: rpidapp1:5500
 datasources:
   label:
     jdbcUrl: 
@@ -35,6 +39,7 @@ spring:
     profiles: test
 environment: test
 redprairie2012Url: http://rplschdpusr:6500/service
+redprairie2009EVUrl: rpiqapp1:5500
 datasources:
   label:
     jdbcUrl: 
@@ -46,6 +51,7 @@ spring:
     profiles: stage
 environment: stage
 redprairie2012Url: http://rplschdpusr:6500/service
+redprairie2009EVUrl: rpirapp1:5500
 datasources:
   label:
     jdbcUrl: 
@@ -57,6 +63,7 @@ spring:
     profiles: prod
 environment: prod
 redprairie2012Url: http://rplschdpusr:6500/service
+redprairie2009EVUrl: rplseve1p:5500
 datasources:
   label:
     jdbcUrl: 

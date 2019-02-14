@@ -39,6 +39,9 @@ public class DeliveryDataService {
 	@Autowired
 	RedPrairieService redPrairieService;
 	
+	@Autowired
+	RedPrairie2009EVService redPrairie2009EVService;
+	
 	private static Map<String, String> rohsMap = new HashMap<String, String>();
 	private static Map<String, String> greenMap = new HashMap<String, String>();
 	private static Map<String, String> pbfreeMap = new HashMap<String, String>();
@@ -125,6 +128,11 @@ public class DeliveryDataService {
 		labelPrintData.setLabelNoteList(redPrairieService.getLabelNotesByDelivery(deliveryNo, deliveryLineNo));
 		labelPrintData.setRpmOrderFl(true);
 		
+		if (labelPrintData.getDateCodeList() == null || labelPrintData.getDateCodeList().size() == 0) {
+			// Check RP2009
+			labelPrintData.setDateCodeList(redPrairie2009EVService.getPickDetailsByDelivery(deliveryNo, deliveryLineNo));
+		}
+
 		// If there are no date codes from RedPrairie check Evolve
 		if (labelPrintData.getDateCodeList() == null || labelPrintData.getDateCodeList().size() == 0) {
 			labelPrintData.setRpmOrderFl(false);
