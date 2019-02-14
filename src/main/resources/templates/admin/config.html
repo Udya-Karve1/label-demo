@@ -88,6 +88,22 @@
 			    <td class="font-weight-bold">&nbsp;</td>
 			    <td>&nbsp;</td>
 			</tr>
+			<tr>
+			    <td class="font-weight-bold">redprairie2009EVUrl</td>
+			    <td th:text="${yamlConfig.redprairie2009EVUrl}"></td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">redprairie2009EVUser</td>
+			    <td th:text="${yamlConfig.redprairie2009EVUser}"></td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">redprairie2009EVPassword</td>
+			    <td th:text="${yamlConfig.redprairie2009EVPassword}"></td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">&nbsp;</td>
+			    <td>&nbsp;</td>
+			</tr>
 			<tr th:each="instance : ${yamlConfig.datasources}">
 			    <td th:text="${instance.key}" class="font-weight-bold">keyvalue</td>
 			    <td th:text="${instance.value}">num</td>
