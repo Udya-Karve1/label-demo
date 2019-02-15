@@ -672,6 +672,16 @@ PrintLabel = function() {
     			}
 				document.getElementById('printSuccessMessage').innerHTML = successMessage;
 				document.getElementById('printSuccessMessageDiv').style.display = '';
+				
+				var searchLabelTypeCode = document.getElementById('searchLabelTypeCode').options[document.getElementById('searchLabelTypeCode').selectedIndex].value;
+				if (searchLabelTypeCode == 'RECWY') {
+					document.getElementById('totalPackages').value = 1;
+					// clear input fields
+					var elements = document.querySelectorAll('.user-input');
+					Array.prototype.forEach.call(elements, function(el, i) {
+						el.value = '';
+					});
+				}
     		}
 		};
 		xhr.send(formData);
