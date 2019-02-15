@@ -51,6 +51,7 @@ public class LabelLoad {
 		System.out.println("---- COMPLETE LabelLoad");
 	}
 	
+	@SuppressWarnings("unused")
 	private static void mapSHC(Connection wbsCon, Connection con) throws Exception {
 		System.out.println("---- START mapSHC");
 		
@@ -128,6 +129,7 @@ public class LabelLoad {
 		System.out.println("---- COMPLETE mapSHC");
 	}
 	
+	@SuppressWarnings("unused")
 	private static void updateWarehouseSHCURL(Connection con) throws Exception {
 		System.out.println("---- START updateWarehouseSHCURL");
 		
