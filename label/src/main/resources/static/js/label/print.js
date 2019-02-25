@@ -187,14 +187,12 @@ PrintLabel = function() {
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
 		document.getElementById('shcDiv').style.display = 'none';
-		document.getElementById('specialInstructionsDiv').style.display = 'none';
 		document.getElementById('labelFieldDiv').style.display = 'none';
 		document.getElementById('dcErrorMessageDiv').style.display = 'none';
 		document.getElementById('printErrorMessageDiv').style.display = 'none';
 		document.getElementById('printSuccessMessageDiv').style.display = 'none';
 		document.getElementById('labelsCheckedErrorDiv').style.display = 'none';
 		document.getElementById('dateCodeListDiv').style.display = 'none';
-		document.getElementById('labelNotesDiv').style.display = 'none';
 		document.getElementById('packageQuantityTable').style.display = 'none';
 		document.getElementById('dcPackageDiv').style.display = 'none';
 		document.getElementById("dcPackageForm").reset();
@@ -265,14 +263,25 @@ PrintLabel = function() {
 		document.getElementById('shcUrl').href = result.shcUrl + result.shc;
 		document.getElementById('shcUrl').innerHTML = result.shc;
 		document.getElementById('shcText').innerHTML = '';
+		var shcText = '';
 		if (result.specialHandlingTextList) {
-			var shcText = '';
 			for (var s=0;s<result.specialHandlingTextList.length;s++) {
 				if (shcText != '') shcText += '<br>';
-				shcText += result.specialHandlingTextList[s];
+				shcText += "<label style='font-weight:bold;padding-right:5px;'>SHC:</label>" + result.specialHandlingTextList[s];
 			}
-			document.getElementById('shcText').innerHTML = shcText;
 		}
+		if (result.specialInstructions) {
+			if (shcText != '') shcText += '<br>';
+			shcText += "<label style='font-weight:bold;padding-right:5px;'>SI:</label>" + result.specialInstructions;
+		}
+		if (result.labelNoteList) {
+			for (var s=0;s<result.labelNoteList.length;s++) {
+				if (shcText != '') shcText += '<br>';
+				shcText += "<label style='font-weight:bold;padding-right:5px;'>" + document.getElementById('rpm.label.note').value + ":</label>" + result.labelNoteList[s];
+			}
+		}
+		if (shcText != '') document.getElementById('shcText').innerHTML = shcText;
+		
 		document.getElementById('ciiUrlSpan').innerHTML = '';
 		document.getElementById('ciiUrlLabel').style.display = 'none';
 		if (result.ciiList && result.ciiList.length > 0) {
@@ -288,22 +297,7 @@ PrintLabel = function() {
 		}
         
 		document.getElementById('shcDiv').style.display = '';
-		
-		if (result.specialInstructions) {
-			document.getElementById('specialInstructionsBody').innerHTML = result.specialInstructions;
-			document.getElementById('specialInstructionsDiv').style.display = '';
-		}
-		
-		if (result.labelNoteList) {
-			var labelNotesText = '';
-			for (var s=0;s<result.labelNoteList.length;s++) {
-				if (labelNotesText != '') labelNotesText += '<br>';
-				labelNotesText += result.labelNoteList[s];
-			}
-			document.getElementById('labelNotesBody').innerHTML = labelNotesText;
-			document.getElementById('labelNotesDiv').style.display = '';
-		}
-		
+
 		document.getElementById('totalQuantity').value = result.totalQuantity;
 		document.getElementById('labelsPerPackage').value = 1;
 		document.getElementById('totalPackages').value = 1;
@@ -436,8 +430,6 @@ PrintLabel = function() {
 	
 	this.searchResultRECWY = function(result) {
 		document.getElementById('shcDiv').style.display = 'none';
-		document.getElementById('specialInstructionsDiv').style.display = 'none';
-		document.getElementById('labelNotesDiv').style.display = 'none';
 		document.getElementById('packageQuantityTable').style.display = 'none';
 		document.getElementById('dcPackageDiv').style.display = 'none';
 		document.getElementById('dateCodeListDiv').style.display = 'none';
