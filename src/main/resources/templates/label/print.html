@@ -52,25 +52,14 @@
 		
 		<div id="shcDiv" class="col-md-12 p-0 mt-2" style="display: none">
 			<div class="card">
-				<div class="card-header p-2" th:text="#{special.handling.instructions}">Special Handling Instructions</div>
-				<div class="card-body p-2">
-					<label th:text="#{special.handling.code}">Special Handling Code</label>:<a id="shcUrl" style="padding-left: 5px;" href="#" target="_blank"></a>
+				<div class="card-header p-1">
+					<label th:text="#{special.handling.instructions}" style="padding-left: 5px;">Special Handling Instructions</label>
+					<a id="shcUrl" style="padding-left: 5px;" href="#" target="_blank"></a>
 					<label id="ciiUrlLabel">CII:</label><span id="ciiUrlSpan"></span>
-					<br>
-					<div id="shcText"></div>
 				</div>
-			</div>
-		</div>
-		<div class="col-md-12 p-0 mt-2" id="specialInstructionsDiv" style="display: none">
-			<div class="card">
-				<div class="card-header p-2" th:text="#{special.instructions}">Special Instructions</div>
-				<div class="card-body p-2" id="specialInstructionsBody"></div>
-			</div>
-		</div>
-		<div class="col-md-12 p-0 mt-2" id="labelNotesDiv" style="display: none">
-			<div class="card">
-				<div class="card-header p-2" th:text="#{label.notes}">Label Notes</div>
-				<div class="card-body p-2" id="labelNotesBody"></div>
+				<div class="card-body p-1 pl-2">
+					<div id="shcText" style="line-height: 1;"></div>
+				</div>
 			</div>
 		</div>
 		
@@ -214,6 +203,7 @@
     <input type="hidden" id="data.missing.from.package" th:value="#{data.missing.from.package}">
     <input type="hidden" id="row.already.exist.in.table" th:value="#{row.already.exist.in.table}">
     <input type="hidden" id="total.packages.cannot.be.zero" th:value="#{total.packages.cannot.be.zero}">
+    <input type="hidden" id="rpm.label.note" th:value="#{rpm.label.note}">
     
     <div th:replace="fragments/general.html :: processingModal"></div>
     <th:block th:include="fragments/general.html :: jsScripts"></th:block>
