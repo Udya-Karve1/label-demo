@@ -264,7 +264,12 @@ PrintLabel = function() {
 		document.getElementById('shcUrl').innerHTML = result.shc;
 		document.getElementById('shcText').innerHTML = '';
 		var shcText = '';
-		if (result.specialHandlingTextList) {
+		if (result.labelNoteList) {
+			for (var s=0;s<result.labelNoteList.length;s++) {
+				if (shcText != '') shcText += '<br>';
+				shcText += "<label style='font-weight:bold;padding-right:5px;'>" + document.getElementById('rpm.label.note').value + ":</label>" + result.labelNoteList[s];
+			}
+		} else if (result.specialHandlingTextList) {
 			for (var s=0;s<result.specialHandlingTextList.length;s++) {
 				if (shcText != '') shcText += '<br>';
 				shcText += "<label style='font-weight:bold;padding-right:5px;'>SHC:</label>" + result.specialHandlingTextList[s];
@@ -273,12 +278,6 @@ PrintLabel = function() {
 		if (result.specialInstructions) {
 			if (shcText != '') shcText += '<br>';
 			shcText += "<label style='font-weight:bold;padding-right:5px;'>SI:</label>" + result.specialInstructions;
-		}
-		if (result.labelNoteList) {
-			for (var s=0;s<result.labelNoteList.length;s++) {
-				if (shcText != '') shcText += '<br>';
-				shcText += "<label style='font-weight:bold;padding-right:5px;'>" + document.getElementById('rpm.label.note').value + ":</label>" + result.labelNoteList[s];
-			}
 		}
 		if (shcText != '') document.getElementById('shcText').innerHTML = shcText;
 		
