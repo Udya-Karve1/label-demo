@@ -1,5 +1,5 @@
 environment: local
-bartenderServer: cis912app
+bartenderServer: cis2283papp
 bartenderServerPort: 5170
 ECCShipLabelInstructionsVSURL: http://wmx-svs-prod.avnet.com:5555/ws/getECCShipLabelInstructionsVS
 ECCShipLabelInstructionsVSUser: SYSWBSUSER
