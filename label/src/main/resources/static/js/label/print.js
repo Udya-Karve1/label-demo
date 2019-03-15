@@ -1,5 +1,6 @@
 $(document).ready(function(){
 	document.getElementById('DOSHCSearchButton').addEventListener('click', printLabel.search);
+	document.getElementById('DOSHCClearButton').addEventListener('click', printLabel.clearAll);
 	document.getElementById('RECWYSearchButton').addEventListener('click', printLabel.search);
 	document.getElementById('printButton').addEventListener('click', printLabel.print);
 	document.getElementById('addDcPackageButton').addEventListener('click', printLabel.addDcPackage);
@@ -182,8 +183,13 @@ PrintLabel = function() {
 	var dcCooAuto;
 	var cooAuto;
 
-	this.search = function() {
-		
+	this.clearAll = function() {
+		printLabel.clear();
+		document.getElementById("delivery").value = '';
+		document.getElementById("deliveryLine").value = '';
+	}
+	
+	this.clear = function() {
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
 		document.getElementById('shcDiv').style.display = 'none';
@@ -196,6 +202,11 @@ PrintLabel = function() {
 		document.getElementById('packageQuantityTable').style.display = 'none';
 		document.getElementById('dcPackageDiv').style.display = 'none';
 		document.getElementById("dcPackageForm").reset();
+	}
+
+	this.search = function() {
+		
+		printLabel.clear();
 		
 		var formData = new FormData();
 		var valid = true;
