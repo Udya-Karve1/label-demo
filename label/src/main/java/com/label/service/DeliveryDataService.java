@@ -128,12 +128,10 @@ public class DeliveryDataService {
 		labelPrintData.setLabelNoteList(redPrairieService.getLabelNotesByDelivery(deliveryNo, deliveryLineNo));
 		labelPrintData.setRpmOrderFl(true);
 		
-		/*  Commented out until I know how to get date code data.
 		if (labelPrintData.getDateCodeList() == null || labelPrintData.getDateCodeList().size() == 0) {
 			// Check RP2009
 			labelPrintData.setDateCodeList(redPrairie2009EVService.getPickDetailsByDelivery(deliveryNo, deliveryLineNo));
 		}
-		*/
 
 		// If there are no date codes from RedPrairie check Evolve
 		if (labelPrintData.getDateCodeList() == null || labelPrintData.getDateCodeList().size() == 0) {
