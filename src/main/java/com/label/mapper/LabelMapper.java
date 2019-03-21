@@ -158,7 +158,8 @@ public interface LabelMapper {
 	  @Result(property = "warehouse.addressTx04", column = "address_tx_04"),
 	  @Result(property = "warehouse.shcUrl", column = "shc_url_tx")
 	})
-	@Select("select u.user_id, "
+	@Select("select * from ("
+			+ "select u.user_id, "
 			+ "u.active_fl, "
 			+ "u.avnet_global_user_id, "
 			+ "u.first_nm, "
@@ -184,7 +185,11 @@ public interface LabelMapper {
 			+ "left outer join label_own.user_role_lang url on url.user_role_id = ur.user_role_id and url.language_id = #{languageId} "
 			+ "inner join label_own.language l on l.language_id = u.language_id "
 			+ "left outer join label_own.warehouse w on w.warehouse_id = u.warehouse_id "
-			+ "where avnet_global_user_id = #{avnetGlobalUserId}")
+			+ "where avnet_global_user_id = #{avnetGlobalUserId}"
+			+ "order by u.user_id asc) where rownum = 1")
+	// Because of timeout issues in WebSeal passing the user the the label app 2 requests for a user could hit the server withing milliseconds of each other.
+	// If this is the first time a user has used the label app 2 user records will be created.
+	// the select rownum logic in the above sql is used to avoid errors when there are 2 user records
 	User getUserByAvnetGlobalUserId(String avnetGlobalUserId, Integer languageId);
 	
 	@Select("select o.operation_id as id, o.operation_cd as code, nvl(ol.operation_nm, o.operation_nm) as name "
