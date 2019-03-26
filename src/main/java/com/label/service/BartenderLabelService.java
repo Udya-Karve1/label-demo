@@ -57,6 +57,9 @@ public class BartenderLabelService {
 	private static final DateFormat PRINT_DATE_FORMAT = new SimpleDateFormat("MMM-dd-yyyy_kk:mm");
 	private static final byte EOT = 0x04;
 	private static final int SOCKET_TIMEOUT = 30000; // 30 seconds
+	
+	private static final int WAYBILL_LABEL_TYPE_ID = 21;
+	
 
 	@Autowired 
 	MessageSource messageSource;
@@ -66,14 +69,68 @@ public class BartenderLabelService {
 	
 	public LabelResponse print(List<LabelRequest> labelRequests, User user) {
 		LabelResponse labelResponse = new LabelResponse();
+		boolean doLoop = false;
+		int loopQty = 1;
+		String requestXml = "";
+		String responseXml = "";
 		try {
-			String requestXml = getRequestXml(labelRequests, user);
-			String responseXml = sendMessage(requestXml);
-			parseResponse(responseXml, labelResponse);
+			System.out.println(" | HERE- "+this.getClass().getName()+".print() - labelRequests.size(): "+labelRequests.size());
+			if(labelRequests != null && labelRequests.size() > 0) {
+				LabelRequest lr = null;
+				for(int i = 0; i < labelRequests.size(); i++) {
+					lr = (LabelRequest)labelRequests.get(i);
+					System.out.println(" | LabelType: "+lr.getLabel().getLabelType().getId()+" | Qty: "+(lr.getPrintQty() != null ? lr.getPrintQty().intValue() : "null"));
+					if(lr.getLabel() != null && lr.getLabel().getLabelType() != null && lr.getLabel().getLabelType().getId() != null && lr.getLabel().getLabelType().getId().intValue() == this.WAYBILL_LABEL_TYPE_ID) {
+						doLoop = true;
+						loopQty = (lr.getPrintQty() != null ? lr.getPrintQty().intValue() : 1);
+						break;
+					}
+				}
+			}
+			if(doLoop) {
+		//		System.out.println(" | B4 Refactoring....");
+		//		requestXml = getRequestXml(labelRequests, user);
+		//		System.out.println(" | AFTER Refactoring\n\n");
+				boolean showSuccess = true;
+				// So if processing Waybills in a loop, have to reset the qty in the XML to 1
+				List<LabelRequest> al = new ArrayList<LabelRequest>();
+				LabelRequest lr = null;
+				for(int i = 0; i < labelRequests.size(); i++) {
+					lr = (LabelRequest)labelRequests.get(i);
+					lr.setPrintQty(new Integer(1));
+					al.add(lr);
+				}
+				//
+				for(int i = 0; i < loopQty; i++) {
+					requestXml = getRequestXml((List<LabelRequest>)al, user);
+			//		System.out.println(" | doLoop - requestXml = "+requestXml);
+					responseXml = sendMessage(requestXml);
+			//		System.out.println(" | responseXml = "+responseXml);
+					parseResponse(responseXml, labelResponse);
+					if(labelResponse.isSuccess()) {
+						// So if any one of the requests is not successful, then trip flag.
+					} else {
+						showSuccess = false;
+						
+					}
+				}
+			//	if (labelResponse.isSuccess()) {
+				if(showSuccess) {
+					// use a generic success message instead of the one returned from BarTener
+					labelResponse.setMessage(messageSource.getMessage("label.print.success", null, user.getLocale()));
+				} else {
+					// Shouldn't have to do anything here if it fails
+				}
+			} else {
+				requestXml = getRequestXml(labelRequests, user);
+				responseXml = sendMessage(requestXml);
+				parseResponse(responseXml, labelResponse);
+				//
+				if (labelResponse.isSuccess()) {
+					// use a generic success message instead of the one returned from BarTener
+					labelResponse.setMessage(messageSource.getMessage("label.print.success", null, user.getLocale()));
+				}
 			
-			if (labelResponse.isSuccess()) {
-				// use a generic success message instead of the one returned from BarTener
-				labelResponse.setMessage(messageSource.getMessage("label.print.success", null, user.getLocale()));
 			}
 		} catch (SocketTimeoutException to) {
 			log.info("Socket Timeout");
@@ -186,7 +243,7 @@ public class BartenderLabelService {
 		marshaller.marshal(xmlScript, writer);
 		String xmlOutput = writer.toString();
 		// Do not log label requests in prod
-		if (!"prod".equalsIgnoreCase(yamlConfig.getEnvironment())) { log.info(xmlOutput); }
+		if (!"prod".equalsIgnoreCase(yamlConfig.getEnvironment())) { System.out.println("START "+this.getClass().getName()+".getRequestXml() - logging Info now..."); log.info(xmlOutput); System.out.println("END logging Info now."); }
 		return xmlOutput;
 	}
 	
