@@ -55,7 +55,7 @@ public class LabelLoad {
 	private static void mapSHC(Connection wbsCon, Connection con) throws Exception {
 		System.out.println("---- START mapSHC");
 		
-		String getMyUserIdSql = "select user_id from label_own.users where avnet_global_user_id = '031465'";
+		String getMyUserIdSql = "select user_id from label_own.users where avnet_global_user_id = '019569'";
 		String getLabelListSql = "select label_id, label_nm from label_own.label";
 		String getLabelMapSql = "select LABEL_MAP_VALUE_TX from label_own.label_map where label_id = ?";
 		String getWbsSHCForLabelSql = "select shc.shc_cd " + 
