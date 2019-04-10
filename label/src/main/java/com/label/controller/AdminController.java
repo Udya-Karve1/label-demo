@@ -93,7 +93,7 @@ public class AdminController {
 		}
 		// Just a quick test
 		try {
-			getLdapPersonVS.wsdl.Results results = ldapClient.call("031465");
+			getLdapPersonVS.wsdl.Results results = ldapClient.call("019569");
 			log.info("==== LDAP First Name " + results.getFirstName().getValue());
 		} catch (Exception e) {
 			log.error(e);
