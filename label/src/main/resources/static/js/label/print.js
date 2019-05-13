@@ -232,6 +232,8 @@ PrintLabel = function() {
 			}
 		} else if (searchLabelTypeCode == 'RECWY') {
 			// no additional fields are needed
+		} else if (searchLabelTypeCode == 'INBND') {
+			// no additional fields are needed
 		}
 
 		if (!valid) {
@@ -261,6 +263,8 @@ PrintLabel = function() {
     				printLabel.searchResultDOSHC(result);
     			} else if (searchLabelTypeCode == 'RECWY') {
     				printLabel.searchResultRECWY(result);
+    			} else if (searchLabelTypeCode == 'INBND') {
+    				printLabel.searchResultINBND(result);
     			}
     		}
 		};
@@ -479,6 +483,49 @@ PrintLabel = function() {
 		$("#printForm").removeClass('was-validated');
 	}
 	
+	
+	this.searchResultINBND = function(result) {
+		document.getElementById('shcDiv').style.display = 'none';
+		document.getElementById('packageQuantityTable').style.display = 'none';
+		document.getElementById('dcPackageDiv').style.display = 'none';
+		document.getElementById('dateCodeListDiv').style.display = 'none';
+		document.getElementById('quantityDiv').style.display = 'none';
+		document.getElementById('labelToPrintPerPackageDiv').style.display = 'none';
+		
+		var userInputFieldDiv = '';
+		if (result.userInputLabelFieldList) {
+			for (var u=0;u<result.userInputLabelFieldList.length;u++) {
+				var fieldId = result.userInputLabelFieldList[u].labelTypeField.labelApplicationFieldNm;
+				var displayFieldNm = result.userInputLabelFieldList[u].labelTypeField.displayFieldNm;
+				userInputFieldDiv += "<div class='form-group row m-0 mb-1'>";
+				userInputFieldDiv += "<label for='" + fieldId + "' class='font-weight-bold col-md-6  text-right'>" + displayFieldNm + "</label>";
+				userInputFieldDiv += "<input type='text' id='" + fieldId + "' class='form-control form-control-sm col-md-4 user-input'";
+				if (result.userInputLabelFieldList[u].userInputStartValue) userInputFieldDiv += " value='" + result.userInputLabelFieldList[u].userInputStartValue + "'";
+				if (result.userInputLabelFieldList[u].dataRequiredFl == 'Y') userInputFieldDiv += " required";
+				userInputFieldDiv += ">";
+				userInputFieldDiv += "<div class='invalid-feedback alert alert-danger m-2 ml-3 mr-3'>" + document.getElementById('enter.value').value + "</div>";
+				userInputFieldDiv += "</div>";	
+			}
+		}
+		document.getElementById('userInputFieldDiv').innerHTML = userInputFieldDiv;
+		
+		var labelListDiv = '';
+		printLabel.labelList = result.labelList;
+		// loop over the labels and added them to the screen
+		for (var l=0;l<result.labelList.length;l++) {
+			//if (l > 0) labelListDiv += "<br>";
+			labelListDiv += "<div class='custom-control custom-checkbox'>" +
+    			"<input type='checkbox' value='Y' class='custom-control-input editor-selected' id='label-" + result.labelList[l].id + "' checked>" +
+    			"<label class='custom-control-label' for='label-" + result.labelList[l].id + "'>" + result.labelList[l].name + "</label>" +
+    			"</div>";
+		}
+		document.getElementById('labelListDiv').innerHTML = labelListDiv;
+
+		document.getElementById('labelFieldDiv').style.display = '';
+		$("#printForm").removeClass('was-validated');
+	}
+	
+	
 	this.totalPackagesChange = function() {
 		if (document.getElementById('packageQuantityTable').style.display == '') {
 			var totalQuantity = document.getElementById('totalQuantity').value;
@@ -598,6 +645,8 @@ PrintLabel = function() {
 			formData.append('delivery', document.getElementById('delivery').value.trim());
 			formData.append('deliveryLine', document.getElementById('deliveryLine').value.trim());
 		} else if (searchLabelTypeCode == 'RECWY') {
+			// No additional data is required
+		} else if (searchLabelTypeCode == 'INBND') {
 			// No additional data is required
 		} else {
 			document.getElementById('printErrorMessage').innerHTML = 'Print is not ready yet for label type ' + searchLabelTypeCode;

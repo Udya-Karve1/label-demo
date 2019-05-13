@@ -72,6 +72,27 @@ public class AdminController {
 		User user = labelDao.getAuthenticatedlUser();
 		return "datatable_lang/" + user.getLanguage().getCode() + ".json";
     }
+	
+	
+	/**
+	 * This is just a TEST method / controller to the admin/test.html page.
+	 * I'm just using this to test things.
+	 * @param model
+	 * @return
+	 */
+	@RequestMapping(value = "/admin/test")
+	@PreAuthorize("hasAuthority('SYSCN')")
+	public ModelAndView test(Model model) {
+		System.out.println(" | at admin/test now!");
+		
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> params = new HashMap<>();
+		params.put("yamlConfig", yamlConfig);
+		params.put("themeTxPath", user.getThemeTxPath());
+		return new ModelAndView("admin/test", params);
+		
+	}
+	
 
 	@RequestMapping(value = "/admin/config")
 	@PreAuthorize("hasAuthority('SYSCN')")
