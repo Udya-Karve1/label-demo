@@ -59,6 +59,7 @@ public class BartenderLabelService {
 	private static final int SOCKET_TIMEOUT = 30000; // 30 seconds
 	
 	private static final int WAYBILL_LABEL_TYPE_ID = 21;
+	private static final int INBOND_LABEL_TYPE_ID = 41;
 	
 
 	@Autowired 
@@ -80,7 +81,7 @@ public class BartenderLabelService {
 				for(int i = 0; i < labelRequests.size(); i++) {
 					lr = (LabelRequest)labelRequests.get(i);
 					System.out.println(" | LabelType: "+lr.getLabel().getLabelType().getId()+" | Qty: "+(lr.getPrintQty() != null ? lr.getPrintQty().intValue() : "null"));
-					if(lr.getLabel() != null && lr.getLabel().getLabelType() != null && lr.getLabel().getLabelType().getId() != null && lr.getLabel().getLabelType().getId().intValue() == this.WAYBILL_LABEL_TYPE_ID) {
+					if(lr.getLabel() != null && lr.getLabel().getLabelType() != null && lr.getLabel().getLabelType().getId() != null && (lr.getLabel().getLabelType().getId().intValue() == this.WAYBILL_LABEL_TYPE_ID || lr.getLabel().getLabelType().getId().intValue() == this.INBOND_LABEL_TYPE_ID)) {
 						doLoop = true;
 						loopQty = (lr.getPrintQty() != null ? lr.getPrintQty().intValue() : 1);
 						break;
