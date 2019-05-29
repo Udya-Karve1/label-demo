@@ -1,0 +1,213 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<title th:text="#{print.label}">Print Label</title>
+<!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
+</head>
+<body>
+	<header th:replace="fragments/general.html :: header"></header>
+	
+    <div class='ui-main'>
+	    <h3 th:text="#{print.label}">Print label</h3>
+		<div class="alert alert-success col-md-12 p-2" id="successMessageDiv" style="display: none;">
+			<div id="successMessage"></div>
+		</div>
+		<div class="alert alert-danger col-md-12 p-2" id="errorMessageDiv" style="display: none;">
+			<div id="errorMessage"></div>
+		</div>
+		<div class="card col-md-12 p-1">
+			<div class="card-body p-1">
+				<div class="form-row mb-1">
+					<div class="form-group col-md-4 mb-1">
+						<label for="searchLabelTypeCode" class="font-weight-bold" th:text="#{label.type}">Label Type</label>
+						<select class="form-control" id="searchLabelTypeCode">
+							<option th:each="labelType: ${labelTypeList}" th:value="${labelType.code}" th:text="${labelType.name}"></option>
+						</select>
+					</div>
+					<div class="form-group col-md-6 mb-1">
+						<label for="labelPrinter" class="font-weight-bold" th:text="#{label.printer}">Label Printer</label>
+						<input type="text" class="form-control" id="labelPrinter" autocomplete="on">
+					</div>
+				</div>
+				<div class="form-row mb-2" id="DOSHCDiv">
+					<div class="form-group col-md-4 mb-0">
+						<label for="delivery" class="font-weight-bold" th:text="#{delivery}">Delivery</label>
+						<input type="text" class="form-control" id="delivery" maxlength="12" th:value="${delivery}">
+					</div>
+					<div class="form-group col-md-6 mb-0">
+						<label for="deliveryLine" class="font-weight-bold" th:text="#{line}">Line</label>
+						<div class="form-group row mb-1 pl-3">
+							<input type="text" class="form-control col-md-2 mr-3" id="deliveryLine" maxlength="4" th:value="${deliveryLine}">
+							<button type="button" class="btn btn-primary" id="DOSHCSearchButton" th:text="#{search}">Search</button>
+							<button type="button" class="btn btn-success ml-2" id="DOSHCClearButton" th:text="#{clear}">Clear</button>
+						</div>
+					</div>
+				</div>
+				<div class="form-row mb-2" id="RECWYDiv">
+					<div class="form-group col-md-6 mb-0">
+						<button type="button" class="btn btn-primary" id="RECWYSearchButton" th:text="#{search}">Search</button>
+					</div>
+				</div>
+			</div>
+		</div>
+		
+		<div id="shcDiv" class="col-md-12 p-0 mt-2" style="display: none">
+			<div class="card">
+				<div class="card-header p-1">
+					<label th:text="#{special.handling.instructions}" style="padding-left: 5px;">Special Handling Instructions</label>
+					<a id="shcUrl" style="padding-left: 5px;" href="#" target="_blank"></a>
+					<label id="ciiUrlLabel">CII:</label><span id="ciiUrlSpan"></span>
+				</div>
+				<div class="card-body p-1 pl-2">
+					<div id="shcText" style="line-height: 1;"></div>
+				</div>
+			</div>
+		</div>
+		
+		<div id="labelFieldDiv" class="col-md-12 p-0 mt-2" style="display: none">
+			<div class="col-md-7 m-0 float-left p-0 pr-1 pb-4">
+				<form id="printForm" class="mb-2" novalidate>
+					<div class="card">
+						<div class="card-header p-2" th:text="#{label.data}">Label Data</div>
+						<div class="card-body p-2">
+							<div class="form-group row m-0 mb-1" id="labelToPrintPerPackageDiv">
+								<label for="labelsPerPackage" class="font-weight-bold col-md-6 text-right" th:text="#{label.print.per.package}">Labels To Print Per Package</label>
+								<input type="text" id="labelsPerPackage" class="form-control form-control-sm col-md-2" maxlength="2" value="1" required>
+								<div class="invalid-feedback alert alert-danger m-2 ml-3 mr-3" th:text="#{enter.value}">Please enter a value.</div>
+							</div>
+							<div class="form-group row m-0 mb-1">
+								<label for="totalPackages" class="font-weight-bold col-md-6 text-right" th:text="#{total.packages}">Total Packages</label>
+								<input type="text" id="totalPackages" class="form-control form-control-sm col-md-2" maxlength="3" value="1" required>
+								<div class="invalid-feedback alert alert-danger m-2 ml-3 mr-3" th:text="#{enter.value}">Please enter a value.</div>
+							</div>
+							<div class="form-group row m-0 mb-1" id="quantityDiv">
+								<label for="totalQuantity" class="font-weight-bold col-md-6 text-right" th:text="#{quantity}">Quantity</label>
+								<input type="text" id="totalQuantity" class="form-control form-control-sm col-md-2" readonly>
+							</div>
+							<div id="userInputFieldDiv"></div>
+						</div>
+					</div>
+				</form>
+				<table id="packageQuantityTable" class="table table-striped table-bordered compact" style="width: 100%!important;">
+					<thead>
+						<tr>
+							<th th:text="#{package}">Package</th>
+							<th th:text="#{quantity}">Quantity</th>
+							<th th:text="#{weight}">Weight</th>
+						</tr>
+					</thead>
+					<tfoot>
+						<tr>
+							<th style="text-align:right!important" th:text="#{quantity}">Quantity</th>
+							<th style="text-align:left"></th>
+							<th></th>
+						</tr>
+					</tfoot>
+				</table>
+				<div class="card mb-2" id="dcPackageDiv">
+					<div class="card-header p-2" th:text="#{date.code.data.package}">Date Code Data For Each Package</div>
+					<div class="card-body p-2">
+						<form id="dcPackageForm" novalidate>
+							<div class="form-row mb-1">
+								<div class="form-group col-md-2 mb-1">
+									<label for="dcPackageNumber" class="font-weight-bold" th:text="#{package}">Package</label>
+									<input type="text" id="dcPackageNumber" class="form-control form-control-sm" maxlength="3" value="1" required>
+									<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value.</div>
+								</div>
+								<div class="form-group col-md-4 mb-1">
+									<label for="dcDateCode" class="font-weight-bold" th:text="#{date.code}">Date Code</label>
+									<input type="text" id="dcDateCode" class="form-control form-control-sm">
+									<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value.</div>
+								</div>
+								<div class="form-group col-md-4 mb-1">
+									<label for="dcLotCode" class="font-weight-bold" th:text="#{lot.code}">Lot Code</label>
+									<input type="text" id="dcLotCode" class="form-control form-control-sm">
+									<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value.</div>
+								</div>
+							</div>
+							<div class="form-row mb-1">
+								<div class="form-group col-md-6 mb-1">
+									<label for="dcCooAuto" class="font-weight-bold" th:text="#{country.of.origin}">Country Of Origin</label>
+									<input type="text" id="dcCooAuto" class="form-control form-control-sm">
+									<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value.</div>
+									<input type='hidden' id='dcCooAutoValue'>
+								</div>
+								<div class="form-group col-md-4 mb-1">
+									<label for="dcQuantity" class="font-weight-bold" th:text="#{quantity}">Quantity</label>
+									<input type="text" id="dcQuantity" class="form-control form-control-sm" required>
+									<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value.</div>
+								</div>
+								<div class="form-group col-md-2 mb-1">
+									<label>&nbsp;</label>
+									<button type="button" class="btn btn-primary" id="addDcPackageButton" th:text="#{add}">Add</button>
+								</div>
+							</div>
+							<div class="alert alert-danger p-2" id="dcErrorMessageDiv" style="display: none;">
+								<div id="dcErrorMessage"></div>
+							</div>
+						</form>
+						<table id="dcPackageTable" class="table table-striped table-bordered compact" style="width: 100%!important;">
+							<thead>
+								<tr>
+									<th th:text="#{package}">Package</th>
+									<th th:text="#{date.code}">Date Code</th>
+									<th th:text="#{lot.code}">Lot Code</th>
+									<th th:text="#{country.of.origin}">Country Of Origin</th>
+									<th th:text="#{quantity}">Quantity</th>
+									<th th:text="#{delete}">Delete</th>
+								</tr>
+							</thead>
+						</table>
+					</div>
+				</div>
+				<div class="alert alert-danger p-2" id="printErrorMessageDiv" style="display: none;">
+					<div id="printErrorMessage"></div>
+				</div>
+				<div class="alert alert-success p-2" id="printSuccessMessageDiv" style="display: none;">
+					<div id="printSuccessMessage"></div>
+				</div>
+				<button type="button" class="btn btn-primary" id="printButton" th:text="#{print}">Print</button>
+			</div>
+			<div class="col-md-5 p-0 float-right">
+				<div class="card">
+					<div class="card-header p-2" th:text="#{labels.checked.print}">Labels That Are Checked Will Print</div>
+					<div id="labelListDiv" class="card-body p-2"></div>
+					<div class="card-footer alert alert-danger p-2" id="labelsCheckedErrorDiv" style="display: none;">
+						<div id="labelsCheckedError" th:text="#{select.label.to.print}"></div>
+					</div>
+				</div>
+				<div class="card mt-2" id="dateCodeListDiv">
+					<div class="card-header p-2" th:text="#{date.code.row.click}">Date Code Data - Click Row To Load Data</div>
+					<div class="card-body p-0">
+						<table id="dateCodeListTable" class="table table-striped table-bordered compact" style="width: 100%!important;">
+							<thead>
+								<tr>
+									<th th:text="#{load.id}">Load ID</th>
+									<th th:text="#{date.code}">Date Code</th>
+									<th th:text="#{lot.code}">Lot Code</th>
+									<th th:text="#{country.of.origin}">Country Of Origin</th>
+									<th th:text="#{quantity}">Quantity</th>
+								</tr>
+							</thead>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+    
+    <input type="hidden" id="enter.search.value" th:value="#{enter.search.value}">
+    <input type="hidden" id="enter.label.printer" th:value="#{enter.label.printer}">
+    <input type="hidden" id="enter.value" th:value="#{enter.value}">
+    <input type="hidden" id="select.value" th:value="#{select.value}">
+    <input type="hidden" id="package.count.do.not.match" th:value="#{package.count.do.not.match}">
+    <input type="hidden" id="data.missing.from.package" th:value="#{data.missing.from.package}">
+    <input type="hidden" id="row.already.exist.in.table" th:value="#{row.already.exist.in.table}">
+    <input type="hidden" id="total.packages.cannot.be.zero" th:value="#{total.packages.cannot.be.zero}">
+    <input type="hidden" id="rpm.label.note" th:value="#{rpm.label.note}">
+    
+    <div th:replace="fragments/general.html :: processingModal"></div>
+    <th:block th:include="fragments/general.html :: jsScripts"></th:block>
+    <script th:src="@{/js/label/print.js}"></script>
+</body>
+</html>

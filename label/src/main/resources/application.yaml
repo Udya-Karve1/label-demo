@@ -1,0 +1,72 @@
+environment: local
+bartenderServer: cis2283papp
+bartenderServerPort: 5170
+ECCShipLabelInstructionsVSURL: http://wmx-svs-prod.avnet.com:5555/ws/getECCShipLabelInstructionsVS
+ECCShipLabelInstructionsVSUser: SYSWBSUSER
+ECCShipLabelInstructionsVSPassword: sisWb$us3r
+LdapPersonVSURL: http://wmx-svs-prod.avnet.com:5555/ws/getLdapPersonVS
+LdapPersonVSUser: gsf
+LdapPersonVSPassword: webship01
+EvolveFreightCarrierVSURL: http://wmx-svs-prod.avnet.com:5555/ws/getEvolveFreightCarrierVS
+EvolveFreightCarrierVSUser: sysWebship
+EvolveFreightCarrierVSPassword: webship1
+redprairie2012Url: http://rplschdpusr:6500/service
+redprairie2012User: GLOBAL_SHOP_FLOOR
+redprairie2012Password: rpgsf1
+redprairie2009EVUrl: rplseve1p:5500
+redprairie2009EVUser: GLOBAL_SHOP_FLOOR
+redprairie2009EVPassword: Rpgsf001
+datasources:
+  label:
+    jdbcUrl: jdbc:oracle:thin:@(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST=redding-scan.avnet.com)(PORT=1521)))(CONNECT_DATA=(SERVICE_NAME=avd68db.avnet.com)))
+    username: label_man
+    password: labeldev2018
+    jndiName: 
+---
+spring:
+    profiles: dev
+environment: dev
+redprairie2012Url: http://rplschdpusr:6500/service
+redprairie2009EVUrl: rpidapp1:5500
+datasources:
+  label:
+    jdbcUrl: 
+    username: 
+    password: 
+    jndiName: jdbc/label
+---
+spring:
+    profiles: test
+environment: test
+redprairie2012Url: http://rplschdpusr:6500/service
+redprairie2009EVUrl: rpiqapp1:5500
+datasources:
+  label:
+    jdbcUrl: 
+    username: 
+    password: 
+    jndiName: jdbc/label
+---
+spring:
+    profiles: stage
+environment: stage
+redprairie2012Url: http://rplschdpusr:6500/service
+redprairie2009EVUrl: rpirapp1:5500
+datasources:
+  label:
+    jdbcUrl: 
+    username: 
+    password: 
+    jndiName: jdbc/label
+---
+spring:
+    profiles: prod
+environment: prod
+redprairie2012Url: http://rplschdpusr:6500/service
+redprairie2009EVUrl: rplseve1p:5500
+datasources:
+  label:
+    jdbcUrl: 
+    username: 
+    password: 
+    jndiName: jdbc/label

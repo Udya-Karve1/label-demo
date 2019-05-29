@@ -1,0 +1,493 @@
+$(document).ready(function(){
+	document.getElementById('searchButton').addEventListener('click', updateLabel.search);
+	document.getElementById('addNewLabelButton').addEventListener('click', updateLabel.displayAddNewLabelModal);
+	
+	document.getElementById('saveUpdateLabelButton').addEventListener('click', updateLabel.saveUpdateLabel);
+	document.getElementById('updateLabelTypeId').addEventListener("change", updateLabel.loadLabelTypeFields);
+	
+	document.getElementById('addLabelMapButton').addEventListener('click', updateLabel.addLabelMap);
+	
+	general.addEnterEvent('searchLabelName', updateLabel.search);
+	general.addEnterEvent('searchLabelMapTypeValue', updateLabel.search);
+	
+	$('#processingModal').modal({
+		keyboard: false, // block escape from hiding modal
+		show: false, // do not show modal in this call
+		backdrop: 'static' // do not hide modal when user clicks screen
+	});
+	
+	$('#updateLabelModal').modal({
+		keyboard: false, // block escape from hiding modal
+		show: false, // do not show modal in this call
+		backdrop: 'static' // do not hide modal when user clicks screen
+	});
+	
+	// labelTable - START
+	updateLabel.labelTable = $('#labelTable').DataTable( {
+		language: { url: "/getDatatableLanguage" },
+		order: [[ 1, "asc" ]],
+    	columnDefs: [ 
+	        {targets: 0, data: "labelType.name"},
+    		{targets: 1, data: "name"},
+    		{targets: 2, className: "text-center", data: "defaultLabelFl"},
+    		{targets: 3, className: "text-center", orderable: false, data: "id", 
+	        	render: function (data, type, row, meta) {
+	        		return "<i class='far fa-edit click-map' style='cursor: pointer;' />";
+	        	}
+	        },
+    		{targets: 4, className: "text-center", orderable: false, data: "id", 
+	        	render: function (data, type, row, meta) {
+	        		return "<i class='far fa-edit click-edit' style='cursor: pointer;' />";
+	        	}
+	        }
+        ]
+    } );
+	
+	updateLabel.labelTable.on('click', 'i.click-map', function () {
+		var rowTR = $(this).closest('tr');
+		var rowData = updateLabel.labelTable.row(rowTR).data();
+		document.getElementById('labelMapLabelName').innerHTML = rowData.name;
+		updateLabel.getLabelMap(rowData.id);
+    } );
+	updateLabel.labelTable.on('click', 'i.click-edit', function () {
+		var rowTR = $(this).closest('tr');
+		var rowData = updateLabel.labelTable.row(rowTR).data();
+		updateLabel.getLabel(rowData.id);
+    } );
+	
+	document.getElementById('labelTableDiv').style.display = 'none';
+	// labelTable - END
+	
+	// labelTypeFieldTable - START
+	updateLabel.labelTypeFieldTable = $('#labelTypeFieldTable').DataTable( {
+		language: { url: "/getDatatableLanguage" },
+		order: [[ 1, "asc" ]],
+    	columnDefs: [ 
+	        {targets: 0, className: "text-center", data: "selected", 
+	        	render: function (data, type, row, meta) {
+	        		if (type === 'display' || type === 'filter') {
+		        		return "<div class='custom-control custom-checkbox'>" +
+		        			"<input type='checkbox' value='Y' class='custom-control-input editor-selected' id='selected-" + row.labelTypeFieldId + "'>" +
+		        			"<label class='custom-control-label' for='selected-" + row.labelTypeFieldId + "'>&nbsp;</label>" +
+		        			"</div>";
+	        		}
+	        		return data; // this will be used for sorting
+	        	}
+	        },
+    		{targets: 1, data: "labelApplicationFieldNm"},
+    		{targets: 2, className: "text-center", data: "dataRequiredFl", 
+    			render: function (data, type, row, meta) {
+    				if (type === 'display' || type === 'filter') {
+			    		return "<div class='custom-control custom-checkbox'>" +
+							"<input type='checkbox' value='Y' class='custom-control-input editor-dataRequiredFl' id='dataRequiredFl-" + row.labelTypeFieldId + "'>" +
+							"<label class='custom-control-label' for='dataRequiredFl-" + row.labelTypeFieldId + "'>&nbsp;</label>" +
+							"</div>";
+    				}
+    				return data; // this will be used for sorting
+    			}
+	        },
+    		{targets: 3, className: "text-center", data: "userInputRequiredFl"},
+    		{targets: 4, data: "fieldMaximumOccurrenceQt", 
+	        	render: function (data, type, row, meta) {
+	        		if (type === 'display' || type === 'filter') {
+	        			if (row.maximumOccurrenceFl == 'Y') {
+	        				return "<input type='text' id='fieldMaximumOccurrenceQt-" + row.labelTypeFieldId + "' value='" + data + "' maxlength='2' class='form-control col-md-4 form-control-sm editor-fieldMaximumOccurrenceQt'>";
+	        			} else {
+	        				return '';
+	        			}
+	        		} else {
+	        			// this will be used for sorting
+	        			if (row.maximumOccurrenceFl == 'Y') {
+	        				return data;
+	        			} else {
+	        				return 0;
+	        			}
+	        		}
+	        	}
+	        }
+        ],
+        rowCallback: function (row, data) {
+        	// Set the checked state of the checkbox in the table
+        	$('input.editor-selected', row).prop('checked', data.selected == 'Y');
+        	$('input.editor-dataRequiredFl', row).prop('checked', data.dataRequiredFl == 'Y');
+        }
+    } );
+	
+	updateLabel.labelTypeFieldTable.on('change', 'input.editor-selected', function () {
+		var rowTR = $(this).closest('tr');
+		var rowData = updateLabel.labelTypeFieldTable.row(rowTR).data();
+		rowData.selected = $(this).prop('checked') ? 'Y' : 'N';
+		updateLabel.labelTypeFieldTable.row(rowTR).data(rowData).draw(false);
+    } );
+	updateLabel.labelTypeFieldTable.on('change', 'input.editor-dataRequiredFl', function () {
+		var rowTR = $(this).closest('tr');
+		var rowData = updateLabel.labelTypeFieldTable.row(rowTR).data();
+		rowData.dataRequiredFl = $(this).prop('checked') ? 'Y' : 'N';
+		updateLabel.labelTypeFieldTable.row(rowTR).data(rowData).draw(false);
+    } );
+	updateLabel.labelTypeFieldTable.on('change', 'input.editor-fieldMaximumOccurrenceQt', function () {
+		var rowTR = $(this).closest('tr');
+		var rowData = updateLabel.labelTypeFieldTable.row(rowTR).data();
+		rowData.fieldMaximumOccurrenceQt = $(this).prop('value');
+		updateLabel.labelTypeFieldTable.row(rowTR).data(rowData).draw(false);
+    } );
+	// labelTypeFieldTable - END
+	
+	// labelMapTable - START
+	updateLabel.labelMapTable = $('#labelMapTable').DataTable( {
+		language: { url: "/getDatatableLanguage" },
+    	columnDefs: [ 
+	        {targets: 0, data: "labelMapType.name"},
+    		{targets: 1, data: "labelMapValueTx"},
+    		{targets: 2, className: "text-center", orderable: false, data: "id", 
+	        	render: function (data, type, row, meta) {
+	        		return "<i class='far fa-trash-alt click-map-trash' style='cursor: pointer;' />";
+	        	}
+	        }
+        ]
+    } );
+	
+	updateLabel.labelMapTable.on('click', 'i.click-map-trash', function () {
+		var rowTR = $(this).closest('tr');
+		var rowData = updateLabel.labelMapTable.row(rowTR).data();
+		updateLabel.deleteLabelMap(rowData.id);
+    } );
+	// labelMapTable - END
+});
+
+UpdateLabel = function() {
+	
+	var labelTable;
+	var labelTypeFieldTable;
+	var labelMapTable;
+	var savedLabel;
+	var savedLabelId;
+	
+	this.search = function() {
+		document.getElementById('errorMessageDiv').style.display = 'none';
+		document.getElementById('successMessageDiv').style.display = 'none';
+		updateLabel.labelTable.clear();
+		document.getElementById('labelTableDiv').style.display = 'none';
+		
+		var formData = new FormData();
+		formData.append('searchLabelTypeId', document.getElementById('searchLabelTypeId').options[document.getElementById('searchLabelTypeId').selectedIndex].value);
+		formData.append('searchLabelMapTypeId', document.getElementById('searchLabelMapTypeId').options[document.getElementById('searchLabelMapTypeId').selectedIndex].value);
+		formData.append('searchLabelName', document.getElementById('searchLabelName').value.trim());
+		formData.append('searchLabelMapTypeValue', document.getElementById('searchLabelMapTypeValue').value.trim());
+		
+		$('#processingModal').modal('show');
+		
+		var xhr = new XMLHttpRequest();
+		xhr.open('POST', '/admin/updateLabelSearch', true);
+		xhr.onload = function () {
+			$('#processingModal').modal('hide');
+			
+			var result = JSON.parse(xhr.response);
+			if (result.labelList && result.labelList.length > 0) {
+				updateLabel.labelTable.rows.add(result.labelList);
+				updateLabel.labelTable.order([ 1, "asc" ]);
+				updateLabel.labelTable.draw();
+				document.getElementById('labelTableDiv').style.display = '';
+			}
+    		if (result.errorMessages) {
+    			var errorMessage = '';
+    			for (var i=0;i<result.errorMessages.length;i++) {
+    				errorMessage += result.errorMessages[i] + "<br/>";
+    			}
+				document.getElementById('errorMessage').innerHTML = errorMessage;
+				document.getElementById('errorMessageDiv').style.display = '';
+    		}
+		};
+		xhr.send(formData);
+		return false;
+	}
+	
+	this.displayAddNewLabelModal = function() {
+		document.getElementById('errorMessageDiv').style.display = 'none';
+		document.getElementById('successMessageDiv').style.display = 'none';
+		document.getElementById('updateLabelErrorMessageDiv').style.display = 'none';
+		document.getElementById("updateLabelForm").reset();
+		updateLabel.labelTypeFieldTable.clear().draw();
+		updateLabel.savedLabel = null;
+		$("#updateLabelForm").removeClass('was-validated');
+		$('#updateLabelModal').modal('show');
+	}
+	
+	this.saveUpdateLabel = function() {
+		document.getElementById('updateLabelErrorMessageDiv').style.display = 'none';
+		
+	    var form = $("#updateLabelForm");
+	    if (form[0].checkValidity() === false) {
+	    	form.addClass('was-validated');
+	    	return;
+	    }
+	    
+	    var formData = new FormData();
+	    if (updateLabel.savedLabel != null) formData.append('id', updateLabel.savedLabel.id);
+	    formData.append('labelType.id', document.getElementById('updateLabelTypeId').options[document.getElementById('updateLabelTypeId').selectedIndex].value);
+	    formData.append('name', document.getElementById('updateLabelName').value.trim());
+	    formData.append('defaultLabelFl', document.getElementById('defaultLabelFl').checked ? 'Y' : 'N');
+
+		var labelFieldList = [];
+		var idx = 0;
+		updateLabel.labelTypeFieldTable.rows().eq(0).each(function (index) {
+			var rowData = updateLabel.labelTypeFieldTable.row(index).data();
+			if (rowData.selected == 'Y') {
+				labelFieldList.push({
+					"labelTypeField.id": rowData.labelTypeFieldId,
+					"fieldMaximumOccurrenceQt": rowData.fieldMaximumOccurrenceQt,
+					"dataRequiredFl": rowData.dataRequiredFl
+	        	});
+				idx++;
+			}
+		});
+		formData.append('labelFieldListJSON', JSON.stringify(labelFieldList));
+		
+		$('#processingModal').modal('show');
+		
+		var xhr = new XMLHttpRequest();
+		xhr.open('POST', '/admin/updateLabelSave', true);
+		xhr.onload = function () {
+			$('#processingModal').modal('hide');
+			
+			var result = JSON.parse(xhr.response);
+    		if (result.errorMessages) {
+    			var errorMessage = '';
+    			for (var i=0;i<result.errorMessages.length;i++) {
+    				errorMessage += result.errorMessages[i] + "<br/>";
+    			}
+				document.getElementById('updateLabelErrorMessage').innerHTML = errorMessage;
+				document.getElementById('updateLabelErrorMessageDiv').style.display = '';
+    		}
+    		if (result.successMessages) {
+    			$('#updateLabelModal').modal('hide');
+    			var successMessage = '';
+    			for (var i=0;i<result.successMessages.length;i++) {
+    				successMessage += result.successMessages[i] + "<br/>";
+    			}
+				document.getElementById('successMessage').innerHTML = successMessage;
+				document.getElementById('successMessageDiv').style.display = '';
+    		}
+		};
+		xhr.send(formData);
+		return false;
+	}
+	
+	this.loadLabelTypeFields = function() {
+		var labelTypeId = document.getElementById('updateLabelTypeId').options[document.getElementById('updateLabelTypeId').selectedIndex].value;
+		if (labelTypeId == '') {
+			updateLabel.labelTypeFieldTable.clear().draw();
+		} else {
+			var formData = new FormData();
+			formData.append('labelTypeId', labelTypeId);
+			var xhr = new XMLHttpRequest();
+			xhr.open('POST', '/admin/loadLabelTypeFields', true);
+			xhr.onload = function () {
+				$('#processingModal').modal('hide');
+				var result = JSON.parse(xhr.response);
+				updateLabel.processLabelTypeFields(result.labelTypeFieldList);
+			};
+			xhr.send(formData);
+			return false;
+		}
+		return false;
+	}
+	
+	this.processLabelTypeFields = function(labelTypeFieldList) {
+		updateLabel.labelTypeFieldTable.clear();
+		for (var i = 0; i < labelTypeFieldList.length; i++) {
+			var fieldMaximumOccurrenceQt = 0;
+			if (labelTypeFieldList[i].maximumOccurrenceFl == 'Y') fieldMaximumOccurrenceQt = 1;
+	    	var data = {
+	    		labelTypeFieldId: labelTypeFieldList[i].id,
+	    		labelApplicationFieldNm: labelTypeFieldList[i].labelApplicationFieldNm,
+	    		userInputRequiredFl: labelTypeFieldList[i].userInputRequiredFl,
+	    		maximumOccurrenceFl: labelTypeFieldList[i].maximumOccurrenceFl,
+	    		fieldMaximumOccurrenceQt: fieldMaximumOccurrenceQt,
+	    		selected: 'N',
+	    		dataRequiredFl: 'N'
+        	}
+			if (updateLabel.savedLabel != null) {
+				for (var f=0;f<updateLabel.savedLabel.labelFieldList.length;f++) {
+					if (updateLabel.savedLabel.labelFieldList[f].labelTypeField.id == labelTypeFieldList[i].id) {
+						data.selected = 'Y';
+						data.fieldMaximumOccurrenceQt = updateLabel.savedLabel.labelFieldList[f].fieldMaximumOccurrenceQt;
+						data.dataRequiredFl = updateLabel.savedLabel.labelFieldList[f].dataRequiredFl;
+						break;
+					}
+				}
+			}
+	    	updateLabel.labelTypeFieldTable.row.add(data);
+		}
+		updateLabel.labelTypeFieldTable.order([ 1, "asc" ]);
+		updateLabel.labelTypeFieldTable.draw();
+	}
+	
+	this.getLabel = function(labelId) {
+		$('#processingModal').modal('show');
+		
+		var formData = new FormData();
+		formData.append('labelId', labelId);
+		var xhr = new XMLHttpRequest();
+		xhr.open('POST', '/admin/getLabel', true);
+		xhr.onload = function () {
+			$('#processingModal').modal('hide');
+			updateLabel.labelTypeFieldTable.clear();
+			var result = JSON.parse(xhr.response);
+			
+    		if (result.errorMessages) {
+    			var errorMessage = '';
+    			for (var i=0;i<result.errorMessages.length;i++) {
+    				errorMessage += result.errorMessages[i] + "<br/>";
+    			}
+				document.getElementById('errorMessage').innerHTML = errorMessage;
+				document.getElementById('errorMessageDiv').style.display = '';
+    		} else {
+    			document.getElementById('errorMessageDiv').style.display = 'none';
+    			document.getElementById('successMessageDiv').style.display = 'none';
+    			document.getElementById('updateLabelErrorMessageDiv').style.display = 'none';
+
+    			updateLabel.savedLabel = result.label;
+    			document.getElementById('updateLabelName').value = updateLabel.savedLabel.name;
+    			document.getElementById('defaultLabelFl').checked = (updateLabel.savedLabel.defaultLabelFl == 'Y' ? true : false);
+    			document.getElementById('updateLabelTypeId').value = updateLabel.savedLabel.labelType.id;
+    			updateLabel.processLabelTypeFields(result.labelTypeFieldList);
+    			
+    			$("#updateLabelForm").removeClass('was-validated');
+    			$('#updateLabelModal').modal('show');
+    		}
+		};
+		xhr.send(formData);
+		return false;
+	}
+	
+	this.getLabelMap = function(labelId) {
+		updateLabel.savedLabelId = labelId;
+		$('#processingModal').modal('show');
+		
+		var formData = new FormData();
+		formData.append('labelId', labelId);
+		var xhr = new XMLHttpRequest();
+		xhr.open('POST', '/admin/getLabelMapList', true);
+		xhr.onload = function () {
+			$('#processingModal').modal('hide');
+			updateLabel.labelMapTable.clear();
+			var result = JSON.parse(xhr.response);
+			
+    		if (result.errorMessages) {
+    			var errorMessage = '';
+    			for (var i=0;i<result.errorMessages.length;i++) {
+    				errorMessage += result.errorMessages[i] + "<br/>";
+    			}
+				document.getElementById('errorMessage').innerHTML = errorMessage;
+				document.getElementById('errorMessageDiv').style.display = '';
+    		} else {
+    			document.getElementById('errorMessageDiv').style.display = 'none';
+    			document.getElementById('successMessageDiv').style.display = 'none';
+    			document.getElementById('labelMapSuccessMessageDiv').style.display = 'none';
+    			document.getElementById('labelMapErrorMessageDiv').style.display = 'none';
+
+    			document.getElementById('labelMapTypeId').value = '';
+    			document.getElementById('labelMapValueTx').value = '';
+    			updateLabel.processLabelMapList(result.labelMapList);
+    			
+    			$("#labelMapForm").removeClass('was-validated');
+    			$('#labelMapModal').modal('show');
+    		}
+		};
+		xhr.send(formData);
+		return false;
+	}
+	
+	this.processLabelMapList = function(labelMapList) {
+		updateLabel.labelMapTable.clear();
+		if (labelMapList) updateLabel.labelMapTable.rows.add(labelMapList);
+		updateLabel.labelMapTable.draw();
+	}
+	
+	this.addLabelMap = function() {
+		document.getElementById('labelMapErrorMessageDiv').style.display = 'none';
+		document.getElementById('labelMapSuccessMessageDiv').style.display = 'none';
+		
+	    var form = $("#labelMapForm");
+	    if (form[0].checkValidity() === false) {
+	    	form.addClass('was-validated');
+	    	return;
+	    }
+	    
+	    var formData = new FormData();
+	    formData.append('label.id', updateLabel.savedLabelId);
+	    formData.append('labelMapType.id', document.getElementById('labelMapTypeId').options[document.getElementById('labelMapTypeId').selectedIndex].value);
+	    formData.append('labelMapValueTx', document.getElementById('labelMapValueTx').value.trim());
+		
+		$('#processingModal').modal('show');
+		
+		var xhr = new XMLHttpRequest();
+		xhr.open('POST', '/admin/insertLabelMap', true);
+		xhr.onload = function () {
+			$('#processingModal').modal('hide');
+			
+			var result = JSON.parse(xhr.response);
+    		if (result.errorMessages) {
+    			var errorMessage = '';
+    			for (var i=0;i<result.errorMessages.length;i++) {
+    				errorMessage += result.errorMessages[i] + "<br/>";
+    			}
+				document.getElementById('labelMapErrorMessage').innerHTML = errorMessage;
+				document.getElementById('labelMapErrorMessageDiv').style.display = '';
+    		}
+    		if (result.successMessages) {
+    			$('#updateLabelModal').modal('hide');
+    			var successMessage = '';
+    			for (var i=0;i<result.successMessages.length;i++) {
+    				successMessage += result.successMessages[i] + "<br/>";
+    			}
+				document.getElementById('labelMapSuccessMessage').innerHTML = successMessage;
+				document.getElementById('labelMapSuccessMessageDiv').style.display = '';
+				updateLabel.processLabelMapList(result.labelMapList);
+    		}
+		};
+		xhr.send(formData);
+		return false;
+	}
+	
+	this.deleteLabelMap = function(labelMapId) {
+		document.getElementById('labelMapErrorMessageDiv').style.display = 'none';
+		document.getElementById('labelMapSuccessMessageDiv').style.display = 'none';
+	    
+	    var formData = new FormData();
+	    formData.append('id', labelMapId);
+	    formData.append('label.id', updateLabel.savedLabelId);
+		
+		$('#processingModal').modal('show');
+		
+		var xhr = new XMLHttpRequest();
+		xhr.open('POST', '/admin/deleteLabelMap', true);
+		xhr.onload = function () {
+			$('#processingModal').modal('hide');
+			
+			var result = JSON.parse(xhr.response);
+    		if (result.errorMessages) {
+    			var errorMessage = '';
+    			for (var i=0;i<result.errorMessages.length;i++) {
+    				errorMessage += result.errorMessages[i] + "<br/>";
+    			}
+				document.getElementById('labelMapErrorMessage').innerHTML = errorMessage;
+				document.getElementById('labelMapErrorMessageDiv').style.display = '';
+    		}
+    		if (result.successMessages) {
+    			$('#updateLabelModal').modal('hide');
+    			var successMessage = '';
+    			for (var i=0;i<result.successMessages.length;i++) {
+    				successMessage += result.successMessages[i] + "<br/>";
+    			}
+				document.getElementById('labelMapSuccessMessage').innerHTML = successMessage;
+				document.getElementById('labelMapSuccessMessageDiv').style.display = '';
+				updateLabel.processLabelMapList(result.labelMapList);
+    		}
+		};
+		xhr.send(formData);
+		return false;
+	}
+}
+var updateLabel = new UpdateLabel();

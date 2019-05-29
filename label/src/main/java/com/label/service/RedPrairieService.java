@@ -1,0 +1,128 @@
+package com.label.service;
+
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import com.label.model.DateCode;
+import com.label.springconfig.YAMLConfig;
+import com.redprairie.moca.MocaResults;
+import com.redprairie.moca.client.ConnectionUtils;
+import com.redprairie.moca.client.MocaConnection;
+
+@Component
+public class RedPrairieService {
+
+	private static final Log log = LogFactory.getLog(RedPrairieService.class);
+	private static final String INV_ATTR_STR1 = "inv_attr_str1";
+	private static final String INV_ATTR_STR2 = "inv_attr_str2";
+	private static final String LOTNUM = "lotnum";
+	private static final String ORGCOD = "orgcod";
+	private static final String UNTQTY = "untqty";
+	private static final String NOTTXT = "nottxt";
+	
+	@Autowired
+	private YAMLConfig yamlConfig;
+	
+	public List<DateCode> getPickDetailsByDelivery(String deliveryNo, String deliveryLineNo) {
+		MocaConnection conn = null;
+		List<DateCode> dateCodeList = new ArrayList<DateCode>();
+		try {
+			conn = this.getNewRedPrairieConnection();
+
+			MocaResults results = 
+					conn.executeCommandWithArgs(MOCA_GET_PICK_DETAILS_BY_DELIVERY.replaceAll("@ordnum", deliveryNo).replaceAll("@ordlin", deliveryLineNo));
+			while (results.next()) {
+				DateCode dateCode = new DateCode();
+				dateCode.setDateCode(cleanNonAsciiAndTrim(results.getString(RedPrairieService.INV_ATTR_STR1)));
+				dateCode.setLotCode(StringUtils.replace(cleanNonAsciiAndTrim(results.getString(RedPrairieService.LOTNUM)), "-", ""));
+				dateCode.setQuantity(new Integer(results.getInt(RedPrairieService.UNTQTY)));
+				dateCode.setCoo(cleanNonAsciiAndTrim(results.getString(RedPrairieService.ORGCOD)));
+				dateCode.setLoadId(cleanNonAsciiAndTrim(results.getString(RedPrairieService.INV_ATTR_STR2)));
+				dateCodeList.add(dateCode);
+			}
+		} catch (com.redprairie.moca.NotFoundException nfe) {
+			// No need log an error this is expected for non RPM orders
+		} catch (Exception e) {
+			log.error("Problem getting pick data for " + deliveryNo + " " + deliveryLineNo, e);
+		} finally {
+			this.closeRedPrairieConnection(conn);
+		}	
+		return dateCodeList;
+	}
+	
+	public List<String> getLabelNotesByDelivery(String deliveryNo, String deliveryLineNo) {
+		MocaConnection conn = null;
+		List<String> returnList = new ArrayList<String>();
+		try {
+			conn = this.getNewRedPrairieConnection();
+
+			MocaResults results = 
+					conn.executeCommandWithArgs(MOCA_GET_LABEL_NOTES_BY_DELIVERY.replaceAll("@ordnum", deliveryNo).replaceAll("@ordlin", deliveryLineNo));
+			String labelNote = null;
+			while (results.next()) {
+				labelNote = cleanNonAsciiAndTrim(results.getString(RedPrairieService.NOTTXT));
+				if (StringUtils.isNoneBlank(labelNote)) returnList.add(labelNote);
+			}
+		} catch (com.redprairie.moca.NotFoundException nfe) {
+			// No need log an error this is expected for non RPM orders
+		} catch (Exception e) {
+			log.error("Problem getting label notes for " + deliveryNo + " " + deliveryLineNo, e);
+		} finally {
+			this.closeRedPrairieConnection(conn);
+		}	
+		return returnList;
+	}
+
+	private String cleanNonAsciiAndTrim(String value) {
+		if (StringUtils.isNotBlank(value)) {
+			String newString = Normalizer.normalize(value, Normalizer.Form.NFD); // This strips accent characters
+			return StringUtils.trimToEmpty(newString).replaceAll("[^\\p{ASCII}]", "");
+		} else {
+			return "";
+		}
+	}
+
+	private MocaConnection getNewRedPrairieConnection() {
+		MocaConnection conn = null;
+		try {
+			conn = ConnectionUtils.createConnection(yamlConfig.getRedprairie2012Url(), null);
+			ConnectionUtils.login(conn, yamlConfig.getRedprairie2012User(), yamlConfig.getRedprairie2012Password());
+		} catch (Exception e) {
+			log.error("Error opening RP connection", e);
+		}
+		return conn;
+	}
+	
+	private void closeRedPrairieConnection(MocaConnection conn) {
+		if (conn != null) {
+			try {
+				ConnectionUtils.logout(conn);
+				conn.close();
+			} catch (Exception e) {
+				log.error("Error closing RP connection", e);
+			}
+		}
+	}
+	
+	private static final String MOCA_GET_PICK_DETAILS_BY_DELIVERY =
+		"[select id.inv_attr_str1, id.lotnum, id.orgcod, id.untqty, id.inv_attr_str2 "
+		+ "from pckwrk_dtl pd "
+		+ "inner join invdtl id on id.wrkref = pd.wrkref "
+		+ "where pd.ordnum = '@ordnum' and pd.ordlin = '@ordlin']";
+	
+	private static final String MOCA_GET_LABEL_NOTES_BY_DELIVERY =
+		"[select distinct n.notlin, n.nottxt "
+		+ "from ord_line_note n "
+		+ "where n.wh_id = 'USMC' "
+		+ "and n.nottyp in ('I') "
+		+ "and n.ordnum = '@ordnum' "
+		+ "and n.ordlin = '@ordlin' "
+		+ "order by n.notlin]";
+}

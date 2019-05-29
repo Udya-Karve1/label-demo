@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema attributeFormDefault="unqualified" elementFormDefault="qualified" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+   <!-- NOTE "FormatChecksumType" is used in btxmlscript_2.0.xsd and XMLResponse_2.0.xsd. -->
+   <xs:complexType name="FormatChecksumType">
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+         <xs:element name="Object" minOccurs="0" maxOccurs="unbounded">
+            <xs:complexType>
+               <xs:attribute name="Name" use="required" type="xs:string" />
+               <xs:attribute name="Type" use="required" type="xs:string" />
+               <xs:attribute name="Checksum" use="required" type="xs:string" />
+            </xs:complexType>
+         </xs:element>
+      </xs:choice>
+      <xs:attribute name="BarTenderVersion" use="required" type="xs:int" />
+      <xs:attribute name="All" use="required" type="xs:string" />
+      <xs:attribute name="PageSetup" use="required" type="xs:string" />
+      <xs:attribute name="ObjectPrintMethod" use="required" type="xs:string" />
+      <xs:attribute name="PCMActions" use="required" type="xs:string" />
+      <xs:attribute name="PCMScript" use="required" type="xs:string" />
+   </xs:complexType>
+
+</xs:schema>

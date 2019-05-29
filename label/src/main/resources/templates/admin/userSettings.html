@@ -1,0 +1,61 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<title th:text="#{user.settings}">User Settings</title>
+<!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
+</head>
+<body>
+	<header th:replace="fragments/general.html :: header"></header>
+
+	<div class='ui-main'>
+		<h3 th:text="#{user.settings}">User Settings</h3>
+		<div class="alert alert-success col-md-4 p-2" th:if="${successMessage != null}" th:text="${successMessage}"></div>
+		<div class="alert alert-primary col-md-4 p-2" th:if="${infoMessage != null}" th:text="${infoMessage}"></div>
+		<form th:action="@{/admin/userSettingsSave}" th:object="${user}" method="post" class="needs-validation" novalidate>
+			<fieldset>
+				<div class="card col-md-4 p-1">
+					<div class="card-body p-1">
+						<div class="form-group row mb-0">
+							<label for="avnetGlobalUserId" class="col-form-label font-weight-bold col-md-5 text-right" th:text="#{employee.id}">Employee Id</label>
+							<div class="">
+								<input type="text" readonly class="form-control-plaintext" th:field="*{avnetGlobalUserId}" th:value="${user.avnetGlobalUserId}">
+							</div>
+						</div>
+						<div class="form-group row">
+							<label for="employeeName" class="col-form-label font-weight-bold col-md-5 text-right" th:text="#{name}">Name</label>
+							<div class="">
+								<input type="text" readonly class="form-control-plaintext" id="employeeName" th:value="${user.firstNm}+' '+${user.lastNm}">
+							</div>
+						</div>
+						<div class="form-group row">
+							<label for="warehouse.id" class="font-weight-bold col-md-5 text-right" th:text="#{warehouse}">Warehouse</label>
+							<select class="form-control col-md-5" th:field="*{warehouse.id}" required>
+								<option value=""></option>
+								<option th:each="warehouse: ${warehouseList}" th:value="${warehouse.id}" th:text="${warehouse.code}" th:selected="${warehouse.id==user.warehouse.id}"></option>
+							</select>
+							<div class="invalid-feedback alert alert-danger m-2 ml-3 mr-3" th:text="#{select.warehouse}">Please select a warehouse.</div>
+						</div>
+						<div class="form-group row">
+							<label for="language.id" class="font-weight-bold col-md-5 text-right" th:text="#{language}">Language</label>
+							<select class="form-control col-md-5"  th:field="*{language.id}">
+								<option th:each="language: ${languageList}" th:value="${language.id}" th:text="${language.name}" th:selected="${language.id==user.language.id}"></option>
+							</select>
+						</div>
+						<div class="form-group row">
+							<label for="language.id" class="font-weight-bold col-md-5 text-right" th:text="#{theme}">Theme</label>
+							<select class="form-control col-md-5"  th:field="*{themeTx}">
+								<option value="light" th:text="#{light}" th:selected="${themeTx=='light'}"></option>
+								<option value="dark" th:text="#{dark}" th:selected="${themeTx=='dark'}"></option>
+							</select>
+						</div>
+						<button type="submit" class="btn btn-primary" th:text="#{save}">Save</button>
+					</div>
+				</div>
+			</fieldset>
+		</form>
+	</div>
+
+	<th:block th:include="fragments/general.html :: jsScripts"></th:block>
+	<script th:src="@{/js/admin/userSettings.js}"></script>
+</body>
+</html>

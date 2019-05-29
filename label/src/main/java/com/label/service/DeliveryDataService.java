@@ -1,0 +1,200 @@
+package com.label.service;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import com.label.domain.User;
+import com.label.model.DateCode;
+import com.label.model.LabelPrintData;
+import com.label.webservice.ECCShipLabelInstructionsVSClient;
+import com.label.webservice.EvolveFreightCarrierVSClient;
+
+import getECCShipLabelInstructionsVS.wsdl.ZLOG301ECCTOWBSSHPINSTResponse;
+import getEvolveFreightCarrierVS.wsdl.ZPTPCARRIERFREIGHTResponse;
+import getEvolveFreightCarrierVS.wsdl.ZSPTPFRECARRIERITM;
+
+@Component
+public class DeliveryDataService {
+
+	private static final Log log = LogFactory.getLog(DeliveryDataService.class);
+	
+	private SimpleDateFormat sdf = new SimpleDateFormat("MM/dd/yyyy");
+	
+	@Autowired
+	ECCShipLabelInstructionsVSClient shipLabelClient;
+	
+	@Autowired
+	EvolveFreightCarrierVSClient evolveFreightCarrierVSClient;
+	
+	@Autowired
+	RedPrairieService redPrairieService;
+	
+	@Autowired
+	RedPrairie2009EVService redPrairie2009EVService;
+	
+	private static Map<String, String> rohsMap = new HashMap<String, String>();
+	private static Map<String, String> greenMap = new HashMap<String, String>();
+	private static Map<String, String> pbfreeMap = new HashMap<String, String>();
+	
+	static {
+		rohsMap.put("", "NODATA");
+		rohsMap.put("R", "NODATA");
+		rohsMap.put("U", "NODATA");
+		rohsMap.put("1", "YES1");
+		rohsMap.put("2", "YES2");
+		rohsMap.put("N", "NO");
+		rohsMap.put("X", "EXEMPT");
+		rohsMap.put("Y", "YES");
+		
+		greenMap.put("", "NODATA");
+		greenMap.put("G", "NODATA");
+		greenMap.put("U", "NODATA");
+		greenMap.put("Y", "YES");
+		greenMap.put("N", "NO");
+		
+		pbfreeMap.put("", "NODATA");
+		pbfreeMap.put("L", "NODATA");
+		pbfreeMap.put("U", "NODATA");
+		pbfreeMap.put("Y", "YES");
+		pbfreeMap.put("N", "NO");
+		pbfreeMap.put("X", "EXEMPT");
+	}
+	
+	public LabelPrintData getData(String deliveryNo, String deliveryLineNo, User user) {
+		LabelPrintData labelPrintData = new LabelPrintData();
+		ZLOG301ECCTOWBSSHPINSTResponse deliveryBySHC = shipLabelClient.call(deliveryNo, deliveryLineNo);
+		if (deliveryBySHC == null || StringUtils.isBlank(deliveryBySHC.getEOUTPUT().getVBELN())) {
+			return null;
+		}
+		labelPrintData.setDeliveryLineNumber(deliveryLineNo);
+		
+		labelPrintData.setCommodityCode(deliveryBySHC.getEOUTPUT().getCOMMCODE());
+		labelPrintData.setCustomerNumber(deliveryBySHC.getEOUTPUT().getKUNNR());
+		labelPrintData.setCustomerPartDesc(deliveryBySHC.getEOUTPUT().getARKTX());
+		labelPrintData.setCustomerPartNumber(deliveryBySHC.getEOUTPUT().getMFGPNSP());
+		labelPrintData.setPoNumber(deliveryBySHC.getEOUTPUT().getBSTKD());
+		labelPrintData.setCustomerRef1(deliveryBySHC.getEOUTPUT().getZZCUSTREF01());
+		labelPrintData.setCustomerRef2(deliveryBySHC.getEOUTPUT().getZZCUSTREF02());
+		labelPrintData.setDeliveryCreationDate(parseDate(deliveryBySHC.getEOUTPUT().getERDAT()));
+		labelPrintData.setDeliveryNumber(deliveryBySHC.getEOUTPUT().getVBELN());
+		if (deliveryBySHC.getEOUTPUT().getQTY() != null) labelPrintData.setDeliveryQty(String.valueOf(deliveryBySHC.getEOUTPUT().getQTY().intValue()));
+		labelPrintData.setDrawingNumber(deliveryBySHC.getEOUTPUT().getZZDAWN());
+		labelPrintData.setGreen(greenMap.get(deliveryBySHC.getEOUTPUT().getMATGREEN()));
+		labelPrintData.setInventoryPartNumber(deliveryBySHC.getEOUTPUT().getMATNR());
+		labelPrintData.setMfgCode(deliveryBySHC.getEOUTPUT().getMFGCODE());
+		labelPrintData.setMfgName(deliveryBySHC.getEOUTPUT().getMFGSNAME());
+		labelPrintData.setMfgPartNumber(deliveryBySHC.getEOUTPUT().getMFRPN());
+		labelPrintData.setOrderType(deliveryBySHC.getEOUTPUT().getAUART());
+		labelPrintData.setPartDesc(deliveryBySHC.getEOUTPUT().getCSTD1());
+		labelPrintData.setPbfree(pbfreeMap.get(deliveryBySHC.getEOUTPUT().getMATPBFREE()));
+		labelPrintData.setPoLineNumber(deliveryBySHC.getEOUTPUT().getPOSEX());
+		labelPrintData.setReleaseNumber(deliveryBySHC.getEOUTPUT().getIHREZE());
+		labelPrintData.setRohs(rohsMap.get(deliveryBySHC.getEOUTPUT().getMATROHS()));
+		labelPrintData.setSalesOrderNumber(deliveryBySHC.getEOUTPUT().getSCN());
+		labelPrintData.setShipFromCompany(deliveryBySHC.getEOUTPUT().getLGORT());
+		labelPrintData.setShipmentLineNumber(deliveryBySHC.getEOUTPUT().getSHPPOSNR());
+		labelPrintData.setShipToAddress1(deliveryBySHC.getEOUTPUT().getSHP2ADD1());
+		labelPrintData.setShipToAddress2(deliveryBySHC.getEOUTPUT().getSHP2ADD2());
+		labelPrintData.setShipToAddress3(deliveryBySHC.getEOUTPUT().getSHP2ADD3());
+		labelPrintData.setShipToAttn(deliveryBySHC.getEOUTPUT().getSHP2ATTN());
+		labelPrintData.setShipToCity(deliveryBySHC.getEOUTPUT().getSHP2CITY());
+		labelPrintData.setShipToCountryCode(deliveryBySHC.getEOUTPUT().getSHP2CTRY());
+		labelPrintData.setShipToName(deliveryBySHC.getEOUTPUT().getSHP2NAME());
+		labelPrintData.setShipToState(deliveryBySHC.getEOUTPUT().getREGION());
+		labelPrintData.setShipToZip(deliveryBySHC.getEOUTPUT().getSHP2ZIP());
+		labelPrintData.setShipVia(deliveryBySHC.getEOUTPUT().getZCARID());
+		labelPrintData.setSpecialHandlingCode(deliveryBySHC.getEOUTPUT().getSHCCODE());
+		labelPrintData.setSpecialInstructions(deliveryBySHC.getEOUTPUT().getSPINSTTXT());
+		labelPrintData.setWaybill(deliveryBySHC.getEOUTPUT().getZWAYBILL());
+		labelPrintData.setWarehouse(user.getWarehouse());
+		
+		List<String> specialHandlingTextList = new ArrayList<String>();
+		if (StringUtils.isNoneBlank(deliveryBySHC.getEOUTPUT().getSHCTEXT1())) specialHandlingTextList.add(deliveryBySHC.getEOUTPUT().getSHCTEXT1());
+		if (StringUtils.isNoneBlank(deliveryBySHC.getEOUTPUT().getSHCTEXT2())) specialHandlingTextList.add(deliveryBySHC.getEOUTPUT().getSHCTEXT2());
+		if (StringUtils.isNoneBlank(deliveryBySHC.getEOUTPUT().getSHCTEXT3())) specialHandlingTextList.add(deliveryBySHC.getEOUTPUT().getSHCTEXT3());
+		labelPrintData.setSpecialHandlingTextList(specialHandlingTextList);
+		
+		labelPrintData.setDateCodeList(redPrairieService.getPickDetailsByDelivery(deliveryNo, deliveryLineNo));
+		labelPrintData.setLabelNoteList(redPrairieService.getLabelNotesByDelivery(deliveryNo, deliveryLineNo));
+		labelPrintData.setRpmOrderFl(true);
+		
+		if (labelPrintData.getDateCodeList() == null || labelPrintData.getDateCodeList().size() == 0) {
+			// Check RP2009
+			labelPrintData.setDateCodeList(redPrairie2009EVService.getPickDetailsByDelivery(deliveryNo, deliveryLineNo));
+		}
+
+		// If there are no date codes from RedPrairie check Evolve
+		if (labelPrintData.getDateCodeList() == null || labelPrintData.getDateCodeList().size() == 0) {
+			labelPrintData.setRpmOrderFl(false);
+			try {
+				List<DateCode> dateCodeList = new ArrayList<DateCode>();
+				ZPTPCARRIERFREIGHTResponse freightResponse = evolveFreightCarrierVSClient.call(deliveryNo);
+				if (freightResponse != null) {
+					for (ZSPTPFRECARRIERITM feightItem : freightResponse.getFREIGHTOUTITM().getItem()) {
+						// The delivery line number from Evolve comes with leading zeros
+						if (StringUtils.equals(deliveryLineNo, StringUtils.stripStart(feightItem.getDELIVERYITEM(), "0"))) {
+							if (feightItem.getPICKQTY().intValue() > 0) {
+								DateCode dateCode = new DateCode();
+								dateCode.setDateCode(feightItem.getDATECODE());
+								dateCode.setLotCode(feightItem.getLOTCODE());
+								dateCode.setCoo(feightItem.getCOO());
+								dateCode.setQuantity(feightItem.getPICKQTY().intValue());
+								dateCodeList.add(dateCode);
+							}
+						}
+					}
+					// No date codes were found using the delivery line number because there were multiple picks.  We need to match on MATNR.
+					if (dateCodeList.size() == 0) {
+						boolean dateCodeMatch = false;
+						for (ZSPTPFRECARRIERITM feightItem : freightResponse.getFREIGHTOUTITM().getItem()) {
+							if (StringUtils.equals(labelPrintData.getInventoryPartNumber(), feightItem.getMATERIAL())) {
+								if (feightItem.getPICKQTY().intValue() > 0) {
+									// Multiple picks are based on batch number.  Different batches might have the same date/lot/coo combination.  Add them together.
+									dateCodeMatch = false;
+									for (DateCode curDateCode : dateCodeList) {
+										if (StringUtils.equals(curDateCode.getDateCode(), feightItem.getDATECODE()) &&
+											StringUtils.equals(curDateCode.getLotCode(), feightItem.getLOTCODE()) &&
+											StringUtils.equals(curDateCode.getCoo(), feightItem.getCOO())) {
+											curDateCode.setQuantity(curDateCode.getQuantity() + feightItem.getPICKQTY().intValue());
+											dateCodeMatch = true;
+										}
+									}
+									if (!dateCodeMatch) {
+										DateCode dateCode = new DateCode();
+										dateCode.setDateCode(feightItem.getDATECODE());
+										dateCode.setLotCode(feightItem.getLOTCODE());
+										dateCode.setCoo(feightItem.getCOO());
+										dateCode.setQuantity(feightItem.getPICKQTY().intValue());
+										dateCodeList.add(dateCode);
+									}
+								}
+							}
+						}
+					}
+				}
+				labelPrintData.setDateCodeList(dateCodeList);
+			} catch (Exception e) {
+				log.error("Problem processing line item data from Evolve", e);
+			}
+		}
+		return labelPrintData;
+	}
+	
+	private Date parseDate(String stringDate) {
+		Date returnDate = null;
+		try {
+			returnDate = sdf.parse(stringDate);
+		} catch (Exception e) {}
+		return returnDate;
+	}
+}

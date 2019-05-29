@@ -1,0 +1,28 @@
+package com.label.domain;
+
+import java.util.List;
+
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
+
+@Data @NoArgsConstructor @EqualsAndHashCode(callSuper=false) @ToString(callSuper=true)
+public class Label extends CodeName {
+
+	private String defaultLabelFl;
+	private LabelType labelType;
+	private List<LabelField> labelFieldList;
+	
+	public LabelField getMultiOccurrenceField() {
+		if (labelFieldList != null) {
+			for (LabelField labelField : labelFieldList) {
+				// A label can only have multi occurance field
+				if ("Y".equals(labelField.getLabelTypeField().getMaximumOccurrenceFl())) {
+					return labelField;
+				}
+			}
+		}
+		return null;
+	}
+}

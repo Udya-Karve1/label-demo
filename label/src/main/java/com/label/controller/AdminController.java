@@ -1,0 +1,468 @@
+package com.label.controller;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.servlet.http.HttpServletRequest;
+
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.servlet.ModelAndView;
+
+import com.label.domain.CodeName;
+import com.label.domain.Label;
+import com.label.domain.LabelField;
+import com.label.domain.LabelMap;
+import com.label.domain.LabelTypeField;
+import com.label.domain.User;
+import com.label.domain.Warehouse;
+import com.label.form.UpdateLabelSearch;
+import com.label.form.UpdateUserSearch;
+import com.label.form.UpdateWarehouseSearch;
+import com.label.mapper.LabelDao;
+import com.label.springconfig.YAMLConfig;
+import com.label.webservice.ECCShipLabelInstructionsVSClient;
+import com.label.webservice.LdapPersonVSClient;
+
+@Controller
+public class AdminController {
+
+	private static final Log log = LogFactory.getLog(AdminController.class);
+
+	@Autowired
+	private YAMLConfig yamlConfig;
+
+	@Autowired
+	ECCShipLabelInstructionsVSClient client;
+
+	@Autowired
+	LdapPersonVSClient ldapClient;
+
+	@Autowired
+	LabelDao labelDao;
+
+	@Autowired
+	MessageSource messageSource;
+	
+	@RequestMapping(value = "/accessDenied")
+	public ModelAndView accessDenied(Model model) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> params = new HashMap<>();
+		params.put("themeTxPath", user.getThemeTxPath());
+		return new ModelAndView("accessDenied", params);
+	}
+	
+	@RequestMapping(value = "/getDatatableLanguage")
+    public String getDatatableLanguage() {
+		// FYI: the json file needs to save with UTF-8 encoding or special characters will not display correctly.
+		User user = labelDao.getAuthenticatedlUser();
+		return "datatable_lang/" + user.getLanguage().getCode() + ".json";
+    }
+	
+	
+	/**
+	 * This is just a TEST method / controller to the admin/test.html page.
+	 * I'm just using this to test things.
+	 * @param model
+	 * @return
+	 */
+	@RequestMapping(value = "/admin/test")
+	@PreAuthorize("hasAuthority('SYSCN')")
+	public ModelAndView test(Model model) {
+		System.out.println(" | at admin/test now!");
+		
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> params = new HashMap<>();
+		params.put("yamlConfig", yamlConfig);
+		params.put("themeTxPath", user.getThemeTxPath());
+		return new ModelAndView("admin/test", params);
+		
+	}
+	
+
+	@RequestMapping(value = "/admin/config")
+	@PreAuthorize("hasAuthority('SYSCN')")
+	public ModelAndView greeting(Model model) {
+		// Just a quick test
+		/*
+		try {
+			ZLOG301ECCTOWBSSHPINSTResponse resp = client.call("8004797152", "10");
+			log.info("==== " + resp.getEOUTPUT().getSHP2CITY());
+		} catch (Exception e) {
+			log.error(e);
+		}
+		try {
+			log.info("==== principal " + SecurityContextHolder.getContext().getAuthentication().getPrincipal());
+			log.info("==== name " + SecurityContextHolder.getContext().getAuthentication().getName());
+			log.info("==== auths " + SecurityContextHolder.getContext().getAuthentication().getAuthorities());
+		} catch (Exception e) {
+			log.error(e);
+		}
+		// Just a quick test
+		try {
+			getLdapPersonVS.wsdl.Results results = ldapClient.call("019569");
+			log.info("==== LDAP First Name " + results.getFirstName().getValue());
+		} catch (Exception e) {
+			log.error(e);
+		}
+		*/
+
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> params = new HashMap<>();
+		params.put("yamlConfig", yamlConfig);
+		params.put("themeTxPath", user.getThemeTxPath());
+		return new ModelAndView("admin/config", params);
+	}
+
+	@RequestMapping(value = "/admin/userSettings")
+	public ModelAndView userSettings(Model model) {
+		User user = labelDao.getAuthenticatedlUser();
+		
+		Map<String, Object> params = new HashMap<>();
+		params.put("user", user);
+		params.put("themeTxPath", user.getThemeTxPath());
+		params.put("languageList", labelDao.getLanguageList());
+		params.put("warehouseList", labelDao.getWarehouseList());
+		if (user.getWarehouse() == null || user.getWarehouse().getId() == null) {
+			params.put("infoMessage", messageSource.getMessage("set.warehouse.before.print", null, user.getLocale()));
+		}
+		return new ModelAndView("/admin/userSettings", params);
+	}
+	
+	@RequestMapping(value = "/admin/userSettingsSave")
+	public ModelAndView userSettingsSave(@ModelAttribute User formUser) {
+		User user = labelDao.getAuthenticatedlUser();
+		user.setWarehouse(formUser.getWarehouse());
+		user.setLanguage(formUser.getLanguage());
+		user.setThemeTx(formUser.getThemeTx());
+		user.setUpdateUser(user);
+		labelDao.updateUserSettings(user);
+		
+		user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> params = new HashMap<>();
+		params.put("user", user);
+		params.put("themeTxPath", user.getThemeTxPath());
+		params.put("languageList", labelDao.getLanguageList());
+		params.put("warehouseList", labelDao.getWarehouseList());
+		params.put("successMessage", messageSource.getMessage("save.successful", null, user.getLocale()));
+		return new ModelAndView("/admin/userSettings", params);
+	}
+
+	@RequestMapping(value = "/admin/updateLabel")
+	@PreAuthorize("hasAuthority('EDLAB')")
+	public ModelAndView updateLabel(Model model) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> params = new HashMap<>();
+		params.put("themeTxPath", user.getThemeTxPath());
+		params.put("labelTypeList", labelDao.getLabelTypeList(user.getLanguage().getId()));
+		params.put("labelMapTypeList", labelDao.getLabelMapTypeList(user.getLanguage().getId()));
+		return new ModelAndView("/admin/updateLabel", params);
+	}
+	
+	@RequestMapping(value = "/admin/updateLabelSearch")
+	@ResponseBody
+	public Map<String, Object> updateLabelSearch(@ModelAttribute UpdateLabelSearch updateLabelSearch) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+		
+		updateLabelSearch.setLanguageId(user.getLanguage().getId());
+		List<Label> labelList = labelDao.searchLabels(updateLabelSearch);
+		map.put("labelList", labelList);
+		
+		successMessages.add("Got to controller " + labelList.size());
+		
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+		return map;
+	}
+
+	@RequestMapping(value = "/admin/loadLabelTypeFields")
+	@ResponseBody
+	public Map<String, Object> loadLabelTypeFields(@RequestParam(name="labelTypeId") Integer labelTypeId, Model model) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		map.put("labelTypeFieldList", labelDao.getLabelTypeFieldList(labelTypeId, user.getLanguage().getId()));
+		return map;
+	}
+	
+	@RequestMapping(value = "/admin/getLabel")
+	@ResponseBody
+	public Map<String, Object> getLabel(@RequestParam(name="labelId") Integer labelId, Model model) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		Label label = labelDao.getLabel(labelId, user.getLanguage().getId());
+		if (label != null) {
+			map.put("label", label);
+			map.put("labelTypeFieldList", labelDao.getLabelTypeFieldList(label.getLabelType().getId(), user.getLanguage().getId()));
+		} else {
+			List<String> errorMessages = new ArrayList<String>();
+			errorMessages.add(messageSource.getMessage("error.label.not.found", new Object []{labelId}, user.getLocale()));
+			map.put("errorMessages", errorMessages);
+		}
+		return map;
+	}
+	
+	@RequestMapping(value = "/admin/updateLabelSave")
+	@ResponseBody
+	public Map<String, Object> updateLabelSave(@ModelAttribute Label label, HttpServletRequest request) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+
+		List<LabelField> labelFieldList = new ArrayList<LabelField>();
+		label.setLabelFieldList(labelFieldList);
+		String labelFieldListJSON = request.getParameter("labelFieldListJSON");
+		if (StringUtils.isNotBlank(labelFieldListJSON)) {
+			try {
+				JSONArray labelFieldListArray = new JSONArray(labelFieldListJSON);
+				for (int i = 0; i < labelFieldListArray.length(); i++) {
+					JSONObject obj = labelFieldListArray.getJSONObject(i);
+					LabelField labelField = new LabelField();
+					labelField.setDataRequiredFl(obj.getString("dataRequiredFl"));
+					LabelTypeField labelTypeField = new LabelTypeField();
+					labelField.setLabelTypeField(labelTypeField);
+					labelTypeField.setId(obj.getInt("labelTypeField.id"));
+					if (StringUtils.isNumeric(obj.get("fieldMaximumOccurrenceQt").toString())) labelField.setFieldMaximumOccurrenceQt(new Integer(obj.getInt("fieldMaximumOccurrenceQt")));
+					labelFieldList.add(labelField);
+				}
+			} catch (Exception e) {
+				log.error("Problem parsing JSON string for label fields", e);
+				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+				errorMessages.add(e.toString());
+			}
+		}
+
+		if (errorMessages.isEmpty()) {
+			if (label.getId() == null) {
+				UpdateLabelSearch updateLabelSearch = new UpdateLabelSearch();
+				updateLabelSearch.setSearchLabelTypeId(label.getLabelType().getId());
+				updateLabelSearch.setSearchLabelName(label.getName());
+				updateLabelSearch.setLanguageId(user.getLanguage().getId());
+				List<Label> labelList = labelDao.searchLabels(updateLabelSearch);
+				if (labelList != null && labelList.size() > 0) {
+					errorMessages.add(messageSource.getMessage("error.label.already.exists", new Object []{label.getName()}, user.getLocale()));
+				} else {
+					label.setCreateUser(user);
+					labelDao.insertLabel(label);
+					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+				}
+			} else {
+				label.setUpdateUser(user);
+				labelDao.updateLabel(label);
+				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+			}
+		}
+		
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+		return map;
+	}
+
+	@RequestMapping(value = "/admin/getLabelMapList")
+	@ResponseBody
+	public Map<String, Object> getLabelMapList(@RequestParam(name="labelId") Integer labelId, Model model) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		map.put("labelMapList", labelDao.getLabelMapList(labelId, user.getLanguage().getId()));
+		return map;
+	}
+	
+	@RequestMapping(value = "/admin/insertLabelMap")
+	@ResponseBody
+	public Map<String, Object> insertLabelMap(@ModelAttribute LabelMap labelMap, HttpServletRequest request) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+
+		Integer labelMapId = labelDao.getLabelMapId(labelMap.getLabel().getId(), labelMap.getLabelMapType().getId(), labelMap.getLabelMapValueTx());
+		if (labelMapId != null) {
+			errorMessages.add(messageSource.getMessage("error.label.map.already.exists", null, user.getLocale()));
+		} else {
+			labelMap.setCreateUser(user);
+			labelDao.insertLabelMap(labelMap);
+			map.put("labelMapList", labelDao.getLabelMapList(labelMap.getLabel().getId(), user.getLanguage().getId()));
+			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+		}
+
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+		return map;
+	}
+	
+	@RequestMapping(value = "/admin/deleteLabelMap")
+	@ResponseBody
+	public Map<String, Object> deleteLabelMap(@ModelAttribute LabelMap labelMap, HttpServletRequest request) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+
+		labelDao.deleteLabelMap(labelMap.getId());
+		map.put("labelMapList", labelDao.getLabelMapList(labelMap.getLabel().getId(), user.getLanguage().getId()));
+		successMessages.add(messageSource.getMessage("delete.successful", null, user.getLocale()));
+
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+		return map;
+	}
+
+	@RequestMapping(value = "/admin/updateUser")
+	@PreAuthorize("hasAuthority('EDUSR')")
+	public ModelAndView updateUser(Model model) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> params = new HashMap<>();
+		params.put("userRoleList", labelDao.getUserRoleList(user.getLanguage().getId()));
+		List<CodeName> operationList = labelDao.getOperationList(user.getLanguage().getId());
+		JSONArray jsonArray = new JSONArray(operationList);
+		params.put("operationListJSON", jsonArray.toString());
+		params.put("themeTxPath", user.getThemeTxPath());
+		return new ModelAndView("/admin/updateUser", params);
+	}
+	
+	@RequestMapping(value = "/admin/updateUserSearch")
+	@ResponseBody
+	public Map<String, Object> updateUserSearch(@ModelAttribute UpdateUserSearch updateUserSearch) {
+		User user = labelDao.getAuthenticatedlUser();
+		updateUserSearch.setLanguageId(user.getLanguage().getId());
+		Map<String, Object> map = new HashMap<>();
+		map.put("userList", labelDao.searchUsers(updateUserSearch));
+		return map;
+	}
+	
+	@RequestMapping(value = "/admin/getUser")
+	@ResponseBody
+	public Map<String, Object> getUser(@RequestParam(name="avnetGlobalUserId") String avnetGlobalUserId) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		map.put("user", labelDao.getUserByAvnetGlobalUserId(avnetGlobalUserId, user.getLanguage().getId()));
+		return map;
+	}
+	
+	@RequestMapping(value = "/admin/updateUserSave")
+	@ResponseBody
+	public Map<String, Object> updateUserSave(@ModelAttribute User saveUser, HttpServletRequest request) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+
+		List<CodeName> operationList = new ArrayList<CodeName>();
+		saveUser.setOperationList(operationList);
+		String userOperationIdListJSON = request.getParameter("userOperationIdListJSON");
+		if (StringUtils.isNotBlank(userOperationIdListJSON)) {
+			try {
+				JSONArray userOperationIdListArray = new JSONArray(userOperationIdListJSON);
+				for (int i = 0; i < userOperationIdListArray.length(); i++) {
+					CodeName operation = new CodeName();
+					operation.setId(userOperationIdListArray.getInt(i));
+					operationList.add(operation);
+				}
+			} catch (Exception e) {
+				log.error("Problem parsing JSON string for operation IDs", e);
+				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+				errorMessages.add(e.toString());
+			}
+		}
+		
+		if (errorMessages.isEmpty()) {
+			User exisitngUser = labelDao.getUserByAvnetGlobalUserId(saveUser.getAvnetGlobalUserId(), user.getLanguage().getId());
+			if (saveUser.getId() == null) {
+				if (exisitngUser == null) {
+					saveUser.setCreateUser(user);
+					saveUser.setUpdateUser(user);
+					saveUser.setLanguage(labelDao.getLanguageByCode(CodeName.LANGUAGE_ENGLISH_CD)); // Default the language to English and the user can change it on the user setting screen
+					labelDao.insertUser(saveUser);
+					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+				} else {
+					errorMessages.add(messageSource.getMessage("error.user.already.exists", new Object []{user.getAvnetGlobalUserId()}, user.getLocale()));
+				}
+			} else {
+				saveUser.setUpdateUser(user);
+				saveUser.setLanguage(exisitngUser.getLanguage()); // The user sets this value on the user setting screen
+				if (exisitngUser.getWarehouse() == null) {
+					saveUser.setWarehouse(new Warehouse());
+				} else {
+					saveUser.setWarehouse(exisitngUser.getWarehouse()); // The user sets this value on the user setting screen
+				}
+				labelDao.updateUser(saveUser);
+				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+			}
+		}
+		
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+		return map;
+	}
+	
+	@RequestMapping(value = "/admin/updateWarehouse")
+	@PreAuthorize("hasAuthority('EDWAR')")
+	public ModelAndView updateWarehouse(Model model) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> params = new HashMap<>();
+		params.put("themeTxPath", user.getThemeTxPath());
+		return new ModelAndView("/admin/updateWarehouse", params);
+	}
+	
+	@RequestMapping(value = "/admin/updateWarehouseSearch")
+	@ResponseBody
+	public Map<String, Object> updateWarehouseSearch(@ModelAttribute UpdateWarehouseSearch updateWarehouseSearch) {
+		Map<String, Object> map = new HashMap<>();
+		map.put("warehouseList", labelDao.searchWarehouse(updateWarehouseSearch));
+		return map;
+	}
+	
+	@RequestMapping(value = "/admin/getWarehouse")
+	@ResponseBody
+	public Map<String, Object> getWarehouse(@RequestParam(name="warehouseCd") String warehouseCd) {
+		Map<String, Object> map = new HashMap<>();
+		map.put("warehouse", labelDao.getWarehouseByCode(warehouseCd));
+		return map;
+	}
+	
+	@RequestMapping(value = "/admin/updateWarehouseSave")
+	@ResponseBody
+	public Map<String, Object> updateWarehouseSave(@ModelAttribute Warehouse warehouse, HttpServletRequest request) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+		
+		if (warehouse.getId() == null) {
+			Warehouse exisitngWarehouse = labelDao.getWarehouseByCode(warehouse.getCode());
+			if (exisitngWarehouse == null) {
+				warehouse.setCreateUser(user);
+				warehouse.setUpdateUser(user);
+				labelDao.insertWarehouse(warehouse);
+				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+			} else {
+				errorMessages.add(messageSource.getMessage("error.warehouse.already.exists", new Object []{warehouse.getCode()}, user.getLocale()));
+			}
+		} else {
+			warehouse.setUpdateUser(user);
+			labelDao.updateWarehouse(warehouse);
+			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+		}
+		
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+		return map;
+	}
+}
