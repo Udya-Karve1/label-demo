@@ -1,0 +1,228 @@
+package com.label.mapper;
+
+import java.util.List;
+
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
+
+import com.label.domain.CodeName;
+import com.label.domain.Country;
+import com.label.domain.Label;
+import com.label.domain.LabelField;
+import com.label.domain.LabelMap;
+import com.label.domain.LabelPrintHistDelivery;
+import com.label.domain.LabelType;
+import com.label.domain.LabelTypeField;
+import com.label.domain.MoistureSensitivityLevel;
+import com.label.domain.User;
+import com.label.domain.Warehouse;
+import com.label.form.LabelPrintHistorySearch;
+import com.label.form.UpdateLabelSearch;
+import com.label.form.UpdateUserSearch;
+import com.label.form.UpdateWarehouseSearch;
+
+@Component
+public class LabelDao {
+
+	private static final Log log = LogFactory.getLog(LabelDao.class);
+	
+	@Autowired
+	LabelMapper labelMapper;
+	
+	public CodeName getUserRoleByCode(String code, Integer languageId) {
+		return labelMapper.getUserRoleByCode(code, languageId);
+	}
+	public List<CodeName> getUserRoleList(Integer languageId) {
+		return labelMapper.getUserRoleList(languageId);
+	}
+	
+	public CodeName getLanguageByCode(String code) {
+		return labelMapper.getLanguageByCode(code);
+	}
+	public List<CodeName> getLanguageList() {
+		return labelMapper.getLanguageList();
+	}
+	
+	public CodeName getManufacturerByCode(String code) {
+		return labelMapper.getManufacturerByCode(code);
+	}
+	public List<CodeName> getManufacturerList() {
+		return labelMapper.getManufacturerList();
+	}
+	
+	public Warehouse getWarehouseByCode(String code) {
+		return labelMapper.getWarehouseByCode(code);
+	}
+	public List<Warehouse> getWarehouseList() {
+		return labelMapper.getWarehouseList();
+	}
+	
+	public MoistureSensitivityLevel getMoistureSensitivityLevelByCode(String code) {
+		return labelMapper.getMoistureSensitivityLevelByCode(code);
+	}
+	public List<MoistureSensitivityLevel> getMoistureSensitivityLevelList() {
+		return labelMapper.getMoistureSensitivityLevelList();
+	}
+	
+	public Country getCountryByCode(String code) {
+		return labelMapper.getCountryByCode(code);
+	}
+	public List<Country> getCountryList() {
+		return labelMapper.getCountryList();
+	}
+
+	public LabelType getLabelTypeByCode(String code, Integer languageId) {
+		return labelMapper.getLabelTypeByCode(code, languageId);
+	}
+	public List<LabelType> getLabelTypeList(Integer languageId) {
+		return labelMapper.getLabelTypeList(languageId);
+	}
+	
+	public CodeName getLabelMapTypeByCode(String code, Integer languageId) {
+		return labelMapper.getLabelMapTypeByCode(code, languageId);
+	}
+	public List<CodeName> getLabelMapTypeList(Integer languageId) {
+		return labelMapper.getLabelMapTypeList(languageId);
+	}
+	
+	public List<CodeName> getOperationList(Integer languageId) {
+		return labelMapper.getOperationList(languageId);
+	}
+
+	public List<LabelTypeField> getLabelTypeFieldList(Integer labelTypeId, Integer languageId) {
+		return labelMapper.getLabelTypeFieldList(labelTypeId, languageId);
+	}
+
+	public User getAuthenticatedlUser() {
+		try {
+			return this.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName(), CodeName.LANGUAGE_ENGLISH_ID);
+		} catch (Exception e) {
+			log.error("Problem getting authenticate user - " + e.getLocalizedMessage());
+		}
+		return null;
+	}
+
+	public User getUserByAvnetGlobalUserId(String avnetGlobalUserId, Integer languageId) {
+		User user = labelMapper.getUserByAvnetGlobalUserId(avnetGlobalUserId, languageId);
+		if (user != null) {
+			user.setOperationList(labelMapper.getPermissionsByUserId(user.getId(), user.getLanguage().getId()));
+		}
+		return user;
+	}
+	
+	public List<CodeName> getPermissionsByUserId(int id, Integer languageId) {
+		return labelMapper.getPermissionsByUserId(id, languageId);
+	}
+	
+	public void insertUser(User user) {
+		labelMapper.insertUser(user);
+		if (user.getOperationList() != null) {
+			for (CodeName operation : user.getOperationList()) {
+				labelMapper.insertUserOperation(user.getId(), operation.getId(), user.getCreateUser().getId());
+			}
+		}
+	}
+	
+	public void updateUserSettings(User user) {
+		labelMapper.updateUser(user);
+	}
+	
+	public void updateUser(User user) {
+		labelMapper.updateUser(user);
+		labelMapper.deleteAllUserOperations(user.getId());
+		if (user.getOperationList() != null) {
+			for (CodeName operation : user.getOperationList()) {
+				labelMapper.insertUserOperation(user.getId(), operation.getId(), user.getUpdateUser().getId());
+			}
+		}
+	}
+	
+	public void updateUserLstLoginDate(Integer id) {
+		labelMapper.updateUserLstLoginDate(id);
+	}
+	
+	public List<Label> searchLabels(UpdateLabelSearch updateLabelSearch) {
+		return labelMapper.searchLabels(updateLabelSearch);
+	}
+	
+	public void insertLabel(Label label) {
+		labelMapper.insertLabel(label);
+		if (label.getLabelFieldList() != null && label.getLabelFieldList().size() > 0) {
+			for (LabelField labelField : label.getLabelFieldList()) {
+				labelField.setCreateUser(label.getCreateUser());
+				labelField.setLabel(label);
+				labelMapper.insertLabelField(labelField);
+			}
+		}
+	}
+	
+	public void updateLabel(Label label) {
+		// Add diff logic for history
+		//Label curLabel = this.getLabel(label.getId());
+		
+		labelMapper.updateLabel(label);
+		labelMapper.deleteLabelFieldsByLabelId(label.getId());
+		if (label.getLabelFieldList() != null && label.getLabelFieldList().size() > 0) {
+			for (LabelField labelField : label.getLabelFieldList()) {
+				labelField.setCreateUser(label.getUpdateUser());
+				labelField.setLabel(label);
+				labelMapper.insertLabelField(labelField);
+			}
+		}
+	}
+	
+	public Label getLabel(Integer labelId, Integer languageId) {
+		Label label = labelMapper.getLabel(labelId, languageId);
+		if (label != null) {
+			label.setLabelFieldList(labelMapper.getLabelFieldList(labelId, languageId));
+		}
+		return label;
+	}
+	
+	public List<LabelField> getLabelFieldListByLabelId(Integer labelId, Integer languageId) {
+		return labelMapper.getLabelFieldList(labelId, languageId);
+	}
+	
+	public List<LabelMap> getLabelMapList(Integer labelId, Integer languageId) {
+		return labelMapper.getLabelMapList(labelId, languageId);
+	}
+	
+	public Integer getLabelMapId(Integer labelId, Integer labelMapTypeId, String labelMapValueTx) {
+		return labelMapper.getLabelMapId(labelId, labelMapTypeId, labelMapValueTx);
+	}
+	
+	public void insertLabelMap(LabelMap labelMap) {
+		labelMapper.insertLabelMap(labelMap);
+	}
+	
+	public void deleteLabelMap(Integer labelMapId) {
+		labelMapper.deleteLabelMap(labelMapId);
+	}
+	
+	public void insertLabelPrintHistoryDelivery(LabelPrintHistDelivery labelPrintHistDelivery) {
+		labelMapper.insertLabelPrintHistoryDelivery(labelPrintHistDelivery);
+	}
+	
+	public List<LabelPrintHistDelivery> getLabelPrintHistDelivery(LabelPrintHistorySearch search) {
+		return labelMapper.getLabelPrintHistDelivery(search);
+	}
+	
+	public List<User> searchUsers(UpdateUserSearch updateUserSearch) {
+		return labelMapper.searchUsers(updateUserSearch);
+	}
+	
+	public List<Warehouse> searchWarehouse(UpdateWarehouseSearch updateWarehouseSearch) {
+		return labelMapper.searchWarehouse(updateWarehouseSearch);
+	}
+	
+	public void insertWarehouse(Warehouse warehouse) {
+		labelMapper.insertWarehouse(warehouse);
+	}
+	
+	public void updateWarehouse(Warehouse warehouse) {
+		labelMapper.updateWarehouse(warehouse);
+	}
+}

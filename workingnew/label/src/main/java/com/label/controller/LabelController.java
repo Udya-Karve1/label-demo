@@ -1,0 +1,612 @@
+package com.label.controller;
+
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+import javax.servlet.http.HttpServletRequest;
+
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.ui.ModelMap;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.servlet.ModelAndView;
+
+import com.label.domain.CodeName;
+import com.label.domain.Country;
+import com.label.domain.Label;
+import com.label.domain.LabelField;
+import com.label.domain.LabelPrintHistDelivery;
+import com.label.domain.LabelType;
+import com.label.domain.User;
+import com.label.form.PrintLabelSearch;
+import com.label.form.UpdateLabelSearch;
+import com.label.mapper.LabelDao;
+import com.label.model.DateCode;
+import com.label.model.LabelPrintData;
+import com.label.model.LabelRequest;
+import com.label.model.LabelResponse;
+import com.label.model.PackageData;
+import com.label.service.BartenderLabelService;
+import com.label.service.DeliveryDataService;
+import com.label.springconfig.YAMLConfig;
+
+@Controller
+public class LabelController {
+
+	private static final Log log = LogFactory.getLog(LabelController.class);
+
+	@Autowired
+	LabelDao labelDao;
+	
+	@Autowired
+	DeliveryDataService deliveryDataService;
+	
+	@Autowired 
+	MessageSource messageSource;
+	
+	@Autowired
+	BartenderLabelService bartenderLabelService;
+	
+	@Autowired
+	private YAMLConfig yamlConfig;
+
+	@RequestMapping(value = "/")
+    public ModelAndView defaultLanding(Model model) {
+		User user = labelDao.getAuthenticatedlUser();
+		if (user.getWarehouse() == null || user.getWarehouse().getId() == null) {
+			return new ModelAndView("redirect:/admin/userSettings");
+		} else {
+			return new ModelAndView("redirect:/label/printScreen");
+		}
+    }
+	
+	@RequestMapping(value = "/label/history")
+    public ModelAndView labelHistory(Model model) {
+		User user = labelDao.getAuthenticatedlUser();
+        Map<String, Object> params = new HashMap<>();
+        params.put("themeTxPath", user.getThemeTxPath());
+        return new ModelAndView("label/history", params);
+    }
+
+	@RequestMapping(value = "/label/printScreen")
+    public ModelAndView printScreen(ModelMap model) {
+		User user = labelDao.getAuthenticatedlUser();
+		if (user.getWarehouse() == null || user.getWarehouse().getId() == null) {
+			// The user must have their warehouse set before they can print a label
+			return new ModelAndView("redirect:../admin/userSettings");
+		}
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("labelTypeList", labelDao.getLabelTypeList(user.getLanguage().getId()));
+        params.put("themeTxPath", user.getThemeTxPath());
+        if (!StringUtils.equals(yamlConfig.getEnvironment(), "prod")) {
+        	// makes testing easier so i don't have to enter a value each time
+        	params.put("delivery", "8007525178");
+        	params.put("deliveryLine", "10");
+        }
+        return new ModelAndView("label/print", params);
+    }
+	
+	@RequestMapping(value = "/label/getCooList")
+	@ResponseBody
+    public Map<String, Object> getCooList() {
+		Map<String, Object> map = new HashMap<>();
+		List<Country> countryList = labelDao.getCountryList();
+		List<String> countryStringList = new ArrayList<String>();
+		for (Country country : countryList) {
+			countryStringList.add(country.getName() + " (" + country.getCountryIsoAlpha2Code() + ")");
+		}
+		map.put("cooList", countryStringList);
+		return map;
+	}
+	
+	@RequestMapping(value = "/label/printSearch")
+	@ResponseBody
+    public Map<String, Object> printSearch(@ModelAttribute PrintLabelSearch printLabelSearch) {
+		User user = labelDao.getAuthenticatedlUser();
+
+		Map<String, Object> map = new HashMap<>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+		
+		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())) {
+			this.printSearchDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch);
+		} else if (LabelType.RECEIVING_WAYBILL.equals(printLabelSearch.getSearchLabelTypeCode())) {
+			this.printSearchReceivingWaybill(user, map, errorMessages, successMessages, printLabelSearch);
+		} else if (LabelType.INBOND_LABEL.equals(printLabelSearch.getSearchLabelTypeCode())) {
+			this.printSearchInBondLabel(user, map, errorMessages, successMessages, printLabelSearch);
+		} else {
+			errorMessages.add("Label type " + printLabelSearch.getSearchLabelTypeCode() + " not ready.");
+		}
+		
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+		return map;
+    }
+	
+    private void printSearchDeliveryBySHC(User user, Map<String, Object> map, List<String> errorMessages, List<String> successMessages, PrintLabelSearch printLabelSearch) {
+		LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user);
+		if (labelPrintData == null) {
+			errorMessages.add(messageSource.getMessage("error.delivery.line.not.found", new Object []{printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine()}, user.getLocale()));
+		} else {
+			LabelType labelType = labelDao.getLabelTypeByCode(printLabelSearch.getSearchLabelTypeCode(), user.getLanguage().getId());
+			CodeName labelMapType = labelDao.getLabelMapTypeByCode(CodeName.LABEL_MAP_TYPE_SHC_CD, user.getLanguage().getId());
+			UpdateLabelSearch updateLabelSearch = new UpdateLabelSearch();
+			updateLabelSearch.setSearchLabelTypeId(labelType.getId());
+			updateLabelSearch.setSearchLabelMapTypeId(labelMapType.getId());
+			updateLabelSearch.setSearchLabelMapTypeValue(labelPrintData.getSpecialHandlingCode());
+			updateLabelSearch.setLanguageId(user.getLanguage().getId());
+			List<Label> labelList = null;
+			if (StringUtils.isNotBlank(labelPrintData.getSpecialHandlingCode())) {
+				labelList = labelDao.searchLabels(updateLabelSearch);
+			}
+			if (labelList == null || labelList.size() == 0) {
+				// Look for default labels
+				updateLabelSearch.setSearchLabelMapTypeId(null);
+				updateLabelSearch.setSearchLabelMapTypeValue(null);
+				updateLabelSearch.setDefaultLabelFl("Y");
+				labelList = labelDao.searchLabels(updateLabelSearch);
+			}
+			if (labelList == null || labelList.size() == 0) {
+				errorMessages.add(messageSource.getMessage("error.no.labels.found.shc", new Object []{labelPrintData.getSpecialHandlingCode()}, user.getLocale()));
+			} else {
+				map.put("shc", labelPrintData.getSpecialHandlingCode());
+				map.put("shcUrl", user.getWarehouse().getShcUrl());
+				if (labelPrintData.getSpecialHandlingTextList() != null && labelPrintData.getSpecialHandlingTextList().size() > 0) 
+					map.put("specialHandlingTextList", labelPrintData.getSpecialHandlingTextList());
+				if (labelPrintData.getLabelNoteList() != null && labelPrintData.getLabelNoteList().size() > 0) map.put("labelNoteList", labelPrintData.getLabelNoteList());
+				if (StringUtils.isNotBlank(labelPrintData.getSpecialInstructions())) map.put("specialInstructions", labelPrintData.getSpecialInstructions());
+				map.put("labelList", labelList);
+				map.put("totalQuantity", labelPrintData.getDeliveryQty());
+				map.put("rpmOrderFl", labelPrintData.isRpmOrderFl());
+				
+				List<String> ciiList = new ArrayList<String>();
+				// Search through the SHC test for CII=.  The next 5 digits will be the CII.  There can be multiple CII= on each line.
+				if (labelPrintData.getSpecialHandlingTextList() != null) {
+					int idx = -1;
+					for (String text : labelPrintData.getSpecialHandlingTextList()) {
+						idx = StringUtils.indexOf(text, "CII=");
+						while (idx > -1) {
+							try {
+								ciiList.add(text.substring(idx+4, idx+9));
+								idx = StringUtils.indexOf(text, "CII=", idx+9);
+							} catch (Exception e) { idx = -1;}
+						}
+					}
+				}
+				map.put("ciiList", ciiList);
+				
+				boolean packageWeightRequired = false;
+				boolean mslData = false;
+				boolean dcPerPackage = false;
+				Map<String, LabelField> userInputFieldLMap = new HashMap<String, LabelField>();
+				// Find fields that require user input
+				for (Label label : labelList) {
+					List<LabelField> labelFieldList = labelDao.getLabelFieldListByLabelId(label.getId(), user.getLanguage().getId());
+					if (labelFieldList != null) {
+						for (LabelField labelField : labelFieldList) {
+							if (LabelField.PACKAGE_WEIGHT.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
+								packageWeightRequired = true;
+							} else if (LabelField.DATE_LOT_COO_PER_PACKAGE.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
+								dcPerPackage = true;
+							} else if ("Y".equals(labelField.getLabelTypeField().getUserInputRequiredFl()) && !userInputFieldLMap.containsKey(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
+								userInputFieldLMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(), labelField);
+								if (LabelField.MSL_CODE.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm()) ||
+									LabelField.MSL_EXPOSED_HOURS.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
+									mslData = true;
+								}
+								if (StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm())) labelField.setUserInputStartValue(getLabalPrintData(labelPrintData, labelField));
+							}
+						}
+					}
+				}
+				
+				if (userInputFieldLMap.size() > 0) map.put("userInputLabelFieldList", userInputFieldLMap.values());
+				if (mslData) {
+					map.put("mslList", labelDao.getMoistureSensitivityLevelList());
+				}
+				map.put("packageWeightRequired", packageWeightRequired);
+				map.put("dcPerPackage", dcPerPackage);
+				if (labelPrintData.getDateCodeList() != null && labelPrintData.getDateCodeList().size() > 0) {
+					map.put("dateCodeList", labelPrintData.getDateCodeList());
+				}
+			}
+		}
+    }
+    
+    private void printSearchReceivingWaybill(User user, Map<String, Object> map, List<String> errorMessages, List<String> successMessages, PrintLabelSearch printLabelSearch) {
+    	LabelType labelType = labelDao.getLabelTypeByCode(printLabelSearch.getSearchLabelTypeCode(), user.getLanguage().getId());
+		UpdateLabelSearch updateLabelSearch = new UpdateLabelSearch();
+		updateLabelSearch.setSearchLabelTypeId(labelType.getId());
+		updateLabelSearch.setLanguageId(user.getLanguage().getId());
+		updateLabelSearch.setSearchLabelMapTypeId(null);
+		updateLabelSearch.setSearchLabelMapTypeValue(null);
+		updateLabelSearch.setDefaultLabelFl("Y");
+		List<Label> labelList = labelDao.searchLabels(updateLabelSearch);
+
+		if (labelList == null || labelList.size() == 0) {
+			errorMessages.add(messageSource.getMessage("error.no.labels.found", null, user.getLocale()));
+		} else {
+			map.put("labelList", labelList);
+			
+			Map<String, LabelField> userInputFieldLMap = new HashMap<String, LabelField>();
+			// Find fields that require user input
+			for (Label label : labelList) {
+				List<LabelField> labelFieldList = labelDao.getLabelFieldListByLabelId(label.getId(), user.getLanguage().getId());
+				if (labelFieldList != null) {
+					for (LabelField labelField : labelFieldList) {
+						if ("Y".equals(labelField.getLabelTypeField().getUserInputRequiredFl()) && !userInputFieldLMap.containsKey(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
+							userInputFieldLMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(), labelField);
+						}
+					}
+				}
+			}
+			
+			if (userInputFieldLMap.size() > 0) map.put("userInputLabelFieldList", userInputFieldLMap.values());
+		}
+    }
+    
+    
+    private void printSearchInBondLabel(User user, Map<String, Object> map, List<String> errorMessages, List<String> successMessages, PrintLabelSearch printLabelSearch) {
+    	LabelType labelType = labelDao.getLabelTypeByCode(printLabelSearch.getSearchLabelTypeCode(), user.getLanguage().getId());
+		UpdateLabelSearch updateLabelSearch = new UpdateLabelSearch();
+		updateLabelSearch.setSearchLabelTypeId(labelType.getId());
+		updateLabelSearch.setLanguageId(user.getLanguage().getId());
+		updateLabelSearch.setSearchLabelMapTypeId(null);
+		updateLabelSearch.setSearchLabelMapTypeValue(null);
+		updateLabelSearch.setDefaultLabelFl("Y");
+		List<Label> labelList = labelDao.searchLabels(updateLabelSearch);
+
+		if (labelList == null || labelList.size() == 0) {
+			errorMessages.add(messageSource.getMessage("error.no.labels.found", null, user.getLocale()));
+		} else {
+			map.put("labelList", labelList);
+			
+			Map<String, LabelField> userInputFieldLMap = new HashMap<String, LabelField>();
+			// Find fields that require user input
+			for (Label label : labelList) {
+				List<LabelField> labelFieldList = labelDao.getLabelFieldListByLabelId(label.getId(), user.getLanguage().getId());
+				if (labelFieldList != null) {
+					for (LabelField labelField : labelFieldList) {
+						if ("Y".equals(labelField.getLabelTypeField().getUserInputRequiredFl()) && !userInputFieldLMap.containsKey(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
+							userInputFieldLMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(), labelField);
+						}
+					}
+				}
+			}
+			
+			if (userInputFieldLMap.size() > 0) map.put("userInputLabelFieldList", userInputFieldLMap.values());
+		}
+    }
+    
+	
+	@RequestMapping(value = "/label/print")
+	@ResponseBody
+    public Map<String, Object> print(@ModelAttribute PrintLabelSearch printLabelSearch, HttpServletRequest request) {
+		User user = labelDao.getAuthenticatedlUser();
+
+		Map<String, Object> map = new HashMap<>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+		
+		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())) {
+			this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request);
+		} else if (LabelType.RECEIVING_WAYBILL.equals(printLabelSearch.getSearchLabelTypeCode())) {
+			this.printReceivingWaybill(user, map, errorMessages, successMessages, printLabelSearch, request);
+		} else if (LabelType.INBOND_LABEL.equals(printLabelSearch.getSearchLabelTypeCode())) {
+			this.printInBondLabel(user, map, errorMessages, successMessages, printLabelSearch, request);
+		} else {
+			errorMessages.add("Label type " + printLabelSearch.getSearchLabelTypeCode() + " not ready.");
+		}
+		
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+		return map;
+    }
+	
+    public void printDeliveryBySHC(User user, Map<String, Object> map, List<String> errorMessages, List<String> successMessages, PrintLabelSearch printLabelSearch, HttpServletRequest request) {
+		LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user);
+		if (labelPrintData == null) {
+			errorMessages.add(messageSource.getMessage("error.delivery.line.not.found", new Object []{printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine()}, user.getLocale()));
+		} else {
+			List<LabelRequest> labelRequestList = new ArrayList<LabelRequest>();
+			List<PackageData> packageDataList = new ArrayList<PackageData>();
+			TreeMap<Integer, List<DateCode>> dateCodeBoxData = new TreeMap<Integer, List<DateCode>>();
+			
+			try {
+				String packageQuantityListJSON = request.getParameter("packageQuantityListJSON");
+				if (StringUtils.isNotBlank(packageQuantityListJSON)) {
+					JSONArray packageQuantityListArray = new JSONArray(packageQuantityListJSON);
+					for (int i = 0; i < packageQuantityListArray.length(); i++) {
+						JSONObject obj = packageQuantityListArray.getJSONObject(i);
+						PackageData packageData = new PackageData();
+						packageData.setPackageNumber(obj.getInt("packageNumber"));
+						packageData.setQuantity(obj.getInt("packageQuantity"));
+						if (obj.has("packageWeight")) packageData.setWeight(obj.getString("packageWeight"));
+						packageDataList.add(packageData);
+					}
+				}
+			} catch (Exception e) {
+				log.error("Problem parsing JSON string for label IDs", e);
+				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+				errorMessages.add(e.toString());
+			}
+			
+			try {
+				String dcPackageListJSON = request.getParameter("dcPackageListJSON");
+				if (StringUtils.isNotBlank(dcPackageListJSON)) {
+					JSONArray dcPackageListArray = new JSONArray(dcPackageListJSON);
+					for (int i = 0; i < dcPackageListArray.length(); i++) {
+						JSONObject obj = dcPackageListArray.getJSONObject(i);
+
+						DateCode dc = new DateCode();
+						dc.setDateCode(obj.getString("dateCode"));
+						dc.setLotCode(obj.getString("lotCode"));
+						dc.setCoo(obj.getString("coo"));
+						dc.setQuantity(obj.getInt("quantity"));
+						
+						Integer packageNumber = obj.getInt("packageNumber");
+						List<DateCode> dcList = dateCodeBoxData.get(packageNumber);
+						if (dcList == null) dcList = new ArrayList<DateCode>();
+						dcList.add(dc);
+						dateCodeBoxData.put(packageNumber, dcList);
+					}
+				}
+			} catch (Exception e) {
+				log.error("Problem parsing JSON string for label IDs", e);
+				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+				errorMessages.add(e.toString());
+			}
+			
+			if (packageDataList.size() == 0 && dateCodeBoxData.size() > 0) {
+				for (Integer packageNumber : dateCodeBoxData.keySet()) {
+					List<DateCode> dcList = dateCodeBoxData.get(packageNumber);
+					int quantity = 0;
+					for (DateCode dc : dcList) {
+						quantity += dc.getQuantity();
+					}
+					PackageData packageData = new PackageData();
+					packageData.setPackageNumber(packageNumber);
+					packageData.setQuantity(quantity);
+					packageDataList.add(packageData);
+				}
+			}
+			
+			Map<String, String> userInputStringMap = new HashMap<String, String>();
+			try {
+				String userInputListJSON = request.getParameter("userInputListJSON");
+				JSONArray userInputListArray = new JSONArray(userInputListJSON);
+				for (int i = 0; i < userInputListArray.length(); i++) {
+					JSONObject obj = userInputListArray.getJSONObject(i);
+					userInputStringMap.put(obj.getString("name"), obj.get("value").toString());
+				}
+			} catch (Exception e) {
+				log.error("Problem parsing JSON string for user input fields", e);
+				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+				errorMessages.add(e.toString());
+			}
+
+			try {
+				Class<?> labelPrintDataClass = Class.forName("com.label.model.LabelPrintData");
+
+				String labelIdListJSON = request.getParameter("labelIdListJSON");
+				JSONArray labelIdListArray = new JSONArray(labelIdListJSON);
+				for (int i = 0; i < labelIdListArray.length(); i++) {
+					Label label = labelDao.getLabel(labelIdListArray.getInt(i), user.getLanguage().getId());
+					if (label != null) {
+						LabelRequest labelRequest = new LabelRequest();
+						labelRequest.setLabel(label);
+						labelRequest.setPrinter(printLabelSearch.getPrinter());
+						labelRequest.setPackageDataList(packageDataList);
+						labelRequest.setPrintQty(printLabelSearch.getLabelsPerPackage());
+						labelRequest.setDateCodeBoxData(dateCodeBoxData);
+						
+						Map<String, String> namedSubStringMap = new HashMap<String, String>();
+						labelRequest.setNamedSubStringMap(namedSubStringMap);
+						namedSubStringMap.put(LabelField.TOTAL_PACKAGES, Integer.toString(packageDataList.size()));
+
+						for (LabelField labelField : label.getLabelFieldList()) {
+							if (!"Y".equals(labelField.getLabelTypeField().getUserInputRequiredFl()) && StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm())) {
+								Method method = labelPrintDataClass.getDeclaredMethod(labelField.getLabelTypeField().getJavaFieldNm());
+								if (method != null) {
+									Object value = method.invoke(labelPrintData);
+									if (value != null) {
+										namedSubStringMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(), value.toString());
+									} else if ("Y".equals(labelField.getDataRequiredFl())) {
+										errorMessages.add(messageSource.getMessage("error.data.required.label.field", new Object []{labelField.getLabelTypeField().getDisplayFieldNm()}, user.getLocale()));
+									} else {
+										namedSubStringMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(), "");
+									}
+								}
+							} else if (userInputStringMap.containsKey(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
+								namedSubStringMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(), userInputStringMap.get(labelField.getLabelTypeField().getLabelApplicationFieldNm()));
+							}
+						}
+						
+						labelRequestList.add(labelRequest);
+					}
+				}
+				
+				if (errorMessages.size() == 0) {
+					LabelResponse labelReponse = bartenderLabelService.print(labelRequestList, user);
+					if (labelReponse.isSuccess()) {
+						try {
+							for (LabelRequest labelRequest : labelRequestList) {
+								LabelPrintHistDelivery hist = new LabelPrintHistDelivery();
+								hist.setCreateUser(user);
+								hist.setDeliveryLineNo(printLabelSearch.getDeliveryLine());
+								hist.setDeliveryNo(printLabelSearch.getDelivery());
+								hist.setLabel(labelRequest.getLabel());
+								labelDao.insertLabelPrintHistoryDelivery(hist);
+							}
+						} catch (Exception he) { log.error("Problem inserting label history", he);}
+						successMessages.add(labelReponse.getMessage());
+					} else {
+						errorMessages.add(labelReponse.getMessage());
+					}
+				}
+			} catch (Exception e) {
+				log.error("Problem parsing JSON string for label IDs", e);
+				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+				errorMessages.add(e.toString());
+			}
+			
+		}
+    }
+    
+    public void printReceivingWaybill(User user, Map<String, Object> map, List<String> errorMessages, List<String> successMessages, PrintLabelSearch printLabelSearch, HttpServletRequest request) {
+		List<LabelRequest> labelRequestList = new ArrayList<LabelRequest>();
+		
+		// only pass 1 package with the total packages passed the number of labels to print.
+		// this will reduce the size of the XML passed to bartender
+		List<PackageData> packageDataList = new ArrayList<PackageData>();
+		PackageData packageData = new PackageData();
+		packageData.setPackageNumber(1);
+		packageData.setQuantity(1);
+		packageDataList.add(packageData);
+		
+		Map<String, String> userInputStringMap = new HashMap<String, String>();
+		try {
+			String userInputListJSON = request.getParameter("userInputListJSON");
+			JSONArray userInputListArray = new JSONArray(userInputListJSON);
+			for (int i = 0; i < userInputListArray.length(); i++) {
+				JSONObject obj = userInputListArray.getJSONObject(i);
+				userInputStringMap.put(obj.getString("name"), obj.get("value").toString());
+			}
+		} catch (Exception e) {
+			log.error("Problem parsing JSON string for user input fields", e);
+			errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+			errorMessages.add(e.toString());
+		}
+
+		try {
+			String labelIdListJSON = request.getParameter("labelIdListJSON");
+			JSONArray labelIdListArray = new JSONArray(labelIdListJSON);
+			for (int i = 0; i < labelIdListArray.length(); i++) {
+				Label label = labelDao.getLabel(labelIdListArray.getInt(i), user.getLanguage().getId());
+				if (label != null) {
+					LabelRequest labelRequest = new LabelRequest();
+					labelRequest.setLabel(label);
+					labelRequest.setPrinter(printLabelSearch.getPrinter());
+					labelRequest.setPackageDataList(packageDataList);
+					labelRequest.setPrintQty(printLabelSearch.getTotalPackages());
+					
+					Map<String, String> namedSubStringMap = new HashMap<String, String>();
+					labelRequest.setNamedSubStringMap(namedSubStringMap);
+					namedSubStringMap.put(LabelField.TOTAL_PACKAGES, Integer.toString(packageDataList.size()));
+
+					for (LabelField labelField : label.getLabelFieldList()) {
+						namedSubStringMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(), userInputStringMap.get(labelField.getLabelTypeField().getLabelApplicationFieldNm()));
+					}
+					
+					labelRequestList.add(labelRequest);
+				}
+			}
+			
+			if (errorMessages.size() == 0) {
+				LabelResponse labelReponse = bartenderLabelService.print(labelRequestList, user);
+				if (labelReponse.isSuccess()) {
+					successMessages.add(labelReponse.getMessage());
+				} else {
+					errorMessages.add(labelReponse.getMessage());
+				}
+			}
+		} catch (Exception e) {
+			log.error("Problem parsing JSON string for label IDs", e);
+			errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+			errorMessages.add(e.toString());
+		}
+    }
+    
+    public void printInBondLabel(User user, Map<String, Object> map, List<String> errorMessages, List<String> successMessages, PrintLabelSearch printLabelSearch, HttpServletRequest request) {
+		List<LabelRequest> labelRequestList = new ArrayList<LabelRequest>();
+		
+		// only pass 1 package with the total packages passed the number of labels to print.
+		// this will reduce the size of the XML passed to bartender
+		List<PackageData> packageDataList = new ArrayList<PackageData>();
+		PackageData packageData = new PackageData();
+		packageData.setPackageNumber(1);
+		packageData.setQuantity(1);
+		packageDataList.add(packageData);
+		
+		Map<String, String> userInputStringMap = new HashMap<String, String>();
+		try {
+			String userInputListJSON = request.getParameter("userInputListJSON");
+			JSONArray userInputListArray = new JSONArray(userInputListJSON);
+			for (int i = 0; i < userInputListArray.length(); i++) {
+				JSONObject obj = userInputListArray.getJSONObject(i);
+				userInputStringMap.put(obj.getString("name"), obj.get("value").toString());
+			}
+		} catch (Exception e) {
+			log.error("Problem parsing JSON string for user input fields", e);
+			errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+			errorMessages.add(e.toString());
+		}
+
+		try {
+			String labelIdListJSON = request.getParameter("labelIdListJSON");
+			JSONArray labelIdListArray = new JSONArray(labelIdListJSON);
+			for (int i = 0; i < labelIdListArray.length(); i++) {
+				Label label = labelDao.getLabel(labelIdListArray.getInt(i), user.getLanguage().getId());
+				if (label != null) {
+					LabelRequest labelRequest = new LabelRequest();
+					labelRequest.setLabel(label);
+					labelRequest.setPrinter(printLabelSearch.getPrinter());
+					labelRequest.setPackageDataList(packageDataList);
+					labelRequest.setPrintQty(printLabelSearch.getTotalPackages());
+					
+					Map<String, String> namedSubStringMap = new HashMap<String, String>();
+					labelRequest.setNamedSubStringMap(namedSubStringMap);
+					namedSubStringMap.put(LabelField.TOTAL_PACKAGES, Integer.toString(packageDataList.size()));
+
+					for (LabelField labelField : label.getLabelFieldList()) {
+						namedSubStringMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(), userInputStringMap.get(labelField.getLabelTypeField().getLabelApplicationFieldNm()));
+					}
+					
+					labelRequestList.add(labelRequest);
+				}
+			}
+			
+			if (errorMessages.size() == 0) {
+				LabelResponse labelReponse = bartenderLabelService.print(labelRequestList, user);
+				if (labelReponse.isSuccess()) {
+					successMessages.add(labelReponse.getMessage());
+				} else {
+					errorMessages.add(labelReponse.getMessage());
+				}
+			}
+		} catch (Exception e) {
+			log.error("Problem parsing JSON string for label IDs", e);
+			errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+			errorMessages.add(e.toString());
+		}
+    }
+	
+	private String getLabalPrintData(LabelPrintData labelPrintData, LabelField labelField) {
+		String returnValue = null;
+		try {
+			Class<?> labelPrintDataClass = Class.forName("com.label.model.LabelPrintData");
+			Method method = labelPrintDataClass.getDeclaredMethod(labelField.getLabelTypeField().getJavaFieldNm());
+			if (method != null) {
+				Object value = method.invoke(labelPrintData);
+				if (value != null) returnValue = value.toString();
+			}
+		} catch (Exception e) {
+			log.error("Problem pulling label print data", e);
+		}
+		return returnValue;
+	}
+}

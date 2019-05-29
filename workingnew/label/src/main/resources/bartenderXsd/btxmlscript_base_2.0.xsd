@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema attributeFormDefault="unqualified" elementFormDefault="qualified" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+   <!-- NOTE this file contains the schema that are common between btxmlscript_2.0.xsd (for customer use)
+               and btxmlscript_internal_2.0.xsd (for use by Seagull software) -->
+
+   <!-- NOTE these types are also used by XMLPages_2.0.xsd. -->
+   <xs:include schemaLocation="XMLCommonTypes_2.0.xsd" />
+
+   <!-- BtInputDataFile enumeration type -->
+   <xs:simpleType name="BtInputDataFile">
+      <xs:union>
+         <xs:simpleType>
+            <xs:restriction base="xs:string">
+               <xs:enumeration value="btTextFile" />
+               <xs:enumeration value="btODBC" />
+               <xs:enumeration value="btSAPIDoc" />
+               <xs:enumeration value="btOLEDB" />
+            </xs:restriction>
+         </xs:simpleType>
+         <xs:simpleType>
+            <xs:restriction base="xs:integer">
+               <xs:minInclusive value="0" />
+               <xs:maxInclusive value="3" />
+            </xs:restriction>
+         </xs:simpleType>
+      </xs:union>
+   </xs:simpleType>
+   
+   <!-- BtTextFileDelimitation enumeration type -->
+   <xs:simpleType name="BtTextFileDelimitation">
+      <xs:union>
+         <xs:simpleType>
+            <xs:restriction base="xs:string">
+               <xs:enumeration value="btDelimMixedQuoteAndComma" />
+               <xs:enumeration value="btDelimQuoteAndComma" />
+               <xs:enumeration value="btDelimComma" />
+               <xs:enumeration value="btDelimTab" />
+               <xs:enumeration value="btDelimCustom" />
+            </xs:restriction>
+         </xs:simpleType>
+         <xs:simpleType>
+            <xs:restriction base="xs:integer">
+               <xs:minInclusive value="0" />
+               <xs:maxInclusive value="4" />
+            </xs:restriction>
+         </xs:simpleType>
+      </xs:union>
+   </xs:simpleType>
+   
+   <!-- DPIType enumeration type -->
+   <xs:simpleType name="DPIType">
+      <xs:union>
+         <xs:simpleType>
+            <xs:restriction base="xs:string">
+               <xs:enumeration value="btResolutionScreen" />
+               <xs:enumeration value="btResolutionPrinter" />
+            </xs:restriction>
+         </xs:simpleType>
+         <xs:simpleType>
+            <xs:restriction base="xs:integer">
+               <xs:minInclusive value="-1"/>
+               <xs:maxInclusive value="-1"/>
+            </xs:restriction>
+         </xs:simpleType>
+         <xs:simpleType>
+            <xs:restriction base="xs:integer">
+               <xs:minInclusive value="2" />
+               <xs:maxInclusive value="3000" />
+            </xs:restriction>
+         </xs:simpleType>
+      </xs:union>
+   </xs:simpleType>
+   
+   <!-- ImageFormatExportType enumeration type -->
+   <xs:simpleType name="ImageFormatExportType">
+      <xs:restriction base="xs:string">
+         <xs:pattern value="[Jj][Pp][Gg]" />
+         <xs:pattern value="[Tt][Ii][Ff]" />
+         <xs:pattern value="[Gg][Ii][Ff]" />
+         <xs:pattern value="[Pp][Nn][Gg]" />
+         <xs:pattern value="[Pp][Ss][Dd]" />
+         <xs:pattern value="[Cc][Ll][Pp]" />
+         <xs:pattern value="[Cc][Uu][Tt]" />
+         <xs:pattern value="[Ee][Cc][Ww]" />
+         <xs:pattern value="[Ee][Mm][Ff]" />
+         <xs:pattern value="[Ee][Pp][Ss]" />
+         <xs:pattern value="[Ee][Xx][Ff]" />
+         <xs:pattern value="[Ff][Ll][Cc]" />
+         <xs:pattern value="[Ff][Pp][Xx]" />
+         <xs:pattern value="[Ii][Mm][Gg]" />
+         <xs:pattern value="[Ii][Ff][Ff]" />
+         <xs:pattern value="[Ii][Tt][Gg]" />
+         <xs:pattern value="[Cc][Mm][Pp]" />
+         <xs:pattern value="[Cc][Ii][Nn]" />
+         <xs:pattern value="[Aa][Ww][Dd]" />
+         <xs:pattern value="[Mm][Ss][Pp]" />
+         <xs:pattern value="[Pp][Cc][Xx]" />
+         <xs:pattern value="[Pp][Ss][Pp]" />
+         <xs:pattern value="[Pp][Bb][Mm]" />
+         <xs:pattern value="[Pp][Gg][Mm]" />
+         <xs:pattern value="[Pp][Pp][Mm]" />
+         <xs:pattern value="[Ss][Cc][Tt]" />
+         <xs:pattern value="[Ss][Gg][Ii]" />
+         <xs:pattern value="[Ss][Ff][Ff]" />
+         <xs:pattern value="[Rr][Aa][Ss]" />
+         <xs:pattern value="[Tt][Gg][Aa]" />
+         <xs:pattern value="[Bb][Mm][Pp]" />
+         <xs:pattern value="[Ww][Ff][Xx]" />
+         <xs:pattern value="[Ww][Mm][Ff]" />
+         <xs:pattern value="[Ww][Pp][Gg]" />
+         <xs:pattern value="[Xx][Ww][Dd]" />
+         <xs:pattern value="[Xx][Bb][Mm]" />
+      </xs:restriction>
+   </xs:simpleType>
+   
+   <!-- ColorsType enumeration type -->
+   <xs:simpleType name="ColorsType">
+      <xs:union>
+         <xs:simpleType>
+            <xs:restriction base="xs:string">
+               <xs:enumeration value="btColorsMono" />
+               <xs:enumeration value="btColors16" />
+               <xs:enumeration value="btColors256" />
+               <xs:enumeration value="btColors24Bit" />
+            </xs:restriction>
+         </xs:simpleType>
+         <xs:simpleType>
+            <xs:restriction base="xs:integer">
+               <xs:minInclusive value="0" />
+               <!-- NOTE value "3" is not legitimate -->
+               <xs:maxInclusive value="4" />
+            </xs:restriction>
+         </xs:simpleType>
+      </xs:union>
+   </xs:simpleType>
+
+   <!-- Attribute Groups -->
+   <xs:attributeGroup name="PrintGroup">
+      <xs:attribute name="WaitForJobToComplete" type="xs:boolean" />
+      <xs:attribute name="Timeout" type="xs:positiveInteger" />
+      <xs:attribute name="JobName" type="xs:string" />
+      <xs:attribute name="ReturnPrintData" type="xs:boolean" default="false" use="optional"/>
+      <xs:attribute name="ReturnSummary" type="xs:boolean" default="true" use="optional"/>
+      <xs:attribute name="ReturnLabelData" type="xs:boolean" default="true" use="optional"/>
+   </xs:attributeGroup>
+   <xs:attributeGroup name="FormatGroup">
+      <xs:attribute name="CloseAtEndOfJob" type="xs:boolean" />
+      <xs:attribute name="SaveAtEndOfJob" type="xs:boolean" />
+      <xs:attribute name="DeleteAtEndOfJob" type="xs:boolean" default="false" use="optional"/>
+      <xs:attribute name="Name" type="xs:string" />
+   </xs:attributeGroup>
+   <xs:attributeGroup name="ExportPreviewGroup">
+      <xs:attribute name="ReturnImageInResponse" type="xs:boolean" use="required" />
+   </xs:attributeGroup>
+
+   <!-- FormatSetup Command -->
+   <xs:element name="FormatSetup">
+      <xs:complexType>
+         <xs:choice maxOccurs="unbounded">
+            <xs:element name="Format" type="FormatType" minOccurs="0" />
+            <xs:element name="MediaHandling" type="MediaHandlingType" minOccurs="0" />
+            <xs:element name="PrintSetup" type="PrintSetupFullType" minOccurs="0" />
+            <xs:element name="LicenseServer" type="LicenseServerType" minOccurs="0" />
+            <xs:element name="QueryPrompt" type="QueryPromptType" minOccurs="0" />
+            <xs:element name="NamedSubString" type="NamedSubStringType" minOccurs="0" />
+            <xs:element name="RecordSet" type="RecordSetTypeForFormatSetup" minOccurs="0" />
+         </xs:choice>
+      </xs:complexType>
+   </xs:element>
+
+   <!-- Print Command -->
+   <xs:element name="Print">
+      <xs:complexType>
+         <xs:choice maxOccurs="unbounded">
+            <xs:element name="Format" type="FormatType" minOccurs="0" />
+            <xs:element name="MediaHandling" type="MediaHandlingType" minOccurs="0" />
+            <xs:element name="LicenseServer" type="LicenseServerType" minOccurs="0" />
+            <xs:element name="RecordSet" type="RecordSetType" minOccurs="0" />
+            <xs:element name="QueryPrompt" type="QueryPromptType" minOccurs="0" />
+            <xs:element name="NamedSubString" type="NamedSubStringType" minOccurs="0" />
+            <xs:element name="PrintSetup" type="PrintSetupFullType" minOccurs="0" />
+         </xs:choice>
+         <xs:attributeGroup ref="PrintGroup" />
+         <!-- NOTE only the Print command has this attribute, not Reprint etc -->
+         <xs:attribute name="ReturnChecksum" type="xs:boolean" default="false" use="optional" />
+      </xs:complexType>
+   </xs:element>
+   
+   <!-- ExportPrintPreviewToImage Command -->
+   <xs:element name="ExportPrintPreviewToImage">
+      <xs:complexType>
+         <xs:all>
+            <!-- Refactor opportunity - could include elements from Folder to Overwrite -->
+            <xs:element name="Folder" type="xs:string" minOccurs="0" maxOccurs="1" />
+            <xs:element name="FileNameTemplate" type="xs:string" minOccurs="0" maxOccurs="1" />
+            <xs:element name="ImageFormatType" type="ImageFormatExportType" minOccurs="1" maxOccurs="1" />
+            <xs:element name="Colors" type="ColorsType" minOccurs="1" maxOccurs="1" />
+            <xs:element name="DPI" type="DPIType" minOccurs="1" maxOccurs="1" />
+            <xs:element name="BackgroundColor" type="xs:nonNegativeInteger" minOccurs="0" maxOccurs="1" />
+            <xs:element name="Overwrite" type="xs:boolean" minOccurs="1" maxOccurs="1" />
+            <!-- End of refactor opportunity -->
+            <xs:element name="IncludeMargins" type="xs:boolean" minOccurs="0" maxOccurs="1" default="false" />
+            <xs:element name="IncludeBorder" type="xs:boolean" minOccurs="0" maxOccurs="1" default="true" />
+            <xs:element name="Format" type="FormatForReprintType" minOccurs="0" maxOccurs="1" />
+            <xs:element name="PrintSetup" type="PrintSetupBasicType" minOccurs="0" maxOccurs="1" />
+         </xs:all>
+         <xs:attributeGroup ref="ExportPreviewGroup" />
+      </xs:complexType>
+   </xs:element>
+   
+   <!-- Types -->
+   <xs:complexType name="FormatType">
+      <xs:simpleContent>
+         <xs:extension base="xs:string">
+            <xs:attributeGroup ref="FormatGroup" />
+         </xs:extension>
+      </xs:simpleContent>
+   </xs:complexType>
+   <xs:complexType name="FormatForReprintType">
+      <xs:simpleContent>
+         <xs:extension base="xs:string">
+            <xs:attributeGroup ref="FormatGroup" />
+         </xs:extension>
+      </xs:simpleContent>
+   </xs:complexType>
+   <!-- NOTE: I tried to get PrintSetupFullType to be based on PrintSetupBasicType but it wouldn't validate for me. -->
+   <xs:complexType name="PrintSetupFullType">
+      <xs:all>
+         <xs:element name="NumberSerializedLabels" type="xs:positiveInteger" minOccurs="0" />
+         <xs:element name="IdenticalCopiesOfLabel" type="xs:positiveInteger" minOccurs="0" />
+         <xs:element name="Printer" type="xs:string" minOccurs="0" />
+         <xs:element name="AutoPrintAgain" type="xs:boolean" minOccurs="0" />
+         <xs:element name="EnablePrompting" type="xs:boolean" minOccurs="0" />
+         <xs:element name="UseDatabase" type="xs:boolean" minOccurs="0" />
+         <xs:element name="PaperTray" type="xs:string" minOccurs="0" />
+         <xs:element name="RecordRange" type="xs:string" minOccurs="0" />
+         <xs:element name="Performance" type="PerformanceType" minOccurs="0" />
+      </xs:all>
+   </xs:complexType>
+   <xs:complexType name="PrintSetupBasicType">
+      <xs:all>
+         <xs:element name="Printer" type="xs:string" minOccurs="0" />
+         <xs:element name="PaperTray" type="xs:string" minOccurs="0" />
+      </xs:all>
+   </xs:complexType>
+   <xs:complexType name="LicenseServerType">
+      <xs:all>
+         <xs:element name="Address" type="xs:string" minOccurs="0" />
+         <xs:element name="Port" type="xs:nonNegativeInteger" minOccurs="0" />
+         <xs:element name="Timeout" type="xs:nonNegativeInteger" minOccurs="0" />
+         <xs:element name="Retries" type="xs:positiveInteger" minOccurs="0" />
+         <xs:element name="AlternateAddress" type="xs:string" minOccurs="0" />
+         <xs:element name="AlternatePort" type="xs:nonNegativeInteger" minOccurs="0" />
+         <xs:element name="AlternateTimeout" type="xs:nonNegativeInteger" minOccurs="0" />
+         <xs:element name="AlternateRetries" type="xs:positiveInteger" minOccurs="0" />
+      </xs:all>
+   </xs:complexType>
+   <xs:complexType name="RecordSetType">
+      <xs:all>
+         <xs:element name="UserId" type="xs:string" minOccurs="0" />
+         <xs:element name="Password" type="xs:string" minOccurs="0" />
+         <xs:element name="SQLStatement" type="xs:string" minOccurs="0" />
+         <xs:element name="FileName" type="xs:string" minOccurs="0" />
+         <xs:element name="Delimitation" type="BtTextFileDelimitation" minOccurs="0" />
+         <xs:element name="FieldDelimiter" type="xs:string" minOccurs="0" />
+         <xs:element name="NumberOfFields" type="xs:nonNegativeInteger" minOccurs="0" />
+         <xs:element name="UseFieldNamesFromFirstRecord" type="xs:boolean" minOccurs="0" />
+         <xs:element name="TextData" type="xs:string" minOccurs="0" />
+      </xs:all>
+      <xs:attribute name="Name" type="xs:string" use="required" />
+      <xs:attribute name="Type" type="BtInputDataFile" use="required" />
+      <xs:attribute name="AddIfNone" type="xs:boolean" />
+   </xs:complexType>
+   <!-- NOTE you would think that RecordSetType and RecordSetTypeForFormatSetup could be
+         derived from a common base, but I can't figure out the trick. -->
+   <xs:complexType name="RecordSetTypeForFormatSetup">
+      <xs:all>
+         <xs:element name="UserId" type="xs:string" minOccurs="0" />
+         <xs:element name="Password" type="xs:string" minOccurs="0" />
+         <xs:element name="SQLStatement" type="xs:string" minOccurs="0" />
+         <xs:element name="FileName" type="xs:string" minOccurs="0" />
+         <xs:element name="Delimitation" type="BtTextFileDelimitation" minOccurs="0" />
+         <xs:element name="FieldDelimiter" type="xs:string" minOccurs="0" />
+         <xs:element name="NumberOfFields" type="xs:nonNegativeInteger" minOccurs="0" />
+         <xs:element name="UseFieldNamesFromFirstRecord" type="xs:boolean" minOccurs="0" />
+      </xs:all>
+      <xs:attribute name="Name" type="xs:string" use="required" />
+      <xs:attribute name="Type" type="BtInputDataFile" use="required" />
+      <xs:attribute name="AddIfNone" type="xs:boolean" />
+   </xs:complexType>
+   <xs:complexType name="QueryPromptType">
+      <xs:all>
+         <xs:element name="DefaultReply" type="xs:string" minOccurs="0" />
+         <xs:element name="UserPrompt" type="xs:string" minOccurs="0" />
+         <xs:element name="Value" type="xs:string" minOccurs="0" />
+      </xs:all>
+      <xs:attribute name="Name" type="xs:string" use="required" />
+   </xs:complexType>
+   <xs:complexType name="NamedSubStringType">
+      <xs:sequence>
+         <xs:element name="Value" type="xs:string" />
+      </xs:sequence>
+      <xs:attribute name="Name" type="xs:string" use="required" />
+   </xs:complexType>
+</xs:schema>

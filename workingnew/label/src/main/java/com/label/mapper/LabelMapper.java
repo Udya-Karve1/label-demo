@@ -1,0 +1,405 @@
+package com.label.mapper;
+
+import java.util.List;
+
+import org.apache.ibatis.annotations.Delete;
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.SelectKey;
+import org.apache.ibatis.annotations.SelectProvider;
+import org.apache.ibatis.annotations.Update;
+
+import com.label.domain.CodeName;
+import com.label.domain.Country;
+import com.label.domain.Label;
+import com.label.domain.LabelField;
+import com.label.domain.LabelMap;
+import com.label.domain.LabelPrintHistDelivery;
+import com.label.domain.LabelType;
+import com.label.domain.LabelTypeField;
+import com.label.domain.MoistureSensitivityLevel;
+import com.label.domain.User;
+import com.label.domain.Warehouse;
+import com.label.form.LabelPrintHistorySearch;
+import com.label.form.UpdateLabelSearch;
+import com.label.form.UpdateUserSearch;
+import com.label.form.UpdateWarehouseSearch;
+
+@Mapper
+public interface LabelMapper {
+	
+	@Select("select ur.user_role_id as id, ur.user_role_cd as code, nvl(url.user_role_nm, ur.user_role_nm) as name "
+			+ "from label_own.user_role ur "
+			+ "left outer join label_own.user_role_lang url on url.user_role_id = ur.user_role_id and url.language_id = #{languageId} "
+			+ "where ur.user_role_cd = #{code}")
+	CodeName getUserRoleByCode(String code, Integer languageId);
+	
+	@Select("select ur.user_role_id as id, ur.user_role_cd as code, nvl(url.user_role_nm, ur.user_role_nm) as name "
+			+ "from label_own.user_role ur "
+			+ "left outer join label_own.user_role_lang url on url.user_role_id = ur.user_role_id and url.language_id = #{languageId} "
+			+ "order by nvl(url.user_role_nm, ur.user_role_nm)")
+	List<CodeName> getUserRoleList(Integer languageId);
+	
+	@Select("select language_id as id, language_cd as code, language_nm as name from label_own.language where language_cd = #{code}")
+	CodeName getLanguageByCode(String code);
+	
+	@Select("select language_id as id, language_cd as code, language_nm as name from label_own.language order by language_nm")
+	List<CodeName> getLanguageList();
+	
+	@Select("select manufacturer_id as id, manufacturer_cd as code, manufacturer_nm as name from label_own.manufacturer where manufacturer_cd = #{code}")
+	CodeName getManufacturerByCode(String code);
+	
+	@Select("select manufacturer_id as id, manufacturer_cd as code, manufacturer_nm as name from label_own.manufacturer order by manufacturer_nm")
+	List<CodeName> getManufacturerList();
+	
+	@Select("select warehouse_id as id, warehouse_cd as code, warehouse_nm as name, "
+			+ "address_tx_01 as addressTx01, address_tx_02 as addressTx02, address_tx_03 as addressTx03, address_tx_04 as addressTx04, shc_url_tx as shcUrl "
+			+ "from label_own.warehouse where warehouse_cd = #{code}")
+	Warehouse getWarehouseByCode(String code);
+	
+	@Select("select warehouse_id as id, warehouse_cd as code, warehouse_nm as name, "
+			+ "address_tx_01 as addressTx01, address_tx_02 as addressTx02, address_tx_03 as addressTx03, address_tx_04 as addressTx04, shc_url_tx as shcUrl "
+			+ "from label_own.warehouse order by warehouse_cd")
+	List<Warehouse> getWarehouseList();
+	
+	@Select("select moisture_sensitivity_level_id as id, moisture_sensitivity_level_cd as code, moisture_sensitivity_level_nm as name, max_expose_hours_am as maxExposeHoursAm "
+			+ "from label_own.moisture_sensitivity_level where moisture_sensitivity_level_cd = #{code}")
+	MoistureSensitivityLevel getMoistureSensitivityLevelByCode(String code);
+	
+	@Select("select moisture_sensitivity_level_id as id, moisture_sensitivity_level_cd as code, moisture_sensitivity_level_nm as name, max_expose_hours_am as maxExposeHoursAm "
+			+ "from label_own.moisture_sensitivity_level order by moisture_sensitivity_level_nm")
+	List<MoistureSensitivityLevel> getMoistureSensitivityLevelList();
+
+	@Select("select country_id as id, country_iso_alpha_2_cd as code, country_iso_alpha_2_cd as countryIsoAlpha2Code, country_iso_alpha_3_cd as countryIsoAlpha3Code, "
+			+ "country_iso_no as countryIsoNo, country_nm as name "
+			+ "from label_own.country where country_cd = #{code}")
+	Country getCountryByCode(String code);
+	
+	@Select("select country_id as id, country_iso_alpha_2_cd as code, country_iso_alpha_2_cd as countryIsoAlpha2Code, country_iso_alpha_3_cd as countryIsoAlpha3Code, "
+			+ "country_iso_no as countryIsoNo, country_nm as name "
+			+ "from label_own.country order by country_nm")
+	List<Country> getCountryList();
+
+	@Select("select lt.label_type_id as id, lt.label_type_cd as code, nvl(ltl.label_type_nm, lt.label_type_nm) as name, lt.directory_path_tx as directoryPathTx "
+			+ "from label_own.label_type lt "
+			+ "left outer join label_own.label_type_lang ltl on ltl.label_type_id = lt.label_type_id and ltl.language_id = #{languageId} "
+			+ "where label_type_cd = #{code}")
+	LabelType getLabelTypeByCode(String code, Integer languageId);
+	
+	@Select("select lt.label_type_id as id, lt.label_type_cd as code, nvl(ltl.label_type_nm, lt.label_type_nm) as name, lt.directory_path_tx as directoryPathTx "
+			+ "from label_own.label_type lt "
+			+ "left outer join label_own.label_type_lang ltl on ltl.label_type_id = lt.label_type_id and ltl.language_id = #{languageId} "
+			+ "order by nvl(ltl.label_type_nm, lt.label_type_nm)")
+	List<LabelType> getLabelTypeList(Integer languageId);
+	
+	@Select("select lmt.label_map_type_id as id, lmt.label_map_type_cd as code, nvl(lmtl.label_map_type_nm, lmt.label_map_type_nm) as name "
+			+ "from label_own.label_map_type lmt "
+			+ "left outer join label_own.label_map_type_lang lmtl on lmtl.label_map_type_id = lmt.label_map_type_id and lmtl.language_id = #{languageId} "
+			+ "where lmt.label_map_type_cd = #{code}")
+	CodeName getLabelMapTypeByCode(String code, Integer languageId);
+	
+	@Select("select lmt.label_map_type_id as id, lmt.label_map_type_cd as code, nvl(lmtl.label_map_type_nm, lmt.label_map_type_nm) as name "
+			+ "from label_own.label_map_type lmt "
+			+ "left outer join label_own.label_map_type_lang lmtl on lmtl.label_map_type_id = lmt.label_map_type_id and lmtl.language_id = #{languageId} "
+			+ "order by nvl(lmtl.label_map_type_nm, lmt.label_map_type_nm)")
+	List<CodeName> getLabelMapTypeList(Integer languageId);
+	
+	@Select("select o.operation_id as id, o.operation_cd as code, nvl(ol.operation_nm, o.operation_nm) as name "
+			+ "from label_own.operation o "
+			+ "left outer join label_own.operation_lang ol on ol.operation_id = o.operation_id and ol.language_id = #{languageId} "
+			+ "order by nvl(ol.operation_nm, o.operation_nm)")
+	List<CodeName> getOperationList(Integer languageId);
+	
+	@Results(id = "labelTypeFieldResult", value = {
+	  @Result(property = "id", column = "label_type_field_id", id = true),
+	  @Result(property = "displayFieldNm", column = "display_field_nm"),
+	  @Result(property = "javaFieldNm", column = "java_method_nm"),
+	  @Result(property = "labelApplicationFieldNm", column = "label_application_field_nm"),
+	  @Result(property = "userInputRequiredFl", column = "user_input_required_fl"),
+	  @Result(property = "maximumOccurrenceFl", column = "maximum_occurrence_fl"),
+	  @Result(property = "labelType.id", column = "label_type_id"),
+	  @Result(property = "labelType.code", column = "label_type_cd"),
+	  @Result(property = "labelType.name", column = "label_type_nm"),
+	  @Result(property = "labelType.directoryPathTx", column = "directory_path_tx")
+	})
+	@Select("select ltf.label_type_field_id, nvl(ltfl.display_field_nm, ltf.display_field_nm) as display_field_nm, ltf.java_method_nm, ltf.label_application_field_nm, ltf.user_input_required_fl, ltf.maximum_occurrence_fl, "
+			+ "lt.label_type_id, lt.label_type_cd, nvl(ltl.label_type_nm, lt.label_type_nm) as label_type_nm, lt.directory_path_tx "
+			+ "from label_own.label_type_field ltf "
+			+ "inner join label_own.label_type lt on lt.label_type_id = ltf.label_type_id "
+			+ "left outer join label_own.label_type_field_lang ltfl on ltfl.label_type_field_id = ltf.label_type_field_id and ltfl.language_id = #{languageId} "
+			+ "left outer join label_own.label_type_lang ltl on ltl.label_type_id = lt.label_type_id and ltl.language_id = #{languageId} "
+			+ "where ltf.label_type_id = #{labelTypeId} "
+			+ "order by ltf.label_application_field_nm")
+	List<LabelTypeField> getLabelTypeFieldList(Integer labelTypeId, Integer languageId);
+	
+	@Results(id = "userResult", value = {
+	  @Result(property = "id", column = "user_id", id = true),
+	  @Result(property = "activeFl", column = "active_fl"),
+	  @Result(property = "avnetGlobalUserId", column = "avnet_global_user_id"),
+	  @Result(property = "firstNm", column = "first_nm"),
+	  @Result(property = "lastNm", column = "last_nm"),
+	  @Result(property = "lastLoginDt", column = "last_login_dt"),
+	  @Result(property = "themeTx", column = "theme_tx"),
+	  @Result(property = "userRole.id", column = "user_role_id"),
+	  @Result(property = "userRole.code", column = "user_role_cd"),
+	  @Result(property = "userRole.name", column = "user_role_nm"),
+	  @Result(property = "language.id", column = "language_id"),
+	  @Result(property = "language.code", column = "language_cd"),
+	  @Result(property = "language.name", column = "language_nm"),
+	  @Result(property = "warehouse.id", column = "warehouse_id"),
+	  @Result(property = "warehouse.code", column = "warehouse_cd"),
+	  @Result(property = "warehouse.name", column = "warehouse_nm"),
+	  @Result(property = "warehouse.addressTx01", column = "address_tx_01"),
+	  @Result(property = "warehouse.addressTx02", column = "address_tx_02"),
+	  @Result(property = "warehouse.addressTx03", column = "address_tx_03"),
+	  @Result(property = "warehouse.addressTx04", column = "address_tx_04"),
+	  @Result(property = "warehouse.shcUrl", column = "shc_url_tx")
+	})
+	@Select("select * from ("
+			+ "select u.user_id, "
+			+ "u.active_fl, "
+			+ "u.avnet_global_user_id, "
+			+ "u.first_nm, "
+			+ "u.last_nm, "
+			+ "u.last_login_dt, "
+			+ "u.theme_tx, "
+			+ "ur.user_role_id, "
+			+ "ur.user_role_cd, "
+			+ "nvl(url.user_role_nm, ur.user_role_nm) as user_role_nm, "
+			+ "l.language_id, "
+			+ "l.language_cd, "
+			+ "l.language_nm, "
+			+ "w.warehouse_id, "
+			+ "w.warehouse_cd, "
+			+ "w.warehouse_nm, "
+			+ "w.address_tx_01, "
+			+ "w.address_tx_02, "
+			+ "w.address_tx_03, "
+			+ "w.address_tx_04, "
+			+ "w.shc_url_tx "
+			+ "from label_own.users u "
+			+ "inner join label_own.user_role ur on ur.user_role_id = u.user_role_id "
+			+ "left outer join label_own.user_role_lang url on url.user_role_id = ur.user_role_id and url.language_id = #{languageId} "
+			+ "inner join label_own.language l on l.language_id = u.language_id "
+			+ "left outer join label_own.warehouse w on w.warehouse_id = u.warehouse_id "
+			+ "where avnet_global_user_id = #{avnetGlobalUserId}"
+			+ "order by u.user_id asc) where rownum = 1")
+	// Because of timeout issues in WebSeal passing the user the the label app 2 requests for a user could hit the server withing milliseconds of each other.
+	// If this is the first time a user has used the label app 2 user records will be created.
+	// the select rownum logic in the above sql is used to avoid errors when there are 2 user records
+	User getUserByAvnetGlobalUserId(String avnetGlobalUserId, Integer languageId);
+	
+	@Select("select o.operation_id as id, o.operation_cd as code, nvl(ol.operation_nm, o.operation_nm) as name "
+			+ "from label_own.users u "
+			+ "inner join label_own.user_role_operation uro on uro.user_role_id = u.user_role_id "
+			+ "inner join label_own.operation o on o.operation_id = uro.operation_id "
+			+ "left outer join label_own.operation_lang ol on ol.operation_id = o.operation_id and ol.language_id = #{languageId} "
+			+ "where u.user_id = #{id} "
+			+ "union "
+			+ "select o.operation_id as id, o.operation_cd as code, nvl(ol.operation_nm, o.operation_nm) as name "
+			+ "from label_own.user_operation uo "
+			+ "inner join label_own.operation o on o.operation_id = uo.operation_id "
+			+ "left outer join label_own.operation_lang ol on ol.operation_id = o.operation_id and ol.language_id = #{languageId} "
+			+ "where uo.user_id = #{id}")
+	List<CodeName> getPermissionsByUserId(int id, Integer languageId);
+	
+	@Insert("insert into label_own.users "
+			+ "(user_id, active_fl, avnet_global_user_id, user_role_id, first_nm, last_nm, language_id, create_user_id, create_dt, update_user_id, update_dt) "
+			+ "values "
+			+ "(#{id}, #{activeFl}, #{avnetGlobalUserId}, #{userRole.id}, #{firstNm}, #{lastNm}, #{language.id}, #{createUser.id}, "
+			+ "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE))")
+	@SelectKey(statement="select label_own.user_id.nextval from dual", keyProperty="id", before=true, resultType=int.class)
+	int insertUser(User user);
+	
+	@Update("update label_own.users "
+			+ "set active_fl = #{activeFl}, user_role_id = #{userRole.id}, language_id = #{language.id}, warehouse_id = #{warehouse.id,javaType=int,jdbcType=NUMERIC}, theme_tx = #{themeTx,javaType=String,jdbcType=VARCHAR}, "
+			+ "avnet_global_user_id = #{avnetGlobalUserId}, first_nm = #{firstNm}, last_nm = #{lastNm}, "
+			+ "update_user_id = #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE) "
+			+ "where user_id = #{id} ")
+	void updateUser(User user);
+	
+	@Update("update label_own.users "
+			+ "set last_login_dt = cast(sys_extract_utc(systimestamp) as DATE) "
+			+ "where user_id = #{id} ")
+	void updateUserLstLoginDate(Integer id);
+	
+	@Results(id = "searchLabelResult", value = {
+	  @Result(property = "id", column = "label_id", id = true),
+	  @Result(property = "name", column = "label_nm"),
+	  @Result(property = "defaultLabelFl", column = "default_label_fl"),
+	  @Result(property = "labelType.id", column = "label_type_id"),
+	  @Result(property = "labelType.code", column = "label_type_cd"),
+	  @Result(property = "labelType.name", column = "label_type_nm")
+	})
+	@SelectProvider(type = UserSqlBuilder.class, method = "buildLabelSearch")
+	List<Label> searchLabels(UpdateLabelSearch updateLabelSearch);
+	
+	@Insert("insert into label_own.label "
+			+ "(label_id, default_label_fl, label_nm, label_type_id, create_user_id, create_dt, update_user_id, update_dt) "
+			+ "values "
+			+ "(#{id}, #{defaultLabelFl}, #{name}, #{labelType.id}, #{createUser.id}, "
+			+ "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE))")
+	@SelectKey(statement="select label_own.label_id.nextval from dual", keyProperty="id", before=true, resultType=int.class)
+	int insertLabel(Label label);
+	
+	@Update("update label_own.label "
+			+ "set default_label_fl = #{defaultLabelFl}, label_nm = #{name}, label_type_id = #{labelType.id}, "
+			+ "update_user_id =  #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE) "
+			+ "where label_id =  #{id}")
+	int updateLabel(Label label);
+	
+	@Insert("insert into label_own.label_field "
+			+ "(label_field_id, label_id, label_type_field_id, field_maximum_occurrence_qt, data_required_fl, create_user_id, create_dt, update_user_id, update_dt) "
+			+ "values "
+			+ "(#{id}, #{label.id}, #{labelTypeField.id}, #{fieldMaximumOccurrenceQt}, #{dataRequiredFl}, #{createUser.id}, "
+			+ "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE))")
+	@SelectKey(statement="select label_own.label_field_id.nextval from dual", keyProperty="id", before=true, resultType=int.class)
+	int insertLabelField(LabelField labelField);
+	
+	@Delete("delete from label_own.label_field where label_id = #{labelId}")
+	int deleteLabelFieldsByLabelId(Integer labelId);
+	
+	@Results(id = "labelResult", value = {
+	  @Result(property = "id", column = "label_id", id = true),
+	  @Result(property = "name", column = "label_nm"),
+	  @Result(property = "defaultLabelFl", column = "default_label_fl"),
+	  @Result(property = "labelType.id", column = "label_type_id"),
+	  @Result(property = "labelType.code", column = "label_type_cd"),
+	  @Result(property = "labelType.name", column = "label_type_nm"),
+	  @Result(property = "labelType.directoryPathTx", column = "directory_path_tx")
+	})
+	@Select("select l.label_id, l.label_nm, l.default_label_fl, "
+			+ "lt.label_type_id, lt.label_type_cd, nvl(ltl.label_type_nm, lt.label_type_nm) as label_type_nm, lt.directory_path_tx "
+			+ "from label_own.label l "
+			+ "inner join label_own.label_type lt on lt.label_type_id = l.label_type_id "
+			+ "left outer join label_own.label_type_lang ltl on ltl.label_type_id = lt.label_type_id and ltl.language_id = #{languageId} "
+			+ "where l.label_id = #{labelId}")
+	Label getLabel(Integer labelId, Integer languageId);
+	
+	@Results(id = "labelFieldResult", value = {
+	  @Result(property = "id", column = "label_field_id", id = true),
+	  @Result(property = "label.id", column = "label_id"),
+	  @Result(property = "fieldMaximumOccurrenceQt", column = "field_maximum_occurrence_qt"),
+	  @Result(property = "dataRequiredFl", column = "data_required_fl"),
+	  @Result(property = "labelTypeField.id", column = "label_type_field_id"),
+	  @Result(property = "labelTypeField.displayFieldNm", column = "display_field_nm"),
+	  @Result(property = "labelTypeField.javaFieldNm", column = "java_method_nm"),
+	  @Result(property = "labelTypeField.labelApplicationFieldNm", column = "label_application_field_nm"),
+	  @Result(property = "labelTypeField.userInputRequiredFl", column = "user_input_required_fl"),
+	  @Result(property = "labelTypeField.maximumOccurrenceFl", column = "maximum_occurrence_fl"),
+	  @Result(property = "labelTypeField.labelType.id", column = "label_type_id"),
+	  @Result(property = "labelTypeField.labelType.code", column = "label_type_cd"),
+	  @Result(property = "labelTypeField.labelType.name", column = "label_type_nm"),
+	  @Result(property = "labelTypeField.labelType.directoryPathTx", column = "directory_path_tx")
+	})
+	@Select("select lf.label_field_id, lf.label_id, lf.field_maximum_occurrence_qt, lf.data_required_fl, "
+			+ "ltf.label_type_field_id, nvl(ltfl.display_field_nm, ltf.display_field_nm) as display_field_nm, ltf.java_method_nm, ltf.label_application_field_nm, ltf.user_input_required_fl, ltf.maximum_occurrence_fl, " 
+			+ "lt.label_type_id, lt.label_type_cd, nvl(ltl.label_type_nm, lt.label_type_nm) as label_type_nm, lt.directory_path_tx "
+			+ "from label_own.label_field lf "
+			+ "inner join label_own.label_type_field ltf on ltf.label_type_field_id = lf.label_type_field_id "
+			+ "left outer join label_own.label_type_field_lang ltfl on ltfl.label_type_field_id = ltf.label_type_field_id and ltfl.language_id = #{languageId} "
+			+ "inner join label_own.label_type lt on lt.label_type_id = ltf.label_type_id "
+			+ "left outer join label_own.label_type_lang ltl on ltl.label_type_id = lt.label_type_id and ltl.language_id = #{languageId} "
+			+ "where lf.label_id = #{labelId}")
+	List<LabelField> getLabelFieldList(Integer labelId, Integer languageId);
+	
+	@Results(id = "labelMapResult", value = {
+	  @Result(property = "id", column = "label_map_id", id = true),
+	  @Result(property = "labelMapValueTx", column = "label_map_value_tx"),
+	  @Result(property = "labelMapType.id", column = "label_map_type_id"),
+	  @Result(property = "labelMapType.code", column = "label_map_type_cd"),
+	  @Result(property = "labelMapType.name", column = "label_map_type_nm")
+	})
+	@Select("select lm.label_map_id, lm.label_map_value_tx, "
+			+ "lmt.label_map_type_id, lmt.label_map_type_cd, nvl(lmtl.label_map_type_nm, lmt.label_map_type_nm) as label_map_type_nm "
+			+ "from label_own.label_map lm "
+			+ "inner join label_own.label_map_type lmt on lmt.label_map_type_id = lm.label_map_type_id "
+			+ "left outer join label_own.label_map_type_lang lmtl on lmtl.label_map_type_id = lmt.label_map_type_id and lmtl.language_id = #{languageId} "
+			+ "where lm.label_id = #{labelId} "
+			+ "order by lmt.label_map_type_nm, lm.label_map_value_tx")
+	List<LabelMap> getLabelMapList(Integer labelId, Integer languageId);
+	
+	@Select("select lm.label_map_id "
+			+ "from label_own.label_map lm "
+			+ "where lm.label_id = #{labelId} "
+			+ "and lm.label_map_type_id = #{labelMapTypeId} "
+			+ "and lm.label_map_value_tx = #{labelMapValueTx}")
+	Integer getLabelMapId(Integer labelId, Integer labelMapTypeId, String labelMapValueTx);
+	
+	@Insert("insert into label_own.label_map "
+			+ "(label_map_id, label_id, label_map_type_id, label_map_value_tx, create_user_id, create_dt, update_user_id, update_dt) "
+			+ "values "
+			+ "(#{id}, #{label.id}, #{labelMapType.id}, #{labelMapValueTx}, #{createUser.id}, "
+			+ "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE))")
+	@SelectKey(statement="select label_own.label_map_id.nextval from dual", keyProperty="id", before=true, resultType=int.class)
+	int insertLabelMap(LabelMap labelMap);
+	
+	@Delete("delete from label_own.label_map where label_map_id = #{labelMapId}")
+	int deleteLabelMap(Integer labelMapId);
+	
+	@Insert("insert into label_own.label_print_hist_delivery "
+			+ "(label_print_hist_delivery_id, delivery_no, delivery_line_no, label_id, create_user_id, create_dt) "
+			+ "values "
+			+ "(#{id}, #{deliveryNo}, #{deliveryLineNo}, #{label.id}, #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE))")
+	@SelectKey(statement="select label_own.label_print_hist_delivery_id.nextval from dual", keyProperty="id", before=true, resultType=int.class)
+	int insertLabelPrintHistoryDelivery(LabelPrintHistDelivery labelPrintHistDelivery);
+	
+	@Results(id = "getLabelPrintHistDeliveryResult", value = {
+	  @Result(property = "id", column = "label_print_hist_delivery_id", id = true),
+	  @Result(property = "deliveryNo", column = "delivery_no"),
+	  @Result(property = "deliveryLineNo", column = "delivery_line_no"),
+	  @Result(property = "label.name", column = "label_nm"),
+	  @Result(property = "label.labelType.id", column = "label_type_id"),
+	  @Result(property = "label.labelType.code", column = "label_type_cd"),
+	  @Result(property = "label.labelType.name", column = "label_type_nm"),
+	  @Result(property = "createDt", column = "create_dt"),
+	  @Result(property = "createUser.avnetGlobalUserId", column = "avnet_global_user_id"),
+	  @Result(property = "createUser.firstNm", column = "first_nm"),
+	  @Result(property = "createUser.lastNm", column = "last_nm")
+	})
+	@SelectProvider(type = UserSqlBuilder.class, method = "buildLabelPrintHistDeliverySearch")
+	List<LabelPrintHistDelivery> getLabelPrintHistDelivery(LabelPrintHistorySearch search);
+	
+	@Results(id = "searchUserResult", value = {
+	  @Result(property = "id", column = "user_id", id = true),
+	  @Result(property = "activeFl", column = "active_fl"),
+	  @Result(property = "avnetGlobalUserId", column = "avnet_global_user_id"),
+	  @Result(property = "firstNm", column = "first_nm"),
+	  @Result(property = "lastNm", column = "last_nm"),
+	  @Result(property = "lastLoginDt", column = "last_login_dt"),
+	  @Result(property = "userRole.id", column = "user_role_id"),
+	  @Result(property = "userRole.code", column = "user_role_cd"),
+	  @Result(property = "userRole.name", column = "user_role_nm")
+	})
+	@SelectProvider(type = UserSqlBuilder.class, method = "buildUserSearch")
+	List<User> searchUsers(UpdateUserSearch updateUserSearch);
+	
+	@Delete("delete from label_own.user_operation where user_id = #{userId}")
+	int deleteAllUserOperations(Integer userId);
+	
+	@Insert("insert into label_own.user_operation "
+			+ "(user_operation_id, user_id, operation_id, create_user_id, create_dt, update_user_id, update_dt) "
+			+ "values "
+			+ "(label_own.user_operation_id.nextval, #{forUserId}, #{operationId}, #{saveUserId}, cast(sys_extract_utc(systimestamp) as DATE), #{saveUserId}, cast(sys_extract_utc(systimestamp) as DATE))")
+	int insertUserOperation(Integer forUserId, Integer operationId, Integer saveUserId);
+	
+	@SelectProvider(type = UserSqlBuilder.class, method = "buildWarehouseSearch")
+	List<Warehouse> searchWarehouse(UpdateWarehouseSearch updateWarehouseSearch);
+	
+	@Insert("insert into label_own.warehouse "
+			+ "(warehouse_id, warehouse_cd, warehouse_nm, address_tx_01, address_tx_02, address_tx_03, address_tx_04, shc_url_tx, create_user_id, create_dt, update_user_id, update_dt) "
+			+ "values "
+			+ "(#{id}, #{code}, #{name}, #{addressTx01}, #{addressTx02}, #{addressTx03}, #{addressTx04}, #{shcUrl}, #{createUser.id}, "
+			+ "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE))")
+	@SelectKey(statement="select label_own.warehouse_id.nextval from dual", keyProperty="id", before=true, resultType=int.class)
+	int insertWarehouse(Warehouse warehouse);
+	
+	@Update("update label_own.warehouse "
+			+ "set warehouse_cd = #{code}, warehouse_nm = #{name}, address_tx_01 = #{addressTx01}, address_tx_02 = #{addressTx02}, address_tx_03 = #{addressTx03}, address_tx_04 = #{addressTx04}, "
+			+ "shc_url_tx = #{shcUrl}, update_user_id = #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE) "
+			+ "where warehouse_id = #{id}")
+	void updateWarehouse(Warehouse warehouse);
+}
