@@ -23,6 +23,8 @@ public class RedPrairie2009EVService {
 	private static final String LODNUM = "lodnum";
 	private static final String ORGCOD = "orgcod";
 	private static final String QTY = "qty";
+	private static final String BTCUST = "btcust";
+	private static final String STCUST = "stcust";
 
 	@Autowired
 	private YAMLConfig yamlConfig;
@@ -39,8 +41,15 @@ public class RedPrairie2009EVService {
 				DateCode dateCode = new DateCode();
 				//dateCode.setDateCode(cleanNonAsciiAndTrim(results.getString(RedPrairieService.INV_ATTR_STR1)));
 				dateCode.setQuantity(new Integer(results.getInt(RedPrairie2009EVService.QTY)));
+				System.out.println("quantity++++++"+results.getInt(RedPrairie2009EVService.QTY));
 				dateCode.setCoo(cleanNonAsciiAndTrim(results.getString(RedPrairie2009EVService.ORGCOD)));
+				System.out.println("coo++++++++"+cleanNonAsciiAndTrim(results.getString(RedPrairie2009EVService.ORGCOD)));
 				dateCode.setLoadId(cleanNonAsciiAndTrim(results.getString(RedPrairie2009EVService.LODNUM)));
+				System.out.println("loadID++++++++++++++++++++"+cleanNonAsciiAndTrim(results.getString(RedPrairie2009EVService.LODNUM)));
+				dateCode.setBillToCustomer(cleanNonAsciiAndTrim(results.getString(RedPrairie2009EVService.BTCUST)));
+				System.out.println("bill to customer++++++++"+cleanNonAsciiAndTrim(results.getString(RedPrairie2009EVService.BTCUST)));
+				dateCode.setShipToCustomer(cleanNonAsciiAndTrim(results.getString(RedPrairie2009EVService.STCUST)));
+				System.out.println("ship to Customer++++++"+cleanNonAsciiAndTrim(results.getString(RedPrairie2009EVService.STCUST)));
 				dateCodeList.add(dateCode);
 			}
 		} catch (com.redprairie.moca.NotFoundException nfe) {
@@ -85,9 +94,10 @@ public class RedPrairie2009EVService {
 	}
 
 	private static final String MOCA_GET_PICK_DETAILS_BY_DELIVERY =
-		"[select iv.lodnum, iv.orgcod, sum(iv.untqty) as qty "
+		"[select iv.lodnum, iv.orgcod, sum(iv.untqty) as qty , od.btcust, od.stcust "
 		 + "from shipment_line sl "
 		 + "inner join inventory_view iv on iv.ship_line_id = sl.ship_line_id "
+		 + "inner join ord od on od.ordnum = sl.ordnum "
 		 + "where sl.ordnum = '@ordnum' and sl.ordlin = '@ordlin' "
-		 + "group by iv.lodnum, iv.orgcod]";
+		 + "group by iv.lodnum, iv.orgcod, od.btcust, od.stcust]";
 }

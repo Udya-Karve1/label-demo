@@ -10,4 +10,6 @@ public class LabelPrintHistDelivery extends LabelPrintHist {
 
 	private String deliveryNo;
 	private String deliveryLineNo;
+	private String billToCustomer;
+	private String shipToCustomer;
 }

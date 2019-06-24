@@ -28,6 +28,7 @@ import com.label.domain.CodeName;
 import com.label.domain.Country;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
+import com.label.domain.LabelPackagingType;
 import com.label.domain.LabelPrintHistDelivery;
 import com.label.domain.LabelType;
 import com.label.domain.User;
@@ -195,6 +196,8 @@ public class LabelController {
 				Map<String, LabelField> userInputFieldLMap = new HashMap<String, LabelField>();
 				// Find fields that require user input
 				for (Label label : labelList) {
+					//List<LabelPackagingType> labelPackagingTypeList = labelDao.getPackagingTypesbyLabelId(label.getId());
+					label.setPackagingTypeList(labelDao.getPackagingTypesbyLabelId(label.getId()));
 					List<LabelField> labelFieldList = labelDao.getLabelFieldListByLabelId(label.getId(), user.getLanguage().getId());
 					if (labelFieldList != null) {
 						for (LabelField labelField : labelFieldList) {
@@ -245,6 +248,8 @@ public class LabelController {
 			Map<String, LabelField> userInputFieldLMap = new HashMap<String, LabelField>();
 			// Find fields that require user input
 			for (Label label : labelList) {
+			//	List<LabelPackagingType> labelPackagingTypeList = labelDao.getPackagingTypesbyLabelId(label.getId());
+				label.setPackagingTypeList(labelDao.getPackagingTypesbyLabelId(label.getId()));
 				List<LabelField> labelFieldList = labelDao.getLabelFieldListByLabelId(label.getId(), user.getLanguage().getId());
 				if (labelFieldList != null) {
 					for (LabelField labelField : labelFieldList) {
@@ -278,6 +283,9 @@ public class LabelController {
 			Map<String, LabelField> userInputFieldLMap = new HashMap<String, LabelField>();
 			// Find fields that require user input
 			for (Label label : labelList) {
+			//	List<LabelPackagingType> labelPackagingTypeList = labelDao.getPackagingTypesbyLabelId(label.getId());
+				label.setPackagingTypeList(labelDao.getPackagingTypesbyLabelId(label.getId()));
+				//System.out.println("TTT YYY PPEE SSS"+labelPackagingTypeList);
 				List<LabelField> labelFieldList = labelDao.getLabelFieldListByLabelId(label.getId(), user.getLanguage().getId());
 				if (labelFieldList != null) {
 					for (LabelField labelField : labelFieldList) {
@@ -319,6 +327,8 @@ public class LabelController {
 	
     public void printDeliveryBySHC(User user, Map<String, Object> map, List<String> errorMessages, List<String> successMessages, PrintLabelSearch printLabelSearch, HttpServletRequest request) {
 		LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user);
+		String billToCustomer = null;
+		String shipToCustomer = null;
 		if (labelPrintData == null) {
 			errorMessages.add(messageSource.getMessage("error.delivery.line.not.found", new Object []{printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine()}, user.getLocale()));
 		} else {
@@ -327,6 +337,15 @@ public class LabelController {
 			TreeMap<Integer, List<DateCode>> dateCodeBoxData = new TreeMap<Integer, List<DateCode>>();
 			
 			try {
+				for(DateCode dateCode: labelPrintData.getDateCodeList()) {
+					if(dateCode.getBillToCustomer() != null) {
+						billToCustomer = dateCode.getBillToCustomer() ;
+						
+					}
+					if(dateCode.getShipToCustomer() != null) {
+						shipToCustomer = dateCode.getShipToCustomer();
+					}
+				}
 				String packageQuantityListJSON = request.getParameter("packageQuantityListJSON");
 				if (StringUtils.isNotBlank(packageQuantityListJSON)) {
 					JSONArray packageQuantityListArray = new JSONArray(packageQuantityListJSON);
@@ -353,8 +372,12 @@ public class LabelController {
 						JSONObject obj = dcPackageListArray.getJSONObject(i);
 
 						DateCode dc = new DateCode();
+						if(obj.get("dateCode") != null && obj.get("dateCode") instanceof String) {
 						dc.setDateCode(obj.getString("dateCode"));
+						}
+						if(obj.get("lotCode") != null && obj.get("lotCode") instanceof String) {
 						dc.setLotCode(obj.getString("lotCode"));
+						}
 						dc.setCoo(obj.getString("coo"));
 						dc.setQuantity(obj.getInt("quantity"));
 						
@@ -450,6 +473,13 @@ public class LabelController {
 								hist.setDeliveryLineNo(printLabelSearch.getDeliveryLine());
 								hist.setDeliveryNo(printLabelSearch.getDelivery());
 								hist.setLabel(labelRequest.getLabel());
+								if(billToCustomer != null) {
+									hist.setBillToCustomer(billToCustomer);
+								}
+								if(shipToCustomer != null) {
+									hist.setShipToCustomer(shipToCustomer);
+								}
+								
 								labelDao.insertLabelPrintHistoryDelivery(hist);
 							}
 						} catch (Exception he) { log.error("Problem inserting label history", he);}

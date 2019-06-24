@@ -12,4 +12,6 @@ public class DateCode {
 	private String coo;
 	private Integer quantity;
 	private String loadId;
+	private String billToCustomer;
+	private String shipToCustomer;
 }

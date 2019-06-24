@@ -100,6 +100,7 @@ UpdateWarehouse = function() {
 		document.getElementById("updateWarehouseForm").reset();
 		updateWarehouse.savedWarehouse = null;
 		$("#updateWarehouseForm").removeClass('was-validated');
+		$('#updateWarehouseModalLabel').text("Add Warehouse");
 		$('#updateWarehouseModal').modal('show');
 	}
 	
@@ -114,6 +115,7 @@ UpdateWarehouse = function() {
 	    
 	    var formData = new FormData();
 	    if (updateWarehouse.savedWarehouse != null) formData.append('id', updateWarehouse.savedWarehouse.id);
+	    
 	    formData.append('code', document.getElementById('code').value.trim().toUpperCase());
 	    formData.append('name', document.getElementById('name').value.trim());
 	    formData.append('addressTx01', document.getElementById('addressTx01').value.trim());
@@ -176,6 +178,7 @@ UpdateWarehouse = function() {
 				document.getElementById('errorMessageDiv').style.display = '';
     		} else {
     			updateWarehouse.savedWarehouse = result.warehouse;
+    			$('#updateWarehouseModalLabel').text('Edit Warehouse');
     			document.getElementById('code').value = updateWarehouse.savedWarehouse.code;
     			document.getElementById('name').value = updateWarehouse.savedWarehouse.name;
     			document.getElementById('addressTx01').value = updateWarehouse.savedWarehouse.addressTx01;

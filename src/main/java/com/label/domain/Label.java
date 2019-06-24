@@ -13,6 +13,8 @@ public class Label extends CodeName {
 	private String defaultLabelFl;
 	private LabelType labelType;
 	private List<LabelField> labelFieldList;
+	/*ALPS Enhancements: added for saving packagingTypes for label*/
+	private List<LabelPackagingType> packagingTypeList;
 	
 	public LabelField getMultiOccurrenceField() {
 		if (labelFieldList != null) {
