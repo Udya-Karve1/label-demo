@@ -209,7 +209,43 @@ UpdateLabel = function() {
 		document.getElementById("updateLabelForm").reset();
 		updateLabel.labelTypeFieldTable.clear().draw();
 		updateLabel.savedLabel = null;
+		$('#processingModal').modal('show');
+		var xhr = new XMLHttpRequest();
+		xhr.open('POST', '/admin/getActivePackagingTypes', true);
+		xhr.onload = function () {
+			$('#processingModal').modal('hide');
+			
+			var result = JSON.parse(xhr.response);
+    		if (result.errorMessages) {
+    			var errorMessage = '';
+    			for (var i=0;i<result.errorMessages.length;i++) {
+    				errorMessage += result.errorMessages[i] + "<br/>";
+    			}
+				document.getElementById('updateLabelErrorMessage').innerHTML = errorMessage;
+				document.getElementById('updateLabelErrorMessageDiv').style.display = '';
+    		}
+    		if (result.successMessages) {
+    			$('#updateLabelModal').modal('hide');
+    			var successMessage = '';
+    			for (var i=0;i<result.successMessages.length;i++) {
+    				successMessage += result.successMessages[i] + "<br/>";
+    			}
+				document.getElementById('successMessage').innerHTML = successMessage;
+				document.getElementById('successMessageDiv').style.display = '';
+    		}
+    		if(result.packagingTypes){
+    			var packagingTypeOptions = '';
+    			for(var i=0;i < result.packagingTypes.length; i++){
+    				packagingTypeOptions +=  "<div class='custom-control custom-checkbox'>" +
+        			"<input type='checkbox' value='Y' class='custom-control-input editor-selected' id='label-" + result.labelList[l].id + "'>" +
+        			"<label class='custom-control-label' for='label-" + result.labelList[l].id + "'>" + result.labelList[l].name + "</label>" +
+        			"</div>" ;
+    			}
+    		}
+		};
+		xhr.send();
 		$("#updateLabelForm").removeClass('was-validated');
+		$('#updateLabelModalLabel').text("Add Label");
 		$('#updateLabelModal').modal('show');
 	}
 	
@@ -348,6 +384,7 @@ UpdateLabel = function() {
     			document.getElementById('updateLabelErrorMessageDiv').style.display = 'none';
 
     			updateLabel.savedLabel = result.label;
+    			$('#updateLabelModalLabel').text("Edit Label");
     			document.getElementById('updateLabelName').value = updateLabel.savedLabel.name;
     			document.getElementById('defaultLabelFl').checked = (updateLabel.savedLabel.defaultLabelFl == 'Y' ? true : false);
     			document.getElementById('updateLabelTypeId').value = updateLabel.savedLabel.labelType.id;

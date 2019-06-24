@@ -27,6 +27,7 @@ import com.label.domain.CodeName;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
 import com.label.domain.LabelMap;
+import com.label.domain.LabelPackagingType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.User;
 import com.label.domain.Warehouse;
@@ -163,14 +164,15 @@ public class AdminController {
 	}
 
 	@RequestMapping(value = "/admin/updateLabel")
-	@PreAuthorize("hasAuthority('EDLAB')")
+	//@PreAuthorize("hasAuthority('EDLAB')")
 	public ModelAndView updateLabel(Model model) {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
 		params.put("themeTxPath", user.getThemeTxPath());
 		params.put("labelTypeList", labelDao.getLabelTypeList(user.getLanguage().getId()));
 		params.put("labelMapTypeList", labelDao.getLabelMapTypeList(user.getLanguage().getId()));
-		return new ModelAndView("/admin/updateLabel", params);
+		params.put("activePackagingTypeList", labelDao.getActiveLabelPackagingTypes());
+		return new ModelAndView("admin/updateLabel", params);
 	}
 	
 	@RequestMapping(value = "/admin/updateLabelSearch")
@@ -325,7 +327,7 @@ public class AdminController {
 	}
 
 	@RequestMapping(value = "/admin/updateUser")
-	@PreAuthorize("hasAuthority('EDUSR')")
+	//@PreAuthorize("hasAuthority('EDUSR')")
 	public ModelAndView updateUser(Model model) {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
@@ -334,7 +336,7 @@ public class AdminController {
 		JSONArray jsonArray = new JSONArray(operationList);
 		params.put("operationListJSON", jsonArray.toString());
 		params.put("themeTxPath", user.getThemeTxPath());
-		return new ModelAndView("/admin/updateUser", params);
+		return new ModelAndView("admin/updateUser", params);
 	}
 	
 	@RequestMapping(value = "/admin/updateUserSearch")
@@ -465,4 +467,85 @@ public class AdminController {
 		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
 		return map;
 	}
+	
+	@RequestMapping(value = "/admin/getPackagingTypes")
+	public ModelAndView getPackagingTypes(Model model) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> params = new HashMap<>();
+		params.put("themeTxPath", user.getThemeTxPath());
+		params.put("packagingTypes", labelDao.getLabelPackagingTypes());
+		return new ModelAndView("admin/packagingmaintanace", params);
+	}
+	
+	@RequestMapping(value = "/admin/savePackagingTypes")
+	@ResponseBody
+	public Map<String,Object> savePackagingTypes(@ModelAttribute LabelPackagingType labelPackagingType,  HttpServletRequest request) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+		if(labelPackagingType.getPackagingTypeName() == null) {
+			errorMessages.add(messageSource.getMessage("blank.empty.package.name", new Object []{}, user.getLocale()));
+		}
+		if(labelPackagingType.getId() == null) {
+			labelPackagingType.setCreateUser(user);
+			labelPackagingType.setUpdateUser(user);
+			labelDao.insertLabelPackagingType(labelPackagingType);
+			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+		} else {
+			labelPackagingType.setUpdateUser(user);
+			labelDao.updateLabelPackagingType(labelPackagingType);
+			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+		}
+
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+		return map;
+	}
+	
+	@RequestMapping(value = "/admin/getPackagingTypeById")
+	@ResponseBody
+	public Map<String, Object> getPackagingTypeById(@RequestParam(name="packagingTypeId") Integer packagingTypeId) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+		map.put("packagingType", labelDao.getLabelPackagingTypeById(packagingTypeId));
+		return map;
+	}
+	
+	@RequestMapping(value = "/admin/deletePackagingType")
+	@ResponseBody
+	public Map<String,Object> deletePackagingType(@RequestParam(name="packagingTypeId") Integer packagingTypeId) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+		
+		if(packagingTypeId == null) {
+			errorMessages.add("Packaging Id cannot be null");
+			
+		} else {
+			labelDao.deleteLabelPackagingType(packagingTypeId);
+			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+		}
+
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+		return map;
+	}
+	
+	@RequestMapping(value = "/admin/getActivePackagingTypes")
+	@ResponseBody
+	public Map<String, Object> getActivePackagingTypes() {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+		map.put("packagingTypes", labelDao.getActiveLabelPackagingTypes());
+		return map;
+	}
+	
 }

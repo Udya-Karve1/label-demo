@@ -13,6 +13,7 @@ import com.label.domain.Country;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
 import com.label.domain.LabelMap;
+import com.label.domain.LabelPackagingType;
 import com.label.domain.LabelPrintHistDelivery;
 import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
@@ -157,6 +158,13 @@ public class LabelDao {
 				labelMapper.insertLabelField(labelField);
 			}
 		}
+		if(label.getPackagingTypeList() != null && label.getPackagingTypeList().size() > 0) {
+			for(LabelPackagingType labelPackagingType : label.getPackagingTypeList()) {
+				labelPackagingType.setCurrentLabel(label);
+				labelPackagingType.setCreateUser(label.getCreateUser());
+				labelMapper.insertLabelPackagingTypeRef(labelPackagingType);
+			}
+		}
 	}
 	
 	public void updateLabel(Label label) {
@@ -165,6 +173,7 @@ public class LabelDao {
 		
 		labelMapper.updateLabel(label);
 		labelMapper.deleteLabelFieldsByLabelId(label.getId());
+		labelMapper.deletePackagingTypeRef(label.getId());
 		if (label.getLabelFieldList() != null && label.getLabelFieldList().size() > 0) {
 			for (LabelField labelField : label.getLabelFieldList()) {
 				labelField.setCreateUser(label.getUpdateUser());
@@ -172,14 +181,28 @@ public class LabelDao {
 				labelMapper.insertLabelField(labelField);
 			}
 		}
+		if(label.getPackagingTypeList() != null && label.getPackagingTypeList().size() > 0) {
+			for(LabelPackagingType labelPackagingType : label.getPackagingTypeList()) {
+				labelPackagingType.setCurrentLabel(label);
+				labelPackagingType.setCreateUser(label.getCreateUser());
+				labelMapper.insertLabelPackagingTypeRef(labelPackagingType);
+			}
+		}
+		
 	}
 	
 	public Label getLabel(Integer labelId, Integer languageId) {
 		Label label = labelMapper.getLabel(labelId, languageId);
 		if (label != null) {
 			label.setLabelFieldList(labelMapper.getLabelFieldList(labelId, languageId));
+			label.setPackagingTypeList(labelMapper.getPackagingTypesbyLabelId(labelId));
 		}
 		return label;
+	}
+	
+	public List<LabelPackagingType> getPackagingTypesbyLabelId(Integer labelId)
+	{
+		return labelMapper.getPackagingTypesbyLabelId(labelId);
 	}
 	
 	public List<LabelField> getLabelFieldListByLabelId(Integer labelId, Integer languageId) {
@@ -224,5 +247,29 @@ public class LabelDao {
 	
 	public void updateWarehouse(Warehouse warehouse) {
 		labelMapper.updateWarehouse(warehouse);
+	}
+	
+	/*ALPS Enhancements: DAO methods for LABEL PACKAGING TYPE*/
+	public List<LabelPackagingType> getLabelPackagingTypes(){
+		return labelMapper.getAllPackagingType();
+	}
+	
+	public LabelPackagingType getLabelPackagingTypeById(Integer packagingTypeId) {
+		return labelMapper.getPackagingTypebyId(packagingTypeId);
+	}
+	public void insertLabelPackagingType(LabelPackagingType labelPackagingType) {
+		labelMapper.insertLabelPackagingType(labelPackagingType);
+	}
+	
+	public void updateLabelPackagingType(LabelPackagingType labelPackagingType) {
+		labelMapper.updateLabelPackagingType(labelPackagingType);
+	}
+	
+	public void deleteLabelPackagingType(Integer packagingTypeId) {
+		labelMapper.deletePackagingType(packagingTypeId);
+	}
+	
+	public List<LabelPackagingType> getActiveLabelPackagingTypes(){
+		return labelMapper.getActivePackagingType();
 	}
 }

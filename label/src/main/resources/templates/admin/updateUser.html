@@ -8,7 +8,7 @@
     <header th:replace="fragments/general.html :: header"></header>
     
     <div class='ui-main'>
-	    <h3 th:text="#{update.user}">Update User</h3>
+	    <h3 th:text="#{user.management}">User Management"</h3>
 		<div class="alert alert-success col-md-8 p-2" id="successMessageDiv" style="display: none;">
 			<div id="successMessage"></div>
 		</div>
@@ -57,7 +57,7 @@
 		<div class="modal-dialog modal-lg" role="document">
 			<div class="modal-content">
 				<div class="modal-header">
-					<h4 class="modal-title" id="updateUserModalLabel" th:text="#{update.user}">Update User</h4>
+					<h4 class="modal-title" id="updateUserModalLabel" th:text="#{add.user}">Add User</h4>
 					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 						<span aria-hidden="true">&times;</span>
 					</button>

@@ -26,6 +26,8 @@ public class RedPrairieService {
 	private static final String ORGCOD = "orgcod";
 	private static final String UNTQTY = "untqty";
 	private static final String NOTTXT = "nottxt";
+	private static final String BTCUST = "btcust";
+	private static final String STCUST = "stcust";
 	
 	@Autowired
 	private YAMLConfig yamlConfig;
@@ -45,6 +47,8 @@ public class RedPrairieService {
 				dateCode.setQuantity(new Integer(results.getInt(RedPrairieService.UNTQTY)));
 				dateCode.setCoo(cleanNonAsciiAndTrim(results.getString(RedPrairieService.ORGCOD)));
 				dateCode.setLoadId(cleanNonAsciiAndTrim(results.getString(RedPrairieService.INV_ATTR_STR2)));
+				dateCode.setBillToCustomer(cleanNonAsciiAndTrim(results.getString(RedPrairieService.BTCUST)));
+				dateCode.setShipToCustomer(cleanNonAsciiAndTrim(results.getString(RedPrairieService.STCUST)));
 				dateCodeList.add(dateCode);
 			}
 		} catch (com.redprairie.moca.NotFoundException nfe) {
@@ -53,7 +57,8 @@ public class RedPrairieService {
 			log.error("Problem getting pick data for " + deliveryNo + " " + deliveryLineNo, e);
 		} finally {
 			this.closeRedPrairieConnection(conn);
-		}	
+		}
+		getRPdata(deliveryNo, deliveryLineNo);
 		return dateCodeList;
 	}
 	
@@ -110,11 +115,50 @@ public class RedPrairieService {
 			}
 		}
 	}
+	/*POC method: dont forget to remove*/
+	public void getRPdata(String deliveryNo, String deliveryLineNo) {
+		System.out.println("in getRPdata");
+		MocaConnection conn = null;
+		List<DateCode> dateCodeList = new ArrayList<DateCode>();
+		try {
+			conn = this.getNewRedPrairieConnection();
+
+			MocaResults results = 
+					conn.executeCommandWithArgs("[select * from inventory_view where rownum = 1]");
+			while (results.next()) {
+				/*
+				 * DateCode dateCode = new DateCode();
+				 * dateCode.setDateCode(cleanNonAsciiAndTrim(results.getString(RedPrairieService
+				 * .INV_ATTR_STR1)));
+				 * dateCode.setLotCode(StringUtils.replace(cleanNonAsciiAndTrim(results.
+				 * getString(RedPrairieService.LOTNUM)), "-", "")); dateCode.setQuantity(new
+				 * Integer(results.getInt(RedPrairieService.UNTQTY)));
+				 * dateCode.setCoo(cleanNonAsciiAndTrim(results.getString(RedPrairieService.
+				 * ORGCOD)));
+				 * dateCode.setLoadId(cleanNonAsciiAndTrim(results.getString(RedPrairieService.
+				 * INV_ATTR_STR2))); dateCodeList.add(dateCode);
+				 */
+				for (int i =0;i<results.getColumnCount();i++) {
+					System.out.println("inventory view>>>"+results.getColumnName(i));
+				}
+			}
+		} catch (com.redprairie.moca.NotFoundException nfe) {
+			// No need log an error this is expected for non RPM orders
+			nfe.printStackTrace();
+		} catch (Exception e) {
+			e.printStackTrace();
+			log.error("Problem getting pick data for " + deliveryNo + " " + deliveryLineNo, e);
+		} finally {
+			this.closeRedPrairieConnection(conn);
+		}	
+		
+	}
 	
 	private static final String MOCA_GET_PICK_DETAILS_BY_DELIVERY =
-		"[select id.inv_attr_str1, id.lotnum, id.orgcod, id.untqty, id.inv_attr_str2 "
+		"[select id.inv_attr_str1, id.lotnum, id.orgcod, id.untqty, id.inv_attr_str2, od.btcust, od.stcust "
 		+ "from pckwrk_dtl pd "
 		+ "inner join invdtl id on id.wrkref = pd.wrkref "
+		+ "inner join ord od on pd.ordnum = od.ordnum"
 		+ "where pd.ordnum = '@ordnum' and pd.ordlin = '@ordlin']";
 	
 	private static final String MOCA_GET_LABEL_NOTES_BY_DELIVERY =

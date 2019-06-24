@@ -27,7 +27,7 @@ public class LdapPersonVSClient extends WebServiceGatewaySupport {
 		try {
 			JAXBElement<GetLdapPersonResponse> obj = (JAXBElement<GetLdapPersonResponse>)getWebServiceTemplate().marshalSendAndReceive(of.createGetLdapPerson(ldapPerson));
 			GetLdapPersonResponse response = (GetLdapPersonResponse)obj.getValue();
-			result = response.getGetLdapPersonResponse().getValue().getResults().get(0);
+			result = response.getGetLdapPersonResponse().getResults().get(0);
 		} catch (Exception e) {
 			log.error("Problem getting LDAP user for " + employeeId, e);
 		}

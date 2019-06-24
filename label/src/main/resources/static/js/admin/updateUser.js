@@ -152,6 +152,7 @@ UpdateUser = function() {
 		updateUser.savedUser = null;
 		updateUser.updateUserOperationTable();
 		$("#updateUserForm").removeClass('was-validated');
+		$('#updateUserModalLabel').text("Add User");
 		$('#updateUserModal').modal('show');
 	}
 	
@@ -258,6 +259,9 @@ UpdateUser = function() {
     		} else {
     			updateUser.savedUser = result.user;
     			updateUser.updateUserOperationTable();
+    			//$('#btnJournalVoucherEditGrid-label').text("Edit Journal Voucher")
+    			$('#updateUserModalLabel').text("Edit User");
+    			//document.getElementById('updateUserModalLabel').value = "Edit User";
     			document.getElementById('avnetGlobalUserId').value = updateUser.savedUser.avnetGlobalUserId;
     			document.getElementById('firstNm').value = updateUser.savedUser.firstNm;
     			document.getElementById('lastNm').value = updateUser.savedUser.lastNm;
