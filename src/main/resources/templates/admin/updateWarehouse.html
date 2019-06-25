@@ -8,7 +8,7 @@
     <header th:replace="fragments/general.html :: header"></header>
     
     <div class='ui-main'>
-	    <h3 th:text="#{update.warehouse}">Update Warehouse</h3>
+	    <h3 th:text="#{warehouse.maintenance}">Warehouse Maintenance</h3>
 		<div class="alert alert-success col-md-8 p-2" id="successMessageDiv" style="display: none;">
 			<div id="successMessage"></div>
 		</div>
@@ -51,7 +51,7 @@
 		<div class="modal-dialog modal-lg" role="document">
 			<div class="modal-content">
 				<div class="modal-header">
-					<h4 class="modal-title" id="updateWarehouseModalLabel" th:text="#{update.warehouse}">Update Warehouse</h4>
+					<h4 class="modal-title" id="updateWarehouseModalLabel th:text="#{add.warehouse}"">Add Warehouse</h4>
 					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 						<span aria-hidden="true">&times;</span>
 					</button>
