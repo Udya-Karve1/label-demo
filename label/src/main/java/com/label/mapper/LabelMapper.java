@@ -470,10 +470,10 @@ public interface LabelMapper {
 	@Insert("insert into LABEL_OWN.LABEL_PACKAGING_XREF"
 			+ "(PACKAGING_TYPE_ID, LABEL_ID, CREATE_DT,CREATE_USER_ID) "
 			+ "values "
-			+ "(#{id}, #{currentLabel.id}, cast(sys_extract_utc(systimestamp) as DATE),  #{createUser.id}) ")
+			+ "(#{packagingTypeId}, #{labelId}, cast(sys_extract_utc(systimestamp) as DATE),  #{userId}) ")
 			
 	@SelectKey(statement="select max(XREF_ID) from LABEL_OWN.LABEL_PACKAGING_XREF", keyProperty="id", before=true, resultType=int.class)
-	int insertLabelPackagingTypeRef(LabelPackagingType labelPackagingType);
+	int insertLabelPackagingTypeRef(Integer packagingTypeId,Integer labelId,Integer userId);
 	
 	@Delete("delete from LABEL_OWN.LABEL_PACKAGING_XREF where LABEL_ID = #{labelId}")
 	int deletePackagingTypeRef(Integer labelId);

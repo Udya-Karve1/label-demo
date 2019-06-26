@@ -162,6 +162,7 @@ UpdateLabel = function() {
 	var labelMapTable;
 	var savedLabel;
 	var savedLabelId;
+	var activePackagingTypes;
 	
 	this.search = function() {
 		document.getElementById('errorMessageDiv').style.display = 'none';
@@ -234,13 +235,15 @@ UpdateLabel = function() {
 				document.getElementById('successMessageDiv').style.display = '';
     		}
     		if(result.packagingTypes){
-    			var packagingTypeOptions = '';
+    			updateLabel.activePackagingTypes = result.packagingTypes;
+    			var packagingTypeOptions = '<label class="font-weight-bold">Label Packaging Type</label>';
     			for(var i=0;i < result.packagingTypes.length; i++){
     				packagingTypeOptions +=  "<div class='custom-control custom-checkbox'>" +
-        			"<input type='checkbox' value='Y' class='custom-control-input editor-selected' id='label-" + result.labelList[l].id + "'>" +
-        			"<label class='custom-control-label' for='label-" + result.labelList[l].id + "'>" + result.labelList[l].name + "</label>" +
+        			"<input type='checkbox' value='Y' class='custom-control-input editor-selected' id='packagingType-" + result.packagingTypes[i].id + "'>" +
+        			"<label class='custom-control-label' for='packagingType-" + result.packagingTypes[i].id + "'>" + result.packagingTypes[i].packagingTypeName + "</label>" +
         			"</div>" ;
     			}
+    			$("#packagingTypes").html(packagingTypeOptions);
     		}
 		};
 		xhr.send();
@@ -278,7 +281,13 @@ UpdateLabel = function() {
 			}
 		});
 		formData.append('labelFieldListJSON', JSON.stringify(labelFieldList));
-		
+		var packagingTypeList = [];
+		for(var i = 0;i < updateLabel.activePackagingTypes.length;i++){
+			if($("#packagingType-"+updateLabel.activePackagingTypes[i].id).is(':checked')){
+				packagingTypeList.push({"id":updateLabel.activePackagingTypes[i].id});
+			}
+		}
+		formData.append('packagingTypeListJSON', JSON.stringify(packagingTypeList));
 		$('#processingModal').modal('show');
 		
 		var xhr = new XMLHttpRequest();

@@ -212,6 +212,7 @@ public class AdminController {
 		if (label != null) {
 			map.put("label", label);
 			map.put("labelTypeFieldList", labelDao.getLabelTypeFieldList(label.getLabelType().getId(), user.getLanguage().getId()));
+			map.put("packagingTypes", labelDao.getActiveLabelPackagingTypes());
 		} else {
 			List<String> errorMessages = new ArrayList<String>();
 			errorMessages.add(messageSource.getMessage("error.label.not.found", new Object []{labelId}, user.getLocale()));
@@ -230,7 +231,9 @@ public class AdminController {
 
 		List<LabelField> labelFieldList = new ArrayList<LabelField>();
 		label.setLabelFieldList(labelFieldList);
+		List<LabelPackagingType> packagingTypeList= new ArrayList<LabelPackagingType>();
 		String labelFieldListJSON = request.getParameter("labelFieldListJSON");
+		String packagingTypeListJSON = request.getParameter("packagingTypeListJSON");
 		if (StringUtils.isNotBlank(labelFieldListJSON)) {
 			try {
 				JSONArray labelFieldListArray = new JSONArray(labelFieldListJSON);
@@ -250,7 +253,27 @@ public class AdminController {
 				errorMessages.add(e.toString());
 			}
 		}
-
+		
+		if (StringUtils.isNotBlank(packagingTypeListJSON)) {
+			try {
+				JSONArray packagingTypeListArray = new JSONArray(packagingTypeListJSON);
+				for (int i = 0; i < packagingTypeListArray.length(); i++) {
+					JSONObject obj = packagingTypeListArray.getJSONObject(i);
+					LabelPackagingType labelPackagingType = new LabelPackagingType();
+					labelPackagingType.setId(obj.getInt("id"));
+					
+					packagingTypeList.add(labelPackagingType);
+				}
+				label.setPackagingTypeList(packagingTypeList);
+			} catch (Exception e) {
+				log.error("Problem parsing JSON string for packagingType", e);
+				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+				errorMessages.add(e.toString());
+			}
+		} else {
+			errorMessages.add(messageSource.getMessage("select.one.packaging.type", null, user.getLocale()));
+		}
+		
 		if (errorMessages.isEmpty()) {
 			if (label.getId() == null) {
 				UpdateLabelSearch updateLabelSearch = new UpdateLabelSearch();

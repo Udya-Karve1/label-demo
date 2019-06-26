@@ -200,7 +200,7 @@
 							<thead>
 								<tr>
 									<th th:text="#{package}">Package</th>
-									<th th:text="#{loadId}">Load ID</th>
+									<th th:text="#{load.id}">Load ID</th>
 									<th th:text="#{date.code}">Date Code</th>
 									<th th:text="#{lot.code}">Lot Code</th>
 									<th th:text="#{country.of.origin}">Country Of Origin</th>
@@ -316,6 +316,16 @@
 										<div class="invalid-feedback alert alert-danger"
 											th:text="#{enter.value}">Please enter a value.</div>
 									</div>
+									
+									
+									<div class="form-group col-md-4 mb-1">
+										<label for="dcLoadId" class="font-weight-bold"
+											th:text="#{load.id}">Load ID</label> <input type="text"
+											id="dcLoadId" class="form-control form-control-sm">
+										<div class="invalid-feedback alert alert-danger"
+											th:text="#{enter.value}">Please enter a value.</div>
+									</div>
+								
 									<div class="form-group col-md-4 mb-1">
 										<label for="dcDateCode" class="font-weight-bold"
 											th:text="#{date.code}">Date Code</label> <input type="text"
@@ -348,6 +358,21 @@
 										<div class="invalid-feedback alert alert-danger"
 											th:text="#{enter.value}">Please enter a value.</div>
 									</div>
+									
+									<div class="form-group col-md-4 mb-1">
+										<label for="dcBillToCust" class="font-weight-bold"
+											th:text="#{bill.to.customer}">Bill To Customer</label> <input type="text"
+											id="dcBillToCust" class="form-control form-control-sm" readonly="readonly">
+										
+									</div>
+									<div class="form-group col-md-4 mb-1">
+
+										<label for="dcShipToCust" class="font-weight-bold"
+											th:text="#{ship.to.customer}">Ship To Customer</label> <input type="text"
+											id="dcShipToCust" class="form-control form-control-sm" readonly="readonly">
+									
+									</div>
+									
 
 								</div>
 								<div class="alert alert-danger p-2" id="dcErrorMessageDiv"
@@ -374,8 +399,8 @@
 	<input type="hidden" id="enter.search.value"
 		th:value="#{enter.search.value}">
 		
-	<input type="hidden" id="enter.search.load.id.value"
-		th:value="#{enter.search.value}">
+<!-- 	<input type="hidden" id="enter.search.load.id.value"
+		th:value="#{enter.search.value}"> -->
 	<input type="hidden" id="enter.label.printer"
 		th:value="#{enter.label.printer}">
 	<input type="hidden" id="enter.value" th:value="#{enter.value}">

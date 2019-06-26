@@ -39,6 +39,7 @@
 					<div class="form-group col-md-5 mb-1">
 						<label for="activePackagingTypes" class="font-weight-bold" th:text="#{label.packaging.type}">Label Packaging Type</label>
 						<select class="form-control" id="searchLabelPackagingTypeId">
+							<option disabled selected value >Select packaging type</option>
 							<option th:each="packagingType: ${activePackagingTypeList}" th:value="${packagingType.id}" th:text="${packagingType.packagingTypeName}"></option>
 						</select>
 					</div>
@@ -110,9 +111,9 @@
 									</div>
 								</div>
 								
-								<div class="form-group col-md-4 mb-1">
-									<label class="font-weight-bold"></label>
-									<div class="custom-control custom-checkbox" id="packagingTypes">
+								<div class="form-group col-md-4 mb-1" id="packagingTypes">
+									<label class="font-weight-bold" th:text="#{label.packaging.type}"></label>
+									<div class="custom-control custom-checkbox" >
 										<!-- <input type="checkbox" class="custom-control-input" id="defaultLabelFl">
 										<label class="custom-control-label" for="defaultLabelFl" th:text="#{default.label}">Default Label</label> -->
 									</div>
