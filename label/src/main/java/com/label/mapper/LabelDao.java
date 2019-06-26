@@ -272,4 +272,8 @@ public class LabelDao {
 	public List<LabelPackagingType> getActiveLabelPackagingTypes(){
 		return labelMapper.getActivePackagingType();
 	}
+	
+	public List<Label> getLabelByPackagingType(Integer packagingTypeId){
+		return labelMapper.getLabelByPackagingType(packagingTypeId);
+	}
 }
