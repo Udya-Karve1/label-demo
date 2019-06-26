@@ -496,6 +496,13 @@ public interface LabelMapper {
 	@Select("select lpt.PACKAGING_TYPE_ID, lpt.NAME_TX,  lpt.ACTIVE_FL,  lpt.CREATE_DT, lpt.CREATE_USER_ID, cusr.AVNET_GLOBAL_USER_ID as \"CREATE_USER_AVNETID\", cusr.FIRST_NM as \"CREATE_USER_FIRSTNAME\", cusr.LAST_NM as \"CREATE_USER_LASTNAME\", lpt.UPDATE_USER_ID,lpt.UPDATE_DT, uusr.AVNET_GLOBAL_USER_ID as \"UPDATE_USER_AVNETID\", uusr.FIRST_NM as \"UPDATE_USER_FIRSTNAME\", uusr.LAST_NM as \"UPDATE_USER_LASTNAME\" from LABEL_OWN.LABEL_PACKAGING_TYPE lpt	 Inner join LABEL_OWN.LABEL_PACKAGING_XREF lpx on lpx.PACKAGING_TYPE_ID = lpt.PACKAGING_TYPE_ID	left outer join LABEL_OWN.USERS cusr on lpt.CREATE_USER_ID = cusr.USER_ID	left outer join LABEL_OWN.USERS uusr on lpt.UPDATE_USER_ID = uusr.USER_ID	where lpx.LABEL_ID = #{labelId} and lpt.ACTIVE_FL = 'Y'")
 			List<LabelPackagingType> getPackagingTypesbyLabelId(Integer labelId);
 	
+	@Results(id = "labelByPkgIdResult", value = {
+			@Result(property = "id", column = "label_id", id = true),
+			  @Result(property = "name", column = "label_nm")
+			})
+	@Select("select lbl.label_id,lbl.label_nm from label_own.label_packaging_xref lpx inner join label_own.label lbl on lpx.label_id = lbl.label_id where lpx.packaging_type_id=#{packagingTypeId}")
+			List<Label> getLabelByPackagingType(Integer packagingTypeId);
+	
 	
 	
 	

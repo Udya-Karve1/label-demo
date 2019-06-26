@@ -551,8 +551,15 @@ public class AdminController {
 			errorMessages.add("Packaging Id cannot be null");
 			
 		} else {
-			labelDao.deleteLabelPackagingType(packagingTypeId);
-			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+			List<Label> associatedLabels = labelDao.getLabelByPackagingType(packagingTypeId);
+			if(associatedLabels != null && associatedLabels.size() >0) {
+				errorMessages.add("There are associated labels to the packaging type. Please remove the assocations to delete the packaging Type");
+				
+			} else {
+				labelDao.deleteLabelPackagingType(packagingTypeId);
+				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+			}
+			
 		}
 
 		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
