@@ -91,7 +91,7 @@ $(document)
 										var val = '';
 										var array = [];
 										var dataset = [];
-										
+										var loadIdPack='';
 
 										$.each(
 														$('.chckbody:checked'),
@@ -117,21 +117,23 @@ $(document)
 																		shipToCustomer : eachitem[0].shipToCustomer
 																	});
 														});
-										printLabel.dcPackageTable.clear();
+										
+											printLabel.dcPackageTable.clear();
 
-										for (i = 0; i < dataset.length; i++) {
-											if(dataset[i] == 'loadId' && dataset[i] != null)
-												{
-												console.log("table visible"+dataset[i]);
-												printLabel.dateCodeListTable.column(1).visible();
-												}
-											printLabel.dcPackageTable.row
-													.add(dataset[i]);
-										}
-
-										printLabel.dcPackageTable.order([ 0,
-												"asc" ]);
-										printLabel.dcPackageTable.draw();
+											printLabel.dcPackageTable.rows.add(dataset);
+											
+											printLabel.dcPackageTable.order([ 0, "asc" ]);
+											printLabel.dcPackageTable.draw();
+											//document.getElementById('dcPackageDiv').style.display = '';
+											$("#dcPackageTable tbody tr").css('cursor', 'pointer');
+											
+											loadIdPack = dataset[0].loadId;
+											if(loadIdPack != null){
+											
+											// show/hide load ID column if not RPM
+											printLabel.dcPackageTable.column(1).visible(true);
+											}
+											
 									});
 
 					// packageQuantityTable - START
@@ -386,12 +388,12 @@ $(document)
 					// dateCodeListTable - END
 
 					// dcPackageTable - START
-					printLabel.dcPackageTable = $('#dcPackageTable')							/**************changes added****addded the new columns*************/
+					printLabel.dcPackageTable = $('#dcPackageTable')							
 							.DataTable(
 									{
 										paging : false,
 										info : false,
-										searching : true,
+										searching : false,
 										language : {
 											url : "/getDatatableLanguage"
 										},
@@ -404,7 +406,7 @@ $(document)
 												},
 												{
 													targets : 1,
-													data : "loadID",
+													data : "loadId",
 													visible : false,
 													orderable : false
 													
@@ -506,11 +508,28 @@ PrintLabel = function() {
 		document.getElementById("deliveryLine").value = '';
 	}
 	this.getPrintData = function(rowTR) {
+		
+		var cellData = printLabel.dcPackageTable.column( 1 ).data();
+		console.log("VALUES     ",$('#dcPackageTable thead tr').text() );
 		document.getElementById('dcPackageNumber1').value = rowTR[0].cells[0].innerText;
+		if($('#dcPackageTable thead tr').text().indexOf('Load ID')>= 0)
+			{
+			document.getElementById('dcLoadId').value = rowTR[0].cells[1].innerText;
+			document.getElementById('dcDateCode1').value = rowTR[0].cells[2].innerText;
+			document.getElementById('dcLotCode1').value = rowTR[0].cells[3].innerText;
+			document.getElementById('dcCooAuto1').value = rowTR[0].cells[4].innerText;
+			document.getElementById('dcQuantity1').value = rowTR[0].cells[5].innerText;
+			document.getElementById('dcBillToCust').value = rowTR[0].cells[6].innerText;
+			document.getElementById('dcShipToCust').value = rowTR[0].cells[7].innerText;
+			}
+		else{
 		document.getElementById('dcDateCode1').value = rowTR[0].cells[1].innerText;
 		document.getElementById('dcLotCode1').value = rowTR[0].cells[2].innerText;
 		document.getElementById('dcCooAuto1').value = rowTR[0].cells[3].innerText;
 		document.getElementById('dcQuantity1').value = rowTR[0].cells[4].innerText;
+		document.getElementById('dcBillToCust').value = rowTR[0].cells[5].innerText;
+		document.getElementById('dcShipToCust').value = rowTR[0].cells[6].innerText;
+		}
 		$("#EditPrintModalForm").removeClass('was-validated');
 		$('#EditPrintModal').modal('show');
 	}
@@ -556,6 +575,7 @@ PrintLabel = function() {
 		.getElementById('dcPackageNumber1').value;;
 var dateCode = document
 		.getElementById('dcDateCode1').value;
+var loadId = document.getElementById('dcLoadId').value;
 var lotCode = document
 		.getElementById('dcLotCode1').value;
 var coo = document
@@ -563,14 +583,28 @@ var coo = document
 var quantity = document
 		.getElementById('dcQuantity1').value;
 		// printablelabels
-		
+var billToCustomer = document.getElementById('dcBillToCust').value;
+var shipToCustomer = document.getElementById('dcShipToCust').value;
 //printLabel.packageQuantityTable.clear();
 		printLabelResult.map(function(eachrow) {
-			if(eachrow.dateCode == dateCode) {
+			if(eachrow.loadId == loadId) {
+				eachrow.loadId = loadId;
 				eachrow.dateCode = dateCode;
 				eachrow.lotCode = lotCode;
 				eachrow.coo = coo;
 				eachrow.quantity = quantity;
+				
+				eachrow.billToCustomer = billToCustomer;
+				eachrow.shipToCustomer = shipToCustomer
+			}
+			else{
+				eachrow.dateCode = dateCode;
+				eachrow.lotCode = lotCode;
+				eachrow.coo = coo;
+				eachrow.quantity = quantity;
+				
+				eachrow.billToCustomer = billToCustomer;
+				eachrow.shipToCustomer = shipToCustomer
 			}
 			$('#EditPrintModal').modal('hide');
 		})
@@ -582,10 +616,13 @@ var quantity = document
 		for (i = 0; i < printablelabels.length; i++) {
 			var row = {
 					packageNumber : 1,
+					loadId : printablelabels[i].loadId,
 					dateCode : printablelabels[i].dateCode,
 					lotCode : printablelabels[i].lotCode,
 					coo : printablelabels[i].coo,
-					quantity : printablelabels[i].quantity
+					quantity : printablelabels[i].quantity,
+					billToCustomer : printablelabels[i].billToCustomer,
+					shipToCustomer : printablelabels[i].shipToCustomer
 				}
 			printLabel.dcPackageTable.row.add(row);
 		}
@@ -947,13 +984,13 @@ var quantity = document
 			printLabel.dateCodeListTable.draw();
 			document.getElementById('dateCodeListDiv').style.display = '';
 			$("#dateCodeListTable tbody tr").css('cursor', 'pointer');
-			if(!result.rpmOrderFl) {															/********changes added********if loop*******/
+			if(!result.rpmOrderFl) {															
 				$('#SearchLoadIdText').hide();
 				$('#LoadIdSearch').hide();
 			}
 			
 			// show/hide load ID column if not RPM
-			printLabel.dateCodeListTable.column(0).visible(result.rpmOrderFl); 
+			printLabel.dateCodeListTable.column(0).visible(result.rpmOrderFl);
 			
 			
 		}
@@ -962,7 +999,7 @@ var quantity = document
 		$("#printForm").removeClass('was-validated');
 	}
 	
-	this.SearchLoadId = function(){																			/**************changes added***addded new function for search**************/
+	this.SearchLoadId = function(){																			
 
 		  var input, filter, table, tr, td, i, txtValue;
 		  input = document.getElementById('SearchLoadIdText');

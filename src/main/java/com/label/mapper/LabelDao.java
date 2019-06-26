@@ -162,7 +162,7 @@ public class LabelDao {
 			for(LabelPackagingType labelPackagingType : label.getPackagingTypeList()) {
 				labelPackagingType.setCurrentLabel(label);
 				labelPackagingType.setCreateUser(label.getCreateUser());
-				labelMapper.insertLabelPackagingTypeRef(labelPackagingType);
+				labelMapper.insertLabelPackagingTypeRef(labelPackagingType.getId(),label.getId(),label.getCreateUser().getId());
 			}
 		}
 	}
@@ -184,8 +184,8 @@ public class LabelDao {
 		if(label.getPackagingTypeList() != null && label.getPackagingTypeList().size() > 0) {
 			for(LabelPackagingType labelPackagingType : label.getPackagingTypeList()) {
 				labelPackagingType.setCurrentLabel(label);
-				labelPackagingType.setCreateUser(label.getCreateUser());
-				labelMapper.insertLabelPackagingTypeRef(labelPackagingType);
+				labelPackagingType.setCreateUser(label.getUpdateUser());
+				labelMapper.insertLabelPackagingTypeRef(labelPackagingType.getId(),label.getId(),label.getUpdateUser().getId());
 			}
 		}
 		
