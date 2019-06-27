@@ -393,12 +393,38 @@ UpdateLabel = function() {
     			document.getElementById('updateLabelErrorMessageDiv').style.display = 'none';
 
     			updateLabel.savedLabel = result.label;
+    			updateLabel.activePackagingTypes = result.packagingTypes;
     			$('#updateLabelModalLabel').text("Edit Label");
     			document.getElementById('updateLabelName').value = updateLabel.savedLabel.name;
     			document.getElementById('defaultLabelFl').checked = (updateLabel.savedLabel.defaultLabelFl == 'Y' ? true : false);
     			document.getElementById('updateLabelTypeId').value = updateLabel.savedLabel.labelType.id;
     			updateLabel.processLabelTypeFields(result.labelTypeFieldList);
-    			
+    			var packagingTypeOptions = '<label class="font-weight-bold">Label Packaging Type</label>';
+    			for (var i = 0;i < updateLabel.activePackagingTypes.length;i++){
+    				var checkedFlag = false;
+    				for(var j = 0;j < updateLabel.savedLabel.packagingTypeList.length; j++){
+    					if(updateLabel.activePackagingTypes[i].id == updateLabel.savedLabel.packagingTypeList[j].id){
+    						checkedFlag = true;
+    					}
+    				}
+    				
+    				if(checkedFlag){
+    					
+    	    			
+    	    				packagingTypeOptions +=  "<div class='custom-control custom-checkbox'>" +
+    	        			"<input type='checkbox' value='Y' checked=true class='custom-control-input editor-selected' id='packagingType-" + updateLabel.activePackagingTypes[i].id + "'>" +
+    	        			"<label class='custom-control-label' for='packagingType-" + updateLabel.activePackagingTypes[i].id + "'>" + updateLabel.activePackagingTypes[i].packagingTypeName + "</label>" +
+    	        			"</div>" ;
+    	    			
+    	    			
+    				} else {
+    					packagingTypeOptions +=  "<div class='custom-control custom-checkbox'>" +
+	        			"<input type='checkbox' value='Y'  class='custom-control-input editor-selected' id='packagingType-" + updateLabel.activePackagingTypes[i].id + "'>" +
+	        			"<label class='custom-control-label' for='packagingType-" + updateLabel.activePackagingTypes[i].id + "'>" + updateLabel.activePackagingTypes[i].packagingTypeName + "</label>" +
+	        			"</div>" ;
+    				}
+    			}
+    			$("#packagingTypes").html(packagingTypeOptions);
     			$("#updateLabelForm").removeClass('was-validated');
     			$('#updateLabelModal').modal('show');
     		}
