@@ -500,6 +500,16 @@ public class AdminController {
 		return new ModelAndView("admin/packagingmaintanace", params);
 	}
 	
+	@RequestMapping(value = "/admin/getUpdatedPackagingTypes")
+	@ResponseBody
+	public Map<String, Object> getUpdatedPackagingTypes() {
+		//User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> params = new HashMap<String,Object>();
+		
+		params.put("packagingTypes", labelDao.getLabelPackagingTypes());
+		return params;
+	}
+	
 	@RequestMapping(value = "/admin/savePackagingTypes")
 	@ResponseBody
 	public Map<String,Object> savePackagingTypes(@ModelAttribute LabelPackagingType labelPackagingType,  HttpServletRequest request) {

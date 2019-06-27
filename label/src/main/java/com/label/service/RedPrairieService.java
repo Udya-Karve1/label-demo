@@ -28,6 +28,7 @@ public class RedPrairieService {
 	private static final String NOTTXT = "nottxt";
 	private static final String BTCUST = "btcust";
 	private static final String STCUST = "stcust";
+	private static final String LODNUM = "lodnum";
 	
 	@Autowired
 	private YAMLConfig yamlConfig;
@@ -46,7 +47,8 @@ public class RedPrairieService {
 				dateCode.setLotCode(StringUtils.replace(cleanNonAsciiAndTrim(results.getString(RedPrairieService.LOTNUM)), "-", ""));
 				dateCode.setQuantity(new Integer(results.getInt(RedPrairieService.UNTQTY)));
 				dateCode.setCoo(cleanNonAsciiAndTrim(results.getString(RedPrairieService.ORGCOD)));
-				dateCode.setLoadId(cleanNonAsciiAndTrim(results.getString(RedPrairieService.INV_ATTR_STR2)));
+				//dateCode.setLoadId(cleanNonAsciiAndTrim(results.getString(RedPrairieService.INV_ATTR_STR2)));
+				dateCode.setLoadId(cleanNonAsciiAndTrim(results.getString(RedPrairieService.LODNUM)));
 				dateCode.setBillToCustomer(cleanNonAsciiAndTrim(results.getString(RedPrairieService.BTCUST)));
 				dateCode.setShipToCustomer(cleanNonAsciiAndTrim(results.getString(RedPrairieService.STCUST)));
 				dateCodeList.add(dateCode);
@@ -58,7 +60,7 @@ public class RedPrairieService {
 		} finally {
 			this.closeRedPrairieConnection(conn);
 		}
-		getRPdata(deliveryNo, deliveryLineNo);
+		//getRPdata(deliveryNo, deliveryLineNo);
 		return dateCodeList;
 	}
 	
@@ -124,7 +126,7 @@ public class RedPrairieService {
 			conn = this.getNewRedPrairieConnection();
 
 			MocaResults results = 
-					conn.executeCommandWithArgs("[select * from inventory_view where rownum = 1]");
+					conn.executeCommandWithArgs("[select id.inv_attr_str1, id.lotnum, id.orgcod, id.untqty, iv.lodnum, od.btcust, od.stcust,pd.ordnum, pd.ordlin from pckwrk_dtl pd inner join invdtl id on id.wrkref = pd.wrkref inner join ord od on pd.ordnum = od.ordnum inner join inventory_view iv on iv.wrkref = pd.wrkref where rownum<=20]");
 			while (results.next()) {
 				/*
 				 * DateCode dateCode = new DateCode();
@@ -139,7 +141,8 @@ public class RedPrairieService {
 				 * INV_ATTR_STR2))); dateCodeList.add(dateCode);
 				 */
 				for (int i =0;i<results.getColumnCount();i++) {
-					System.out.println("inventory view>>>"+results.getColumnName(i));
+					System.out.println("col>>>"+results.getColumnName(i));
+					System.out.println("val>>>"+results.getValue(results.getColumnName(i)));
 				}
 			}
 		} catch (com.redprairie.moca.NotFoundException nfe) {
@@ -155,11 +158,19 @@ public class RedPrairieService {
 	}
 	
 	private static final String MOCA_GET_PICK_DETAILS_BY_DELIVERY =
-		"[select id.inv_attr_str1, id.lotnum, id.orgcod, id.untqty, id.inv_attr_str2, od.btcust, od.stcust "
+		"[select id.inv_attr_str1, id.lotnum, id.orgcod, id.untqty, iv.lodnum, od.btcust, od.stcust "
 		+ "from pckwrk_dtl pd "
 		+ "inner join invdtl id on id.wrkref = pd.wrkref "
-		+ "inner join ord od on pd.ordnum = od.ordnum"
+		+ "inner join ord od on pd.ordnum = od.ordnum "
+		+ "inner join inventory_view iv on iv.wrkref = pd.wrkref "
 		+ "where pd.ordnum = '@ordnum' and pd.ordlin = '@ordlin']";
+	/*private static final String MOCA_GET_PICK_DETAILS_BY_DELIVERY =
+			"[select id.inv_attr_str1, id.lotnum, id.orgcod, id.untqty, id.inv_attr_str2, od.btcust, od.stcust "
+			+ "from pckwrk_dtl pd "
+			+ "inner join invdtl id on id.wrkref = pd.wrkref "
+			+ "inner join ord od on pd.ordnum = od.ordnum "
+			+ "inner join inventory_view iv on iv.wrkref = pd.wrkref "
+			+ "where pd.ordnum = '@ordnum' and pd.ordlin = '@ordlin']";*/
 	
 	private static final String MOCA_GET_LABEL_NOTES_BY_DELIVERY =
 		"[select distinct n.notlin, n.nottxt "

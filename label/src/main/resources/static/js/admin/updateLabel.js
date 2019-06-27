@@ -175,7 +175,7 @@ UpdateLabel = function() {
 		formData.append('searchLabelMapTypeId', document.getElementById('searchLabelMapTypeId').options[document.getElementById('searchLabelMapTypeId').selectedIndex].value);
 		formData.append('searchLabelName', document.getElementById('searchLabelName').value.trim());
 		formData.append('searchLabelMapTypeValue', document.getElementById('searchLabelMapTypeValue').value.trim());
-		
+		formData.append('packagingTypeId', document.getElementById('searchLabelPackagingTypeId').options[document.getElementById('searchLabelPackagingTypeId').selectedIndex].value);
 		$('#processingModal').modal('show');
 		
 		var xhr = new XMLHttpRequest();

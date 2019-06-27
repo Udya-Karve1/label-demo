@@ -12,4 +12,5 @@ public class UpdateLabelSearch {
 	private String searchLabelMapTypeValue;
 	private Integer languageId;
 	private String defaultLabelFl;
+	private Integer packagingTypeId;
 }

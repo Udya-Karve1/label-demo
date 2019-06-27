@@ -18,6 +18,9 @@ public class UserSqlBuilder {
 				INNER_JOIN("label_own.label_type lt on lt.label_type_id = l.label_type_id");
 				LEFT_OUTER_JOIN("label_own.label_type_lang ltl on ltl.label_type_id = lt.label_type_id and ltl.language_id = #{languageId}");
 				if (updateLabelSearch != null) {
+					if(updateLabelSearch.getPackagingTypeId() != null ) {
+						INNER_JOIN("label_own.label_packaging_xref lpx on lpx.label_id = l.label_id");
+					}
 					if (updateLabelSearch.getSearchLabelMapTypeId() != null && StringUtils.isNotBlank(updateLabelSearch.getSearchLabelMapTypeValue())) {
 						INNER_JOIN("label_own.label_map lm on lm.label_id = l.label_id");
 						WHERE("lm.label_map_type_id = #{searchLabelMapTypeId}", "lm.label_map_value_tx like '%" + updateLabelSearch.getSearchLabelMapTypeValue() + "%'");
@@ -30,6 +33,9 @@ public class UserSqlBuilder {
 					}
 					if (StringUtils.isNotBlank(updateLabelSearch.getDefaultLabelFl())) {
 						WHERE("l.default_label_fl = #{defaultLabelFl}");
+					}
+					if(updateLabelSearch.getPackagingTypeId() != null ) {
+						WHERE("lpx.packaging_type_id = #{packagingTypeId}");
 					}
 				}
 				ORDER_BY("label_nm");
