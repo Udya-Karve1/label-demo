@@ -56,9 +56,10 @@
 								<th class="text-center sortingth" th:text="#{UpdatedDate}">Updated
 									Date</th>
 								<th class="text-center sortingth" th:text="#{edit}">Action</th>
+								<th class="text-center sortingth" th:text="#{delete}">Delete</th>
 							</tr>
 						</thead>
-						<tbody>
+						<!-- <tbody>
 
 
 							<tr th:each="packagingType: ${packagingTypes}">
@@ -81,7 +82,7 @@
 									th:id="'DeleteButton'+${packagingType.id}" th:onClick="|confirmDelete(${packagingType.id})|"></i></td>
 							</tr>
 
-						</tbody>
+						</tbody> -->
 					</table>
 				</div>
 			</div>
