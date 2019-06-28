@@ -20,6 +20,7 @@ $(document)
 					// document.getElementById('savePrintLabelEditButton').addEventListener('click',
 					// printLabel.savePrintLabelEdit);
 					// document.getElementById('chckHead').addEventListener('click',printLabel.checkAll);
+					document.getElementById('searchLabelTypeCode').addEventListener("change", printLabel.searchLabelTypeCodeChange);
 					general.setInputFilter(document
 							.getElementById("deliveryLine"), function(value) {
 						return /^\d*$/.test(value);
