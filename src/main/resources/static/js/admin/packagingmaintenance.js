@@ -280,6 +280,9 @@ LabelPackagingType = function(){
 				document.getElementById('errorMessage').innerHTML = errorMessage;
 				document.getElementById('errorMessageDiv').style.display = '';
     		}
+    		else{
+    			labelPackagingType.callUpdatePackage();
+    		}
 		};
 		xhr.send(formData);
 		return false;
