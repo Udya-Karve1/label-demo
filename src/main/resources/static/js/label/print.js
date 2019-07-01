@@ -15,6 +15,7 @@ $(document)
 							.addEventListener('click', printLabel.search);
 					document.getElementById('printButton').addEventListener(
 							'click', printLabel.print);
+					document.getElementById('searchLabelTypeCode').addEventListener("change", printLabel.searchLabelTypeCodeChange);
 					// document.getElementById('addDcPackageButton').addEventListener('click',
 					// printLabel.addDcPackage);
 					// document.getElementById('savePrintLabelEditButton').addEventListener('click',
@@ -287,7 +288,7 @@ $(document)
 										//ordering : false,
 										info : false,
 										searching : false,
-										//orderable : false										/**************changes added*****************/
+										//orderable : false										
 										language : {
 											url : "/getDatatableLanguage"
 										},
@@ -300,33 +301,33 @@ $(document)
 												{
 													targets : 1,
 													data : "dateCode",
-													orderable : false								/**************changes added*****************/
+													orderable : false								
 												},
 												{
 													targets : 2,
 													data : "lotCode",
-													orderable : false								/**************changes added*****************/
+													orderable : false								
 														
 												},
 												{
 													targets : 3,
 													data : "coo",
-													orderable : false								/**************changes added*****************/
+													orderable : false								
 												},
 												{
 													targets : 4,
 													data : "quantity",
-													orderable : false								/**************changes added*****************/
+													orderable : false								
 												},
 												{
 													targets : 5,
 													data : "billToCustomer",
-													orderable : false								/**************changes added*****************/
+													orderable : false								
 												},
 												{
 													targets : 6,
 													data : "shipToCustomer",
-													orderable : false								/**************changes added*****************/
+													orderable : false								
 												},
 												{
 													targets : 7,
@@ -686,6 +687,10 @@ var shipToCustomer = document.getElementById('dcShipToCust').value;
 				formData.append('delivery', delivery);
 				formData.append('deliveryLine', deliveryLine);
 			}
+		//	document.getElementById('RECWYSearchButton').visible
+			$('#RECWYSearchButton').hide();
+			
+			
 		} else if (searchLabelTypeCode == 'RECWY') {
 			// no additional fields are needed
 		} else if (searchLabelTypeCode == 'INBND') {
@@ -725,10 +730,13 @@ var shipToCustomer = document.getElementById('dcShipToCust').value;
 				document.getElementById('errorMessage').innerHTML = errorMessage;
 				document.getElementById('errorMessageDiv').style.display = '';
 			} else {
+	
+				
 				var searchLabelTypeCode = document
 						.getElementById('searchLabelTypeCode').options[document
 						.getElementById('searchLabelTypeCode').selectedIndex].value;
 				if (searchLabelTypeCode == 'DOSHC') {
+					
 					printLabel.searchResultDOSHC(result);
 				} else if (searchLabelTypeCode == 'RECWY') {
 					printLabel.searchResultRECWY(result);
@@ -744,6 +752,7 @@ var shipToCustomer = document.getElementById('dcShipToCust').value;
 	
 
 	this.searchResultDOSHC = function(result) {
+	//	document.getElementById('RECWYSearchButton').style.display= '';
 		document.getElementById('quantityDiv').style.display = '';
 		document.getElementById('labelToPrintPerPackageDiv').style.display = '';
 		document.getElementById('shcUrl').href = result.shcUrl + result.shc;
@@ -995,7 +1004,7 @@ var shipToCustomer = document.getElementById('dcShipToCust').value;
 			
 			
 		}
-
+		
 		document.getElementById('labelFieldDiv').style.display = '';
 		$("#printForm").removeClass('was-validated');
 	}
@@ -1446,6 +1455,10 @@ var shipToCustomer = document.getElementById('dcShipToCust').value;
 			if (options[i].selected) {
 				// if(document.getElementById(options[i].value + 'Div')){
 				document.getElementById(options[i].value + 'Div').style.display = '';
+				if(options[i].value == 'DOSHC')
+					{
+					$('#RECWYSearchButton').hide();
+					}
 				// }
 			} else {
 				// if(document.getElementById(options[i].value + 'Div')){
