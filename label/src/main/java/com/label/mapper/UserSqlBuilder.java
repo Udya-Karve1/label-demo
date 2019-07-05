@@ -86,7 +86,7 @@ public class UserSqlBuilder {
 	public static String buildWarehouseSearch(final UpdateWarehouseSearch updateWarehouseSearch) {
 		return new SQL() {
 			{
-				SELECT("warehouse_id as id, warehouse_cd as code, warehouse_nm as name, address_tx_01 as addressTx01, address_tx_02 as addressTx02, address_tx_03 as addressTx03, address_tx_04 as addressTx04");
+				SELECT("warehouse_id as id, warehouse_cd as code, warehouse_nm as name, address_tx_01 as addressTx01, address_tx_02 as addressTx02, address_tx_03 as addressTx03, address_tx_04 as addressTx04, send_to_lsc_fl as sendToLscFl, send_to_wms_fl as sendToWmsFl, wms_type_cd as wmsTypeCd, average_label_rate as averageLabelRate");
 				FROM("label_own.warehouse");
 				if (updateWarehouseSearch != null) {
 					if (StringUtils.isNotBlank(updateWarehouseSearch.getWarehouseCd())) {

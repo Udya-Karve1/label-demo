@@ -12,6 +12,7 @@ import com.label.domain.CodeName;
 import com.label.domain.Country;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
+import com.label.domain.LabelJob;
 import com.label.domain.LabelMap;
 import com.label.domain.LabelPackagingType;
 import com.label.domain.LabelPrintHistDelivery;
@@ -29,48 +30,54 @@ import com.label.form.UpdateWarehouseSearch;
 public class LabelDao {
 
 	private static final Log log = LogFactory.getLog(LabelDao.class);
-	
+
 	@Autowired
 	LabelMapper labelMapper;
-	
+
 	public CodeName getUserRoleByCode(String code, Integer languageId) {
 		return labelMapper.getUserRoleByCode(code, languageId);
 	}
+
 	public List<CodeName> getUserRoleList(Integer languageId) {
 		return labelMapper.getUserRoleList(languageId);
 	}
-	
+
 	public CodeName getLanguageByCode(String code) {
 		return labelMapper.getLanguageByCode(code);
 	}
+
 	public List<CodeName> getLanguageList() {
 		return labelMapper.getLanguageList();
 	}
-	
+
 	public CodeName getManufacturerByCode(String code) {
 		return labelMapper.getManufacturerByCode(code);
 	}
+
 	public List<CodeName> getManufacturerList() {
 		return labelMapper.getManufacturerList();
 	}
-	
+
 	public Warehouse getWarehouseByCode(String code) {
 		return labelMapper.getWarehouseByCode(code);
 	}
+
 	public List<Warehouse> getWarehouseList() {
 		return labelMapper.getWarehouseList();
 	}
-	
+
 	public MoistureSensitivityLevel getMoistureSensitivityLevelByCode(String code) {
 		return labelMapper.getMoistureSensitivityLevelByCode(code);
 	}
+
 	public List<MoistureSensitivityLevel> getMoistureSensitivityLevelList() {
 		return labelMapper.getMoistureSensitivityLevelList();
 	}
-	
+
 	public Country getCountryByCode(String code) {
 		return labelMapper.getCountryByCode(code);
 	}
+
 	public List<Country> getCountryList() {
 		return labelMapper.getCountryList();
 	}
@@ -78,17 +85,19 @@ public class LabelDao {
 	public LabelType getLabelTypeByCode(String code, Integer languageId) {
 		return labelMapper.getLabelTypeByCode(code, languageId);
 	}
+
 	public List<LabelType> getLabelTypeList(Integer languageId) {
 		return labelMapper.getLabelTypeList(languageId);
 	}
-	
+
 	public CodeName getLabelMapTypeByCode(String code, Integer languageId) {
 		return labelMapper.getLabelMapTypeByCode(code, languageId);
 	}
+
 	public List<CodeName> getLabelMapTypeList(Integer languageId) {
 		return labelMapper.getLabelMapTypeList(languageId);
 	}
-	
+
 	public List<CodeName> getOperationList(Integer languageId) {
 		return labelMapper.getOperationList(languageId);
 	}
@@ -99,7 +108,8 @@ public class LabelDao {
 
 	public User getAuthenticatedlUser() {
 		try {
-			return this.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName(), CodeName.LANGUAGE_ENGLISH_ID);
+			return this.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName(),
+					CodeName.LANGUAGE_ENGLISH_ID);
 		} catch (Exception e) {
 			log.error("Problem getting authenticate user - " + e.getLocalizedMessage());
 		}
@@ -113,11 +123,11 @@ public class LabelDao {
 		}
 		return user;
 	}
-	
+
 	public List<CodeName> getPermissionsByUserId(int id, Integer languageId) {
 		return labelMapper.getPermissionsByUserId(id, languageId);
 	}
-	
+
 	public void insertUser(User user) {
 		labelMapper.insertUser(user);
 		if (user.getOperationList() != null) {
@@ -126,11 +136,11 @@ public class LabelDao {
 			}
 		}
 	}
-	
+
 	public void updateUserSettings(User user) {
 		labelMapper.updateUser(user);
 	}
-	
+
 	public void updateUser(User user) {
 		labelMapper.updateUser(user);
 		labelMapper.deleteAllUserOperations(user.getId());
@@ -140,15 +150,15 @@ public class LabelDao {
 			}
 		}
 	}
-	
+
 	public void updateUserLstLoginDate(Integer id) {
 		labelMapper.updateUserLstLoginDate(id);
 	}
-	
+
 	public List<Label> searchLabels(UpdateLabelSearch updateLabelSearch) {
 		return labelMapper.searchLabels(updateLabelSearch);
 	}
-	
+
 	public void insertLabel(Label label) {
 		labelMapper.insertLabel(label);
 		if (label.getLabelFieldList() != null && label.getLabelFieldList().size() > 0) {
@@ -158,19 +168,20 @@ public class LabelDao {
 				labelMapper.insertLabelField(labelField);
 			}
 		}
-		if(label.getPackagingTypeList() != null && label.getPackagingTypeList().size() > 0) {
-			for(LabelPackagingType labelPackagingType : label.getPackagingTypeList()) {
+		if (label.getPackagingTypeList() != null && label.getPackagingTypeList().size() > 0) {
+			for (LabelPackagingType labelPackagingType : label.getPackagingTypeList()) {
 				labelPackagingType.setCurrentLabel(label);
 				labelPackagingType.setCreateUser(label.getCreateUser());
-				labelMapper.insertLabelPackagingTypeRef(labelPackagingType.getId(),label.getId(),label.getCreateUser().getId());
+				labelMapper.insertLabelPackagingTypeRef(labelPackagingType.getId(), label.getId(),
+						label.getCreateUser().getId());
 			}
 		}
 	}
-	
+
 	public void updateLabel(Label label) {
 		// Add diff logic for history
-		//Label curLabel = this.getLabel(label.getId());
-		
+		// Label curLabel = this.getLabel(label.getId());
+
 		labelMapper.updateLabel(label);
 		labelMapper.deleteLabelFieldsByLabelId(label.getId());
 		labelMapper.deletePackagingTypeRef(label.getId());
@@ -181,16 +192,17 @@ public class LabelDao {
 				labelMapper.insertLabelField(labelField);
 			}
 		}
-		if(label.getPackagingTypeList() != null && label.getPackagingTypeList().size() > 0) {
-			for(LabelPackagingType labelPackagingType : label.getPackagingTypeList()) {
+		if (label.getPackagingTypeList() != null && label.getPackagingTypeList().size() > 0) {
+			for (LabelPackagingType labelPackagingType : label.getPackagingTypeList()) {
 				labelPackagingType.setCurrentLabel(label);
 				labelPackagingType.setCreateUser(label.getUpdateUser());
-				labelMapper.insertLabelPackagingTypeRef(labelPackagingType.getId(),label.getId(),label.getUpdateUser().getId());
+				labelMapper.insertLabelPackagingTypeRef(labelPackagingType.getId(), label.getId(),
+						label.getUpdateUser().getId());
 			}
 		}
-		
+
 	}
-	
+
 	public Label getLabel(Integer labelId, Integer languageId) {
 		Label label = labelMapper.getLabel(labelId, languageId);
 		if (label != null) {
@@ -199,81 +211,108 @@ public class LabelDao {
 		}
 		return label;
 	}
-	
-	public List<LabelPackagingType> getPackagingTypesbyLabelId(Integer labelId)
-	{
+
+	public List<LabelPackagingType> getPackagingTypesbyLabelId(Integer labelId) {
 		return labelMapper.getPackagingTypesbyLabelId(labelId);
 	}
-	
+
 	public List<LabelField> getLabelFieldListByLabelId(Integer labelId, Integer languageId) {
 		return labelMapper.getLabelFieldList(labelId, languageId);
 	}
-	
+
 	public List<LabelMap> getLabelMapList(Integer labelId, Integer languageId) {
 		return labelMapper.getLabelMapList(labelId, languageId);
 	}
-	
+
 	public Integer getLabelMapId(Integer labelId, Integer labelMapTypeId, String labelMapValueTx) {
 		return labelMapper.getLabelMapId(labelId, labelMapTypeId, labelMapValueTx);
 	}
-	
+
 	public void insertLabelMap(LabelMap labelMap) {
 		labelMapper.insertLabelMap(labelMap);
 	}
-	
+
 	public void deleteLabelMap(Integer labelMapId) {
 		labelMapper.deleteLabelMap(labelMapId);
 	}
-	
+
 	public void insertLabelPrintHistoryDelivery(LabelPrintHistDelivery labelPrintHistDelivery) {
 		labelMapper.insertLabelPrintHistoryDelivery(labelPrintHistDelivery);
 	}
-	
+
 	public List<LabelPrintHistDelivery> getLabelPrintHistDelivery(LabelPrintHistorySearch search) {
 		return labelMapper.getLabelPrintHistDelivery(search);
 	}
-	
+
 	public List<User> searchUsers(UpdateUserSearch updateUserSearch) {
 		return labelMapper.searchUsers(updateUserSearch);
 	}
-	
+
 	public List<Warehouse> searchWarehouse(UpdateWarehouseSearch updateWarehouseSearch) {
 		return labelMapper.searchWarehouse(updateWarehouseSearch);
 	}
-	
+
 	public void insertWarehouse(Warehouse warehouse) {
 		labelMapper.insertWarehouse(warehouse);
 	}
-	
+
 	public void updateWarehouse(Warehouse warehouse) {
 		labelMapper.updateWarehouse(warehouse);
 	}
-	
-	/*ALPS Enhancements: DAO methods for LABEL PACKAGING TYPE*/
-	public List<LabelPackagingType> getLabelPackagingTypes(){
+
+	/* ALPS Enhancements: DAO methods for LABEL PACKAGING TYPE */
+	public List<LabelPackagingType> getLabelPackagingTypes() {
 		return labelMapper.getAllPackagingType();
 	}
-	
+
 	public LabelPackagingType getLabelPackagingTypeById(Integer packagingTypeId) {
 		return labelMapper.getPackagingTypebyId(packagingTypeId);
 	}
+
 	public void insertLabelPackagingType(LabelPackagingType labelPackagingType) {
 		labelMapper.insertLabelPackagingType(labelPackagingType);
 	}
-	
+
 	public void updateLabelPackagingType(LabelPackagingType labelPackagingType) {
 		labelMapper.updateLabelPackagingType(labelPackagingType);
 	}
-	
+
 	public void deleteLabelPackagingType(Integer packagingTypeId) {
 		labelMapper.deletePackagingType(packagingTypeId);
 	}
-	
-	public List<LabelPackagingType> getActiveLabelPackagingTypes(){
+
+	public List<LabelPackagingType> getActiveLabelPackagingTypes() {
 		return labelMapper.getActivePackagingType();
 	}
-	
-	public List<Label> getLabelByPackagingType(Integer packagingTypeId){
+
+	public List<Label> getLabelByPackagingType(Integer packagingTypeId) {
 		return labelMapper.getLabelByPackagingType(packagingTypeId);
 	}
+	/* ALPS ENHANCEMENTS: DAO METHODS FOR LABEL JOB MAINTENANCE */
+	/*
+	 * public List<LabelJob> getLabelJobList(){
+	 * return labelMapper.getLabelJobList(); } public void insertLabelJob(LabelJob
+	 * labelJob) { labelMapper.insertLabelJob(labelJob); }
+	 * 
+	 * public void updateLabelJob(LabelJob labelJob) {
+	 * labelMapper.updateLabelJob(labelJob); }
+	 * 
+	 * public void deleteLabelJob(Integer labelJobsId) {
+	 * labelMapper.deleteLabelJob(labelJobsId); }
+	 */
+	/* alps enhancement for label job history ***/
+	
+	  
+	/*
+	 * public List<LabelJob> getLabelJobHistList(){ return
+	 * labelMapper.getLabelJobHistList(); } public void insertLabelJobHist(LabelJob
+	 * labelJob) { labelMapper.insertLabelJobHist(labelJob); }
+	 * 
+	 * public void updateLabelJobHist(LabelJob labelJob) {
+	 * labelMapper.updateLabelJobHist(labelJob); }
+	 * 
+	 * public void deleteLabelJobHist(Integer labelJobsId) {
+	 * labelMapper.deleteLabelJobHist(labelJobsId); }
+	 */
+	 
 }
