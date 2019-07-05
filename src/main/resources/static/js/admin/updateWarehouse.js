@@ -74,6 +74,7 @@ UpdateWarehouse = function() {
 			$('#processingModal').modal('hide');
 			
 			var result = JSON.parse(xhr.response);
+			console.log(" upadtae warehouse search"+ result);
 			if (result.warehouseList && result.warehouseList.length > 0) {
 				updateWarehouse.warehouseTable.rows.add(result.warehouseList);
 				updateWarehouse.warehouseTable.order([ 1, "asc" ]);
@@ -123,6 +124,12 @@ UpdateWarehouse = function() {
 	    formData.append('addressTx03', document.getElementById('addressTx03').value.trim());
 	    formData.append('addressTx04', document.getElementById('addressTx04').value.trim());
 	    formData.append('shcUrl', document.getElementById('shcUrl').value.trim());
+	    formData.append('sendToLscFl', (document.getElementById('sendToLscFl').checked)?'Y':'N');
+	    console.log(document.getElementById('sendToLscFl').checked,"values 1");
+	    console.log(document.getElementById('sendToWmsFl').checked,"values 2");
+	    formData.append('sendToWmsFl', (document.getElementById('sendToWmsFl').checked)?'Y':'N');
+	    formData.append('wmsTypeCd', document.getElementById('wmsTypeCd').value.trim());
+	    formData.append('averageLabelRate', document.getElementById('averageLabelRate').value.trim());
 		
 		$('#processingModal').modal('show');
 		
@@ -132,8 +139,10 @@ UpdateWarehouse = function() {
 			$('#processingModal').modal('hide');
 			
 			var result = JSON.parse(xhr.response);
+			console.log("RESULT OF JSON" + result);
     		if (result.errorMessages) {
     			var errorMessage = '';
+    			console.log("WAREHOUSE DATA "+result);
     			for (var i=0;i<result.errorMessages.length;i++) {
     				errorMessage += result.errorMessages[i] + "<br/>";
     			}
@@ -186,6 +195,11 @@ UpdateWarehouse = function() {
     			document.getElementById('addressTx03').value = updateWarehouse.savedWarehouse.addressTx03;
     			document.getElementById('addressTx04').value = updateWarehouse.savedWarehouse.addressTx04;
     			document.getElementById('shcUrl').value = updateWarehouse.savedWarehouse.shcUrl;
+    			document.getElementById('sendToLscFl').value = updateWarehouse.savedWarehouse.sendToLscFl;
+    		    document.getElementById('sendToWmsFl').value = updateWarehouse.savedWarehouse.sendToWmsFl;
+    		    document.getElementById('wmsTypeCd').value = updateWarehouse.savedWarehouse.wmsTypeCd;
+    		    document.getElementById('averageLabelRate').value = updateWarehouse.savedWarehouse.averageLabelRate;
+    			
     			
     			$("#updateWarehouseForm").removeClass('was-validated');
     			$('#updateWarehouseModal').modal('show');

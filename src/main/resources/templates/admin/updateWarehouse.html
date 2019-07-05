@@ -51,7 +51,7 @@
 		<div class="modal-dialog modal-lg" role="document">
 			<div class="modal-content">
 				<div class="modal-header">
-					<h4 class="modal-title" id="updateWarehouseModalLabel th:text="#{add.warehouse}"">Add Warehouse</h4>
+					<h4 class="modal-title" id="updateWarehouseModalLabel">Add Warehouse</h4>
 					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 						<span aria-hidden="true">&times;</span>
 					</button>
@@ -63,44 +63,140 @@
 					<form id="updateWarehouseForm" class="col-md-12 p-1" novalidate>
 						<div class="pl-1 pr-4">
 							<div class="form-group">
-								<label for="code" class="font-weight-bold" th:text="#{code}">Code</label>
-								<input type="text" class="form-control" id="code" maxlength="5" required>
+							<div class="row">
+    							<div class="col-md-4">
+								<label for="code" class="font-weight-bold" th:text="#{code}">Code : </label>
+								</div>
+    							<div class="col-md-4">
+								<input type="text" class="form-control" id="code" maxlength="100" required>
+								</div>
+							</div>
 								<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value</div>
 							</div>
 							<div class="form-group">
+							<div class="row">
+    							<div class="col-md-4">
 								<label for="name" class="font-weight-bold" th:text="#{name}">Name</label>
+    							</div>
+    							<div class="col-md-4">
 								<input type="text" class="form-control" id="name" maxlength="100" required>
-								<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value</div>
+    							</div>
+    						</div>
+							<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value</div>
 							</div>
 							<div class="form-group">
+							<div class="row">
+    							<div class="col-md-4">
 								<label for="addressTx01" class="font-weight-bold" th:text="#{address1}">Address 1</label>
+								</div>
+    							<div class="col-md-4">
 								<input type="text" class="form-control" id="addressTx01" maxlength="100" required>
+								</div>
+    						</div>
 								<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value</div>
 							</div>
+							
 							<div class="form-group">
+							<div class="row">
+    							<div class="col-md-4">
 								<label for="addressTx02" class="font-weight-bold" th:text="#{address2}">Address 2</label>
+								</div>
+    							<div class="col-md-4">
 								<input type="text" class="form-control" id="addressTx02" maxlength="100" >
 							</div>
+    						</div>
+							</div>
 							<div class="form-group">
+							<div class="row">
+    							<div class="col-md-4">
 								<label for="addressTx03" class="font-weight-bold" th:text="#{address3}">Address 3</label>
+								</div>
+    							<div class="col-md-4">
 								<input type="text" class="form-control" id="addressTx03" maxlength="100" >
 							</div>
-							<div class="form-group">
-								<label for="addressTx04" class="font-weight-bold" th:text="#{address4}">Address 4</label>
-								<input type="text" class="form-control" id="addressTx04" maxlength="100" >
+							</div>
 							</div>
 							<div class="form-group">
+							<div class="row">
+    							<div class="col-md-4">
+								<label for="addressTx04" class="font-weight-bold" th:text="#{address4}">Address 4</label>
+								</div>
+    							<div class="col-md-4">
+								<input type="text" class="form-control" id="addressTx04" maxlength="100" >
+								</div>
+							</div>
+							</div>
+							
+							<div class="form-group">
+							<div class="row">
+    							<div class="col-md-4">
 								<label for="shcUrl" class="font-weight-bold" th:text="#{shc.url}">Special Handling Code URL</label>
+								</div>
+    							<div class="col-md-4">
 								<textarea class="form-control" id="shcUrl" rows="3" maxlength="1000"></textarea>
 							</div>
+							</div>
+						</div>
+						<div class="form-group">
+							<div class="row">
+    							<div class="col-md-3">
+								<label for="sendToLscFl" class="font-weight-bold" th:text="#{send.to.lsc.fl}">SEND_TO_LSC_FL </label>
+								</div>
+    							<div class="col-md-2">
+    							
+									<div class="custom-control custom-checkbox">
+									<input type="checkbox" class="custom-control-input"
+										id="sendToLscFl" > <label
+										class="custom-control-label font-weight-bold" for="sendToLscFl"
+										></label>
+										</div>
+								</div>
+								<div class="col-md-3">
+								<label for="sendToWmsFl" class="font-weight-bold" th:text="#{send.to.wms.fl}">SEND_TO_WMS_FL </label>
+								</div>
+
+    							<div class="col-md-2">
+    							
+									<div class="custom-control custom-checkbox">
+									<input type="checkbox" class="custom-control-input"
+										id="sendToWmsFl"> <label
+										class="custom-control-label font-weight-bold" for="sendToWmsFl"
+										></label>
+										</div>
+								</div>
+    						</div>
+    						</div>
+    						
+    						<div class="form-group">
+							<div class="row">
+    							<div class="col-md-4">
+								<label for="wmsTypeCd" class="font-weight-bold" th:text="#{wms.type.cd}">WMS_TYPE_CD</label>
+								</div>
+    							<div class="col-md-4">
+								<input type="text" class="form-control" id="wmsTypeCd" maxlength="100" required>
+								</div>
+    						</div>
+							
+							<div class="form-group">
+							<div class="row">
+    							<div class="col-md-4">
+								<label for="averageLabelRate" class="font-weight-bold" th:text="#{average.label.rate}">AVERAGE_LABEL_RATE</label>
+								</div>
+    							<div class="col-md-4">
+								<input type="text" class="form-control" id="averageLabelRate" maxlength="100" >
+							</div>
+    						</div>
+							</div>
+						</div>
 						</div>
 					</form>
 				</div>
+    						
 				<div class="modal-footer">
 					<button type="button" class="btn btn-primary" id="saveUpdateWarehouseButton" th:text="#{save}">Save</button>
 				</div>
 			</div>
-		</div>
+	</div>
 	</div>
 
     <input type="hidden" id="enter.search.value" th:value="#{enter.search.value}">

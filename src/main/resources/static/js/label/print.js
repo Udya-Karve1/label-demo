@@ -104,9 +104,13 @@ $(document)
 																	.filter(function(eachrow) {
 																		return (chkval == eachrow.uid);
 																	});
-		
+															eachitem[0].packageNumber = '1';
+															if(eachitem[0].loadId == undefined || eachitem[0].loadId == null ) {
+																eachitem[0].loadId = '';
+															}
+															
 																printablelabels.push(eachitem[0]);
-															console.log(printLabelResult.loadId,"YEHHHHHHHHHH",printLabelResult.dateCode);
+															console.log(printLabelResult,"YEHHHHHHHHHH");
 															dataset
 																	.push({
 																		packageNumber : 1,
@@ -122,7 +126,7 @@ $(document)
 										
 											printLabel.dcPackageTable.clear();
 
-											printLabel.dcPackageTable.rows.add(dataset);
+											printLabel.dcPackageTable.rows.add(printablelabels);
 											
 											printLabel.dcPackageTable.order([ 0, "asc" ]);
 											printLabel.dcPackageTable.draw();
@@ -130,7 +134,7 @@ $(document)
 											$("#dcPackageTable tbody tr").css('cursor', 'pointer');
 											
 											loadIdPack = dataset[0].loadId;
-											if(loadIdPack != null){
+											if(loadIdPack != ''){
 											
 											// show/hide load ID column if not RPM
 											printLabel.dcPackageTable.column(1).visible(true);
@@ -448,39 +452,25 @@ $(document)
 													targets : 8,
 													className : "text-center",
 													orderable : false,
-													data : "id",
+													data : "uid",
 													render : function(data,
 															type, row, meta) {
-														return "<i class='far fa-edit click-edit' style='cursor: pointer;' />";
+														return '<i class="far fa-edit click-edit" onClick="(printLabel.getPrintData('+data+'))" style="cursor: pointer;" />';
 													}
 												} ,
 												{
 													targets : 9,
 													className : "text-center",
 													orderable : false,
-													data : "id",
+													data : "uid",
 													render : function(data,
 															type, row, meta) {
-														return "<i class='far fa-trash-alt click-map-trash' style='cursor: pointer;' />";
+														return '<i class="far fa-trash-alt click-map-trash" onClick="(printLabel.deletePkgTblData('+data+'))" style="cursor: pointer;" />';
 													}
 												}
 												]
 									});
 
-					printLabel.dcPackageTable.on('click', 'i.click-map-trash',
-							function() {
-								printLabel.dcPackageTable.row(
-										$(this).closest('tr')).remove().draw();
-							});
-					printLabel.dcPackageTable.on('click', 'i.click-edit',
-							function() {
-								var rowTR = $(this).closest('tr');
-								
-								printLabel.getPrintData(rowTR);
-
-							});
-
-					// dcPackageTable - END
 
 					document.getElementById('labelPrinter').value = general
 							.getCookie('labelPrinter');
@@ -509,29 +499,47 @@ PrintLabel = function() {
 		document.getElementById("delivery").value = '';
 		document.getElementById("deliveryLine").value = '';
 	}
-	this.getPrintData = function(rowTR) {
+	
+	this.drawDatatable = function (gridtable, data, order) {
+		gridtable.clear();
+		gridtable.rows.add(data)
 		
-		var cellData = printLabel.dcPackageTable.column( 1 ).data();
-		console.log("VALUES     ",$('#dcPackageTable thead tr').text() );
-		document.getElementById('dcPackageNumber1').value = rowTR[0].cells[0].innerText;
-		if($('#dcPackageTable thead tr').text().indexOf('Load ID')>= 0)
-			{
-			document.getElementById('dcLoadId').value = rowTR[0].cells[1].innerText;
-			document.getElementById('dcDateCode1').value = rowTR[0].cells[2].innerText;
-			document.getElementById('dcLotCode1').value = rowTR[0].cells[3].innerText;
-			document.getElementById('dcCooAuto1').value = rowTR[0].cells[4].innerText;
-			document.getElementById('dcQuantity1').value = rowTR[0].cells[5].innerText;
-			document.getElementById('dcBillToCust').value = rowTR[0].cells[6].innerText;
-			document.getElementById('dcShipToCust').value = rowTR[0].cells[7].innerText;
-			}
-		else{
-		document.getElementById('dcDateCode1').value = rowTR[0].cells[1].innerText;
-		document.getElementById('dcLotCode1').value = rowTR[0].cells[2].innerText;
-		document.getElementById('dcCooAuto1').value = rowTR[0].cells[3].innerText;
-		document.getElementById('dcQuantity1').value = rowTR[0].cells[4].innerText;
-		document.getElementById('dcBillToCust').value = rowTR[0].cells[5].innerText;
-		document.getElementById('dcShipToCust').value = rowTR[0].cells[6].innerText;
+		if(order != undefined && order != '') {
+			gridtable.order(order);
 		}
+		
+		gridtable.draw();
+	} 
+	
+	this.deletePkgTblData = function(uid){
+		printablelabels = printablelabels.filter(function(eachrow) {
+			return (uid != eachrow.uid);	
+		});
+		printLabel.drawDatatable(printLabel.dcPackageTable, printablelabels);		 
+	}
+	this.getPrintData = function(uid) {
+//		var rowData=[];
+		var editableItem;
+		printablelabels.map(function(eachrow) {
+			if (uid == eachrow.uid) {
+				editableItem = eachrow; 
+			}
+		});
+
+		if(undefined != editableItem) {
+		//	(undefined != editableItem.loadId && null != editableItem.loadId) ? $('#dcLoadId').val(editableItem.loadId) : $('#dcLoadId').val('');				
+			$('#dcPackageNumber1').val('1');
+			$('#dcuid').val(editableItem.uid);
+			$('#dcLoadId').val(editableItem.loadId);
+			$('#dcDateCode1').val(editableItem.dateCode);
+			$('#dcLotCode1').val(editableItem.lotCode);
+			$('#dcCooAuto1').val(editableItem.coo);
+			$('#dcQuantity1').val(editableItem.quantity);
+			$('#dcBillToCust').val(editableItem.billToCustomer);
+			$('#dcShipToCust').val(editableItem.shipToCustomer);
+						
+		}
+
 		$("#EditPrintModalForm").removeClass('was-validated');
 		$('#EditPrintModal').modal('show');
 	}
@@ -569,72 +577,58 @@ PrintLabel = function() {
 	}*/
 	
 	this.savePrintLabelEdit = function() {
-		// var rowData = printLabel.dcPackageTable.row(rowTR).data();
-		
 		var dataT = [];
 		var idx = 0;
-		var dcPackageNumber1 = document
-		.getElementById('dcPackageNumber1').value;;
-var dateCode = document
-		.getElementById('dcDateCode1').value;
-var loadId = document.getElementById('dcLoadId').value;
-var lotCode = document
-		.getElementById('dcLotCode1').value;
-var coo = document
-		.getElementById('dcCooAuto1').value;
-var quantity = document
-		.getElementById('dcQuantity1').value;
-		// printablelabels
-var billToCustomer = document.getElementById('dcBillToCust').value;
-var shipToCustomer = document.getElementById('dcShipToCust').value;
+		var dcPackageNumber1 = $("#dcPackageNumber1").val();
+		var dateCode = $("#dcDateCode1").val();
+		var loadId = $("#dcLoadId").val();
+		var lotCode = $("#dcLotCode1").val();
+		var coo = $("#dcCooAuto1").val();
+		var quantity = $("#dcQuantity1").val();
+		var uid = $("#dcuid").val();
+		var billToCustomer = $("#dcBillToCust").val();
+		var shipToCustomer = $("#dcShipToCust").val();
 //printLabel.packageQuantityTable.clear();
-		printLabelResult.map(function(eachrow) {
-			if(eachrow.loadId == loadId) {
+		printablelabels.map(function(eachrow) {
+			if(eachrow.uid == uid) {
 				eachrow.loadId = loadId;
 				eachrow.dateCode = dateCode;
 				eachrow.lotCode = lotCode;
 				eachrow.coo = coo;
 				eachrow.quantity = quantity;
-				
 				eachrow.billToCustomer = billToCustomer;
 				eachrow.shipToCustomer = shipToCustomer
 			}
-			else{
-				eachrow.dateCode = dateCode;
-				eachrow.lotCode = lotCode;
-				eachrow.coo = coo;
-				eachrow.quantity = quantity;
-				
-				eachrow.billToCustomer = billToCustomer;
-				eachrow.shipToCustomer = shipToCustomer
-			}
-			$('#EditPrintModal').modal('hide');
 		})
 
+		printLabel.drawDatatable(printLabel.dcPackageTable, printablelabels, [ 0, "asc" ]);
+		$('#EditPrintModal').modal('hide');
 //		if(document.getElementById('dcDateCode1').value == printablelabels[])
 		
 		//printLabel.dcPackageTable.draw with new row
-		printLabel.dcPackageTable.clear();
-		for (i = 0; i < printablelabels.length; i++) {
-			var row = {
-					packageNumber : 1,
-					loadId : printablelabels[i].loadId,
-					dateCode : printablelabels[i].dateCode,
-					lotCode : printablelabels[i].lotCode,
-					coo : printablelabels[i].coo,
-					quantity : printablelabels[i].quantity,
-					billToCustomer : printablelabels[i].billToCustomer,
-					shipToCustomer : printablelabels[i].shipToCustomer
-				}
-			printLabel.dcPackageTable.row.add(row);
-		}
 		
-		
-		
-		
-
-		// printLabel.dcPackageTable.order([ 0, "asc" ]);
-		printLabel.dcPackageTable.draw();
+//		var row = [];
+//		for (i = 0; i < printablelabels.length; i++) {
+//			row
+//			.push({
+//				packageNumber : 1,
+//				loadId : printablelabels[i].loadId,
+//				dateCode : printablelabels[i].dateCode,
+//				lotCode : printablelabels[i].lotCode,
+//				coo : printablelabels[i].coo,
+//				quantity : printablelabels[i].quantity,
+//				billToCustomer : printablelabels[i].billToCustomer,
+//				shipToCustomer : printablelabels[i].shipToCustomer
+//			});	
+//			
+//		}
+//		printLabel.dcPackageTable.clear();
+//		printLabel.dcPackageTable.rows.add(row);
+//		
+//		
+//
+//		// printLabel.dcPackageTable.order([ 0, "asc" ]);
+//		printLabel.dcPackageTable.draw();
 		/*
 		 * printLabel.dcPackageTable.row.add(dataT);
 		 * printLabel.dcPackageTable.draw(false);
@@ -716,10 +710,12 @@ var shipToCustomer = document.getElementById('dcShipToCust').value;
 			if(result.dateCodeList) {
 				for (i=0; i<result.dateCodeList.length; i++) {
 					var eachRowRslt = result.dateCodeList[i];
-					eachRowRslt['uid'] = i+1;
+					eachRowRslt['uid'] = $.now();
 					printLabelResult.push(eachRowRslt);
 				}
+				printablelabels = [];
 			}
+			
 //			printLabelResult = result;
 			
 			if (result.errorMessages) {
@@ -997,6 +993,10 @@ var shipToCustomer = document.getElementById('dcShipToCust').value;
 			if(!result.rpmOrderFl) {															
 				$('#SearchLoadIdText').hide();
 				$('#LoadIdSearch').hide();
+			}
+			else{
+				$('#SearchLoadIdText').show();
+				$('#LoadIdSearch').show();
 			}
 			
 			// show/hide load ID column if not RPM
@@ -1386,48 +1386,47 @@ var shipToCustomer = document.getElementById('dcShipToCust').value;
 			return;
 		}
 
-		var cooData = document.getElementById('dcCooAuto').value;
+		var dcPackageNumber = $("#dcPackageNumber").val().trim();
+		var dcDateCode = $("#dcDateCode").val().trim();
+		var dcQuantity = $("#dcQuantity").val().trim();
+		var dcLotCode = $("#dcLotCode").val().trim();
+		var cooData = $("#dcCooAuto").val();
 		var coo = cooData.substring(cooData.length - 3, cooData.length - 1);
 
 		var dupFound = 'N';
-		printLabel.dcPackageTable
-				.rows()
-				.eq(0)
-				.each(
-						function(index) {
-							var rowData = printLabel.dcPackageTable.row(index)
-									.data();
-							if (document.getElementById('dcPackageNumber').value
-									.trim() == rowData.packageNumber
-									&& document.getElementById('dcDateCode').value
-											.trim() == rowData.dateCode
-									&& document.getElementById('dcQuantity').value
-											.trim() == rowData.quantity
-									&& document.getElementById('dcLotCode').value
-											.trim() == rowData.lotCode
-									&& coo == rowData.coo) {
-								dupFound = 'Y';
-							}
-						});
-
-		if (dupFound == 'Y') {
-			document.getElementById('dcErrorMessage').innerHTML = document
-					.getElementById('row.already.exist.in.table').value;
-			document.getElementById('dcErrorMessageDiv').style.display = '';
-			return;
-		}
-
-		var data = {
-			packageNumber : document.getElementById('dcPackageNumber').value
-					.trim(),
-			dateCode : document.getElementById('dcDateCode').value.trim(),
-			lotCode : document.getElementById('dcLotCode').value.trim(),
-			coo : coo,
-			quantity : document.getElementById('dcQuantity').value.trim()
-		}
-		printLabel.dcPackageTable.row.add(data);
-		printLabel.dcPackageTable.order([ 0, "asc" ]);
-		printLabel.dcPackageTable.draw();
+		
+		printablelabels.map(function(eachRow) {
+			if( dcPackageNumber == eachRow.packageNumber
+					&& dcDateCode == eachRow.dateCode
+					&& dcQuantity == eachRow.quantity
+					&& dcLotCode == eachRow.lotCode
+					&& coo == eachRow.coo) {
+				$("#dcErrorMessage").html($("#row\\.already\\.exist\\.in\\.table").val());
+//				document.getElementById('dcErrorMessage').innerHTML = document
+//				.getElementById('row.already.exist.in.table').value;
+			//	$("#dcErrorMessageDiv").attr("style", "display:none");
+				document.getElementById('dcErrorMessageDiv').style.display = '';
+				dupFound = 'Y';
+			}
+		});
+		if(dupFound == 'N')
+			{
+			
+			var data = {
+				loadId : '',
+				uid : $.now(),
+				packageNumber : dcPackageNumber,
+				dateCode : dcDateCode,
+				lotCode : dcLotCode,
+				coo : cooData,
+				quantity : dcQuantity,
+				billToCustomer : '',
+				shipToCustomer : ''
+			}
+			printablelabels.push(data);
+			
+			printLabel.drawDatatable(printLabel.dcPackageTable, printablelabels, [ 0, "asc" ]);
+			}
 	}
 
 	this.loadCooAutocomplete = function() {
@@ -1453,20 +1452,30 @@ var shipToCustomer = document.getElementById('dcShipToCust').value;
 		var options = document.getElementById('searchLabelTypeCode');
 		for (var i = 0; i < options.length; i++) {
 			if (options[i].selected) {
-				// if(document.getElementById(options[i].value + 'Div')){
+				if(document.getElementById(options[i].value + 'Div')){
 				document.getElementById(options[i].value + 'Div').style.display = '';
 				if(options[i].value == 'DOSHC')
 					{
 					$('#RECWYSearchButton').hide();
 					}
-				// }
+				else{
+					$('#RECWYSearchButton').show();
+					
+				}
+				
+				}
 			} else {
-				// if(document.getElementById(options[i].value + 'Div')){
+				 if(document.getElementById(options[i].value + 'Div')){
+					 $('#RECWYSearchButton').show();
 				document.getElementById(options[i].value + 'Div').style.display = 'none';
-				// }
+				
+				
+				
+			}
+				 }
 			}
 		}
 
-	}
+	
 }
 var printLabel = new PrintLabel();
