@@ -226,7 +226,7 @@ UpdateLabel = function() {
 				document.getElementById('updateLabelErrorMessageDiv').style.display = '';
     		}
     		if (result.successMessages) {
-    			$('#updateLabelModal').modal('hide');
+    			//$('#updateLabelModal').modal('hide');
     			var successMessage = '';
     			for (var i=0;i<result.successMessages.length;i++) {
     				successMessage += result.successMessages[i] + "<br/>";
@@ -245,11 +245,12 @@ UpdateLabel = function() {
     			}
     			$("#packagingTypes").html(packagingTypeOptions);
     		}
+    		$("#updateLabelForm").removeClass('was-validated');
+    		$('#updateLabelModalLabel').text("Add Label");
+    		$('#updateLabelModal').modal('show');
 		};
 		xhr.send();
-		$("#updateLabelForm").removeClass('was-validated');
-		$('#updateLabelModalLabel').text("Add Label");
-		$('#updateLabelModal').modal('show');
+		
 	}
 	
 	this.saveUpdateLabel = function() {
