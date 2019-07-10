@@ -44,20 +44,9 @@
 							data : "createDt",
 							orderable : false,
 						render : function(data,type, row, meta) {
-							 var d = new Date(data);
-							    var day = d.getDate();
-							    var month = d.getMonth() + 1;
-							    var year = d.getFullYear();
-							    if (day < 10) {
-							        day = "0" + day;
-							    }
-							    if (month < 10) {
-							        month = "0" + month;
-							    }
-							    var date = day + "/" + month + "/" + year;
-
-							    return date;
-							return data; 
+							return (moment(data).format('MM-DD-YYYY'));
+							
+							return data;
 						}
 															
 						},
@@ -71,19 +60,7 @@
 							data : "updateDt",
 							orderable : false,
 							render : function(data,type, row, meta) {
-								 var d = new Date(data);
-								    var day = d.getDate();
-								    var month = d.getMonth() + 1;
-								    var year = d.getFullYear();
-								    if (day < 10) {
-								        day = "0" + day;
-								    }
-								    if (month < 10) {
-								        month = "0" + month;
-								    }
-								    var date = day + "/" + month + "/" + year;
-
-								    return date;
+								    return (moment(data).format('MM-DD-YYYY'));
 								return data; 
 							}
 						},
@@ -306,28 +283,7 @@ LabelPackagingType = function(){
 			}).catch(function( e ) {
 				  console.log( e );
 			});
-		/*packagingTypeTable.on('click', 'i.click-trash',
-				function() {
-			for(int i = 0; i<resultnew.packagingTypes.length;i++)
-				{
 
-			//	displayEditPackagingModal(${packagingType.id}
-				  var x = confirm("Are you sure you want to delete label packaging type ?");
-				  if (x)
-					  deletePackagingType(resultnew.packagingTypes[i].id);
-				  else
-				    return false;
-				}
-				});
-		packagingTypeTable.on('click', 'i.click-edit',
-				function() {
-			for(int i = 0; i<resultnew.packagingTypes.length;i++)
-			{
-				getPackagingTypeById(resultnew.packagingTypes[i].id);
-			}
-			
-
-				});*/
 	}
 }
 
