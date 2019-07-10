@@ -1,5 +1,6 @@
 package com.label.controller;
 
+import java.io.IOException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -23,7 +24,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
-
+import com.label.fileUpload.FtpHelper;
 import com.label.domain.CodeName;
 import com.label.domain.Country;
 import com.label.domain.Label;
@@ -57,6 +58,9 @@ public class LabelController {
 	
 	@Autowired 
 	MessageSource messageSource;
+	
+	@Autowired
+	FtpHelper FtpHelper;
 	
 	@Autowired
 	BartenderLabelService bartenderLabelService;
@@ -228,6 +232,10 @@ public class LabelController {
 				}
 			}
 		}
+		/*
+		 * try { FtpHelper.createFile(labelPrintData); } catch (IOException e) { // TODO
+		 * Auto-generated catch block e.printStackTrace(); }
+		 */
     }
     
     private void printSearchReceivingWaybill(User user, Map<String, Object> map, List<String> errorMessages, List<String> successMessages, PrintLabelSearch printLabelSearch) {
@@ -494,7 +502,13 @@ public class LabelController {
 				errorMessages.add(e.toString());
 			}
 			
-		}
+		
+			try {
+				FtpHelper.createFile(labelPrintData);
+			} catch (IOException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}}
     }
     
     public void printReceivingWaybill(User user, Map<String, Object> map, List<String> errorMessages, List<String> successMessages, PrintLabelSearch printLabelSearch, HttpServletRequest request) {
