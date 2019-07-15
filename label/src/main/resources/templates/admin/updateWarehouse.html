@@ -166,8 +166,25 @@
 								</div>
     						</div>
     						</div>
-    						
     						<div class="form-group">
+							<div class="row">
+    							<div class="col-md-4">
+    						<label for="wmsTypeCd" class="font-weight-bold"
+							th:text="#{wms.type.cd}">WMS Type Cd</label> 
+							</div>
+    							<div class="col-md-4">
+							<select
+							class="form-control" id="searchWmsTypeCode">
+							<option th:text="'--Select WMS Type--'" disabled selected=true></option>
+							<option th:each="wms: ${wmsType}"
+								th:value="${wms.wmsTypeCd}" th:text="${wms.wmsTypeCd}"></option>
+						</select>
+						</div>
+						</div>
+    						</div>
+    						
+							
+    						<!-- <div class="form-group">
 							<div class="row">
     							<div class="col-md-4">
 								<label for="wmsTypeCd" class="font-weight-bold" th:text="#{wms.type.cd}">WMS_TYPE_CD</label>
@@ -176,7 +193,7 @@
 								<input type="text" class="form-control" id="wmsTypeCd" maxlength="100" required>
 								</div>
     						</div>
-    						</div>
+    						</div> -->
 							
 							<div class="form-group">
 							<div class="row">

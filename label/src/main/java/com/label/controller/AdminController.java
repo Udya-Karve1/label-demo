@@ -449,6 +449,8 @@ public class AdminController {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
 		params.put("themeTxPath", user.getThemeTxPath());
+		params.put("wmsType", labelDao.getWMSTypeList());
+		
 		return new ModelAndView("/admin/updateWarehouse", params);
 	}
 	
@@ -465,9 +467,11 @@ public class AdminController {
 	public Map<String, Object> getWarehouse(@RequestParam(name="warehouseCd") String warehouseCd) {
 		Map<String, Object> map = new HashMap<>();
 		map.put("warehouse", labelDao.getWarehouseByCode(warehouseCd));
+		/* map.put("wmsType", labelDao.getWMSTypeListByCode(warehouseCd)); */
+		System.out.println("VALUES"+ map);
 		return map;
 	}
-	
+
 	@RequestMapping(value = "/admin/updateWarehouseSave")
 	@ResponseBody
 	public Map<String, Object> updateWarehouseSave(@ModelAttribute Warehouse warehouse, HttpServletRequest request) {
