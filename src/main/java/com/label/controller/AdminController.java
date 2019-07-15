@@ -28,6 +28,7 @@ import com.label.domain.Label;
 import com.label.domain.LabelField;
 import com.label.domain.LabelMap;
 import com.label.domain.LabelPackagingType;
+import com.label.domain.LabelPrinter;
 import com.label.domain.LabelTypeField;
 import com.label.domain.User;
 import com.label.domain.Warehouse;
@@ -138,9 +139,13 @@ public class AdminController {
 		params.put("themeTxPath", user.getThemeTxPath());
 		params.put("languageList", labelDao.getLanguageList());
 		params.put("warehouseList", labelDao.getWarehouseList());
+		params.put("labelPrinterList", labelDao.getActiveLabelPrinter());
 		if (user.getWarehouse() == null || user.getWarehouse().getId() == null) {
 			params.put("infoMessage", messageSource.getMessage("set.warehouse.before.print", null, user.getLocale()));
 		}
+		/*if (user.getLabelPrinter() == null || user.getLabelPrinter().getLabelPrinterId() == null) {
+			params.put("infoMessage", messageSource.getMessage("set.printer.before.print", null, user.getLocale()));
+		}*/
 		return new ModelAndView("/admin/userSettings", params);
 	}
 	
@@ -159,6 +164,7 @@ public class AdminController {
 		params.put("themeTxPath", user.getThemeTxPath());
 		params.put("languageList", labelDao.getLanguageList());
 		params.put("warehouseList", labelDao.getWarehouseList());
+		params.put("labelPrinterList", labelDao.getLabelPrinterList());
 		params.put("successMessage", messageSource.getMessage("save.successful", null, user.getLocale()));
 		return new ModelAndView("/admin/userSettings", params);
 	}
@@ -585,6 +591,87 @@ public class AdminController {
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
 		map.put("packagingTypes", labelDao.getActiveLabelPackagingTypes());
+		return map;
+	}
+	@RequestMapping(value = "/admin/getlabelPrinter")
+	public ModelAndView getLabelPrinter(Model model) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> params = new HashMap<>();
+		params.put("themeTxPath", user.getThemeTxPath());
+		System.out.println("before getting printers");
+		params.put("labelPrinters", labelDao.getLabelPrinterList());
+		System.out.println("before rendering"+params);
+		return new ModelAndView("admin/printerManagement", params);
+	}
+	@RequestMapping(value = "/admin/getUpdatedLabelPrinter")
+	@ResponseBody
+	public Map<String, Object> getUpdatedLabelPrinter() {
+		//User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> params = new HashMap<String,Object>();
+		
+		params.put("labelPrinters", labelDao.getLabelPrinterList());
+		return params;
+	}
+	@RequestMapping(value = "/admin/saveLabelPrinter")
+	@ResponseBody
+	public Map<String,Object> saveLabelPrinter(@ModelAttribute LabelPrinter labelPrinter,  HttpServletRequest request) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+		if(labelPrinter.getPrinterNm() == null) {
+			errorMessages.add(messageSource.getMessage("blank.empty.package.name", new Object []{}, user.getLocale()));
+		}
+		System.out.println("LABEL PRINTER ID"+labelPrinter.getLabelPrinterId());
+		
+		if(labelPrinter.getLabelPrinterId() == null) {
+			labelPrinter.setCreateUser(user);
+			labelPrinter.setUpdateUser(user);
+			labelDao.insertLabelPrinter(labelPrinter);
+			System.out.println("inside insert ========");
+			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+		} else {
+			System.out.println("inside update ========");
+			labelPrinter.setUpdateUser(user);
+			labelDao.updateLabelPrinter(labelPrinter);
+			System.out.println("updated value ========");
+			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+		}
+
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+		return map;
+	}
+	@RequestMapping(value = "/admin/getPrinterById")
+	@ResponseBody
+	public Map<String, Object> getPrinterById(@RequestParam(name="labelPrinterId") Integer labelPrinterId) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		System.out.println("map"+map);
+		map.put("labelPrinters", labelDao.getLabelPrinterbyId(labelPrinterId));
+		System.out.println("map values"+map);
+		return map;
+	}
+	@RequestMapping(value = "/admin/deleteLabelPrinter")
+	@ResponseBody
+	public Map<String,Object> deleteLabelPrinter(@RequestParam(name="labelPrinterId") Integer labelPrinterId) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+		System.out.println("deleting data --------------------------"+labelPrinterId);
+		if(labelPrinterId == null) {
+			errorMessages.add("Packaging Id cannot be null");
+			
+		} else {
+				labelDao.deleteLabelPrinter(labelPrinterId);
+				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+			}
+
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
 		return map;
 	}
 	

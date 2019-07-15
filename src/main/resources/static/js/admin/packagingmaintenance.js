@@ -7,7 +7,7 @@
 	//$('.editButton').click(displayEditPackagingModal);
 	document.getElementById('addButton').addEventListener('click', labelPackagingType.displayAddNewPackagingModal);
 	document.getElementById('savePackagingType').addEventListener('click', labelPackagingType.saveUpdateLabelPackagingType);
-	//document.getElementById('editButton').addEventListener('click',displayEditPackagingModal);
+	document.getElementById('cancelButton').addEventListener('click',labelPackagingType.close);
 	//document.getElementById('DeleteButton').addEventListener('click',ConfirmDelete);
 	
 	packagingTypeTable = $('#packagingTypeTable').DataTable(
@@ -142,9 +142,11 @@ LabelPackagingType = function(){
 		$("#dateCodeListTable tbody tr").css('cursor', 'pointer');*/
 	
 	this.displayAddNewPackagingModal = function() {
+		
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
 		//document.getElementById('updateUserErrorMessageDiv').style.display = 'none';
+		$('#AddNewPackagingModalLabel').text("Add Packaging Type");
 		$('#AddNewPackagingModal').modal('show');
 		$('#AddNewPackagingForm').trigger("reset");
 		//document.getElementById("AddNewPackagingForm").reset();
@@ -230,6 +232,7 @@ LabelPackagingType = function(){
     			document.getElementById('activeFl').checked = (labelPackagingType.savedPackagingType.activeFl == 'Y' ? true : false);
     			
     			$("#AddNewPackagingForm").removeClass('was-validated');
+    			$('#AddNewPackagingModalLabel').text("Edit Packaging Type");
     			$('#AddNewPackagingModal').modal('show');
     			labelPackagingType.callUpdatePackage();
     			
@@ -264,6 +267,10 @@ LabelPackagingType = function(){
 		xhr.send(formData);
 		return false;
 		
+	}
+	
+	this.close = function(){
+		$('#AddNewPackagingModal').modal('hide');
 	}
 	
 	this.callUpdatePackage = function(){
