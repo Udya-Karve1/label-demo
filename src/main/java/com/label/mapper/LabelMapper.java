@@ -26,6 +26,7 @@ import com.label.domain.MoistureSensitivityLevel;
 import com.label.domain.User;
 import com.label.domain.Job;
 import com.label.domain.Warehouse;
+import com.label.domain.WmsType;
 import com.label.form.LabelPrintHistorySearch;
 import com.label.form.UpdateLabelSearch;
 import com.label.form.UpdateUserSearch;
@@ -598,4 +599,13 @@ public interface LabelMapper {
 	 /** delete from printer ***/
 	
 	  @Delete("delete from label_own.LABEL_PRINTER where label_printer_id = #{labelPrinterId}") int deleteLabelPrinter(Integer labelPrinterId);
+
+	  /** get data from wms table**/
+
+		 @Select("select WMS_TYPE_CD as wmsTypeCd, NAME_TX as nameTx, ACTIVE_FL as active "
+		 + "from label_own.WMS_TYPE order by wmsTypeCd") List<WmsType>
+		 getWMSTypeList();
+		 @Select("select WMS_TYPE_CD as wmsTypeCd, NAME_TX as nameTx, ACTIVE_FL as active "
+				  + "from label_own.WMS_TYPE where WMS_TYPE_CD = 'wmsTypeCd'") WmsType getWMSTypebyId(String wmsTypeCd);
+				
 }

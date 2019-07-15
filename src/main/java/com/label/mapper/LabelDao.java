@@ -22,6 +22,7 @@ import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
 import com.label.domain.User;
 import com.label.domain.Warehouse;
+import com.label.domain.WmsType;
 import com.label.form.LabelPrintHistorySearch;
 import com.label.form.UpdateLabelSearch;
 import com.label.form.UpdateUserSearch;
@@ -351,5 +352,11 @@ public class LabelDao {
 	labelMapper.deleteJobHist(JobId); 
 	}
 	
-	 
+	 public List<WmsType> getWMSTypeList()
+	 {
+		return labelMapper.getWMSTypeList();
+	 }
+	 public WmsType getWMSTypebyId(String wmsTypeCd) {
+			return labelMapper.getWMSTypebyId(wmsTypeCd);
+		}
 }

@@ -1,3 +1,4 @@
+var resultnew;
 $(document).ready(function(){
 	document.getElementById('searchButton').addEventListener('click', updateWarehouse.search);
 	document.getElementById('addNewWarehouseButton').addEventListener('click', updateWarehouse.displayAddNewWarehouseModal);
@@ -128,7 +129,8 @@ UpdateWarehouse = function() {
 	    console.log(document.getElementById('sendToLscFl').checked,"values 1");
 	    console.log(document.getElementById('sendToWmsFl').checked,"values 2");
 	    formData.append('sendToWmsFl', (document.getElementById('sendToWmsFl').checked)?'Y':'N');
-	    formData.append('wmsTypeCd', document.getElementById('wmsTypeCd').value.trim());
+	    formData.append('wmsTypeCd', $('#searchWmsTypeCode').val());
+	    
 	    formData.append('averageLabelRate', document.getElementById('averageLabelRate').value.trim());
 		
 		$('#processingModal').modal('show');
@@ -187,6 +189,7 @@ UpdateWarehouse = function() {
 				document.getElementById('errorMessageDiv').style.display = '';
     		} else {
     			updateWarehouse.savedWarehouse = result.warehouse;
+    			console.log('value of wmstype',result);
     			$('#updateWarehouseModalLabel').text('Edit Warehouse');
     			document.getElementById('code').value = updateWarehouse.savedWarehouse.code;
     			document.getElementById('name').value = updateWarehouse.savedWarehouse.name;
@@ -197,7 +200,12 @@ UpdateWarehouse = function() {
     			document.getElementById('shcUrl').value = updateWarehouse.savedWarehouse.shcUrl;
     			document.getElementById('sendToLscFl').value = updateWarehouse.savedWarehouse.sendToLscFl;
     		    document.getElementById('sendToWmsFl').value = updateWarehouse.savedWarehouse.sendToWmsFl;
-    		    document.getElementById('wmsTypeCd').value = updateWarehouse.savedWarehouse.wmsTypeCd;
+    		    console.log("result new value", result);
+    		    if(updateWarehouse.savedWarehouse.wmsTypeCd != null){
+    		    	$('#searchWmsTypeCode').val(updateWarehouse.savedWarehouse.wmsTypeCd);
+    		    }
+    		    
+    		   // document.getElementById('searchWmsTypeCode').selected = updateWarehouse.savedWarehouse.wmsTypeCd;
     		    document.getElementById('averageLabelRate').value = updateWarehouse.savedWarehouse.averageLabelRate;
     			
     			
