@@ -12,10 +12,11 @@ import com.label.domain.CodeName;
 import com.label.domain.Country;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
-import com.label.domain.LabelJob;
+import com.label.domain.Job;
 import com.label.domain.LabelMap;
 import com.label.domain.LabelPackagingType;
 import com.label.domain.LabelPrintHistDelivery;
+import com.label.domain.LabelPrinter;
 import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
@@ -289,30 +290,66 @@ public class LabelDao {
 		return labelMapper.getLabelByPackagingType(packagingTypeId);
 	}
 	/* ALPS ENHANCEMENTS: DAO METHODS FOR LABEL JOB MAINTENANCE */
-	/*
-	 * public List<LabelJob> getLabelJobList(){
-	 * return labelMapper.getLabelJobList(); } public void insertLabelJob(LabelJob
-	 * labelJob) { labelMapper.insertLabelJob(labelJob); }
-	 * 
-	 * public void updateLabelJob(LabelJob labelJob) {
-	 * labelMapper.updateLabelJob(labelJob); }
-	 * 
-	 * public void deleteLabelJob(Integer labelJobsId) {
-	 * labelMapper.deleteLabelJob(labelJobsId); }
-	 */
-	/* alps enhancement for label job history ***/
+
+	 public List<Job> getJobList()
+	 {
+		 return labelMapper.getJobList();
+	 } 
+	 public void insertJob(Job job)
+	 { 
+		 labelMapper.insertJob(job);
+	 }
+	 public void updateJob(Job job) {
+	 labelMapper.updateJob(job); }
+	 
+	 public void deleteJob(Integer jobId) {
+	 labelMapper.deleteJob(jobId); }
+	 
+	/* alps enhancement for label printer ***/
+	 
+	public List<LabelPrinter> getLabelPrinterList()
+	{ 
+		return labelMapper.getLabelPrinterList();
+	} 
+	public void insertLabelPrinter(LabelPrinter labelPrinter)
+	{
+		labelMapper.insertLabelPrinter(labelPrinter);
+	}
+	public LabelPrinter getLabelPrinterbyId(Integer labelPrinterId) {
+		return labelMapper.getLabelPrinterbyId(labelPrinterId);
+	}
+	public List<LabelPrinter> getActiveLabelPrinter() {
+		return labelMapper.getActiveLabelPrinter();
+	}
+	public void updateLabelPrinter(LabelPrinter labelPrinter) 
+	{
+	labelMapper.updateLabelPrinter(labelPrinter);
+	}
+	 
+	public void deleteLabelPrinter(Integer labelPrinterId) 
+	{
+	labelMapper.deleteLabelPrinter(labelPrinterId);
+	}
 	
-	  
-	/*
-	 * public List<LabelJob> getLabelJobHistList(){ return
-	 * labelMapper.getLabelJobHistList(); } public void insertLabelJobHist(LabelJob
-	 * labelJob) { labelMapper.insertLabelJobHist(labelJob); }
-	 * 
-	 * public void updateLabelJobHist(LabelJob labelJob) {
-	 * labelMapper.updateLabelJobHist(labelJob); }
-	 * 
-	 * public void deleteLabelJobHist(Integer labelJobsId) {
-	 * labelMapper.deleteLabelJobHist(labelJobsId); }
-	 */
+	/*apls enhancement for label job history***/
+	public List<Job> getJobHistList()
+	{ 
+		return labelMapper.getJobHistList();
+	} 
+	public void insertLabelJobHist(Job Job)
+	{
+		labelMapper.insertJobHist(Job);
+	}
+	 
+	public void updateLabelJobHist(Job Job) 
+	{
+	labelMapper.updateJobHist(Job);
+	}
+	 
+	public void deleteLabelJobHist(Integer JobId) 
+	{
+	labelMapper.deleteJobHist(JobId); 
+	}
+	
 	 
 }

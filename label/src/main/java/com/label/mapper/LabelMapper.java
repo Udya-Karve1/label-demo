@@ -19,11 +19,12 @@ import com.label.domain.LabelField;
 import com.label.domain.LabelMap;
 import com.label.domain.LabelPackagingType;
 import com.label.domain.LabelPrintHistDelivery;
+import com.label.domain.LabelPrinter;
 import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
 import com.label.domain.User;
-import com.label.domain.LabelJob;
+import com.label.domain.Job;
 import com.label.domain.Warehouse;
 import com.label.form.LabelPrintHistorySearch;
 import com.label.form.UpdateLabelSearch;
@@ -462,78 +463,139 @@ public interface LabelMapper {
 	@Select("select lbl.label_id,lbl.label_nm from label_own.label_packaging_xref lpx inner join label_own.label lbl on lpx.label_id = lbl.label_id where lpx.packaging_type_id=#{packagingTypeId}")
 	List<Label> getLabelByPackagingType(Integer packagingTypeId);
 
-	/* * APLS ENHANCEMENT TO GET ALL LABEL JOBS *****/
-	/*	
-		 *//*** get the label job list *****/
-	/*
-	 * @Select("select label_jobs_id as labelJobsId, delivery_no as deliveryNo ,delivery_line_no as deliveryLineNo ,load_id as loadId , send_to_lsc_fl as sendToLscFl, send_to_wms_fl as sendToWmsFl "
-	 * + "from label_own.label_job order by label_jobs_id") List<LabelJob>
-	 * getLabelJobList();
-	 * 
-	 *//*** insert into label job ******/
-	/*
-	 * 
-	 * @Insert("insert into label_own.label_job" +
-	 * "(label_jobs_id, delivery_no, delivery_line_no, load_id, send_to_lsc_fl, send_to_wms_fl, create_dt, create_user_id ) "
-	 * + "values " +
-	 * "(#{labelJobsId}, #{deliveryNo}, #{deliveryLineNo}, #{loadId}, #{sendToLscFl}, #{sendToWmsFl}, "
-	 * +
-	 * "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
-	 * )
-	 * 
-	 * @SelectKey(statement="select label_own.labelJobsId.nextval from dual",
-	 * keyProperty="labelJobsId", before=true, resultType=int.class) int
-	 * insertLabelJob(LabelJob labelJob);
-	 * 
-	 *//** update into label job ***/
-	/*
-	 * 
-	 * @Update("update label_own.label_job " +
-	 * "set label_jobs_id = #{labelJobsId}, delivery_no = #{deliveryNo}, delivery_line_no = #{deliveryLineNo}, load_id = #{loadId}, send_to_lsc_fl = #{sendToLscFl}, send_to_wms_fl = #{sendToWmsFl} "
-	 * + "where label_jobs_id = #{labelJobsId}") void updateLabelJob(LabelJob
-	 * labelJob);
-	 * 
-	 *//** delete from label_job ***/
-	/*
-	 * @Delete("delete from label_own.label_job where label_jobs_id = #{labelJobsId}"
-	 * ) int deleteLabelJob(Integer labelJobsId);
-	 * 
-	 * 
-	 *//** alps enhancements for label job hist ****/
-	/*
-	*//*** get the label job list *****/
-	/*
-	 * @Select("select label_jobs_id as labelJobsId, delivery_no as deliveryNo ,delivery_line_no as deliveryLineNo ,load_id as loadId , send_to_lsc_fl as sendToLscFl, send_to_wms_fl as sendToWmsFl, seconds_diff as secondsDiff "
-	 * + "from label_own.label_job_hist order by label_jobs_id") List<LabelJob>
-	 * getLabelJobHistList();
-	 * 
-	 *//*** insert into label job ******/
-	/*
-	 * 
-	 * @Insert("insert into label_own.label_job_hist" +
-	 * "(label_jobs_id, delivery_no, delivery_line_no, load_id, send_to_lsc_fl, send_to_wms_fl, seconds_diff, create_dt, create_user_id, completed_dt, completed_user_id ) "
-	 * + "values " +
-	 * "(#{labelJobsId}, #{deliveryNo}, #{deliveryLineNo}, #{loadId}, #{sendToLscFl}, #{sendToWmsFl}, #{secondsDiff}, "
-	 * +
-	 * "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, "
-	 * +
-	 * "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
-	 * )
-	 * 
-	 * @SelectKey(statement="select label_own.labelJobsId.nextval from dual",
-	 * keyProperty="labelJobsId", before=true, resultType=int.class) int
-	 * insertLabelJobHist(LabelJob labelJob);
-	 * 
-	 *//** update into label job ***/
-	/*
-	 * 
-	 * @Update("update label_own.label_job_hist " +
-	 * "set label_jobs_id = #{labelJobsId}, delivery_no = #{deliveryNo}, delivery_line_no = #{deliveryLineNo}, load_id = #{loadId}, send_to_lsc_fl = #{sendToLscFl}, send_to_wms_fl = #{sendToWmsFl}, seconds_diff = #{secondsDiff} "
-	 * + "where label_jobs_id = #{labelJobsId}") void updateLabelJobHist(LabelJob
-	 * labelJob);
-	 * 
-	 *//** delete from label_job ***//*
-										 * @Delete("delete from label_own.label_job_hist where label_jobs_id = #{labelJobsId}"
-										 * ) int deleteLabelJobHist(Integer labelJobsId);
-										 */
+	/* * APLS ENHANCEMENT TO GET ALL JOBS *****/
+	/*** get the job list *****/
+	
+	 @Select("select job_id as jobId, delivery_no as deliveryNo ,delivery_line_no as deliveryLineNo ,bill_to_acct_no as billToAcctNo, ship_to_acct_no as shipToAcctNo,send_to_lsc_fl as sendToLscFl, send_to_wms_fl as sendToWmsFl "
+	 + "from label_own.job order by job_id") List<Job>
+	 getJobList();
+	 
+	 /*** insert into job ******/
+	
+	  
+	  @Insert("insert into label_own.job" +
+	  "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, create_dt, create_user_id ) "
+	  + "values " +
+	  "(#{jobId}, #{deliveryNo}, #{deliveryLineNo}, #{billToAcctNo}, #{shipToAcctNo}, #{sentToLscFl}, #{sentToWmsFl}, "
+	  +
+	  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
+	  )
+	  
+	  @SelectKey(statement="select label_own.jobId.nextval from dual",
+	  keyProperty="jobId", before=true, resultType=int.class) int
+	  insertJob(Job Job);
+	/** update into job ***/
+ 
+	 @Update("update label_own.job " + "set job_id = #{jobId}, delivery_no = #{deliveryNo}, delivery_line_no = #{deliveryLineNo}, bill_to_acct_no = #{billToAcctNo}, ship_to_acct_no = #{shipToAcctNo}, sent_to_lsc_fl = #{sentToLscFl}, sent_to_wms_fl = #{sentToWmsFl} "
+	 + "where job_id = #{jobId}") void updateJob(Job Job);
+	 
+	 /** delete from label_job ***/
+	
+	  @Delete("delete from label_own.job where job_id = #{jobId}") int deleteJob(Integer jobId);
+
+	 /** alps enhancements for job hist ****/
+	
+	/*** get the job list *****/
+	
+	  @Select("select job_id as jobId, delivery_no as deliveryNo ,delivery_line_no as deliveryLineNo ,bill_to_acct_no as billToAcctNo ,ship_to_acct_no as shipToAcctNo, sent_to_lsc_fl as sendToLscFl, sent_to_wms_fl as sendToWmsFl, seconds_diff as secondsDiff "
+	  + "from label_own.job_hist order by job_id") List<Job>
+	  getJobHistList();
+	  
+	 /*** insert into label job ******/
+	
+	  @Insert("insert into label_own.job_hist" +
+	  "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, seconds_diff, create_dt, create_user_id, completed_dt, completed_user_id ) "
+	 + "values " +
+	 "(#{jobId}, #{deliveryNo}, #{deliveryLineNo}, #{billToAcctNo}, #{shipToAcctNo}, #{sentToLscFl}, #{sentToWmsFl}, #{secondsDiff}, "
+	 +
+	 "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, "
+	 +
+	 "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
+	 )
+	  
+	  @SelectKey(statement="select label_own.jobId.nextval from dual",
+	  keyProperty="JobId", before=true, resultType=int.class) int insertJobHist(Job Job);
+	 
+	 /** update into label job ***/
+ 
+	@Update("update label_own.job_hist " +
+	"set job_id = #{jobId}, delivery_no = #{deliveryNo}, delivery_line_no = #{deliveryLineNo}, bill_to_acct_no = #{billToAcctNo}, ship_to_acct_no = #{shipToAcctNo}, sent_to_lsc_fl = #{sentToLscFl}, sent_to_wms_fl = #{sentToWmsFl}, seconds_diff = #{secondsDiff} "
+	 + "where label_jobs_id = #{JobId}") void updateJobHist(Job Job);
+	 
+	/** delete from label_job ***/
+	@Delete("delete from label_own.job_hist where job_id = #{jobId}") int deleteJobHist(Integer JobId);
+	
+	/****apls enhancement for label printer******/
+	/*** get the printer list *****/
+
+	 @Select("select label_printer_id as labelPrinterId, printer_nm as printerNm, network_nm as networkNm ,network_ip_addr as networkIpAddr ,active_fl as activeFl, notes_tx as notesTx "
+	 + "from label_own.LABEL_PRINTER order by labelPrinterId") List<LabelPrinter>
+	 getLabelPrinterList();
+	 
+	 /*** insert into printer ******/
+	
+	  
+	  @Insert("insert into label_own.LABEL_PRINTER " +
+	  "(printer_nm, network_nm, network_ip_addr, active_fl, notes_tx, create_dt, create_user_id, update_dt, update_user_id ) "
+	  + "values " +
+	  "(#{printerNm}, #{networkNm}, #{networkIpAddr}, #{activeFl}, #{notesTx}, "
+	  +
+	  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
+	  )
+	  @SelectKey(statement="select MAX(LABEL_PRINTER_ID) from LABEL_OWN.LABEL_PRINTER",
+	  keyProperty="labelPrinterId", before=true, resultType=int.class) 
+	  int insertLabelPrinter(LabelPrinter labelPrinter);
+	/** update into job ***/
+
+	 @Update("update label_own.LABEL_PRINTER " + "set printer_nm = #{printerNm}, network_nm = #{networkNm}, network_ip_addr = #{networkIpAddr}, active_fl = #{activeFl}, notes_tx = #{notesTx} "
+	 + "where label_printer_id = #{labelPrinterId}") void updateLabelPrinter(LabelPrinter labelPrinter);
+
+	
+	  @Results(id = "printerByIdResult", value = {
+	  
+	  @Result(property = "labelPrinterId", column = "label_printer_id", id = true),
+	  
+	  @Result(property = "printerNm", column = "printer_nm"),
+	  
+	 @Result(property = "networkNm", column = "network_nm"),
+	  
+	 @Result(property = "networkIpAddr", column = "network_ip_addr"),
+	 
+	  @Result(property = "activeFl", column = "active_fl"),
+	  
+	  @Result(property = "notesTx", column = "notes_tx"),
+	  
+	  @Result(property = "createUser.id", column = "CREATE_USER_ID"),
+	  
+	  @Result(property = "createUser.avnetGlobalUserId", column ="CREATE_USER_AVNETID"),
+	  
+	  @Result(property = "createUser.firstNm", column = "CREATE_USER_FIRSTNAME"),
+	  
+	  @Result(property = "createUser.lastNm", column = "CREATE_USER_LASTNAME"),
+	  
+	  @Result(property = "updateUser.id", column = "UPDATE_USER_ID"),
+	  
+	  @Result(property = "updateUser.avnetGlobalUserId", column =
+	  "UPDATE_USER_AVNETID"),
+	  
+	  @Result(property = "updateUser.firstNm", column = "UPDATE_USER_FIRSTNAME"),
+	  
+	  @Result(property = "updateUser.lastNm", column = "UPDATE_USER_LASTNAME"),
+	 
+	 @Result(property = "createDt", column = "CREATE_DT"),
+	 
+	  @Result(property = "updateDt", column = "UPDATE_DT") })
+	  
+	 @Select("select lp.label_printer_id, lp.printer_nm,lp.network_nm, lp.network_ip_addr, lp.active_fl, lp.notes_tx, lp.CREATE_DT, lp.CREATE_USER_ID, cusr.AVNET_GLOBAL_USER_ID as \"CREATE_USER_AVNETID\", cusr.FIRST_NM as \"CREATE_USER_FIRSTNAME\",cusr.LAST_NM as \"CREATE_USER_LASTNAME\",lp.UPDATE_USER_ID,lp.UPDATE_DT,uusr.AVNET_GLOBAL_USER_ID as \"UPDATE_USER_AVNETID\", uusr.FIRST_NM as \"UPDATE_USER_FIRSTNAME\",uusr.LAST_NM as \"UPDATE_USER_LASTNAME\" from LABEL_OWN.LABEL_PRINTER lp left outer join LABEL_OWN.USERS cusr on lp.CREATE_USER_ID = cusr.USER_ID left outer join LABEL_OWN.USERS uusr on lp.UPDATE_USER_ID = uusr.USER_ID where lp.label_printer_id = #{labelPrinterId}"
+	 ) LabelPrinter getLabelPrinterbyId(Integer labelPrinterId);
+	 
+	
+	 @Select("select label_printer_id as labelPrinterId, printer_nm as printerNm, network_nm as networkNm ,network_ip_addr as networkIpAddr ,active_fl as activeFl, notes_tx as notesTx "
+	  + "from label_own.LABEL_PRINTER where ACTIVE_FL = 'Y'")
+	 List<LabelPrinter> getActiveLabelPrinter();
+	 
+	 
+	 /** delete from printer ***/
+	
+	  @Delete("delete from label_own.LABEL_PRINTER where label_printer_id = #{labelPrinterId}") int deleteLabelPrinter(Integer labelPrinterId);
 }

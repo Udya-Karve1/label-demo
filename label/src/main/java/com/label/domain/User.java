@@ -29,7 +29,7 @@ public class User implements UserDetails {
 	private Warehouse warehouse;
 	private List<CodeName> operationList;
 	private String themeTx;
-	
+	private LabelPrinter labelPrinter;
 	private User createUser;
 	private Date createDt;
 	private User updateUser;
