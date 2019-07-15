@@ -1,0 +1,185 @@
+<!-- NOTE: Page will only refresh for viewing by browser after server is restarted.
+	As long as there is a th:text="#{xxx}" tag, any hard coded text is ignored!
+ -->
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<title th:text="#{system.test2}">This doesn't really mean anything.  comes from messages.properties - system.test2 value!</title>
+<!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
+</head>
+<body>
+    <header th:replace="fragments/general.html :: header"></header>
+    
+    <div class='ui-main'>
+    	<table width="100%">
+    		<tr>
+    			<td width="20%">
+	    			<h3 th:text="#{current.config.test2}">This is the "Print Label" value from messages.properties</h3>
+	    		</td>
+	    		<td width="80%" align="right">
+	    		<b>Type: </b> 
+	    		<select name="type">
+	    			<option value=""></option>
+	    			<option value="1" selected>Delivery By SHC</option>
+	    			<option value="2">Waybill</option>
+	    			<option value="3">Inbond</option>
+	    		</select>
+	    		&nbsp;&nbsp;&nbsp;
+	    		<b>Print To: </b>
+	    		<input type="text" name="printTo" value="Zebra By Dan">
+	    		</td>
+	    	<tr>
+	    </table>
+	
+	    <table width="40%">
+	    	<tr>
+	    		<td>Delivery Note: </td>
+	    		<td><input type="text" name="do" value="" size="20"></td>
+	    		<td>Line Item: </td>
+	    		<td><input type="text" name="lino" value="" size="3"></td>	    	
+	    	</tr>
+	    </table>
+	    <br>
+	    <table border=1 width="100%">
+	    	<tr>
+	    		<td>Special Handling Instructions: <a href="http://www.google.com">91268</a></td>
+	    	</tr>
+	    	<tr>
+	    		<td><b>SCH: </b>CONSOL & SHIP THRU VIA EXI
+	    	</tr>
+	    	<tr>
+	    		<td><b>SCH: </b>ITA SHIPPING OPERATOR PRINT GSF PACKING LIST
+	    	</tr>
+	    </table>
+	    <br>
+    	<table border="1" width="50%">
+    		<tr>
+    			<td colspan="2"><b>Label Name:</b> AVNETB.btn&nbsp;&nbsp;&nbsp; <b>No of Label to print per Package: </b><input type="text" name="plqty" value="2" size="2">
+    		</tr>
+    		<tr>
+    			<td colspan="2"><b>Field Help: </b>Enter the COO from the original batch here.
+    		</tr>
+    		<tr>
+    			<td>
+    				<table border="1" width="100%">
+    					<tr>
+    						<th>Label Field Name<br><b>Load: </b>M0P3CKT</th>
+    						<th>Data to Send to Label<br><b>Load Qty: </b>34</th>
+    					</tr>
+    					<tr>
+    						<th>COO</th>
+    						<td><input type="text" name="coo" value="" size="20"></td>
+    					</tr>
+    					<tr>
+    						<th>Date Code</th>
+    						<td><input type="text" name="coo" value="1834" size="20"></td>
+    					</tr>
+    					<tr>
+    						<th>Lot Code</th>
+    						<td><input type="text" name="coo" value="" size="20"></td>
+    					</tr>
+    					<tr>
+    						<th>Serial Number</th>
+    						<td><input type="text" name="coo" value="" size="20"></td>
+    					</tr>
+    				</table>
+    			</td>
+    			<td valign="top">
+    				<table border="1" width="100%">
+    					<tr>
+    						<th align="center">Label No</th>
+    						<th>Qty on Label<br><b>Spread Qty? </b><input type="checkbox"></th>
+    					</tr>
+    					<tr>
+    						<th align="center">1</th>
+    						<td><input type="text" name="lq" value="" size="5"></td>
+    					</tr>
+    					<tr>
+    						<th align="center">2</th>
+    						<td><input type="text" name="lq" value="" size="5"></td>
+    					</tr>
+    				</table>
+    			
+    			</td>
+    		
+    		</tr>
+    		
+    		<tr>
+    			<td>
+    				<table border="1" width="100%">
+    					<tr>
+    						<th>Label Field Name<br><b>Load: </b>M0P55EQ</th>
+    						<th>Data to Send to Label<br><b>Load Qty: </b>153</th>
+    					</tr>
+    					<tr>
+    						<th>COO</th>
+    						<td><input type="text" name="coo" value="" size="20"></td>
+    					</tr>
+    					<tr>
+    						<th>Date Code</th>
+    						<td><input type="text" name="coo" value="1834" size="20"></td>
+    					</tr>
+    					<tr>
+    						<th>Lot Code</th>
+    						<td><input type="text" name="coo" value="" size="20"></td>
+    					</tr>
+    					<tr>
+    						<th>Serial Number</th>
+    						<td><input type="text" name="coo" value="" size="20"></td>
+    					</tr>
+    				</table>
+    			</td>
+    			<td valign="top">
+    				<table border="1" width="100%">
+    					<tr>
+    						<th align="center">Label No</th>
+    						<th>Qty on Label<br><b>Spread Qty? </b><input type="checkbox"></th>
+    					</tr>
+    					<tr>
+    						<th align="center">1</th>
+    						<td><input type="text" name="lq" value="" size="5"></td>
+    					</tr>
+    					<tr>
+    						<th align="center">2</th>
+    						<td><input type="text" name="lq" value="" size="5"></td>
+    					</tr>
+    				</table>
+    			
+    			</td>
+    		
+    		</tr>
+    	</table>
+		<table>
+			<tr>
+				<td class="font-weight-bold" colspan=2><div align='center'>
+					<br>
+					<button type="button" class="btn btn-primary btn-sm" onclick="goNextPage('test');">Print</button>
+					&nbsp;&nbsp;
+					<button type="button" class="btn btn-primary btn-sm" onclick="goNextPage('test');">Cancel</button>
+					<br><br>
+				</div></td>
+			</tr>
+		</table>
+	</div>
+    
+    <th:block th:include="fragments/general.html :: jsScripts"></th:block>
+	<script>
+		$(document).ready(function() {
+			// configTable - START
+			$('#configTable').DataTable( {
+				paging: false,
+				ordering: false,
+				info: false,
+				searching: false,
+				language: { url: "/getDatatableLanguage" }
+		    } );
+			// configTable - END
+		});
+		
+		function goNextPage(url) {
+			// url = page to jump to.
+			window.open(url, "_parent");
+		}
+	</script>
+</body>
+</html>
