@@ -95,6 +95,25 @@ public class AdminController {
 		
 	}
 	
+	/**
+	 * This is just a TEST2 method / controller to the admin/test.html page.
+	 * I'm just using this to test things.
+	 * @param model
+	 * @return
+	 */
+	@RequestMapping(value = "/admin/test2")
+	@PreAuthorize("hasAuthority('SYSCN')")
+	public ModelAndView test2(Model model) {
+		System.out.println(" | at admin/test2 now!");
+		
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> params = new HashMap<>();
+		params.put("yamlConfig", yamlConfig);
+		params.put("themeTxPath", user.getThemeTxPath());
+		return new ModelAndView("admin/test2", params);
+		
+	}
+	
 
 	@RequestMapping(value = "/admin/config")
 	@PreAuthorize("hasAuthority('SYSCN')")
