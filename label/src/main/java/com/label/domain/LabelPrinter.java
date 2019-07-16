@@ -1,0 +1,17 @@
+package com.label.domain;
+
+import java.util.Date;
+
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data @NoArgsConstructor
+public class LabelPrinter extends CodeName{
+private Integer labelPrinterId;
+private String printerNm;
+private String networkNm;
+private String networkIpAddr;
+private String activeFl;
+private String notesTx;
+
+}
