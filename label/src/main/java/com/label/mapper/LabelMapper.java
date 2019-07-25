@@ -472,19 +472,24 @@ public interface LabelMapper {
 	 getJobList();
 	 
 	 /*** insert into job ******/
-	
+	 /** get job id if delivery num is given***/
+	  @Select("select job_id as jobId "
+	  + "from label_own.job where delivery_no = #{deliveryNo} and delivery_line_no = #{deliveryLineNo}")
+	  Integer getJobId(Job job);
+	 
 	  
 	  @Insert("insert into label_own.job" +
-	  "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, create_dt, create_user_id ) "
+	  "(delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, create_dt, create_user_id ) "
 	  + "values " +
-	  "(#{jobId}, #{deliveryNo}, #{deliveryLineNo}, #{billToAcctNo}, #{shipToAcctNo}, #{sentToLscFl}, #{sentToWmsFl}, "
+	  "(#{deliveryNo}, #{deliveryLineNo}, #{billToAcctNo, jdbcType=VARCHAR}, #{shipToAcctNo, jdbcType=VARCHAR}, "
 	  +
-	  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
+	  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
 	  )
 	  
-	  @SelectKey(statement="select label_own.jobId.nextval from dual",
+	  @SelectKey(statement="select max(job_id) from label_own.job",
 	  keyProperty="jobId", before=true, resultType=int.class) int
 	  insertJob(Job Job);
+	  
 	/** update into job ***/
  
 	 @Update("update label_own.job " + "set job_id = #{jobId}, delivery_no = #{deliveryNo}, delivery_line_no = #{deliveryLineNo}, bill_to_acct_no = #{billToAcctNo}, ship_to_acct_no = #{shipToAcctNo}, sent_to_lsc_fl = #{sentToLscFl}, sent_to_wms_fl = #{sentToWmsFl} "
@@ -493,7 +498,7 @@ public interface LabelMapper {
 	 /** delete from label_job ***/
 	
 	  @Delete("delete from label_own.job where job_id = #{jobId}") int deleteJob(Integer jobId);
-
+	  
 	 /** alps enhancements for job hist ****/
 	
 	/*** get the job list *****/
@@ -502,20 +507,31 @@ public interface LabelMapper {
 	  + "from label_own.job_hist order by job_id") List<Job>
 	  getJobHistList();
 	  
-	 /*** insert into label job ******/
+	 /*** insert into label job hist******/
 	
-	  @Insert("insert into label_own.job_hist" +
-	  "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, seconds_diff, create_dt, create_user_id, completed_dt, completed_user_id ) "
-	 + "values " +
-	 "(#{jobId}, #{deliveryNo}, #{deliveryLineNo}, #{billToAcctNo}, #{shipToAcctNo}, #{sentToLscFl}, #{sentToWmsFl}, #{secondsDiff}, "
-	 +
-	 "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, "
-	 +
-	 "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
-	 )
-	  
-	  @SelectKey(statement="select label_own.jobId.nextval from dual",
-	  keyProperty="JobId", before=true, resultType=int.class) int insertJobHist(Job Job);
+
+		 /**insert job from job to job_hist**/
+		 @Insert("insert into label_own.job_hist" +
+				  "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, seconds_diff, create_dt, create_user_id, completed_dt, completed_user_id ) "
+				+ "select" + "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, trunc(SYSDATE) - trunc(create_dt), create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"+" from label_own.job where job_id = #{jobId}"
+				  )
+				@SelectKey(statement="select max(job_id) from label_own.job_hist",
+				  keyProperty="jobId", before=true, resultType=int.class) int insertJobHist(Job Job);
+	/*
+	 * @Insert("insert into label_own.job_hist" +
+	 * "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, seconds_diff, create_dt, create_user_id, completed_dt, completed_user_id ) "
+	 * + "values " +
+	 * "(#{jobId}, #{deliveryNo}, #{deliveryLineNo}, #{billToAcctNo}, #{shipToAcctNo}, #{sentToLscFl}, #{sentToWmsFl}, #{secondsDiff}, "
+	 * +
+	 * "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, "
+	 * +
+	 * "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
+	 * )
+	 * 
+	 * @SelectKey(statement="select label_own.jobId.nextval from dual",
+	 * keyProperty="JobId", before=true, resultType=int.class) int insertJobHist(Job
+	 * Job);
+	 */
 	 
 	 /** update into label job ***/
  
@@ -607,5 +623,8 @@ public interface LabelMapper {
 		 getWMSTypeList();
 		 @Select("select WMS_TYPE_CD as wmsTypeCd, NAME_TX as nameTx, ACTIVE_FL as active "
 				  + "from label_own.WMS_TYPE where WMS_TYPE_CD = 'wmsTypeCd'") WmsType getWMSTypebyId(String wmsTypeCd);
+		 
+		 
+				
 				
 }
