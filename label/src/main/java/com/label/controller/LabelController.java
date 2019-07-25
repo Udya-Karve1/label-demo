@@ -203,6 +203,7 @@ public class LabelController {
 				boolean mslData = false;
 				boolean dcPerPackage = false;
 				Map<String, LabelField> userInputFieldLMap = new HashMap<String, LabelField>();
+				Map<String,List<LabelField>> labelFieldsByLabel = new HashMap<String,List<LabelField>>();
 				// Find fields that require user input
 				for (Label label : labelList) {
 					//List<LabelPackagingType> labelPackagingTypeList = labelDao.getPackagingTypesbyLabelId(label.getId());
@@ -210,22 +211,27 @@ public class LabelController {
 					List<LabelField> labelFieldList = labelDao.getLabelFieldListByLabelId(label.getId(), user.getLanguage().getId());
 					if (labelFieldList != null) {
 						for (LabelField labelField : labelFieldList) {
-							if (LabelField.PACKAGE_WEIGHT.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
-								packageWeightRequired = true;
-							} else if (LabelField.DATE_LOT_COO_PER_PACKAGE.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
-								dcPerPackage = true;
-							} else if ("Y".equals(labelField.getLabelTypeField().getUserInputRequiredFl()) && !userInputFieldLMap.containsKey(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
-								userInputFieldLMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(), labelField);
-								if (LabelField.MSL_CODE.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm()) ||
-									LabelField.MSL_EXPOSED_HOURS.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
-									mslData = true;
-								}
-								if (StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm())) labelField.setUserInputStartValue(getLabalPrintData(labelPrintData, labelField));
+							/*if (LabelField.PACKAGE_WEIGHT.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
+							packageWeightRequired = true;
+						} else if (LabelField.DATE_LOT_COO_PER_PACKAGE.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
+							dcPerPackage = true;
+						} else if ("Y".equals(labelField.getLabelTypeField().getUserInputRequiredFl()) && !userInputFieldLMap.containsKey(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
+							userInputFieldLMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(), labelField);
+							if (LabelField.MSL_CODE.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm()) ||
+								LabelField.MSL_EXPOSED_HOURS.equals(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
+								mslData = true;
 							}
+							if (StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm())) labelField.setUserInputStartValue(getLabalPrintData(labelPrintData, labelField));
+						}*/
+						if (StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm())) {
+							labelField.setUserInputStartValue(getLabalPrintData(labelPrintData, labelField));
 						}
+						userInputFieldLMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(), labelField);
+						}
+						labelFieldsByLabel.put(label.getName(), labelFieldList);
 					}
 				}
-				
+				map.put("labelFieldsByLabel", labelFieldsByLabel);
 				if (userInputFieldLMap.size() > 0) map.put("userInputLabelFieldList", userInputFieldLMap.values());
 				if (mslData) {
 					map.put("mslList", labelDao.getMoistureSensitivityLevelList());
@@ -242,12 +248,14 @@ public class LabelController {
 		job.setDeliveryLineNo(labelPrintData.getDeliveryLineNumber());
 		job.setDeliveryNo(labelPrintData.getDeliveryNumber());
 		System.out.println("DATA PASSED" + "DELIVERY LINE"+labelPrintData.getDeliveryLineNumber()+"DELIVERY"+ labelPrintData.getDeliveryNumber()+"user "+user);
+		
 		labelDao.insertJob(job);
 		/*
 		 * try { FtpHelper.createFile(labelPrintData); } catch (IOException e) { // TODO
 		 * Auto-generated catch block e.printStackTrace(); }
 		 */
     }
+    
     @RequestMapping(value = "/label/completePrint")
     @ResponseBody
     public Map<String,Object> completePrint(@ModelAttribute Job job,  HttpServletRequest request)
@@ -260,8 +268,10 @@ public class LabelController {
     	job.setCreateUser(user);
     	int jobId = getJobId(job);
     	job.setJobId(jobId);
+    	deleteJob(job);
     	System.out.println("job hist values"+job+"========================="+job.getCreateUser());
     	labelDao.insertJobHist(job);
+    	
     	successMessages.add("Label job history added successfully");
     	if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
 		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
@@ -279,6 +289,8 @@ public class LabelController {
     @RequestMapping(value = "/label/deleteJob")
     @ResponseBody
     public Map<String,Object> deleteJob(Job job) {
+    	System.out.println(" inside deleting data --------------------------"+ job);
+
     	int jobId = getJobId(job);
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> map = new HashMap<>();

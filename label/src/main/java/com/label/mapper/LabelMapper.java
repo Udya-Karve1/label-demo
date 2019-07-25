@@ -513,7 +513,7 @@ public interface LabelMapper {
 		 /**insert job from job to job_hist**/
 		 @Insert("insert into label_own.job_hist" +
 				  "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, seconds_diff, create_dt, create_user_id, completed_dt, completed_user_id ) "
-				+ "select" + "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, trunc(SYSDATE) - trunc(create_dt), create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"+" from label_own.job where job_id = #{jobId}"
+				+ "select" + "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, (SYSDATE - create_dt)*24*60*60 AS DIFF, create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"+" from label_own.job where job_id = #{jobId}"
 				  )
 				@SelectKey(statement="select max(job_id) from label_own.job_hist",
 				  keyProperty="jobId", before=true, resultType=int.class) int insertJobHist(Job Job);
