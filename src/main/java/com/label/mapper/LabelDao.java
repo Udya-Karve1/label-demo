@@ -306,6 +306,11 @@ public class LabelDao {
 	 public void deleteJob(Integer jobId) {
 	 labelMapper.deleteJob(jobId); }
 	 
+	 public int getJobId(Job job)
+	 {
+		 System.out.println("printing dao method"+ labelMapper.getJobId(job));
+		 return labelMapper.getJobId(job);
+	 }
 	/* alps enhancement for label printer ***/
 	 
 	public List<LabelPrinter> getLabelPrinterList()
@@ -337,12 +342,12 @@ public class LabelDao {
 	{ 
 		return labelMapper.getJobHistList();
 	} 
-	public void insertLabelJobHist(Job Job)
+	public void insertJobHist(Job Job)
 	{
 		labelMapper.insertJobHist(Job);
 	}
 	 
-	public void updateLabelJobHist(Job Job) 
+	public void updateJobHist(Job Job) 
 	{
 	labelMapper.updateJobHist(Job);
 	}

@@ -22,6 +22,7 @@ import org.springframework.ui.Model;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 import com.label.fileUpload.FtpHelper;
@@ -31,8 +32,10 @@ import com.label.domain.Label;
 import com.label.domain.LabelField;
 import com.label.domain.LabelPackagingType;
 import com.label.domain.LabelPrintHistDelivery;
+import com.label.domain.LabelPrinter;
 import com.label.domain.LabelType;
 import com.label.domain.User;
+import com.label.domain.Job;
 import com.label.form.PrintLabelSearch;
 import com.label.form.UpdateLabelSearch;
 import com.label.mapper.LabelDao;
@@ -61,6 +64,8 @@ public class LabelController {
 	
 	@Autowired
 	FtpHelper FtpHelper;
+	
+	
 	
 	@Autowired
 	BartenderLabelService bartenderLabelService;
@@ -99,8 +104,8 @@ public class LabelController {
         params.put("themeTxPath", user.getThemeTxPath());
         if (!StringUtils.equals(yamlConfig.getEnvironment(), "prod")) {
         	// makes testing easier so i don't have to enter a value each time
-        	params.put("delivery", "8007525178");
-        	params.put("deliveryLine", "10");
+        	params.put("delivery", "8008590248");
+        	params.put("deliveryLine", "420");
         }
         return new ModelAndView("label/print", params);
     }
@@ -232,12 +237,63 @@ public class LabelController {
 				}
 			}
 		}
+		Job job = new Job();
+		job.setCreateUser(user);
+		job.setDeliveryLineNo(labelPrintData.getDeliveryLineNumber());
+		job.setDeliveryNo(labelPrintData.getDeliveryNumber());
+		System.out.println("DATA PASSED" + "DELIVERY LINE"+labelPrintData.getDeliveryLineNumber()+"DELIVERY"+ labelPrintData.getDeliveryNumber()+"user "+user);
+		labelDao.insertJob(job);
 		/*
 		 * try { FtpHelper.createFile(labelPrintData); } catch (IOException e) { // TODO
 		 * Auto-generated catch block e.printStackTrace(); }
 		 */
     }
+    @RequestMapping(value = "/label/completePrint")
+    @ResponseBody
+    public Map<String,Object> completePrint(@ModelAttribute Job job,  HttpServletRequest request)
+    {	
+    	System.out.println("in complete Print");
+    	Map<String, Object> map = new HashMap<>();
+    	List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+    	User user = labelDao.getAuthenticatedlUser();
+    	job.setCreateUser(user);
+    	int jobId = getJobId(job);
+    	job.setJobId(jobId);
+    	System.out.println("job hist values"+job+"========================="+job.getCreateUser());
+    	labelDao.insertJobHist(job);
+    	successMessages.add("Label job history added successfully");
+    	if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+    	return map;
+    }
     
+    public Integer getJobId(Job job)
+    {
+    	
+    	int jobId = labelDao.getJobId(job);
+    	System.out.println("getting jobId"+jobId);
+    	return jobId;
+    }
+    
+    @RequestMapping(value = "/label/deleteJob")
+    @ResponseBody
+    public Map<String,Object> deleteJob(Job job) {
+    	int jobId = getJobId(job);
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+		System.out.println("deleting data --------------------------");
+
+				labelDao.deleteJob(jobId);
+				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+
+
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+		return map;
+	}
     private void printSearchReceivingWaybill(User user, Map<String, Object> map, List<String> errorMessages, List<String> successMessages, PrintLabelSearch printLabelSearch) {
     	LabelType labelType = labelDao.getLabelTypeByCode(printLabelSearch.getSearchLabelTypeCode(), user.getLanguage().getId());
 		UpdateLabelSearch updateLabelSearch = new UpdateLabelSearch();
@@ -291,9 +347,7 @@ public class LabelController {
 			Map<String, LabelField> userInputFieldLMap = new HashMap<String, LabelField>();
 			// Find fields that require user input
 			for (Label label : labelList) {
-			//	List<LabelPackagingType> labelPackagingTypeList = labelDao.getPackagingTypesbyLabelId(label.getId());
 				label.setPackagingTypeList(labelDao.getPackagingTypesbyLabelId(label.getId()));
-				//System.out.println("TTT YYY PPEE SSS"+labelPackagingTypeList);
 				List<LabelField> labelFieldList = labelDao.getLabelFieldListByLabelId(label.getId(), user.getLanguage().getId());
 				if (labelFieldList != null) {
 					for (LabelField labelField : labelFieldList) {
@@ -335,6 +389,7 @@ public class LabelController {
 	
     public void printDeliveryBySHC(User user, Map<String, Object> map, List<String> errorMessages, List<String> successMessages, PrintLabelSearch printLabelSearch, HttpServletRequest request) {
 		LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user);
+		
 		String billToCustomer = null;
 		String shipToCustomer = null;
 		if (labelPrintData == null) {

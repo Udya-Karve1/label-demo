@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data @NoArgsConstructor
-public class Job extends Warehouse {
+public class Job extends CodeName {
 	private Integer jobId;
 	//private Integer loadId;
 	private String deliveryNo;
