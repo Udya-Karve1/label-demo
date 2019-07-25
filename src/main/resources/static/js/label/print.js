@@ -160,6 +160,8 @@ PrintLabel = function() {
 	var cooAuto;
 	var labelDetailsPerPackageGrp;
 	var metadata;
+	var labelFieldsByLabel;
+	var labelFieldsForSelectedLabel;
 
 	this.clearAll = function() {
 		printLabel.clear();
@@ -271,7 +273,7 @@ PrintLabel = function() {
 			
 			
 			
-			
+			printLabel.labelFieldsForSelectedLabel = printLabel.labelFieldsByLabel[printLabel.labelDetailsPerPackageGrp.labelName];
 				
 			//loop over checklist	
 			$.each(
@@ -344,13 +346,13 @@ PrintLabel = function() {
 				html += '<tr><td>Load: '+labelPackageTable[i].printLabelByLoadHeader.loadId+'</td>';
 				html += '<td>Load Qty: '+labelPackageTable[i].printLabelByLoadHeader.loadQty+'</td></tr>';
 				
-				for(var j = 0; j < labelPackageTable[i].metaData.length; j++)
+				/*for(var j = 0; j < labelPackageTable[i].metaData.length; j++)
 				{/*<i class="far fa-edit click-edit" onClick="(printLabel.getPrintData('+data+'))" style="cursor: pointer;" />
-*/					html += '<tr>'
+*/					/*html += '<tr>'
 							+ ' <td>'+labelPackageTable[i].metaData[j].name +'<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="Tooltip on left"></i></td>'
 							+ ' <td><input type="text" class="form-control form-control-sm" id="labelPackageTable[i].metaData[j].name" value="'+labelPackageTable[i].metaData[j].value+'"/></td>'
 							+ '</tr>';
-					
+					*/
 	
 				
 						/*<div class="floatRight">
@@ -365,8 +367,21 @@ PrintLabel = function() {
 							</table>
 						</div>
 					</div>	
-					</div>*/
-				}
+					</div>
+				}*/
+			
+			for(var k=0;k<printLabel.labelFieldsForSelectedLabel.length;k++){
+				console.log("selectedField",printLabel.labelFieldsForSelectedLabel[k]);
+				console.log("displayNmae",printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm);
+				//if(printLabel.labelFieldsForSelectedLabel[k] != undefined){
+				html += '<tr>'
+					+ ' <td>'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm +'<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="Tooltip on left"></i></td>'
+					+ ' <td><input type="text" class="form-control form-control-sm" id="printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm" value="'+printLabel.labelFieldsForSelectedLabel[k].userInputStartValue+'"/></td>'
+					+ '</tr>';
+					
+				//}
+				
+			}
 				html += '</thead></table>';
 				html +='</div>';
 				$('#lDiv').html(html);
@@ -596,7 +611,9 @@ PrintLabel = function() {
 					
 					
 				}
-				
+				if(result.labelFieldsByLabel){
+					printLabel.labelFieldsByLabel = result.labelFieldsByLabel;
+				}
 				document.getElementById('labelFieldDiv').style.display = '';
 				$("#printForm").removeClass('was-validated');
 			}
