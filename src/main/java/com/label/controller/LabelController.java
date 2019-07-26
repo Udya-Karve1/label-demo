@@ -268,9 +268,10 @@ public class LabelController {
     	job.setCreateUser(user);
     	int jobId = getJobId(job);
     	job.setJobId(jobId);
-    	deleteJob(job);
+    
     	System.out.println("job hist values"+job+"========================="+job.getCreateUser());
     	labelDao.insertJobHist(job);
+    	deletePrintJob(job);
     	
     	successMessages.add("Label job history added successfully");
     	if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
@@ -278,6 +279,23 @@ public class LabelController {
     	return map;
     }
     
+    @RequestMapping(value = "/label/deleteJob")
+    @ResponseBody
+    public Map<String,Object> deleteJob(@ModelAttribute Job job,  HttpServletRequest request) {
+    	System.out.println("in delete Print");
+    	Map<String, Object> map = new HashMap<>();
+    	List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+    	User user = labelDao.getAuthenticatedlUser();
+    	job.setCreateUser(user);
+    	int jobId = getJobId(job);
+    	job.setJobId(jobId);
+    	deletePrintJob(job);
+    	successMessages.add("Label job history added successfully");
+    	if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+    	return map;
+    }
     public Integer getJobId(Job job)
     {
     	
@@ -286,9 +304,7 @@ public class LabelController {
     	return jobId;
     }
     
-    @RequestMapping(value = "/label/deleteJob")
-    @ResponseBody
-    public Map<String,Object> deleteJob(Job job) {
+    public Map<String,Object> deletePrintJob(Job job) {
     	System.out.println(" inside deleting data --------------------------"+ job);
 
     	int jobId = getJobId(job);

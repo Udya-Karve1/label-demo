@@ -204,28 +204,26 @@ PrintLabel = function() {
 		this.cancel = function() {
 			$('.chckbody').prop( "checked", false );
 			$('.radiochecked').prop( "checked", false );
-
-			$.getJSON('/label/deleteJob', function (data) {
-				alert(data);
-				});
-			/*var formData = new FormData();
+			var formData = new FormData();
+			var delivery = document.getElementById('delivery').value.trim();
+			var deliveryLine = document.getElementById('deliveryLine').value
+					.trim();
+			console.log(delivery,deliveryLine);
+			if (delivery == '' || deliveryLine == '') {
+				valid = false;
+			} else {
+				formData.append('deliveryNo', delivery);
+				formData.append('deliveryLineNo', deliveryLine);
 			var xhr = new XMLHttpRequest();
 			xhr.open('POST', '/label/deleteJob', true);
 			xhr.onload = function () {
 				$('#processingModal').modal('hide');
 				var result = JSON.parse(xhr.response);
-				
-	    		if (result.errorMessages) {
-	    			var errorMessage = '';
-	    			for (var i=0;i<result.errorMessages.length;i++) {
-	    				errorMessage += result.errorMessages[i] + "<br/>";
-	    			}
-					document.getElementById('errorMessage').innerHTML = errorMessage;
-					document.getElementById('errorMessageDiv').style.display = '';
-	    		}
-			};
+			}
 			xhr.send(formData);
-			return false;*/
+			return false;
+	    		
+		}
 			
 		}
 		
@@ -242,12 +240,12 @@ PrintLabel = function() {
 			var localDataset = [];
 			var countryCode = "";
 			var printLabelByLoadHeader = {};
-			var spreadDetails = [
-				{
-					labelNo : '',
-					loadQty : ''
-				}
-			]
+//			var spreadDetails = [
+//				{
+//					labelNo : '',
+//					loadQty : ''
+//				}
+//			]
 			printLabel.labelDetailsPerPackageGrp = {
 					"labelName": '',
 					"noOfLabel": '',
@@ -272,8 +270,9 @@ PrintLabel = function() {
 			});
 			
 			
-			
 			printLabel.labelFieldsForSelectedLabel = printLabel.labelFieldsByLabel[printLabel.labelDetailsPerPackageGrp.labelName];
+			console.log("fields",printLabel.labelFieldsForSelectedLabel);
+			
 				
 			//loop over checklist	
 			$.each(
@@ -293,18 +292,21 @@ PrintLabel = function() {
 						printLabelByLoadHeader['loadId'] = eachitem[0].loadId;
 						printLabelByLoadHeader['loadQty'] = eachitem[0].quantity;
 						localDataset['printLabelByLoadHeader'] = printLabelByLoadHeader;
-						localDataset['spreadDetails'] = spreadDetails;
+						
 						printLabel.labelDetailsPerPackageGrp.fieldHelp = eachitem[0].coo;
 						countryCode = eachitem[0].coo;
 						loadQty = eachitem[0].quantity;
+						var spreadDetails = [];
+							
 						for(var i = 0; i < printLabel.labelDetailsPerPackageGrp.noOfLabel; i++)
 						{
-						spreadDetails = [
-							{
-								labelNo: i,
+							console.log("value inside spread sheet",printLabel.labelDetailsPerPackageGrp,eachitem[0]);
+							spreadDetails.push({
+								labelNo: i+1,
 								qty: (eachitem[0].quantity/printLabel.labelDetailsPerPackageGrp.noOfLabel)
-							}]
+							});
 						}
+						localDataset['spreadDetails'] = spreadDetails;
 						metaData = [
 							{
 								"name":'COO',
@@ -323,8 +325,10 @@ PrintLabel = function() {
 								"value":''
 							},
 						];
+						localDataset['metaData'] = metaData;
 					});
-			localDataset['metaData'] = metaData;
+			
+			
 			console.log("first array",printLabel.labelDetailsPerPackageGrp);
 			printLabel.labelDetailsPerPackageGrp.printLabelByLoad.push(localDataset);
 			$('#labelFieldDiv').hide();
@@ -341,38 +345,15 @@ PrintLabel = function() {
 			var labelPackageTable = printLabel.labelDetailsPerPackageGrp.printLabelByLoad;
 			for(var i = 0; i < labelPackageTable.length ;i++)
 			{
-			var html=	'<div><table id="labelprintlistTable" class="table table-striped table-bordered compact" style="width: 100% !important;">';
+			
+			/*var	html = '<div class="col-md-10" id="lbDiv" style="height: 200px; overflow-y: auto;">';*/
+			var	html = '<table id="labelprintlistTable" class="table table-striped table-bordered compact" cellspacing="0" cellpadding="0" style="width: 100% !important;">';
 				html += '<thead><tr><th>Label Field Name</th><th>Data to send to label</th></tr>';
 				html += '<tr><td>Load: '+labelPackageTable[i].printLabelByLoadHeader.loadId+'</td>';
 				html += '<td>Load Qty: '+labelPackageTable[i].printLabelByLoadHeader.loadQty+'</td></tr>';
 				
-				/*for(var j = 0; j < labelPackageTable[i].metaData.length; j++)
-				{/*<i class="far fa-edit click-edit" onClick="(printLabel.getPrintData('+data+'))" style="cursor: pointer;" />
-*/					/*html += '<tr>'
-							+ ' <td>'+labelPackageTable[i].metaData[j].name +'<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="Tooltip on left"></i></td>'
-							+ ' <td><input type="text" class="form-control form-control-sm" id="labelPackageTable[i].metaData[j].name" value="'+labelPackageTable[i].metaData[j].value+'"/></td>'
-							+ '</tr>';
-					*/
-	
-				
-						/*<div class="floatRight">
-							<table id="spreadlistTable" class="table table-striped table-bordered compact"
-								style="width: 100% !important;">
-								<thead>
-								<tr>
-									<th>Label No</th>
-									<th>Qty on Label</th>	
-								</tr>
-							</thead>
-							</table>
-						</div>
-					</div>	
-					</div>
-				}*/
 			
 			for(var k=0;k<printLabel.labelFieldsForSelectedLabel.length;k++){
-				console.log("selectedField",printLabel.labelFieldsForSelectedLabel[k]);
-				console.log("displayNmae",printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm);
 				//if(printLabel.labelFieldsForSelectedLabel[k] != undefined){
 				html += '<tr>'
 					+ ' <td>'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm +'<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="Tooltip on left"></i></td>'
@@ -384,10 +365,40 @@ PrintLabel = function() {
 			}
 				html += '</thead></table>';
 				html +='</div>';
-				$('#lDiv').html(html);
+				$('#lbDiv').html(html);
 				
 			}
+			for(var i = 0; i < labelPackageTable.length ; i++)
+				{
+				console.log("==================="+ labelPackageTable[i].spreadDetails);
+				for(var j = 0; j < labelPackageTable[i].spreadDetails.length ; j++)
+					{
+					/*var	html = '<div class = "col-md-4" id="lbqDiv" style="height: 200px; overflow-y: auto;">';*/
+					var html = '<table id="labelprintlistTable" class="table table-striped table-bordered compact" style="width: 100% !important;border-collapse: collapse;">';
+					html += '<thead><tr><th>Label No</th><th>Qty Of Label</th></tr>';
+					html += '<tr><td></td>';
+					html += '<td>'
+						 + '<div class="row"><div class="col-md-8">'
+						 +	'<label for="spreadQty" class="font-weight-bold">Spread Qty</label>'
+						 +	'</div>'
+						 +	'<div class="col-md-4"><div class="custom-control custom-checkbox">'
+						 +	'<input type="checkbox" class="custom-control-input" id="spreadQty">'
+						 +	'<label class="custom-control-label font-weight-bold" for="spreadQty"></label>'
+						 +	'</div>'
+						 +	'</td>'
+						 +	'</tr>'
+						 +  '<tr>'
+						 +	'<td>'+labelPackageTable[i].spreadDetails[j].loadId+'</td>'
+						 +  '<td>'+labelPackageTable[i].spreadDetails[j].loadQty+'</td>'
+						 +  '</tr>';
+					}
+					html += '</thead></table>';
+					html +='</div>';
+					$('#lbqDiv').html(html);
+					}
+			
 		}
+		
 
 		this.search = function() {
 
@@ -574,7 +585,7 @@ PrintLabel = function() {
 					name : '<div class="custom-control custom-radio"><input type="radio" name="labelRadio" class="custom-control-input radiochecked" id="'+result.labelList[l].id+'"/>' 
 					+ '<label class="custom-control-label font-weight-bold" for="'+result.labelList[l].id+'">'+result.labelList[l].name+'</label></div>',
 					packagingTypeName : result.labelList[l].packagingTypeList[0].packagingTypeName,
-					quantity : /*'<input	type="text" class="form-control" id="fieldhelp"/>'*/1
+					quantity : 1
 				});
 				}
 			}
@@ -614,6 +625,7 @@ PrintLabel = function() {
 				if(result.labelFieldsByLabel){
 					printLabel.labelFieldsByLabel = result.labelFieldsByLabel;
 				}
+				
 				document.getElementById('labelFieldDiv').style.display = '';
 				$("#printForm").removeClass('was-validated');
 			}
