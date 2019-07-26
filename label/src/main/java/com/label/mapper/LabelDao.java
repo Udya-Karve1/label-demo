@@ -344,6 +344,8 @@ public class LabelDao {
 	} 
 	public void insertJobHist(Job Job)
 	{
+		System.out.println("job dao" +Job);
+		System.out.println("inside job hist dao" + labelMapper.insertJobHist(Job) );
 		labelMapper.insertJobHist(Job);
 	}
 	 
