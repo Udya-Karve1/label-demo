@@ -333,10 +333,13 @@ PrintLabel = function() {
 			printLabel.labelDetailsPerPackageGrp.printLabelByLoad.push(localDataset);
 			$('#labelFieldDiv').hide();
 			printLabel.createTable();
+			
+
 			$('#labelPrintDiv').show();
 			$('#nooflabeltoprintperpackage').val(nooflabeltoprintperpackage);
 			$('#labelname').val(labelNamePrint);
 			$('#fieldhelp').val(countryCode);
+			
 			
 		}
 		
@@ -347,20 +350,23 @@ PrintLabel = function() {
 			{
 			
 			/*var	html = '<div class="col-md-10" id="lbDiv" style="height: 200px; overflow-y: auto;">';*/
-			var	html = '<table id="labelprintlistTable" class="table table-striped table-bordered compact" cellspacing="0" cellpadding="0" style="width: 100% !important;">';
-				html += '<thead><tr><th>Label Field Name</th><th>Data to send to label</th></tr>';
-				html += '<tr><td>Load: '+labelPackageTable[i].printLabelByLoadHeader.loadId+'</td>';
-				html += '<td>Load Qty: '+labelPackageTable[i].printLabelByLoadHeader.loadQty+'</td></tr>';
+			var	html = '<table id="labelprintlistTable" class="table table-striped table-bordered compact" cellspacing="0" border="0" cellpadding="0" style="width: 100% !important; border-collapse: collapse;">';
+				html += '<thead><tr><th style = "padding: 0 0.75rem;">Label Field Name</th><th style = "padding: 0 0.75rem;">Data to send to label</th></tr>';
+				html += '<tr><td style = "padding: 0 0.75rem;">Load: '+labelPackageTable[i].printLabelByLoadHeader.loadId+'</td>';
+				html += '<td style = "padding: 0 0.75rem;">Load Qty: '+labelPackageTable[i].printLabelByLoadHeader.loadQty+'</td></tr>';
 				
 			
 			for(var k=0;k<printLabel.labelFieldsForSelectedLabel.length;k++){
-				//if(printLabel.labelFieldsForSelectedLabel[k] != undefined){
+				console.log("----FIELDS----",printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm);
+				
+				var userInputStartValue = printLabel.labelFieldsForSelectedLabel[k].userInputStartValue != null || printLabel.labelFieldsForSelectedLabel[k].userInputStartValue != "NODATA" || printLabel.labelFieldsForSelectedLabel[k].userInputStartValue != "NULL"? printLabel.labelFieldsForSelectedLabel[k].userInputStartValue : "";
 				html += '<tr>'
-					+ ' <td>'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm +'<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="Tooltip on left"></i></td>'
-					+ ' <td><input type="text" class="form-control form-control-sm" id="printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm" value="'+printLabel.labelFieldsForSelectedLabel[k].userInputStartValue+'"/></td>'
+					+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-10">'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm +'</div><div class="col-md-4">'
+					 +	'<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="Tooltip on left"></i></td></div>'
+					+ ' <td style = "padding: 0 0.75rem;"><input type="text" class="form-control form-control-sm" id="printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm" value="'+userInputStartValue+'"/></td>'
 					+ '</tr>';
 					
-				//}
+				
 				
 			}
 				html += '</thead></table>';
@@ -368,34 +374,35 @@ PrintLabel = function() {
 				$('#lbDiv').html(html);
 				
 			}
-			for(var i = 0; i < labelPackageTable.length ; i++)
+			console.log("====+++++++++++++++++======"+ labelPackageTable[0].spreadDetails[0].loadId);
+			/*for(var i = 0; i < labelPackageTable.length ; i++)
 				{
-				console.log("==================="+ labelPackageTable[i].spreadDetails);
+				console.log("===================", labelPackageTable[i].spreadDetails);
 				for(var j = 0; j < labelPackageTable[i].spreadDetails.length ; j++)
 					{
-					/*var	html = '<div class = "col-md-4" id="lbqDiv" style="height: 200px; overflow-y: auto;">';*/
+					var	html = '<div class = "col-md-4" id="lbqDiv" style="height: 200px; overflow-y: auto;">';
 					var html = '<table id="labelprintlistTable" class="table table-striped table-bordered compact" style="width: 100% !important;border-collapse: collapse;">';
-					html += '<thead><tr><th>Label No</th><th>Qty Of Label</th></tr>';
-					html += '<tr><td></td>';
-					html += '<td>'
-						 + '<div class="row"><div class="col-md-8">'
-						 +	'<label for="spreadQty" class="font-weight-bold">Spread Qty</label>'
-						 +	'</div>'
-						 +	'<div class="col-md-4"><div class="custom-control custom-checkbox">'
-						 +	'<input type="checkbox" class="custom-control-input" id="spreadQty">'
-						 +	'<label class="custom-control-label font-weight-bold" for="spreadQty"></label>'
-						 +	'</div>'
-						 +	'</td>'
-						 +	'</tr>'
-						 +  '<tr>'
-						 +	'<td>'+labelPackageTable[i].spreadDetails[j].loadId+'</td>'
-						 +  '<td>'+labelPackageTable[i].spreadDetails[j].loadQty+'</td>'
-						 +  '</tr>';
+					html += '<thead><tr><th>Label No</th><th>Qty Of Label<div class="row"><div class="col-md-8"><label for="spreadQty" class="font-weight-bold">Spread Qty</label></div>';
+					html +=	'<div class="col-md-4"><div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="spreadQty"/>';
+					html += '<label class="custom-control-label font-weight-bold" for="spreadQty"></label></div></div></div></th></tr>'
+						 +  '<tbody id="spreadBdy"><tr>'
+						 +	'<td style = "padding: 0 0.75rem;">'+labelPackageTable[i].spreadDetails[j].labelNo+'</td>'
+						 +  '<td style = "padding: 0 0.75rem;"><input type="text" class="form-control form-control-sm" id="spreadidq" value="'+labelPackageTable[i].spreadDetails[j].qty+'"/></td>'
+						 +  '</tr></tbody>';
 					}
 					html += '</thead></table>';
 					html +='</div>';
 					$('#lbqDiv').html(html);
-					}
+					
+					 if ($('#spreadQty').is(":checked")) {
+					        $("#spreadidq").show();
+					    }
+					    else {
+					        $("#spreadidq").hide();
+					    }
+					
+					
+					}*/
 			
 		}
 		
