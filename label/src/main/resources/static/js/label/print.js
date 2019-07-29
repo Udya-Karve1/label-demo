@@ -359,7 +359,11 @@ PrintLabel = function() {
 			for(var k=0;k<printLabel.labelFieldsForSelectedLabel.length;k++){
 				console.log("----FIELDS----",printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm);
 				
-				var userInputStartValue = printLabel.labelFieldsForSelectedLabel[k].userInputStartValue != null || printLabel.labelFieldsForSelectedLabel[k].userInputStartValue != "NODATA" || printLabel.labelFieldsForSelectedLabel[k].userInputStartValue != "NULL"? printLabel.labelFieldsForSelectedLabel[k].userInputStartValue : "";
+				var userInputStartValue = printLabel.labelFieldsForSelectedLabel[k].userInputStartValue;
+				if(userInputStartValue == null || userInputStartValue == "NODATA" || userInputStartValue == "NULL")
+					{
+					userInputStartValue = "";
+					}
 				html += '<tr>'
 					+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-10">'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm +'</div><div class="col-md-4">'
 					 +	'<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="Tooltip on left"></i></td></div>'
