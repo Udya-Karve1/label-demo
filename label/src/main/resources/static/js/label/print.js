@@ -365,7 +365,7 @@ PrintLabel = function() {
 					userInputStartValue = "";
 					}
 				html += '<tr>'
-					+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-10">'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm +'</div><div class="col-md-4">'
+					+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-9">'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm +'</div><div class="col-md-2">'
 					 +	'<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="Tooltip on left"></i></td></div>'
 					+ ' <td style = "padding: 0 0.75rem;"><input type="text" class="form-control form-control-sm" id="printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm" value="'+userInputStartValue+'"/></td>'
 					+ '</tr>';
