@@ -13,6 +13,8 @@ import com.label.domain.Country;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
 import com.label.domain.Job;
+import com.label.domain.JobLoad;
+import com.label.domain.JobLoadLabel;
 import com.label.domain.LabelMap;
 import com.label.domain.LabelPackagingType;
 import com.label.domain.LabelPrintHistDelivery;
@@ -306,10 +308,10 @@ public class LabelDao {
 	 public void deleteJob(Integer jobId) {
 	 labelMapper.deleteJob(jobId); }
 	 
-	 public int getJobId(Job job)
+	 public int getJobId(String deliveryNo,String deliveryLineNo,Integer user)
 	 {
-		 System.out.println("printing dao method"+ labelMapper.getJobId(job));
-		 return labelMapper.getJobId(job);
+		// System.out.println("********************"+job);
+		 return labelMapper.getJobId(deliveryNo,deliveryLineNo,user);
 	 }
 	/* alps enhancement for label printer ***/
 	 
@@ -366,4 +368,20 @@ public class LabelDao {
 	 public WmsType getWMSTypebyId(String wmsTypeCd) {
 			return labelMapper.getWMSTypebyId(wmsTypeCd);
 		}
+	 
+	 public int insertJobLoad(JobLoad jobLoad)
+	 {
+		 System.out.println("job load" +jobLoad);
+		 return labelMapper.insertJobLoad(jobLoad);  
+	 }
+	 public void insertJobLoadLabel(JobLoadLabel jobLoadLabel)
+	 {
+		 labelMapper.insertJobLoadLabel(jobLoadLabel);  
+	 }
+	 public Integer getJobLoadId(JobLoad jobLoad)
+	 {
+		 System.out.println("getting l0oad id ------> "+jobLoad);
+		 System.out.println("getting l0oad id ------> "+labelMapper.getJobLoadId(jobLoad));
+		 return labelMapper.getJobLoadId(jobLoad);
+	 }
 }
