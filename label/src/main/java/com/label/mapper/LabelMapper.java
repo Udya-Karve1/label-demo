@@ -675,5 +675,5 @@ public interface LabelMapper {
 					@Result(property = "createDt", column = "CREATE_DT") })
 			@Select("select JOB_ID, DELIVERY_NO,DELIVERY_LINE_NO,BILL_TO_ACCT_NO,SHIP_TO_ACCT_NO,SENT_TO_LSC_FL,SENT_TO_WMS_FL,CREATE_USER_ID,CREATE_DT from LABEL_OWN.JOB WHERE CREATE_USER_ID=#{id}")
 			
-		Job getOpenJobByUser(User user);
+		List<Job> getOpenJobByUser(User user);
 }
