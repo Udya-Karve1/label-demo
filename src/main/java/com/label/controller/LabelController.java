@@ -134,7 +134,7 @@ public class LabelController {
 		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())) {
 			List<Job> openJobs = labelDao.getOpenJobByUser(user);
 			Job openJob = null;
-			if(openJobs !=null && openJobs.size() >0) {
+			if(openJobs != null && openJobs.size() >0) {
 				//job table should have only one entry per user
 				openJob = openJobs.get(0);
 			}
