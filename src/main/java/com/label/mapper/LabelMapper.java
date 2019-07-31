@@ -160,17 +160,25 @@ public interface LabelMapper {
 			@Result(property = "warehouse.sendToLscFl", column = "send_to_lsc_fl"),
 			@Result(property = "warehouse.sendToWmsFl", column = "send_to_wms_fl"),
 			@Result(property = "warehouse.wmsTypeCd", column = "wms_type_cd"),
-			@Result(property = "warehouse.averageLabelRate", column = "average_label_rate"), })
+			@Result(property = "warehouse.averageLabelRate", column = "average_label_rate"),
+			@Result(property = "labelPrinter.id", column = "label_printer_id"),
+			@Result(property = "labelPrinter.printerNm", column = "printer_nm"),
+			@Result(property = "labelPrinter.networkNm", column = "network_nm"),
+			@Result(property = "labelPrinter.networkIpAddr", column = "network_ip_addr"),
+			@Result(property = "labelPrinter.notesTx", column = "notes_tx"),})
 	@Select("select * from (" + "select u.user_id, " + "u.active_fl, " + "u.avnet_global_user_id, " + "u.first_nm, "
 			+ "u.last_nm, " + "u.last_login_dt, " + "u.theme_tx, " + "ur.user_role_id, " + "ur.user_role_cd, "
 			+ "nvl(url.user_role_nm, ur.user_role_nm) as user_role_nm, " + "l.language_id, " + "l.language_cd, "
 			+ "l.language_nm, " + "w.warehouse_id, " + "w.warehouse_cd, " + "w.warehouse_nm, " + "w.address_tx_01, "
 			+ "w.address_tx_02, " + "w.address_tx_03, " + "w.address_tx_04, " + "w.shc_url_tx, " + "w.send_to_lsc_fl, "
-			+ "w.send_to_wms_fl, " + "w.wms_type_cd, " + "w.average_label_rate " + "from label_own.users u "
+			+ "w.send_to_wms_fl, " + "w.wms_type_cd, " + "w.average_label_rate, " 
+			+"lp.label_printer_id, "+"lp.printer_nm, "+"lp.network_nm, "+"lp.network_ip_addr, "+"lp.notes_tx "
+			+ "from label_own.users u "
 			+ "inner join label_own.user_role ur on ur.user_role_id = u.user_role_id "
 			+ "left outer join label_own.user_role_lang url on url.user_role_id = ur.user_role_id and url.language_id = #{languageId} "
 			+ "inner join label_own.language l on l.language_id = u.language_id "
 			+ "left outer join label_own.warehouse w on w.warehouse_id = u.warehouse_id "
+			+ "left outer join label_own.label_printer lp on lp.label_printer_id = u.label_printer_id "
 			+ "where avnet_global_user_id = #{avnetGlobalUserId}" + "order by u.user_id asc) where rownum = 1")
 	// Because of timeout issues in WebSeal passing the user the the label app 2
 	// requests for a user could hit the server withing milliseconds of each other.
@@ -655,6 +663,17 @@ public interface LabelMapper {
 		 @Select("select JOB_LOAD_ID as (jobLoadId,jdbcType=INTEGER)"
 				  + "from label_own.JOB_LOAD where JOB_ID = #{jobId},jdbcType=INTEGER")
 				  Integer getJobLoadId(JobLoad jobLoad);
-
-		
+		 @Results(id = "jobsByUser", value = {
+					@Result(property = "id", column = "JOB_ID", id = true),
+					@Result(property = "deliveryNo", column = "DELIVERY_NO"),
+					@Result(property = "deliveryLineNo", column = "DELIVERY_LINE_NO"),
+					@Result(property = "billToAcctNo", column = "BILL_TO_ACCT_NO"),
+					@Result(property = "shipToAcctNo", column = "SHIP_TO_ACCT_NO"),
+					@Result(property = "sentToLscFl", column = "SENT_TO_LSC_FL"),
+					@Result(property = "sentToWmsFl", column = "SENT_TO_WMS_FL"),
+					@Result(property = "createUser.id", column = "CREATE_USER_ID"),
+					@Result(property = "createDt", column = "CREATE_DT") })
+			@Select("select JOB_ID, DELIVERY_NO,DELIVERY_LINE_NO,BILL_TO_ACCT_NO,SHIP_TO_ACCT_NO,SENT_TO_LSC_FL,SENT_TO_WMS_FL,CREATE_USER_ID,CREATE_DT from LABEL_OWN.JOB WHERE CREATE_USER_ID=#{id}")
+			
+		Job getOpenJobByUser(User user);
 }
