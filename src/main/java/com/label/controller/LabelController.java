@@ -21,6 +21,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -38,6 +39,7 @@ import com.label.domain.User;
 import com.label.domain.Job;
 import com.label.domain.JobLoad;
 import com.label.domain.JobLoadLabel;
+import com.label.domain.JobRequest;
 import com.label.form.PrintLabelSearch;
 import com.label.form.UpdateLabelSearch;
 import com.label.mapper.LabelDao;
@@ -127,6 +129,7 @@ public class LabelController {
 	@ResponseBody
 	public Map<String, Object> printSearch(@ModelAttribute PrintLabelSearch printLabelSearch) {
 		User user = labelDao.getAuthenticatedlUser();
+
 		Map<String, Object> map = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
@@ -317,11 +320,9 @@ public class LabelController {
 		List<String> successMessages = new ArrayList<String>();
 		User user = labelDao.getAuthenticatedlUser();
 		job.setCreateUser(user);
-		System.out.println("*********************jobid*********************"+job.getDeliveryNo()+job.getDeliveryLineNo()+job.getCreateUser().getId());
 		int jobId = getJobId(job.getDeliveryNo(),job.getDeliveryLineNo(),job.getCreateUser().getId());
-		System.out.println("*********************jobid*********************"+jobId);
 		//int jobId = getJobId(job.getDeliveryNo(),job.getDeliveryLineNo(),job.setCreateUser(user));
-		//job.setJobId(jobId);
+		job.setId(jobId);
 		labelDao.insertJobHist(job);
 		// deletePrintJob(job);
 
@@ -343,6 +344,7 @@ public class LabelController {
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
 		User user = labelDao.getAuthenticatedlUser();
+		job.setCreateUser(user);
 		/*
 		 * int jobId = getJobId(job.getDeliveryNo(),job.getDeliveryLineNo(),user);
 		 * job.setJobId(jobId);
@@ -365,7 +367,7 @@ public class LabelController {
 	}
 
 	public Map<String, Object> deletePrintJob(Job job) {
-
+		System.out.println("JOB"+job);
 		int jobId = getJobId(job.getDeliveryNo(),job.getDeliveryLineNo(),job.getCreateUser().getId());
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> map = new HashMap<>();
@@ -383,41 +385,70 @@ public class LabelController {
 
 	@RequestMapping(value = "/label/saveJobLoad")
 	@ResponseBody
-	public Map<String, Object> saveJobLoad(@ModelAttribute JobLoad jobLoad, HttpServletRequest request) {
+	public Map<String, Object> saveJobLoad(@RequestBody List<JobRequest> dataset, HttpServletRequest request) {
 
 		Map<String, Object> map = new HashMap<>();
+		
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
-		Job job = new Job();
-		/* int jobId = getJobId(job.getJobLoad()); */
+		JobLoad jobLoad = new JobLoad();
+		JobLoadLabel jobLoadLabel = new JobLoadLabel();
 		User user = labelDao.getAuthenticatedlUser();
+		List<Job> openJob = labelDao.getOpenJobByUser(user);
+		for(Job job: openJob)
+		{
+			jobLoad.setJob(job);
+		}
+			
+		jobLoad.setCreateUser(user);
+		jobLoadLabel.setJobLoad(jobLoad);
+		jobLoadLabel.setCreateUser(user);
+		
+		for(JobRequest jobLoadData : dataset)
+		{
+			jobLoadLabel.setLabelId(jobLoadData.getLabelId());
+			jobLoadLabel.setLabelQt(jobLoadData.getLabelQt());
+			for(String loadId : jobLoadData.getLoadId())
+			{	
+				jobLoad.setLoadId(loadId);
+				labelDao.insertJobLoad(jobLoad);
+				int jobLoadId = labelDao.getJobLoadId(jobLoad);
+		jobLoadLabel.setJobLoadId(jobLoadId);
+				labelDao.insertJobLoadLabel(jobLoadLabel);
+			}
+		}
+		return map;
+	}
+			
+		//	int jobId = getJobId(jobLoadData.getDeliveryNo(),jobLoadData.getDeliveryLineNo(),jobLoad.getCreateUser().getId());
+		
+			/*
+			 * for(String jobLoadId : jobLoadData.getLoadIdList()) {
+			 * jobLoad.setLoadId(jobLoadId); }
+			 */
+			
+		
+			
+			
+
 		
 		
 			
-		jobLoad.setCreateUser(user);
+		//jobLoad.setCreateUser(user);
 	//	jobLoad.setJobId(jobId);
-		//jobLoad.setLoadId(job.getLoadId());
-		//System.out.println("data inserted inside jobLoad"+ jobLoad+job.getLoadId());
-		int jobLoadId = labelDao.insertJobLoad(jobLoad);
-		System.out.println("data inserted inside jobLoad");
-		JobLoadLabel jobLoadLabel = new JobLoadLabel();
-		jobLoadLabel.setCreateUser(user);
-		jobLoadLabel.setJobLoadId(jobLoadId);
+		
+	//	int jobLoadId = labelDao.insertJobLoad(jobLoad);
+	//	System.out.println("data inserted inside jobLoad");
+	//	JobLoadLabel jobLoadLabel = new JobLoadLabel();
+		//jobLoadLabel.setCreateUser(user);
+		//jobLoadLabel.setJobLoadId(jobLoadId);
 		/*
 		 * jobLoadLabel.setLabelId(job.getLabelId());
 		 * jobLoadLabel.setLabelQt(job.getLabelQt());
 		 */
-		labelDao.insertJobLoadLabel(jobLoadLabel);
-		successMessages.add("Label load job history added successfully");
-		// labelDao.insertJobLoad(jobLoad);
+		//labelDao.insertJobLoadLabel(jobLoadLabel);
+		
 
-		successMessages.add("Label job history added successfully");
-		if (!errorMessages.isEmpty())
-			map.put("errorMessages", errorMessages);
-		if (!successMessages.isEmpty())
-			map.put("successMessages", successMessages);
-		return map;
-	}
 
 	public Integer getJobLoadId(JobLoad jobLoad) {
 
