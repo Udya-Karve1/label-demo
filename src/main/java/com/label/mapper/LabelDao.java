@@ -385,7 +385,7 @@ public class LabelDao {
 		 return labelMapper.getJobLoadId(jobLoad);
 	 }
 	 
-	 public Job getOpenJobByUser(User user) {
+	 public List<Job> getOpenJobByUser(User user) {
 		 return labelMapper.getOpenJobByUser(user);
 	 }
 }

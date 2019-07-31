@@ -132,8 +132,12 @@ public class LabelController {
 		List<String> successMessages = new ArrayList<String>();
 
 		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())) {
-			Job openJob = labelDao.getOpenJobByUser(user);
-			System.out.println("openJob"+openJob);
+			List<Job> openJobs = labelDao.getOpenJobByUser(user);
+			Job openJob = null;
+			if(openJobs !=null && openJobs.size() >0) {
+				//job table should have only one entry per user
+				openJob = openJobs.get(0);
+			}
 			if(openJob != null && !openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())) {
 				errorMessages.add(messageSource.getMessage("error.open.job.found",
 						new Object[] { printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine() },
