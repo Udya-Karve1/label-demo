@@ -384,4 +384,8 @@ public class LabelDao {
 		 System.out.println("getting l0oad id ------> "+labelMapper.getJobLoadId(jobLoad));
 		 return labelMapper.getJobLoadId(jobLoad);
 	 }
+	 
+	 public Job getOpenJobByUser(User user) {
+		 return labelMapper.getOpenJobByUser(user);
+	 }
 }

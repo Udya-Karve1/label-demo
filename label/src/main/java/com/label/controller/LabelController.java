@@ -76,7 +76,7 @@ public class LabelController {
 	@RequestMapping(value = "/")
 	public ModelAndView defaultLanding(Model model) {
 		User user = labelDao.getAuthenticatedlUser();
-		if (user.getWarehouse() == null || user.getWarehouse().getId() == null) {
+		if (user.getWarehouse() == null || user.getWarehouse().getId() == null || user.getLabelPrinter() == null || user.getLabelPrinter().getId() == null) {
 			return new ModelAndView("redirect:/admin/userSettings");
 		} else {
 			return new ModelAndView("redirect:/label/printScreen");
@@ -94,7 +94,7 @@ public class LabelController {
 	@RequestMapping(value = "/label/printScreen")
 	public ModelAndView printScreen(ModelMap model) {
 		User user = labelDao.getAuthenticatedlUser();
-		if (user.getWarehouse() == null || user.getWarehouse().getId() == null) {
+		if (user.getWarehouse() == null || user.getWarehouse().getId() == null|| user.getLabelPrinter() == null || user.getLabelPrinter().getId() == null) {
 			// The user must have their warehouse set before they can print a label
 			return new ModelAndView("redirect:../admin/userSettings");
 		}
@@ -127,13 +127,26 @@ public class LabelController {
 	@ResponseBody
 	public Map<String, Object> printSearch(@ModelAttribute PrintLabelSearch printLabelSearch) {
 		User user = labelDao.getAuthenticatedlUser();
-
 		Map<String, Object> map = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
 
 		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())) {
-			this.printSearchDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch);
+			Job openJob = labelDao.getOpenJobByUser(user);
+			System.out.println("openJob"+openJob);
+			if(openJob != null && !openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())) {
+				errorMessages.add(messageSource.getMessage("error.open.job.found",
+						new Object[] { printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine() },
+						user.getLocale()));
+			} else {
+				if( openJob != null && !openJob.getDeliveryLineNo().equals(printLabelSearch.getDeliveryLine())) {
+					errorMessages.add(messageSource.getMessage("error.open.job.found",
+							new Object[] { printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine() },
+							user.getLocale()));
+				} else {
+					this.printSearchDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch);
+				}
+			}
 		} else if (LabelType.RECEIVING_WAYBILL.equals(printLabelSearch.getSearchLabelTypeCode())) {
 			this.printSearchReceivingWaybill(user, map, errorMessages, successMessages, printLabelSearch);
 		} else if (LabelType.INBOND_LABEL.equals(printLabelSearch.getSearchLabelTypeCode())) {
@@ -151,12 +164,15 @@ public class LabelController {
 
 	private void printSearchDeliveryBySHC(User user, Map<String, Object> map, List<String> errorMessages,
 			List<String> successMessages, PrintLabelSearch printLabelSearch) {
+
+		
 		LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(),
 				printLabelSearch.getDeliveryLine(), user);
 		if (labelPrintData == null) {
 			errorMessages.add(messageSource.getMessage("error.delivery.line.not.found",
 					new Object[] { printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine() },
 					user.getLocale()));
+			return;
 		} else {
 			LabelType labelType = labelDao.getLabelTypeByCode(printLabelSearch.getSearchLabelTypeCode(),
 					user.getLanguage().getId());
@@ -376,8 +392,8 @@ public class LabelController {
 			
 		jobLoad.setCreateUser(user);
 	//	jobLoad.setJobId(jobId);
-		jobLoad.setLoadId(job.getLoadId());
-		System.out.println("data inserted inside jobLoad"+ jobLoad+job.getLoadId());
+		//jobLoad.setLoadId(job.getLoadId());
+		//System.out.println("data inserted inside jobLoad"+ jobLoad+job.getLoadId());
 		int jobLoadId = labelDao.insertJobLoad(jobLoad);
 		System.out.println("data inserted inside jobLoad");
 		JobLoadLabel jobLoadLabel = new JobLoadLabel();
