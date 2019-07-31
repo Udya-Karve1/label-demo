@@ -497,17 +497,17 @@ public interface LabelMapper {
 	  )
 	  
 	  @SelectKey(statement="select max(job_id) from label_own.job",
-	  keyProperty="jobId", before=true, resultType=int.class) int
+	  keyProperty="id", before=true, resultType=int.class) int
 	  insertJob(Job Job);
 	  
 	/** update into job ***/
  
-	 @Update("update label_own.job " + "set job_id = #{jobId}, delivery_no = #{deliveryNo}, delivery_line_no = #{deliveryLineNo}, bill_to_acct_no = #{billToAcctNo}, ship_to_acct_no = #{shipToAcctNo}, sent_to_lsc_fl = #{sentToLscFl}, sent_to_wms_fl = #{sentToWmsFl} "
-	 + "where job_id = #{jobId}") void updateJob(Job Job);
+	 @Update("update label_own.job " + "set delivery_no = #{deliveryNo}, delivery_line_no = #{deliveryLineNo}, bill_to_acct_no = #{billToAcctNo}, ship_to_acct_no = #{shipToAcctNo}, sent_to_lsc_fl = #{sentToLscFl}, sent_to_wms_fl = #{sentToWmsFl} "
+	 + "where job_id = #{id}") void updateJob(Job Job);
 	 
 	 /** delete from label_job ***/
 	
-	  @Delete("delete from label_own.job where job_id = #{jobId}") int deleteJob(Integer jobId);
+	  @Delete("delete from label_own.job where job_id = #{id}") int deleteJob(Integer jobId);
 	  
 	 /** alps enhancements for job hist ****/
 	
@@ -537,11 +537,10 @@ public interface LabelMapper {
 	 @Insert("insert into label_own.job_hist" +
 	  "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, seconds_diff, create_dt, create_user_id, completed_dt, completed_user_id ) "
 	  + "select" +
-	 " job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, (SYSDATE - create_dt)*24*60*60 AS DIFF, create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id,jdbcType=INTEGER}"
+	 " id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, (SYSDATE - create_dt)*24*60*60 AS DIFF, create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id,jdbcType=INTEGER}"
 	  +" from label_own.job where job_id = #{jobId,jdbcType=INTEGER}" )
-	  
 	  @SelectKey(statement="select max(job_id) from label_own.job_hist",
-	  keyProperty="jobId", before=true, resultType=int.class) int insertJobHist(Job Job);
+	  keyProperty="id", before=true, resultType=int.class) int insertJobHist(Job Job);
 	 
 		
 	 /** update into label job ***/
@@ -639,7 +638,7 @@ public interface LabelMapper {
 		 @Insert("insert into label_own.JOB_LOAD " +
 				  "(JOB_ID, LOAD_ID, create_dt, create_user_id ) "
 				  + "values " +
-				  "(#{jobId,jdbcType=INTEGER}, #{loadId}, "
+				  "(#{job.id,jdbcType=INTEGER}, #{loadId}, "
 				  +
 				  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id,jdbcType=INTEGER})"
 				  )
@@ -651,18 +650,21 @@ public interface LabelMapper {
 		 @Insert("insert into label_own.JOB_LOAD_LABEL " +
 				  "(JOB_LOAD_ID,LABEL_ID, LABEL_QT, create_dt, create_user_id ) "
 				  + "values " +
-				  "(#{jobLoadId}, #{labelId}, #{labelQt}, "
+				  "(#{jobLoadId,jdbcType=INTEGER}, #{labelId,jdbcType=INTEGER}, #{labelQt,jdbcType=INTEGER}, "
 				  +
-				  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
+				  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id,jdbcType=INTEGER})"
 				  )
 				  @SelectKey(statement="select MAX(JOB_LOAD_LABEL_ID) from LABEL_OWN.JOB_LOAD_LABEL",
 				  keyProperty="id", before=true, resultType=int.class) 
 				  int insertJobLoadLabel(JobLoadLabel jobLoadLabel);
 		 
 		/***GET THE JOB LOAD ID*****/
-		 @Select("select JOB_LOAD_ID as (jobLoadId,jdbcType=INTEGER)"
-				  + "from label_own.JOB_LOAD where JOB_ID = #{jobId},jdbcType=INTEGER")
+
+		 
+		 @Select("select JOB_LOAD_ID as jobLoadId "
+				  + "from label_own.JOB_LOAD where JOB_ID = #{job.id} and LOAD_ID = #{loadId} and CREATE_USER_ID = #{createUser.id}")
 				  Integer getJobLoadId(JobLoad jobLoad);
+		 
 		 @Results(id = "jobsByUser", value = {
 					@Result(property = "id", column = "JOB_ID", id = true),
 					@Result(property = "deliveryNo", column = "DELIVERY_NO"),

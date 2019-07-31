@@ -376,6 +376,7 @@ public class LabelDao {
 	 }
 	 public void insertJobLoadLabel(JobLoadLabel jobLoadLabel)
 	 {
+		 System.out.println("job load label" +jobLoadLabel);
 		 labelMapper.insertJobLoadLabel(jobLoadLabel);  
 	 }
 	 public Integer getJobLoadId(JobLoad jobLoad)
