@@ -157,6 +157,26 @@ public class RedPrairieService {
 		
 	}
 	
+	public void updateWMS(String loadNum, String whId) {
+		System.out.println("in updateWMS");
+		MocaConnection conn = null;
+		List<DateCode> dateCodeList = new ArrayList<DateCode>();
+		try {
+			conn = this.getNewRedPrairieConnection();
+			System.out.println("executing::"+MOCA_UPDATE_WMS_COMMAND.replaceAll("@LOADNUM", loadNum).replaceAll("@WHNAME", whId));
+			MocaResults results = 
+					conn.executeCommandWithArgs(MOCA_UPDATE_WMS_COMMAND.replaceAll("@LOADNUM", loadNum).replaceAll("@WHNAME", whId));
+			
+		} catch (com.redprairie.moca.NotFoundException nfe) {
+			//remove
+			nfe.printStackTrace();
+		} catch (Exception e) {
+			log.error(e.getMessage());
+		} finally {
+			this.closeRedPrairieConnection(conn);
+		}
+		System.out.println("done updating");
+	}
 	private static final String MOCA_GET_PICK_DETAILS_BY_DELIVERY =
 		"[select id.inv_attr_str1, id.lotnum, id.orgcod, id.untqty, iv.lodnum, od.btcust, od.stcust "
 		+ "from pckwrk_dtl pd "
@@ -180,4 +200,6 @@ public class RedPrairieService {
 		+ "and n.ordnum = '@ordnum' "
 		+ "and n.ordlin = '@ordlin' "
 		+ "order by n.notlin]";
+	
+	private static final String MOCA_UPDATE_WMS_COMMAND = "[complete usr special handling where lodnum = '@LOADNUM' and wh_id = '@WHNAME']";
 }
