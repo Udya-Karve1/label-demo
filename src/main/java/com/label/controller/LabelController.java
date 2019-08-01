@@ -342,7 +342,9 @@ public class LabelController {
 		mapData.put("user", user);
 		try
 		{ 
+			if(user.getWarehouse().getSendToLscFl() != null && user.getWarehouse().getSendToLscFl().equals("Y")) {
 			FtpHelper.createFile(mapData); 
+			}
 		} 
 		catch (IOException e) { // TODO
 			e.printStackTrace();
@@ -787,13 +789,13 @@ public class LabelController {
 						} catch (Exception he) {
 							log.error("Problem inserting label history", he);
 						}
-						System.out.println("flags:user.getWarehouse().getSendToWmsFl()"+user.getWarehouse().getSendToWmsFl()+"::user.getWarehouse().getSendToLscFl()"+user.getWarehouse().getSendToLscFl());
+						/*System.out.println("flags:user.getWarehouse().getSendToWmsFl()"+user.getWarehouse().getSendToWmsFl()+"::user.getWarehouse().getSendToLscFl()"+user.getWarehouse().getSendToLscFl());
 						if(user.getWarehouse().getSendToLscFl() != null && user.getWarehouse().getSendToLscFl().equals("Y")) {
 							FtpHelper.createFile(labelPrintData);
 						}
 						if(user.getWarehouse().getSendToWmsFl() != null && user.getWarehouse().getSendToWmsFl().equals("Y")) {
 							deliveryDataService.updateWMS(loadIds, user.getWarehouse().getName());
-						}
+						}*/
 						successMessages.add(labelReponse.getMessage());
 					} else {
 						errorMessages.add(labelReponse.getMessage());

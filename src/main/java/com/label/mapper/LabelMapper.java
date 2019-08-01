@@ -664,7 +664,7 @@ public interface LabelMapper {
 
 		 
 		 @Select("select JOB_LOAD_ID as jobLoadId "
-				  + "from label_own.JOB_LOAD where JOB_ID = #{job.id} and CREATE_USER_ID = #{createUser.id}")
+				  + "from label_own.JOB_LOAD where JOB_ID = #{job.id,jdbcType=NUMERIC} and CREATE_USER_ID = #{createUser.id,jdbcType=NUMERIC}")
 				  Integer getJobLoadId(JobLoad jobLoad);
 		 
 		 @Select("select LOAD_ID as loadId, JOB_LOAD_ID as jobLoadId "
