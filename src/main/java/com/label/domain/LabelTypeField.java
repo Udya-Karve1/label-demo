@@ -13,5 +13,6 @@ public class LabelTypeField extends CodeName {
 	private String javaFieldNm;
 	private String labelApplicationFieldNm;
 	private String userInputRequiredFl;
+	private String displayFieldHelpTx;
 	private String maximumOccurrenceFl;
 }

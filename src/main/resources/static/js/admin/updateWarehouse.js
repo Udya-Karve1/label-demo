@@ -198,8 +198,12 @@ UpdateWarehouse = function() {
     			document.getElementById('addressTx03').value = updateWarehouse.savedWarehouse.addressTx03;
     			document.getElementById('addressTx04').value = updateWarehouse.savedWarehouse.addressTx04;
     			document.getElementById('shcUrl').value = updateWarehouse.savedWarehouse.shcUrl;
-    			document.getElementById('sendToLscFl').value = updateWarehouse.savedWarehouse.sendToLscFl;
-    		    document.getElementById('sendToWmsFl').value = updateWarehouse.savedWarehouse.sendToWmsFl;
+    			document.getElementById('sendToLscFl').checked
+    			
+    			$('#sendToLscFl').prop( "checked", (updateWarehouse.savedWarehouse.sendToLscFl == 'Y'));
+    			$('#sendToWmsFl').prop( "checked", (updateWarehouse.savedWarehouse.sendToWmsFl == 'Y'));
+//    			document.getElementById('sendToLscFl').value = updateWarehouse.savedWarehouse.sendToLscFl;
+//    		    document.getElementById('sendToWmsFl').value = updateWarehouse.savedWarehouse.sendToWmsFl;
     		    console.log("result new value", result);
     		    if(updateWarehouse.savedWarehouse.wmsTypeCd != null){
     		    	$('#searchWmsTypeCode').val(updateWarehouse.savedWarehouse.wmsTypeCd);

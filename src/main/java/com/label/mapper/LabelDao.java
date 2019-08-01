@@ -344,11 +344,12 @@ public class LabelDao {
 	{ 
 		return labelMapper.getJobHistList();
 	} 
-	public void insertJobHist(Job Job)
+	public void insertJobHist(Job job)
 	{
-		System.out.println("job dao" +Job);
-		System.out.println("inside job hist dao" + labelMapper.insertJobHist(Job) );
-		labelMapper.insertJobHist(Job);
+		System.out.println("job dao" +job +"////" +job.getId());
+		
+		int i =labelMapper.insertJobHist(job.getId(),job.getCreateUser().getId());
+		System.out.println("inside job hist dao" + i );
 	}
 	 
 	public void updateJobHist(Job Job) 
@@ -376,7 +377,6 @@ public class LabelDao {
 	 }
 	 public void insertJobLoadLabel(JobLoadLabel jobLoadLabel)
 	 {
-		 System.out.println("job load label" +jobLoadLabel);
 		 labelMapper.insertJobLoadLabel(jobLoadLabel);  
 	 }
 	 public Integer getJobLoadId(JobLoad jobLoad)
@@ -389,4 +389,14 @@ public class LabelDao {
 	 public List<Job> getOpenJobByUser(User user) {
 		 return labelMapper.getOpenJobByUser(user);
 	 }
+	 public List<Object> getJobData(Integer JobId, Integer JobLoadId)
+	 {
+		 return labelMapper.getJobData(JobId, JobLoadId);
+		 
+	 }
+
+	public Object getJobData(int jobId, int jobLoad) {
+		// TODO Auto-generated method stub
+		return null;
+	}
 }

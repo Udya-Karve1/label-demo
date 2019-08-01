@@ -129,11 +129,10 @@ public class LabelController {
 	@ResponseBody
 	public Map<String, Object> printSearch(@ModelAttribute PrintLabelSearch printLabelSearch) {
 		User user = labelDao.getAuthenticatedlUser();
-
 		Map<String, Object> map = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
-
+		boolean existingJob = false;
 		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())) {
 			List<Job> openJobs = labelDao.getOpenJobByUser(user);
 			Job openJob = null;
@@ -146,6 +145,9 @@ public class LabelController {
 						new Object[] { printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine() },
 						user.getLocale()));
 			} else {
+				if(openJob != null && openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())) {
+					existingJob = true;
+				}
 				if( openJob != null && !openJob.getDeliveryLineNo().equals(printLabelSearch.getDeliveryLine())) {
 					errorMessages.add(messageSource.getMessage("error.open.job.found",
 							new Object[] { printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine() },
@@ -161,10 +163,14 @@ public class LabelController {
 		} else {
 			errorMessages.add("Label type " + printLabelSearch.getSearchLabelTypeCode() + " not ready.");
 		}
+		
 
 		if (!errorMessages.isEmpty())
 			map.put("errorMessages", errorMessages);
 		if (!successMessages.isEmpty())
+			if(!existingJob) {
+				savePrintJob(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user);
+			}
 			map.put("successMessages", successMessages);
 		return map;
 	}
@@ -293,14 +299,16 @@ public class LabelController {
 				}
 			}
 		}
-		Job job = new Job();
-		job.setCreateUser(user);
-		job.setDeliveryLineNo(labelPrintData.getDeliveryLineNumber());
-		job.setDeliveryNo(labelPrintData.getDeliveryNumber());
-		System.out.println("DATA PASSED" + job + "DELIVERY LINE" + labelPrintData.getDeliveryLineNumber() + "DELIVERY"
-				+ labelPrintData.getDeliveryNumber() + "user " + user);
-
-		labelDao.insertJob(job);
+		/*
+		 * Job job = new Job(); job.setCreateUser(user);
+		 * job.setDeliveryLineNo(labelPrintData.getDeliveryLineNumber());
+		 * job.setDeliveryNo(labelPrintData.getDeliveryNumber());
+		 * System.out.println("DATA PASSED" + job + "DELIVERY LINE" +
+		 * labelPrintData.getDeliveryLineNumber() + "DELIVERY" +
+		 * labelPrintData.getDeliveryNumber() + "user " + user);
+		 * 
+		 * labelDao.insertJob(job);
+		 */
 		/*
 		 * try { FtpHelper.createFile(labelPrintData); } catch (IOException e) { // TODO
 		 * Auto-generated catch block e.printStackTrace(); }
@@ -316,16 +324,31 @@ public class LabelController {
 	public Map<String, Object> completePrint(@ModelAttribute Job job, HttpServletRequest request) {
 		System.out.println("in complete Print");
 		Map<String, Object> map = new HashMap<>();
+		Map<String,Object> mapData = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
 		User user = labelDao.getAuthenticatedlUser();
-		job.setCreateUser(user);
+		job.setCreateUser(user);	
 		int jobId = getJobId(job.getDeliveryNo(),job.getDeliveryLineNo(),job.getCreateUser().getId());
-		//int jobId = getJobId(job.getDeliveryNo(),job.getDeliveryLineNo(),job.setCreateUser(user));
+		JobLoad jobLoad = new JobLoad();
+		jobLoad.setId(jobId);
+		jobLoad.setCreateUser(user);
+		int jobLoadId = labelDao.getJobLoadId(jobLoad);
 		job.setId(jobId);
+		
+		
+		mapData.put("WareHouse",labelDao.getWarehouseList());
+		mapData.put("JObLoad", labelDao.getJobData(jobId,jobLoadId));
+		mapData.put("user", user);
+		try
+		{ 
+			FtpHelper.createFile(mapData); 
+		} 
+		catch (IOException e) { // TODO
+			e.printStackTrace();
+			}
 		labelDao.insertJobHist(job);
-		// deletePrintJob(job);
-
+		deletePrintJob(job);
 		successMessages.add("Label job history added successfully");
 		if (!errorMessages.isEmpty())
 			map.put("errorMessages", errorMessages);
@@ -367,7 +390,7 @@ public class LabelController {
 	}
 
 	public Map<String, Object> deletePrintJob(Job job) {
-		System.out.println("JOB"+job);
+
 		int jobId = getJobId(job.getDeliveryNo(),job.getDeliveryLineNo(),job.getCreateUser().getId());
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> map = new HashMap<>();
@@ -388,7 +411,6 @@ public class LabelController {
 	public Map<String, Object> saveJobLoad(@RequestBody List<JobRequest> dataset, HttpServletRequest request) {
 
 		Map<String, Object> map = new HashMap<>();
-		
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
 		JobLoad jobLoad = new JobLoad();
@@ -399,7 +421,7 @@ public class LabelController {
 		{
 			jobLoad.setJob(job);
 		}
-			
+		
 		jobLoad.setCreateUser(user);
 		jobLoadLabel.setJobLoad(jobLoad);
 		jobLoadLabel.setCreateUser(user);
@@ -413,7 +435,7 @@ public class LabelController {
 				jobLoad.setLoadId(loadId);
 				labelDao.insertJobLoad(jobLoad);
 				int jobLoadId = labelDao.getJobLoadId(jobLoad);
-		jobLoadLabel.setJobLoadId(jobLoadId);
+				jobLoadLabel.setJobLoadId(jobLoadId);
 				labelDao.insertJobLoadLabel(jobLoadLabel);
 			}
 		}
@@ -448,7 +470,7 @@ public class LabelController {
 		 */
 		//labelDao.insertJobLoadLabel(jobLoadLabel);
 		
-
+	
 
 	public Integer getJobLoadId(JobLoad jobLoad) {
 
@@ -588,6 +610,7 @@ public class LabelController {
 
 		String billToCustomer = null;
 		String shipToCustomer = null;
+		List<String> loadIds = new ArrayList<String>();
 		if (labelPrintData == null) {
 			errorMessages.add(messageSource.getMessage("error.delivery.line.not.found",
 					new Object[] { printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine() },
@@ -642,9 +665,14 @@ public class LabelController {
 						}
 						dc.setCoo(obj.getString("coo"));
 						dc.setQuantity(obj.getInt("quantity"));
+						dc.setLoadId(obj.getString("loadId"));
+						if(dc.getLoadId() != null) {
+							loadIds.add(dc.getLoadId());
+						}
 
 						Integer packageNumber = obj.getInt("packageNumber");
 						List<DateCode> dcList = dateCodeBoxData.get(packageNumber);
+						
 						if (dcList == null)
 							dcList = new ArrayList<DateCode>();
 						dcList.add(dc);
@@ -754,9 +782,17 @@ public class LabelController {
 								}
 
 								labelDao.insertLabelPrintHistoryDelivery(hist);
+								
 							}
 						} catch (Exception he) {
 							log.error("Problem inserting label history", he);
+						}
+						System.out.println("flags:user.getWarehouse().getSendToWmsFl()"+user.getWarehouse().getSendToWmsFl()+"::user.getWarehouse().getSendToLscFl()"+user.getWarehouse().getSendToLscFl());
+						if(user.getWarehouse().getSendToLscFl() != null && user.getWarehouse().getSendToLscFl().equals("Y")) {
+							FtpHelper.createFile(labelPrintData);
+						}
+						if(user.getWarehouse().getSendToWmsFl() != null && user.getWarehouse().getSendToWmsFl().equals("Y")) {
+							deliveryDataService.updateWMS(loadIds, user.getWarehouse().getName());
 						}
 						successMessages.add(labelReponse.getMessage());
 					} else {
@@ -769,12 +805,7 @@ public class LabelController {
 				errorMessages.add(e.toString());
 			}
 
-			try {
-				FtpHelper.createFile(labelPrintData);
-			} catch (IOException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-			}
+			
 		}
 	}
 
@@ -926,5 +957,16 @@ public class LabelController {
 			log.error("Problem pulling label print data", e);
 		}
 		return returnValue;
+	}
+	
+	private void savePrintJob(String deliveryNo,String deliveryLineNo, User user) {
+		Job job = new Job();
+		job.setCreateUser(user);
+		job.setDeliveryLineNo(deliveryLineNo);
+		job.setDeliveryNo(deliveryNo);
+		System.out.println("DATA PASSED" + job + "DELIVERY LINE" +deliveryLineNo + "DELIVERY"
+				+deliveryNo + "user " + user);
+
+		labelDao.insertJob(job);
 	}
 }

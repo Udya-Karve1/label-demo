@@ -470,7 +470,7 @@ public class AdminController {
 		params.put("themeTxPath", user.getThemeTxPath());
 		params.put("wmsType", labelDao.getWMSTypeList());
 		
-		return new ModelAndView("/admin/updateWarehouse", params);
+		return new ModelAndView("admin/updateWarehouse", params);
 	}
 	
 	@RequestMapping(value = "/admin/updateWarehouseSearch")

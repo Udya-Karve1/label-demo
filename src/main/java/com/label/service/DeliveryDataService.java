@@ -197,4 +197,12 @@ public class DeliveryDataService {
 		} catch (Exception e) {}
 		return returnDate;
 	}
+	
+	public void updateWMS(List<String> loadIds, String whName) {
+		System.out.println("in deliveryDataService updateWMS"+loadIds);
+		for(String loadId : loadIds) {
+			System.out.println("calling updateWMS");
+			redPrairieService.updateWMS(loadId, whName);
+		}
+	}
 }

@@ -276,13 +276,14 @@ public interface LabelMapper {
 			@Result(property = "labelTypeField.javaFieldNm", column = "java_method_nm"),
 			@Result(property = "labelTypeField.labelApplicationFieldNm", column = "label_application_field_nm"),
 			@Result(property = "labelTypeField.userInputRequiredFl", column = "user_input_required_fl"),
+			@Result(property = "labelTypeField.displayFieldHelpTx", column = "DISPLAY_FIELD_HELP_TX"),
 			@Result(property = "labelTypeField.maximumOccurrenceFl", column = "maximum_occurrence_fl"),
 			@Result(property = "labelTypeField.labelType.id", column = "label_type_id"),
 			@Result(property = "labelTypeField.labelType.code", column = "label_type_cd"),
 			@Result(property = "labelTypeField.labelType.name", column = "label_type_nm"),
 			@Result(property = "labelTypeField.labelType.directoryPathTx", column = "directory_path_tx") })
 	@Select("select lf.label_field_id, lf.label_id, lf.field_maximum_occurrence_qt, lf.data_required_fl, "
-			+ "ltf.label_type_field_id, nvl(ltfl.display_field_nm, ltf.display_field_nm) as display_field_nm, ltf.java_method_nm, ltf.label_application_field_nm, ltf.user_input_required_fl, ltf.maximum_occurrence_fl, "
+			+ "ltf.label_type_field_id, nvl(ltfl.display_field_nm, ltf.display_field_nm) as display_field_nm, ltf.java_method_nm, ltf.label_application_field_nm, ltf.user_input_required_fl, ltf.DISPLAY_FIELD_HELP_TX, ltf.maximum_occurrence_fl, "
 			+ "lt.label_type_id, lt.label_type_cd, nvl(ltl.label_type_nm, lt.label_type_nm) as label_type_nm, lt.directory_path_tx "
 			+ "from label_own.label_field lf "
 			+ "inner join label_own.label_type_field ltf on ltf.label_type_field_id = lf.label_type_field_id "
@@ -537,10 +538,11 @@ public interface LabelMapper {
 	 @Insert("insert into label_own.job_hist" +
 	  "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, seconds_diff, create_dt, create_user_id, completed_dt, completed_user_id ) "
 	  + "select" +
-	 " id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, (SYSDATE - create_dt)*24*60*60 AS DIFF, create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id,jdbcType=INTEGER}"
+	 " job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, (SYSDATE - create_dt)*24*60*60 AS DIFF, create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{createUserId,jdbcType=INTEGER}"
 	  +" from label_own.job where job_id = #{jobId,jdbcType=INTEGER}" )
+	  
 	  @SelectKey(statement="select max(job_id) from label_own.job_hist",
-	  keyProperty="id", before=true, resultType=int.class) int insertJobHist(Job Job);
+	  keyProperty="id", before=true, resultType=int.class) int insertJobHist(int jobId, int createUserId);
 	 
 		
 	 /** update into label job ***/
@@ -662,8 +664,12 @@ public interface LabelMapper {
 
 		 
 		 @Select("select JOB_LOAD_ID as jobLoadId "
-				  + "from label_own.JOB_LOAD where JOB_ID = #{job.id} and LOAD_ID = #{loadId} and CREATE_USER_ID = #{createUser.id}")
+				  + "from label_own.JOB_LOAD where JOB_ID = #{job.id} and CREATE_USER_ID = #{createUser.id}")
 				  Integer getJobLoadId(JobLoad jobLoad);
+		 
+		 @Select("select LOAD_ID as loadId, JOB_LOAD_ID as jobLoadId "
+				  + "from label_own.JOB_LOAD where JOB_ID = #{job.id} and CREATE_USER_ID = #{createUser.id}")
+				 List<Object> getJobLoadData(JobLoad jobLoad);
 		 
 		 @Results(id = "jobsByUser", value = {
 					@Result(property = "id", column = "JOB_ID", id = true),
@@ -678,4 +684,16 @@ public interface LabelMapper {
 			@Select("select JOB_ID, DELIVERY_NO,DELIVERY_LINE_NO,BILL_TO_ACCT_NO,SHIP_TO_ACCT_NO,SENT_TO_LSC_FL,SENT_TO_WMS_FL,CREATE_USER_ID,CREATE_DT from LABEL_OWN.JOB WHERE CREATE_USER_ID=#{id}")
 			
 		List<Job> getOpenJobByUser(User user);
+	
+		 @Results(id = "jobData", value = {
+					@Result(property = "id", column = "JOB_ID", id = true),
+					@Result(property = "jobLoad.id", column = "JOB_LOAD_ID"),
+					@Result(property = "jobLoad.loadId", column = "LOAD_ID"),
+					@Result(property = "jobLoad.jobLoadLabel.labelQt", column = "LABEL_QT") })
+		 	@Select("select jl.LOAD_ID, jll.LABEL_QT "
+		    				+ "from label_own.job j"
+		    				+ "inner join label_own.job_load jl on j.JOB_ID = jl.JOB_ID "
+		    				+ "inner join label_own.job_load_label jll on jl.JOB_LOAD_ID = jll.JOB_LOAD_ID")
+		 List<Object> getJobData(Integer JobId,Integer JobLoadId);
+		 
 }

@@ -71,9 +71,9 @@ $(document)
 									orderable : false,
 											render : function(data,
 													type, row, meta) {
-												return '<input type="number" id="quantVal"value="'
-												+ data
-												+ '" class = "" min=1 />';
+												return '<input type="number" id="quantVal" value="1" class = "" min=1 />';
+												/*+ data
+												+ '" class = "" min=1 />';*/
 									}
 
 										}
@@ -266,7 +266,14 @@ PrintLabel = function() {
 					.filter(function(eachrow) {
 								return (idVal == eachrow.id);
 							});
-
+					if(eachitem[0].quantity != $('#quantVal').val())
+						{
+						eachitem[0].quantity = $('#quantVal').val();
+						}
+					else
+						{
+						eachitem[0].quantity = eachitem[0].quantity;
+						}
 					printLabel.labelDetailsPerPackageGrp.labelName = $("label[for='"+idVal+"']").text();
 							printLabel.labelDetailsPerPackageGrp.noOfLabel = eachitem[0].quantity;
 							nooflabeltoprintperpackage = eachitem[0].quantity;
@@ -290,6 +297,13 @@ PrintLabel = function() {
 								.filter(function(eachrow) {
 								return (chkval == eachrow.uid);
 							});
+						printLabel.metaData = [{
+							'COO': eachitem[0].coo ? eachitem[0].coo : '',
+							'DateCode':	eachitem[0].dateCode ? eachitem[0].dateCode : '',
+							'LotCode':eachitem[0].lotCode ? eachitem[0].lotCode : '',
+								'LoadId':eachitem[0].loadId?eachitem[0].loadId:''
+						}
+						];
 						if(eachitem[0].loadId == undefined || eachitem[0].loadId == null ) {
 								eachitem[0].loadId = '';
 							}
@@ -376,7 +390,7 @@ PrintLabel = function() {
 						+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-9">'
 						+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm
 						+ '</div><div class="col-md-2">'
-						+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="Tooltip on left"></i></td></div>'
+						+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'"></i></td></div>'
 						+ ' <td style = "padding: 0 0.75rem;"><input type="text" class="form-control form-control-sm user-input" id="'
 						+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm
 						+ '" value="' + userInputStartValue + '"/></td>'
@@ -839,10 +853,11 @@ PrintLabel = function() {
 		dcPackageList
 				.push({
 					"packageNumber" : 1,
-					"dateCode" : printLabel.metadata[0].DateCode,
-					"lotCode" : printLabel.metadata[0].LotCode,
-					"coo" : printLabel.metadata[0].COO,
-					"quantity" : printLabel.labelDetailsPerPackageGrp.printLabelByLoad[0].printLabelByLoadHeader['loadQty']
+					"dateCode" : printLabel.metaData[0].DateCode,
+					"lotCode" : printLabel.metaData[0].LotCode,
+					"coo" : printLabel.metaData[0].COO,
+					"quantity" : printLabel.labelDetailsPerPackageGrp.printLabelByLoad[0].printLabelByLoadHeader['loadQty'],
+					"loadId": printLabel.metaData[0].LoadId
 				});
 		formData.append('printer',
 				document.getElementById('labelPrinter').value.trim());

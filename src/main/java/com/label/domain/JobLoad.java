@@ -1,11 +1,16 @@
 package com.label.domain;
 
+import java.util.List;
+import java.util.Map;
+
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data @NoArgsConstructor
 public class JobLoad extends CodeName{
-	private Integer jobId;
 	private String loadId;
 	private Job job;
+	private JobRequest jobRequest;
+	private JobLoad jobLoad;
+	private List<JobLoadLabel> jobLoadLabelList;
 }

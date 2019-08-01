@@ -33,17 +33,18 @@ public class FtpHelper {
 	DateCode dateCode;
 	Warehouse warehouse;
 	 
-public void createFile(LabelPrintData labelPrintData) throws IOException
-{	
-	try
-	{
+public void createFile(Map<String,Object> mapData) throws IOException
+	{ /*
+		 * try {
+		 */
+	System.out.println("MAPdATA "+ mapData);
 		String LoadId = "";
 		String wms = "";
 		Integer avgLabel = 0;
-		User user = labelDao.getAuthenticatedlUser();
+		//User user = labelDao.getAuthenticatedlUser();
 
 		
-		if(labelPrintData.getDateCodeList().get(0) != null && labelPrintData.getDateCodeList().get(0).getLoadId() != null)
+		/*if(labelPrintData.getDateCodeList().get(0) != null && labelPrintData.getDateCodeList().get(0).getLoadId() != null)
 		{
 			LoadId = labelPrintData.getDateCodeList().get(0).getLoadId();
 			System.out.println("load id "+ labelPrintData.getDateCodeList().get(0).getLoadId());
@@ -106,7 +107,7 @@ public void createFile(LabelPrintData labelPrintData) throws IOException
 	{
 		e.printStackTrace();
 		
-	}
+	}*/
 	
 }
 
