@@ -299,20 +299,14 @@ public class LabelController {
 				}
 			}
 		}
-		/*
-		 * Job job = new Job(); job.setCreateUser(user);
-		 * job.setDeliveryLineNo(labelPrintData.getDeliveryLineNumber());
-		 * job.setDeliveryNo(labelPrintData.getDeliveryNumber());
-		 * System.out.println("DATA PASSED" + job + "DELIVERY LINE" +
-		 * labelPrintData.getDeliveryLineNumber() + "DELIVERY" +
-		 * labelPrintData.getDeliveryNumber() + "user " + user);
-		 * 
-		 * labelDao.insertJob(job);
-		 */
-		/*
-		 * try { FtpHelper.createFile(labelPrintData); } catch (IOException e) { // TODO
-		 * Auto-generated catch block e.printStackTrace(); }
-		 */
+		
+		 Job job = new Job(); job.setCreateUser(user);
+		  job.setDeliveryLineNo(labelPrintData.getDeliveryLineNumber());
+		  job.setDeliveryNo(labelPrintData.getDeliveryNumber());
+		  
+		  labelDao.insertJob(job);
+		 
+		
 	}
 
 	/*
@@ -321,24 +315,32 @@ public class LabelController {
 
 	@RequestMapping(value = "/label/completePrint")
 	@ResponseBody
-	public Map<String, Object> completePrint(@ModelAttribute Job job, HttpServletRequest request) {
+	public Map<String, Object> completePrint(@ModelAttribute JobRequest jobReq, HttpServletRequest request) {
 		System.out.println("in complete Print");
 		Map<String, Object> map = new HashMap<>();
 		Map<String,Object> mapData = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
 		User user = labelDao.getAuthenticatedlUser();
-		job.setCreateUser(user);	
-		int jobId = getJobId(job.getDeliveryNo(),job.getDeliveryLineNo(),job.getCreateUser().getId());
-		JobLoad jobLoad = new JobLoad();
-		jobLoad.setId(jobId);
-		jobLoad.setCreateUser(user);
-		int jobLoadId = labelDao.getJobLoadId(jobLoad);
-		job.setId(jobId);
+		//job.setCreateUser(user);	
+		List<Job> jobListForUser = labelDao.getOpenJobByUser(user);
+		Job job = null;
+		//JobLoad jobLoad = null;
+		if(jobListForUser !=null  && jobListForUser.size() >0) {
+			job = jobListForUser.get(0);
+			List<JobLoad> jobLoadList = labelDao.getjobLoadByJob(job);
+			for(JobLoad jobLoad : jobLoadList ) {
+				//jobLoad.setJob(job);
+				List<JobLoadLabel> jobLoadLabelList = labelDao.getjobLoadLabelByJobLoad(jobLoad);
+				jobLoad.setJobLoadLabelList(jobLoadLabelList);
+			}
+			job.setJobLoadList(jobLoadList);
+			
+		}
 		
+		mapData.put("wareHouse",user.getWarehouse());
+		mapData.put("job", job);
 		
-		mapData.put("WareHouse",labelDao.getWarehouseList());
-		mapData.put("JObLoad", labelDao.getJobData(jobId,jobLoadId));
 		mapData.put("user", user);
 		try
 		{ 

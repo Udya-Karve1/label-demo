@@ -381,8 +381,7 @@ public class LabelDao {
 	 }
 	 public Integer getJobLoadId(JobLoad jobLoad)
 	 {
-		 System.out.println("getting l0oad id ------> "+jobLoad);
-		 System.out.println("getting l0oad id ------> "+labelMapper.getJobLoadId(jobLoad));
+		 System.out.println("getting l0oad id ------> ");
 		 return labelMapper.getJobLoadId(jobLoad);
 	 }
 	 
@@ -395,8 +394,11 @@ public class LabelDao {
 		 
 	 }
 
-	public Object getJobData(int jobId, int jobLoad) {
-		// TODO Auto-generated method stub
-		return null;
+	 public List<JobLoad> getjobLoadByJob(Job job){
+		 return labelMapper.getjobLoadByJob(job);
+	 }
+	 public List<JobLoadLabel> getjobLoadLabelByJobLoad(JobLoad jobLoad)
+	 {
+		 return labelMapper.getjobLoadLabelByJobLoad(jobLoad);
 	}
 }
