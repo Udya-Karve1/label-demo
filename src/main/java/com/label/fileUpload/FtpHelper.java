@@ -1,80 +1,93 @@
 package com.label.fileUpload;
-import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 
-import org.apache.commons.net.ftp.FTP;
 import org.apache.commons.net.ftp.FTPClient;
-import org.apache.commons.net.ftp.FTPFile;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import com.label.domain.Job;
 import com.label.domain.User;
 import com.label.domain.Warehouse;
 import com.label.mapper.LabelDao;
 import com.label.model.DateCode;
 import com.label.model.LabelPrintData;
-import com.label.service.DeliveryDataService;
 
 @Component
 public class FtpHelper {
 	@Autowired
 	LabelDao labelDao;
-	DateCode dateCode;
-	Warehouse warehouse;
 	 
-public void createFile(Map<String,Object> mapData) throws IOException
-	{ /*
-		 * try {
-		 */
-	System.out.println("MAPdATA "+ mapData);
-		String LoadId = "";
-		String wms = "";
-		Integer avgLabel = 0;
-		//User user = labelDao.getAuthenticatedlUser();
 
+public void createFile(Map<String,Object> mapData) throws IOException
+		{
+		try {
+		 
+	Map<String,Object> data = new HashMap<>();
+		Warehouse wareHouse = null;
+		String sendToLsc = "";
+		String wmsTypeCd = null;
+		String loadId = null;
+		String empNo = null;
+		String empName = null;
+		User user = null;
+		Job job = null;
 		
-		/*if(labelPrintData.getDateCodeList().get(0) != null && labelPrintData.getDateCodeList().get(0).getLoadId() != null)
-		{
-			LoadId = labelPrintData.getDateCodeList().get(0).getLoadId();
-			System.out.println("load id "+ labelPrintData.getDateCodeList().get(0).getLoadId());
+		for(Entry<String, Object> entry : mapData.entrySet()) {
+			
+			if(entry.getKey().equals("wareHouse")) {
+				wareHouse = (Warehouse) entry.getValue();
+				int avgLblRate = wareHouse.getAverageLabelRate();
+				wmsTypeCd = wareHouse.getWmsTypeCd();
+				sendToLsc = wareHouse.getSendToLscFl();
+				data.put("wmsTypeCd", wmsTypeCd);
+				data.put("avgLblRate", avgLblRate);
+				
+			} else if(entry.getKey().equals("job")) {
+				job = (Job) entry.getValue();
+			//	System.out.println("get JOB"+job.getJobLoadList().get(0).getLoadId());
+				for(int i = 0; i<job.getJobLoadList().size();i++)
+				{
+					loadId = job.getJobLoadList().get(i).getLoadId();
+					System.out.println("get load id"+job.getJobLoadList().get(i).getLoadId()+" "+loadId);
+					data.put("loadId", loadId);
+					for(int j = 0 ; j <job.getJobLoadList().get(i).getJobLoadLabelList().size();j++)
+					{System.out.println("get load id"+job.getJobLoadList().get(i).getJobLoadLabelList().get(j).getLabelQt());
+						int labelQty = job.getJobLoadList().get(i).getJobLoadLabelList().get(j).getLabelQt();
+						data.put("labelQty", labelQty);
 		}
-		else
-		{
-			LoadId="";
 		}
-		if(labelPrintData.getWarehouse() != null && labelPrintData.getWarehouse().getAverageLabelRate() != null)
-		{
-			avgLabel = labelPrintData.getWarehouse().getAverageLabelRate();
+				
+			
 		}
-		else
-		{
-			avgLabel = 0;
+			else if(entry.getKey().equals("user")) {
+				
+				user = (User) entry.getValue();
+				empNo = user.getAvnetGlobalUserId();
+				data.put("empNo", empNo);
+				empName = user.getFirstNm() + " " + user.getLastNm();
+				data.put("empName", empName);
+		
+		}
+			else {
+				System.out.println("NO MATCHING DATA");
+			}
+      
+			
 		}
 		
-		if(labelPrintData.getWarehouse() != null && labelPrintData.getWarehouse().getSendToWmsFl() != null)
-		{
-			wms = labelPrintData.getWarehouse().getSendToWmsFl();
-		}
-		else
-		{
-			wms = "";
-		}
 		
 		Date date = new Date();
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd'T'HHmmss");
 	
-		File file = new File("LPSMODC_"+ LoadId + "_" + sdf.format(date) + ".txt");
+		File file = new File("LPSMODC_"+ loadId + "_" + sdf.format(date) + ".txt");
 	  
 		//Create the file
 		
@@ -86,32 +99,33 @@ public void createFile(Map<String,Object> mapData) throws IOException
 		{
 			System.out.println("File already exists.");
 		}
-		String data = ""; 
+		String dataToFill = ""; 
 
 		FileWriter writer = new FileWriter(file);
-			data = LoadId 
+		/* for(Entry val : data.entrySet()) { */
+			dataToFill = data.get("loadId")
 					+
 					"|" + "Label"
-				  + "|" + labelPrintData.getDeliveryQty().toString() 
-				  + "|" + avgLabel.toString()
-				  + "|" + user.getAvnetGlobalUserId().toString() 
-				  + "|" + (user.getFirstNm() + " " + user.getLastNm()).toString()
-				  + "|" + wms;
+				  + "|" + data.get("labelQty")
+				  + "|" + data.get("avgLblRate")
+				  + "|" + data.get("empNo")
+				  + "|" + data.get("empName")
+				  + "|" + data.get("wmsTypeCd");
 	
 
-		writer.write(data);
+		writer.write(dataToFill);
 		writer.close();
-		ftp_Connect(file, labelPrintData);
+		ftp_Connect(file, sendToLsc);
 	}
 	catch(Exception e)
 	{
 		e.printStackTrace();
 		
-	}*/
+	}
 	
 }
 
-public void ftp_Connect(File file,LabelPrintData labelPrintData) {
+public void ftp_Connect(File file,String sendToLsc) {
 
 	String server = "lscsupport.avnet.com";
 	int port = 21;
@@ -121,12 +135,12 @@ public void ftp_Connect(File file,LabelPrintData labelPrintData) {
 	 
 	 FTPClient ftpClient = new FTPClient();
 	 FileInputStream fis = null;
-	if(labelPrintData.getWarehouse().getSendToLscFl().contains("N"))
+	/*if(sendToLsc.contains("N"))
 	{
-		System.out.println("CANNOT FTP ..SEND TO LSC IS N" + labelPrintData.getWarehouse().getSendToLscFl() );
+		System.out.println("CANNOT FTP ..SEND TO LSC IS N" + sendToLsc);
 	}
 	else {
-		
+		*/
 	 try {
 
 	      ftpClient.connect(server, port);
@@ -165,7 +179,7 @@ public void ftp_Connect(File file,LabelPrintData labelPrintData) {
 			 e.printStackTrace();
 		 }
 		  
-		}
+		//}
 	}
  }
 }

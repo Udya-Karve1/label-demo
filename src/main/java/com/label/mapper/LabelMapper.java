@@ -540,7 +540,6 @@ public interface LabelMapper {
 	  + "select" +
 	 " job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, (SYSDATE - create_dt)*24*60*60 AS DIFF, create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{createUserId,jdbcType=INTEGER}"
 	  +" from label_own.job where job_id = #{jobId,jdbcType=INTEGER}" )
-	  
 	  @SelectKey(statement="select max(job_id) from label_own.job_hist",
 	  keyProperty="id", before=true, resultType=int.class) int insertJobHist(int jobId, int createUserId);
 	 
@@ -664,7 +663,7 @@ public interface LabelMapper {
 
 		 
 		 @Select("select JOB_LOAD_ID as jobLoadId "
-				  + "from label_own.JOB_LOAD where JOB_ID = #{job.id,jdbcType=NUMERIC} and CREATE_USER_ID = #{createUser.id,jdbcType=NUMERIC}")
+				  + "from label_own.JOB_LOAD where JOB_ID = #{job.id}  and CREATE_USER_ID = #{createUser.id,jdbcType=INTEGER}")
 				  Integer getJobLoadId(JobLoad jobLoad);
 		 
 		 @Select("select LOAD_ID as loadId, JOB_LOAD_ID as jobLoadId "
@@ -684,16 +683,27 @@ public interface LabelMapper {
 			@Select("select JOB_ID, DELIVERY_NO,DELIVERY_LINE_NO,BILL_TO_ACCT_NO,SHIP_TO_ACCT_NO,SENT_TO_LSC_FL,SENT_TO_WMS_FL,CREATE_USER_ID,CREATE_DT from LABEL_OWN.JOB WHERE CREATE_USER_ID=#{id}")
 			
 		List<Job> getOpenJobByUser(User user);
+		 @Select("select jl.LOAD_ID as loadId, jll.LABEL_QT as labelQt from label_own.job j inner join label_own.job_load jl on j.JOB_ID = jl.JOB_ID inner join label_own.job_load_label jll on jl.JOB_LOAD_ID = jll.JOB_LOAD_ID")
 	
-		 @Results(id = "jobData", value = {
-					@Result(property = "id", column = "JOB_ID", id = true),
-					@Result(property = "jobLoad.id", column = "JOB_LOAD_ID"),
-					@Result(property = "jobLoad.loadId", column = "LOAD_ID"),
-					@Result(property = "jobLoad.jobLoadLabel.labelQt", column = "LABEL_QT") })
-		 	@Select("select jl.LOAD_ID, jll.LABEL_QT "
-		    				+ "from label_own.job j"
-		    				+ "inner join label_own.job_load jl on j.JOB_ID = jl.JOB_ID "
-		    				+ "inner join label_own.job_load_label jll on jl.JOB_LOAD_ID = jll.JOB_LOAD_ID")
 		 List<Object> getJobData(Integer JobId,Integer JobLoadId);
+		 
+		 @Results(id = "jobLoadByJob", value = {
+					@Result(property = "id", column = "JOB_LOAD_ID", id = true),
+					@Result(property = "loadId", column = "LOAD_ID"),
+					@Result(property = "createUser.id", column = "CREATE_USER_ID"),
+					@Result(property = "createDt", column = "CREATE_DT") })
+			@Select("select JOB_LOAD_ID, LOAD_ID, CREATE_USER_ID, CREATE_DT from LABEL_OWN.JOB_LOAD where JOB_ID = #{id,jdbcType=NUMERIC}")
+
+		List<JobLoad> getjobLoadByJob(Job job);
+		 
+		 @Results(id = "jobLoadLabelByJobLoad", value = {
+					@Result(property = "id", column = "JOB_LOAD_LABEL_ID", id = true),
+					@Result(property = "labelId", column = "LABEL_ID"),
+					@Result(property = "labelQt", column = "LABEL_QT"),
+					@Result(property = "createUser.id", column = "CREATE_USER_ID"),
+					@Result(property = "createDt", column = "CREATE_DT") })
+			@Select("select JOB_LOAD_LABEL_ID, LABEL_ID, LABEL_QT, CREATE_USER_ID, CREATE_DT from LABEL_OWN.JOB_LOAD_LABEL where JOB_LOAD_ID = #{id,jdbcType=NUMERIC}")
+
+		List<JobLoadLabel> getjobLoadLabelByJobLoad(JobLoad jobLoad);
 		 
 }
