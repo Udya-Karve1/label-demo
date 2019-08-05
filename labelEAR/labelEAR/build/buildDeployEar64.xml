@@ -11,10 +11,10 @@
 
 	<target name="getCredentials" depends="init">
 		<!-- Get input from user for server deploy -->
-		<input message="What host is this for?"
-		       addproperty="host.name"
-		       validargs="verbena1,venice1,valencia1" />
-		<input message="Please enter user id for host '${host.name}':"
+		<input message="What tier is this for?"
+		       addproperty="host.tier"
+		       validargs="dev,test,stage" />
+		<input message="Please enter user id for tier '${host.tier}':"
 		       addproperty="user.id" />
 		<input message="Please enter password for user id '${user.id}':"
 		       addproperty="user.pwd" />
@@ -26,6 +26,15 @@
 	</target>
 
 	<target name="setServerProps" depends="">
+		<condition property="host.name" value="verbena1">
+			<equals arg1="dev" arg2="${host.tier}"/>
+		</condition>
+		<condition property="host.name" value="venice1">
+			<equals arg1="test" arg2="${host.tier}"/>
+		</condition>
+		<condition property="host.name" value="valencia1">
+			<equals arg1="stage" arg2="${host.tier}"/>
+		</condition>
 		<condition property="ear.server_location" value="${verbena1.ear.server_location}">
 			<equals arg1="verbena1" arg2="${host.name}" />
 		</condition>
@@ -35,18 +44,20 @@
 		<condition property="ear.server_location" value="${valencia1.ear.server_location}">
 			<equals arg1="valencia1" arg2="${host.name}" />
 		</condition>
-		<condition property="install_ear_command" value="${verbena1.install_ear_command}">
+		<condition property="install_ear_command" value="${verbena1.update_ear_command}">
 			<equals arg1="verbena1" arg2="${host.name}" />
 		</condition>
-		<condition property="install_ear_command" value="${venice1.install_ear_command}">
+		<condition property="install_ear_command" value="${venice1.update_ear_command}">
 			<equals arg1="venice1" arg2="${host.name}" />
 		</condition>
-		<condition property="install_ear_command" value="${valencia1.install_ear_command}">
+		<condition property="install_ear_command" value="${valencia1.update_ear_command}">
 			<equals arg1="valencia1" arg2="${host.name}" />
 		</condition>
+
 		<echo>
+			EAR Server '${host.name}'
 			EAR server location '${ear.server_location}'
-			EAR server command '${install_ear_command}'
+			EAR server install command '${install_ear_command}'
 		</echo>
 	</target>
 
@@ -91,30 +102,17 @@
 		<echo message="${ear.file.name} file has been sent to ${host.name}." />
 	</target>
 	
-	<target name="svnRevision" description="Sets property 'revision.number' to the head svn revision">
-	
-	        <property name="revision" value="HEAD"/>	 
-	        <exec executable="svn" outputproperty="svnlog.out">
-	            <arg line="log -r ${revision} -q ${basedir}${root.relative_to_build_script} "/>
-	        </exec>
-			<echo>svn log output: ${svnlog.out}</echo>
-
-		    <taskdef resource="net/sf/antcontrib/antcontrib.properties"/>
-	        <propertyregex property="revision.number" input="${svnlog.out}" select="\1" override="true">
-	            <regexp pattern="r([0-9]+)*"/>
-	        </propertyregex>
-	        <echo>SVN Revision found: ${revision.number}</echo>
-	    </target>
-	
 	<target name="installEar" depends="scpEar">
-		<echo message="SSH to ${host.name}...." />
+		<echo message="(InstallEar) SSH to ${host.name}...." />
 		<sshexec 
 			knownhosts="${basedir}/known_hosts" 
 			host="${host.name}" 
 			username="${user.id}" 
 			password="${user.pwd}" 
 			command="cd ${ear.server_location};chmod 777 ${ear.file.name};${install_ear_command} ${app.name} ${app.name} 3" />
-		<echo message="Done installing ${ear.file.name} on ${host.name} revision ${revision.number}." />
+		<echo message="Done uninstalling ${ear.file.name} on ${host.name} revision ${revision.number}." />
 	</target>
+	
+
 		
 </project>
