@@ -135,12 +135,12 @@ public void ftp_Connect(File file,String sendToLsc) {
 	 
 	 FTPClient ftpClient = new FTPClient();
 	 FileInputStream fis = null;
-	/*if(sendToLsc.contains("N"))
+	if(sendToLsc.contains("N"))
 	{
 		System.out.println("CANNOT FTP ..SEND TO LSC IS N" + sendToLsc);
 	}
 	else {
-		*/
+		
 	 try {
 
 	      ftpClient.connect(server, port);
@@ -179,7 +179,7 @@ public void ftp_Connect(File file,String sendToLsc) {
 			 e.printStackTrace();
 		 }
 		  
-		//}
+		}
 	}
  }
 }
