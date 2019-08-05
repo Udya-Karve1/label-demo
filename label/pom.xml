@@ -125,7 +125,7 @@
                     <warName>${artifactId}</warName>
                 </configuration>
             </plugin>
-			<!-- Leave commented out until you need to regen the code.  For some reason it will always regen for no reason.
+			<!-- Leave commented out until you need to regen the code.  For some reason it will always regen for no reason. -->
 			<plugin>
 				<groupId>org.jvnet.jaxb2.maven2</groupId>
 				<artifactId>maven-jaxb2-plugin</artifactId>
@@ -147,8 +147,7 @@
 					</schemas>
 				</configuration>
 			</plugin>
-			-->
-			<!--  Leave commented out until you need to regen the code.  For some reason it will always regen for no reason.
+			
 			<plugin>
 				<groupId>org.jvnet.jaxb2.maven2</groupId>
 				<artifactId>maven-jaxb2-plugin</artifactId>
@@ -169,8 +168,7 @@
 	                </schemaIncludes>
 				</configuration>
 			</plugin>
-			-->
-			<!-- Leave commented out until you need to regen the code.  For some reason it will always regen for no reason.
+		
 			<plugin>
 				<groupId>org.jvnet.jaxb2.maven2</groupId>
 				<artifactId>maven-jaxb2-plugin</artifactId>
@@ -192,8 +190,7 @@
 					</schemas>
 				</configuration>
 			</plugin>
-			-->
-			<!-- Leave commented out until you need to regen the code.  For some reason it will always regen for no reason.
+		
 			<plugin>
 				<groupId>org.jvnet.jaxb2.maven2</groupId>
 				<artifactId>maven-jaxb2-plugin</artifactId>
@@ -215,7 +212,7 @@
 					</schemas>
 				</configuration>
 			</plugin>
-			-->
+			<!-- This is where you would stop in order to shut off the contant regen.  So abobe this line put the end comment. -->
 		</plugins>
 	</build>
 
