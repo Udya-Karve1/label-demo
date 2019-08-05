@@ -165,7 +165,7 @@ public class AdminController {
 		/*if (user.getLabelPrinter() == null || user.getLabelPrinter().getLabelPrinterId() == null) {
 			params.put("infoMessage", messageSource.getMessage("set.printer.before.print", null, user.getLocale()));
 		}*/
-		return new ModelAndView("/admin/userSettings", params);
+		return new ModelAndView("admin/userSettings", params);
 	}
 	
 	@RequestMapping(value = "/admin/userSettingsSave")
@@ -174,6 +174,7 @@ public class AdminController {
 		user.setWarehouse(formUser.getWarehouse());
 		user.setLanguage(formUser.getLanguage());
 		user.setThemeTx(formUser.getThemeTx());
+		user.setLabelPrinter(formUser.getLabelPrinter());
 		user.setUpdateUser(user);
 		labelDao.updateUserSettings(user);
 		
@@ -185,7 +186,7 @@ public class AdminController {
 		params.put("warehouseList", labelDao.getWarehouseList());
 		params.put("labelPrinterList", labelDao.getLabelPrinterList());
 		params.put("successMessage", messageSource.getMessage("save.successful", null, user.getLocale()));
-		return new ModelAndView("/admin/userSettings", params);
+		return new ModelAndView("admin/userSettings", params);
 	}
 
 	@RequestMapping(value = "/admin/updateLabel")

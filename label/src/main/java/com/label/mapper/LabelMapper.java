@@ -210,7 +210,7 @@ public interface LabelMapper {
 	int insertUser(User user);
 
 	@Update("update label_own.users "
-			+ "set active_fl = #{activeFl}, user_role_id = #{userRole.id}, language_id = #{language.id}, warehouse_id = #{warehouse.id,javaType=int,jdbcType=NUMERIC}, theme_tx = #{themeTx,javaType=String,jdbcType=VARCHAR}, "
+			+ "set active_fl = #{activeFl}, user_role_id = #{userRole.id}, language_id = #{language.id}, warehouse_id = #{warehouse.id,javaType=int,jdbcType=NUMERIC},label_printer_id = #{labelPrinter.labelPrinterId,javaType=int,jdbcType=NUMERIC}, theme_tx = #{themeTx,javaType=String,jdbcType=VARCHAR}, "
 			+ "avnet_global_user_id = #{avnetGlobalUserId}, first_nm = #{firstNm}, last_nm = #{lastNm}, "
 			+ "update_user_id = #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE) "
 			+ "where user_id = #{id} ")
