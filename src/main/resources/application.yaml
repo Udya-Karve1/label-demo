@@ -3,13 +3,22 @@ bartenderServer: cis2283papp
 bartenderServerPort: 5170
 ECCShipLabelInstructionsVSURL: http://wmx-svs-test.avnet.com:5555/ws/getECCShipLabelInstructionsVS
 ECCShipLabelInstructionsVSUser: SYSWBSUSER
-ECCShipLabelInstructionsVSPassword: sisWb$us3r
+ECCShipLabelInstructionsVSPassword: Chacha01
+### Below is the production user and password I think
+# ECCShipLabelInstructionsVSUser: SYSWBSUSER
+# ECCShipLabelInstructionsVSPassword: sisWb$us3r
+###
 LdapPersonVSURL: http://wmx-svs-test.avnet.com:5555/ws/getLdapPersonVS
 LdapPersonVSUser: gsf
 LdapPersonVSPassword: webship01
+#
 EvolveFreightCarrierVSURL: http://wmx-svs-test.avnet.com:5555/ws/getEvolveFreightCarrierVS
 EvolveFreightCarrierVSUser: sysWebship
 EvolveFreightCarrierVSPassword: webship1
+### Below is the production user and password I think - TEST might be the same.
+# EvolveFreightCarrierVSUser: sysWebship
+# EvolveFreightCarrierVSPassword: webship1
+###
 redprairie2012Url: http://rplsevl1t:6500/service
 redprairie2012User: GLOBAL_SHOP_FLOOR
 redprairie2012Password: rpgsf1
@@ -42,9 +51,9 @@ redprairie2012Url: http://rplsevl1t:6500/service
 redprairie2009EVUrl: rpiqapp1:5500
 datasources:
   label:
-    jdbcUrl: 
-    username: 
-    password: 
+    jdbcUrl: jdbc:oracle:thin:@(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST=redding-scan.avnet.com)(PORT=1521)))(CONNECT_DATA=(SERVICE_NAME=avt68db.avnet.com)))
+    username: label_man
+    password: labeltest2018 
     jndiName: jdbc/label
 ---
 spring:
