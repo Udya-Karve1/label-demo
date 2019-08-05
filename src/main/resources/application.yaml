@@ -1,13 +1,13 @@
 environment: local
 bartenderServer: cis2283papp
 bartenderServerPort: 5170
-ECCShipLabelInstructionsVSURL: http://wmx-svs-prod.avnet.com:5555/ws/getECCShipLabelInstructionsVS
+ECCShipLabelInstructionsVSURL: http://wmx-svs-test.avnet.com:5555/ws/getECCShipLabelInstructionsVS
 ECCShipLabelInstructionsVSUser: SYSWBSUSER
 ECCShipLabelInstructionsVSPassword: sisWb$us3r
-LdapPersonVSURL: http://wmx-svs-prod.avnet.com:5555/ws/getLdapPersonVS
+LdapPersonVSURL: http://wmx-svs-test.avnet.com:5555/ws/getLdapPersonVS
 LdapPersonVSUser: gsf
 LdapPersonVSPassword: webship01
-EvolveFreightCarrierVSURL: http://wmx-svs-prod.avnet.com:5555/ws/getEvolveFreightCarrierVS
+EvolveFreightCarrierVSURL: http://wmx-svs-test.avnet.com:5555/ws/getEvolveFreightCarrierVS
 EvolveFreightCarrierVSUser: sysWebship
 EvolveFreightCarrierVSPassword: webship1
 redprairie2012Url: http://rplsevl1t:6500/service
