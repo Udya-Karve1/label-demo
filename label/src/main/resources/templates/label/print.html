@@ -10,7 +10,7 @@
 
 	<div class='ui-main'>
 	<div class="form-row mb-2">
-		<div class="col-md-8 mb-4">
+		<div class="col-md-7 mb-4">
 		<h3 th:text="#{print.label}">Print label</h3>
 		</div>
 		
@@ -31,7 +31,7 @@
 						<label for="labelPrinter" class="font-weight-bold"
 							th:text="#{print.to}">Printer</label>
 		</div>
-		<div class="col-md-1">
+		<div class="col-md-2">
 		 <input	type="text" class="form-control" id="labelPrinter"
 							autocomplete="on" value="Zebra By Dan">
 		
@@ -45,6 +45,14 @@
 			style="display: none;">
 			<div id="errorMessage"></div>
 		</div>			
+		<div class="alert alert-danger p-2" id="printErrorMessageDiv"
+							style="display: none;">
+							<div id="printErrorMessage"></div>
+							</div>
+							<div class="alert alert-success p-2" id="printSuccessMessageDiv"
+							style="display: none;">
+							<div id="printSuccessMessage"></div>
+							</div>		
 		<div class="form-row mb-2" id="DOSHCDiv">
 			<div class="col-md-1.5 p-1">
 				<label for="delivery" class="font-weight-bold"
@@ -148,14 +156,7 @@
 							<button type="button" class="btn btn-primary" id="submitButton">Submit</button>
 							<button type="button" class="btn btn-primary" id="completeButton" th:text="#{complete}">complete</button>
 							<button type="button" class="btn btn-primary" id="cancelButton" th:text="#{cancel}">cancel</button>
-							<div class="alert alert-danger p-2" id="printErrorMessageDiv"
-							style="display: none;">
-							<div id="printErrorMessage"></div>
-							</div>
-							<div class="alert alert-success p-2" id="printSuccessMessageDiv"
-							style="display: none;">
-							<div id="printSuccessMessage"></div>
-							</div>
+							
 							
 </div>
 </div>
