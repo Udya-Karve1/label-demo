@@ -44,7 +44,7 @@ public void createFile(Map<String,Object> mapData) throws IOException
 			
 			if(entry.getKey().equals("wareHouse")) {
 				wareHouse = (Warehouse) entry.getValue();
-				int avgLblRate = wareHouse.getAverageLabelRate();
+				double avgLblRate = wareHouse.getAverageLabelRate();
 				wmsTypeCd = wareHouse.getWmsTypeCd();
 				sendToLsc = wareHouse.getSendToLscFl();
 				data.put("wmsTypeCd", wmsTypeCd);

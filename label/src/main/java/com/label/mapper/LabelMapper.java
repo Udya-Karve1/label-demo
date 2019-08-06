@@ -368,7 +368,7 @@ public interface LabelMapper {
 	@Insert("insert into label_own.warehouse "
 			+ "(warehouse_id, warehouse_cd, warehouse_nm, address_tx_01, address_tx_02, address_tx_03, address_tx_04, shc_url_tx, send_to_lsc_fl, send_to_wms_fl, wms_type_cd, average_label_rate, create_user_id, create_dt, update_user_id, update_dt) "
 			+ "values "
-			+ "(#{id}, #{code}, #{name}, #{addressTx01}, #{addressTx02}, #{addressTx03}, #{addressTx04}, #{shcUrl}, #{sendToLscFl}, #{sendToWmsFl}, #{wmsTypeCd}, #{averageLabelRate}, #{createUser.id}, "
+			+ "(#{id}, #{code}, #{name}, #{addressTx01}, #{addressTx02}, #{addressTx03}, #{addressTx04}, #{shcUrl}, #{sendToLscFl}, #{sendToWmsFl}, #{wmsTypeCd}, #{averageLabelRate,jdbcType=DOUBLE}, #{createUser.id}, "
 			+ "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE))")
 	@SelectKey(statement = "select label_own.warehouse_id.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
 	int insertWarehouse(Warehouse warehouse);
