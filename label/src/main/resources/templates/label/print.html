@@ -10,16 +10,6 @@
 
 	<div class='ui-main'>
 	<div class="form-row mb-2">
-	<div class="alert alert-success col-md-12 p-2" id="successMessageDiv"
-			style="display: none;">
-			<div id="successMessage"></div>
-		</div>
-		<div class="alert alert-danger col-md-12 p-2" id="errorMessageDiv"
-			style="display: none;">
-			<div id="errorMessage"></div>	
-		</div>
-	</div>
-	<div class="form-row mb-2">
 		<div class="col-md-8 mb-4">
 		<h3 th:text="#{print.label}">Print label</h3>
 		</div>
@@ -46,9 +36,15 @@
 							autocomplete="on" value="Zebra By Dan">
 		
 		</div>
-		
 		</div>	
-				
+		<div class="alert alert-success col-md-12 p-2" id="successMessageDiv"
+			style="display: none;">
+			<div id="successMessage"></div>
+		</div>
+		<div class="alert alert-danger col-md-12 p-2" id="errorMessageDiv"
+			style="display: none;">
+			<div id="errorMessage"></div>
+		</div>			
 		<div class="form-row mb-2" id="DOSHCDiv">
 			<div class="col-md-1.5 p-1">
 				<label for="delivery" class="font-weight-bold"
