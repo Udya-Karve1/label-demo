@@ -131,7 +131,7 @@ UpdateWarehouse = function() {
 	    formData.append('sendToWmsFl', (document.getElementById('sendToWmsFl').checked)?'Y':'N');
 	    formData.append('wmsTypeCd', $('#searchWmsTypeCode').val());
 	    
-	    formData.append('averageLabelRate', document.getElementById('averageLabelRate').value.trim());
+	    formData.append('averageLabelRate', parseFloat(document.getElementById('averageLabelRate').value.trim()));
 		
 		$('#processingModal').modal('show');
 		

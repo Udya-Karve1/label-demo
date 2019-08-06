@@ -15,6 +15,6 @@ public class Warehouse extends CodeName {
 	private String sendToLscFl;
 	private String sendToWmsFl;
 	private String wmsTypeCd;
-	private Integer averageLabelRate;
+	private Double averageLabelRate;
 	private String shcUrl;
 }

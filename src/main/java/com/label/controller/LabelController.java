@@ -154,6 +154,9 @@ public class LabelController {
 							user.getLocale()));
 				} else {
 					this.printSearchDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch);
+					if(!existingJob) {
+						savePrintJob(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user);
+					}
 				}
 			}
 		} else if (LabelType.RECEIVING_WAYBILL.equals(printLabelSearch.getSearchLabelTypeCode())) {
@@ -168,9 +171,7 @@ public class LabelController {
 		if (!errorMessages.isEmpty())
 			map.put("errorMessages", errorMessages);
 		if (!successMessages.isEmpty())
-			if(!existingJob) {
-				savePrintJob(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user);
-			}
+			
 			map.put("successMessages", successMessages);
 		return map;
 	}
@@ -300,11 +301,11 @@ public class LabelController {
 			}
 		}
 		
-		 Job job = new Job(); job.setCreateUser(user);
+		 /*Job job = new Job(); job.setCreateUser(user);
 		  job.setDeliveryLineNo(labelPrintData.getDeliveryLineNumber());
 		  job.setDeliveryNo(labelPrintData.getDeliveryNumber());
 		  
-		  labelDao.insertJob(job);
+		  labelDao.insertJob(job);*/
 		 
 		
 	}
