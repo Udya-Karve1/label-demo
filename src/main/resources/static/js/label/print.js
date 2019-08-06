@@ -761,7 +761,7 @@ PrintLabel = function() {
 			    dataType: 'json',
 			    async: false,
 			    success: function(msg) {
-			        alert(dataset);
+			        /*alert(dataset);*/
 			    }
 			});
 			/*$('#processingModal').modal('show');

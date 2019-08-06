@@ -38,7 +38,7 @@
 						<div class="form-group row">
 							<label for="labelPrinter.labelPrinterId" class="font-weight-bold col-md-5 text-right" th:text="#{printer}">Printer</label>
 							<select class="form-control col-md-5" th:field="*{labelPrinter.labelPrinterId}" required>
-								<option value=""></option>
+								<!-- <option value=""></option> -->
 								<option th:each="labelPrinter: ${labelPrinterList}" th:value="${labelPrinter.labelPrinterId}" th:text="${labelPrinter.printerNm}" th:selected="${labelPrinter.labelPrinterId==user.labelPrinter.labelPrinterId}"></option>
 							</select>
 							<div class="invalid-feedback alert alert-danger m-2 ml-3 mr-3" th:text="#{select.printer}">Please select a Printer.</div>
