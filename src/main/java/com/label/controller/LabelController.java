@@ -543,10 +543,8 @@ public class LabelController {
 		}
 	}
 
-	private void printSearchInBondLabel(User user, Map<String, Object> map, List<String> errorMessages,
-			List<String> successMessages, PrintLabelSearch printLabelSearch) {
-		LabelType labelType = labelDao.getLabelTypeByCode(printLabelSearch.getSearchLabelTypeCode(),
-				user.getLanguage().getId());
+	private void printSearchInBondLabel(User user, Map<String, Object> map, List<String> errorMessages, List<String> successMessages, PrintLabelSearch printLabelSearch) {
+		LabelType labelType = labelDao.getLabelTypeByCode(printLabelSearch.getSearchLabelTypeCode(),user.getLanguage().getId());
 		UpdateLabelSearch updateLabelSearch = new UpdateLabelSearch();
 		updateLabelSearch.setSearchLabelTypeId(labelType.getId());
 		updateLabelSearch.setLanguageId(user.getLanguage().getId());
@@ -564,14 +562,11 @@ public class LabelController {
 			// Find fields that require user input
 			for (Label label : labelList) {
 				label.setPackagingTypeList(labelDao.getPackagingTypesbyLabelId(label.getId()));
-				List<LabelField> labelFieldList = labelDao.getLabelFieldListByLabelId(label.getId(),
-						user.getLanguage().getId());
+				List<LabelField> labelFieldList = labelDao.getLabelFieldListByLabelId(label.getId(), user.getLanguage().getId());
 				if (labelFieldList != null) {
 					for (LabelField labelField : labelFieldList) {
-						if ("Y".equals(labelField.getLabelTypeField().getUserInputRequiredFl()) && !userInputFieldLMap
-								.containsKey(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
-							userInputFieldLMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(),
-									labelField);
+						if ("Y".equals(labelField.getLabelTypeField().getUserInputRequiredFl()) && !userInputFieldLMap.containsKey(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
+							userInputFieldLMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(), labelField);
 						}
 					}
 				}
