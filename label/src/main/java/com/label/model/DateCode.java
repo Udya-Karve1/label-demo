@@ -14,4 +14,7 @@ public class DateCode {
 	private String loadId;
 	private String billToCustomer;
 	private String shipToCustomer;
+	// ME: 08/07/2019 - Added for these 2 new attributes
+	private String caseIdentifier;
+	private String pieceIdentifier;
 }
