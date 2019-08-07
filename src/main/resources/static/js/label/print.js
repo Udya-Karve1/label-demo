@@ -168,8 +168,8 @@ PrintLabel = function() {
 
 	this.clearAll = function() {
 		printLabel.clear();
-		$('#delivery').value = '';
-		$('#deliveryLine').value = '';
+		document.getElementById('delivery').value = '';
+		document.getElementById('deliveryLine').value = '';
 	}
 
 	this.drawDatatable = function (gridtable, data, order) {
@@ -188,8 +188,12 @@ PrintLabel = function() {
 		$('#labelFieldDiv').show();
 		$('#DOSHCSearchButton').show();
 		$('#DOSHCClearButton').show();
-		$('.chckbody').prop("checked", false);
+		if($('#labelListTable tr').length != 2)
+			{
 		$('.radiochecked').prop("checked", false);
+			}
+		$('.chckbody').prop("checked", false);
+		
 
 	}
 
@@ -205,8 +209,12 @@ PrintLabel = function() {
 	}
 
 	this.cancel = function() {
-		$('.chckbody').prop("checked", false);
+		/*$('.chckbody').prop("checked", false);
+		if($('#labelListTable tr').length != 2)
+		{
 		$('.radiochecked').prop("checked", false);
+		}*/
+	//	$('.radiochecked').prop("checked", false);
 		var formData = new FormData();
 		var delivery = document.getElementById('delivery').value.trim();
 		var deliveryLine = document.getElementById('deliveryLine').value.trim();
@@ -223,6 +231,7 @@ PrintLabel = function() {
 				var result = JSON.parse(xhr.response);
 			}
 			xhr.send(formData);
+			printLabel.clearAll();
 			return false;
 
 		}
@@ -827,7 +836,10 @@ PrintLabel = function() {
 				$('#processingModal').modal('hide');
 				var result = JSON.parse(xhr.response);
 			}
+
 			xhr.send(formData);
+			$('#printSuccessMessageDiv').hide();
+			printLabel.clearAll();
 			return false;
 
 		}
@@ -918,7 +930,11 @@ PrintLabel = function() {
 				$('#DOSHCSearchButton').show();
 				$('#DOSHCClearButton').show();
 				$('.chckbody').prop("checked", false);
+				if($('#labelListTable tr').length != 2)
+				{
 				$('.radiochecked').prop("checked", false);
+				}
+			//	$('.radiochecked').prop("checked", false);
 			}
 		};
 		xhr.send(formData);
