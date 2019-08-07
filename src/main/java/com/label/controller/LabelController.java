@@ -142,7 +142,7 @@ public class LabelController {
 			}
 			if(openJob != null && !openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())) {
 				errorMessages.add(messageSource.getMessage("error.open.job.found",
-						new Object[] { printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine() },
+						new Object[] {openJob.getDeliveryNo(), openJob.getDeliveryLineNo() },
 						user.getLocale()));
 			} else {
 				if(openJob != null && openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())) {
@@ -733,13 +733,16 @@ public class LabelController {
 						namedSubStringMap.put(LabelField.TOTAL_PACKAGES, Integer.toString(packageDataList.size()));
 
 						for (LabelField labelField : label.getLabelFieldList()) {
-							if (!"Y".equals(labelField.getLabelTypeField().getUserInputRequiredFl())
+							/*if (!"Y".equals(labelField.getLabelTypeField().getUserInputRequiredFl())
 									&& StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm())) {
+							System.out.println("fieldName:::::::::::::::::::::::"+labelField.getLabelTypeField().getName()+":::::javaFieldNm:::::::"+labelField.getLabelTypeField().getJavaFieldNm());
+							if (StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm())) {
 								Method method = labelPrintDataClass
 										.getDeclaredMethod(labelField.getLabelTypeField().getJavaFieldNm());
 								if (method != null) {
 									Object value = method.invoke(labelPrintData);
 									if (value != null) {
+										System.out.println("got value:::::::"+value.toString());
 										namedSubStringMap.put(
 												labelField.getLabelTypeField().getLabelApplicationFieldNm(),
 												value.toString());
@@ -757,7 +760,13 @@ public class LabelController {
 								namedSubStringMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(),
 										userInputStringMap
 												.get(labelField.getLabelTypeField().getLabelApplicationFieldNm()));
-							}
+							}*/
+							 if (userInputStringMap
+										.containsKey(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
+									namedSubStringMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(),
+											userInputStringMap
+													.get(labelField.getLabelTypeField().getLabelApplicationFieldNm()));
+								}
 						}
 
 						labelRequestList.add(labelRequest);

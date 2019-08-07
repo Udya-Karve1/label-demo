@@ -399,7 +399,7 @@ PrintLabel = function() {
 						+ '</div><div class="col-md-2">'
 						+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'"></i></td></div>'
 						+ ' <td style = "padding: 0 0.75rem;"><input type="text" class="form-control form-control-sm user-input" id="'
-						+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm
+						+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
 						+ '" value="' + userInputStartValue + '"/></td>'
 						+ '</tr>';
 
