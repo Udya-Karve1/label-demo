@@ -170,6 +170,7 @@ PrintLabel = function() {
 		printLabel.clear();
 		document.getElementById('delivery').value = '';
 		document.getElementById('deliveryLine').value = '';
+		$('#delivery').focus();
 	}
 
 	this.drawDatatable = function (gridtable, data, order) {
@@ -370,10 +371,7 @@ PrintLabel = function() {
 		var labelPackageTable = printLabel.labelDetailsPerPackageGrp.printLabelByLoad;
 		for (var i = 0; i < labelPackageTable.length; i++) {
 
-			/*
-			 * var html = '<div class="col-md-10" id="lbDiv" style="height:
-			 * 200px; overflow-y: auto;">';
-			 */
+
 			var html = '<table id="labelprintlistTable" class="table table-striped table-bordered compact" cellspacing="0" border="0" cellpadding="0" style="width: 100% !important; border-collapse: collapse;">';
 			html += '<thead><tr><th style = "padding: 0 0.75rem;">Label Field Name</th><th style = "padding: 0 0.75rem;">Data to send to label</th></tr>';
 			html += '<tr><td style = "padding: 0 0.75rem;">Load: '
@@ -411,34 +409,6 @@ PrintLabel = function() {
 			$('#lbDiv').html(html);
 
 		}
-		console.log("====+++++++++++++++++======"
-				+ labelPackageTable[0].spreadDetails[0].loadId);
-		/*
-		 * for(var i = 0; i < labelPackageTable.length ; i++) {
-		 * console.log("===================",
-		 * labelPackageTable[i].spreadDetails); for(var j = 0; j <
-		 * labelPackageTable[i].spreadDetails.length ; j++) { var html = '<div
-		 * class = "col-md-4" id="lbqDiv" style="height: 200px; overflow-y:
-		 * auto;">'; var html = '<table id="labelprintlistTable" class="table
-		 * table-striped table-bordered compact" style="width: 100%
-		 * !important;border-collapse: collapse;">'; html += '<thead><tr><th>Label
-		 * No</th><th>Qty Of Label<div class="row"><div class="col-md-8"><label
-		 * for="spreadQty" class="font-weight-bold">Spread Qty</label></div>';
-		 * html += '<div class="col-md-4"><div class="custom-control
-		 * custom-checkbox"><input type="checkbox" class="custom-control-input"
-		 * id="spreadQty"/>'; html += '<label class="custom-control-label
-		 * font-weight-bold" for="spreadQty"></label></div></div></div></th></tr>' + '<tbody
-		 * id="spreadBdy"><tr>' + '<td style = "padding: 0 0.75rem;">'+labelPackageTable[i].spreadDetails[j].labelNo+'</td>' + '<td style = "padding: 0 0.75rem;"><input
-		 * type="text" class="form-control form-control-sm" id="spreadidq"
-		 * value="'+labelPackageTable[i].spreadDetails[j].qty+'"/></td>' + '</tr></tbody>'; }
-		 * html += '</thead></table>'; html +='</div>';
-		 * $('#lbqDiv').html(html);
-		 * 
-		 * if ($('#spreadQty').is(":checked")) { $("#spreadidq").show(); } else {
-		 * $("#spreadidq").hide(); }
-		 * 
-		 *  }
-		 */
 
 	}
 
@@ -773,50 +743,9 @@ PrintLabel = function() {
 			        /*alert(dataset);*/
 			    }
 			});
-			/*$('#processingModal').modal('show');
-			var formData = new FormData();
-			var formData1 = new FormData();
-			var delivery = document.getElementById('delivery').value.trim();
-			var deliveryLine = document.getElementById('deliveryLine').value
-					.trim();
-			var loadId = loadId;
-			console.log(delivery,deliveryLine);
-			if (delivery == '' || deliveryLine == '') {
-				valid = false;
-			} else {
-				formData.append('deliveryNo', delivery);
-				formData.append('deliveryLineNo', deliveryLine);
-				formData.append('loadId', loadId);
-				formData.append('labelId', labelId);
-				formData.append('labelQt', labelQty);
-			var xhr = new XMLHttpRequest();
-			xhr.open('POST', '/label/saveJobLoad', true);
-			xhr.onload = function () {
-				$('#processingModal').modal('hide');
-				var result = JSON.parse(xhr.response);
-			}
-			xhr.send(formData);
-			return false;
-			
-		}*/
 		}
 		
-		/*this.jobLoadLabel = function(labelId,labelQty) {
-			$('#processingModal').modal('show');
-			var formData = new FormData();
-			var formData = new FormData();
-				formData.append('labelId', labelId);
-				formData.append('labelQt', labelQty);
-			var xhr = new XMLHttpRequest();
-			xhr.open('POST', '/label/jobLoadLabel', true);
-			xhr.onload = function () {
-				$('#processingModal').modal('hide');
-				var result = JSON.parse(xhr.response);
-			}
-			xhr.send(formData);
-			return false;
 			
-		}*/
 		
 	this.completePrint = function() {
 		$('#processingModal').modal('show');
