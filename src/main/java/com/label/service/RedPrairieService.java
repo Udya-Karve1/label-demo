@@ -20,8 +20,8 @@ import com.redprairie.moca.client.MocaConnection;
 public class RedPrairieService {
 
 	private static final Log log = LogFactory.getLog(RedPrairieService.class);
-	private static final String INV_ATTR_STR1 = "inv_attr_str1";
-	private static final String INV_ATTR_STR2 = "inv_attr_str2";
+	private static final String INV_ATTR_STR1 = "inv_attr_str1";		// DATE_CODE
+	private static final String INV_ATTR_STR2 = "inv_attr_str2";		// LOAD_ID
 	private static final String LOTNUM = "lotnum";
 	private static final String ORGCOD = "orgcod";
 	private static final String UNTQTY = "untqty";
@@ -29,6 +29,10 @@ public class RedPrairieService {
 	private static final String BTCUST = "btcust";
 	private static final String STCUST = "stcust";
 	private static final String LODNUM = "lodnum";
+	// ME: 08/07/2019 - Added for these 2 new attributes
+	private static final String CASE_IDENTIFIER = "subnum";
+	private static final String PIECE_IDENTIFITER = "dtlnum";
+	
 	
 	@Autowired
 	private YAMLConfig yamlConfig;
@@ -38,9 +42,8 @@ public class RedPrairieService {
 		List<DateCode> dateCodeList = new ArrayList<DateCode>();
 		try {
 			conn = this.getNewRedPrairieConnection();
-
-			MocaResults results = 
-					conn.executeCommandWithArgs(MOCA_GET_PICK_DETAILS_BY_DELIVERY.replaceAll("@ordnum", deliveryNo).replaceAll("@ordlin", deliveryLineNo));
+			//
+			MocaResults results = conn.executeCommandWithArgs(MOCA_GET_PICK_DETAILS_BY_DELIVERY.replaceAll("@ordnum", deliveryNo).replaceAll("@ordlin", deliveryLineNo));
 			while (results.next()) {
 				DateCode dateCode = new DateCode();
 				dateCode.setDateCode(cleanNonAsciiAndTrim(results.getString(RedPrairieService.INV_ATTR_STR1)));
@@ -51,6 +54,9 @@ public class RedPrairieService {
 				dateCode.setLoadId(cleanNonAsciiAndTrim(results.getString(RedPrairieService.LODNUM)));
 				dateCode.setBillToCustomer(cleanNonAsciiAndTrim(results.getString(RedPrairieService.BTCUST)));
 				dateCode.setShipToCustomer(cleanNonAsciiAndTrim(results.getString(RedPrairieService.STCUST)));
+				// ME: 08/07/2019 - Added for these 2 new attributes
+				dateCode.setCaseIdentifier(cleanNonAsciiAndTrim(results.getString(RedPrairieService.CASE_IDENTIFIER)));
+				dateCode.setPieceIdentifier(cleanNonAsciiAndTrim(results.getString(RedPrairieService.PIECE_IDENTIFITER)));
 				dateCodeList.add(dateCode);
 			}
 		} catch (com.redprairie.moca.NotFoundException nfe) {
@@ -69,9 +75,8 @@ public class RedPrairieService {
 		List<String> returnList = new ArrayList<String>();
 		try {
 			conn = this.getNewRedPrairieConnection();
-
-			MocaResults results = 
-					conn.executeCommandWithArgs(MOCA_GET_LABEL_NOTES_BY_DELIVERY.replaceAll("@ordnum", deliveryNo).replaceAll("@ordlin", deliveryLineNo));
+			//
+			MocaResults results = conn.executeCommandWithArgs(MOCA_GET_LABEL_NOTES_BY_DELIVERY.replaceAll("@ordnum", deliveryNo).replaceAll("@ordlin", deliveryLineNo));
 			String labelNote = null;
 			while (results.next()) {
 				labelNote = cleanNonAsciiAndTrim(results.getString(RedPrairieService.NOTTXT));
@@ -177,13 +182,30 @@ public class RedPrairieService {
 		}
 		System.out.println("done updating");
 	}
+	
+	/**
+	 * ME: 08/07/2019 - Added to correct issue with using inventory_view.  No need for that.
+	 * Also added additional data in case we need it!
+	 */
 	private static final String MOCA_GET_PICK_DETAILS_BY_DELIVERY =
+		"[select p.ordnum, p.ordlin, p.wrkref, p.wrkref_dtl, p.wh_id, p.client_id, p.appqty"+ 
+		", d.inv_attr_str1, d.lotnum, d.dtlnum, d.subnum, d.orgcod, d.untqty"+ 
+		", s.lodnum, o.btcust, o.stcust "+ 
+		"from pckwrk_dtl p, invdtl d, invsub s, ord o "+ 
+		"where p.ordnum = '@ordnum' and p.ordlin = '@ordlin' "+ 
+		"and p.wrkref = d.wrkref "+ 
+		"and d.subnum = s.subnum "+ 
+		"and o.ordnum = p.ordnum "+ 
+		"order by s.lodnum, d.dtlnum]";
+	
+	
+	/*private static final String MOCA_GET_PICK_DETAILS_BY_DELIVERY =
 		"[select id.inv_attr_str1, id.lotnum, id.orgcod, id.untqty, iv.lodnum, od.btcust, od.stcust "
 		+ "from pckwrk_dtl pd "
 		+ "inner join invdtl id on id.wrkref = pd.wrkref "
 		+ "inner join ord od on pd.ordnum = od.ordnum "
 		+ "inner join inventory_view iv on iv.wrkref = pd.wrkref "
-		+ "where pd.ordnum = '@ordnum' and pd.ordlin = '@ordlin']";
+		+ "where pd.ordnum = '@ordnum' and pd.ordlin = '@ordlin']"; */
 	/*private static final String MOCA_GET_PICK_DETAILS_BY_DELIVERY =
 			"[select id.inv_attr_str1, id.lotnum, id.orgcod, id.untqty, id.inv_attr_str2, od.btcust, od.stcust "
 			+ "from pckwrk_dtl pd "
