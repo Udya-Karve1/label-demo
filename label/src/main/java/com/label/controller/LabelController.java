@@ -154,7 +154,7 @@ public class LabelController {
 							user.getLocale()));
 				} else {
 					this.printSearchDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch);
-					if(!existingJob) {
+					if(!existingJob && map.size() > 0) {
 						savePrintJob(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user);
 					}
 				}

@@ -22,7 +22,7 @@
 
 	<target name="buildAll" depends="getCredentials,setServerProps">
 		<!-- Use the standard workspace build - simplify things -->
-		<workspaceBuild />
+		<!--<workspaceBuild />-->
 	</target>
 
 	<target name="setServerProps" depends="">
