@@ -97,18 +97,18 @@ $(document)
 						},
 						order : [ [ 0, "asc" ] ],
 						columnDefs : [
-								{
-									targets : 0,
-									className : "text-center",
-									orderable : false,
-									data : "uid",
-													render : function(data,
-															type, row, meta) {
-										return '<input type="checkbox" value="'
-												+ data
-												+ '" class = "chckbody" />';
-									}
-												},
+							{
+								targets : 0,
+								className : "text-center",
+								orderable : false,
+								data : "uid",
+								render : function(data,
+										type, row, meta) {
+									return '<input type="checkbox" value="'
+											+ data
+											+ '" class = "chckbody" />';
+								}
+							},
 												{
 									targets : 1,
 									data : "loadId"
@@ -227,12 +227,7 @@ PrintLabel = function() {
 	}
 
 	this.cancel = function() {
-		/*$('.chckbody').prop("checked", false);
-		if($('#labelListTable tr').length != 2)
-		{
-		$('.radiochecked').prop("checked", false);
-		}*/
-	//	$('.radiochecked').prop("checked", false);
+
 		var formData = new FormData();
 		var delivery = document.getElementById('delivery').value.trim();
 		var deliveryLine = document.getElementById('deliveryLine').value.trim();
@@ -255,6 +250,9 @@ PrintLabel = function() {
 		}
 
 	}
+	$('#chckHead').click(function(event) {
+		$('.chckbody:checkbox').prop('checked', this.checked);
+	});
 
 	this.submit = function() {
 		$('#DOSHCSearchButton').hide();
@@ -322,6 +320,7 @@ PrintLabel = function() {
 							console.log(printLabelResult, "=====");
 						var eachitem = printLabelResult
 								.filter(function(eachrow) {
+								console.log("VALUES " , chkval , printLabelResult);	
 								return (chkval == eachrow.uid);
 							});
 						printLabel.metaData = [{
@@ -485,14 +484,22 @@ PrintLabel = function() {
 
 			var result = JSON.parse(xhr.response);
 			printLabelResult = [];
-			if (result.dateCodeList) {
+			if(result.dateCodeList) {
+				for (i=0; i<result.dateCodeList.length; i++) {
+					var eachRowRslt = result.dateCodeList[i];
+					eachRowRslt['uid'] = i+1;
+					printLabelResult.push(eachRowRslt);
+				}
+				printablelabels = [];
+			}
+			/*if (result.dateCodeList) {
 				for (i = 0; i < result.dateCodeList.length; i++) {
 					var eachRowRslt = result.dateCodeList[i];
 					eachRowRslt['uid'] = $.now();
 					printLabelResult.push(eachRowRslt);
 				}
 				printablelabels = [];
-			}
+			}*/
 
 			// printLabelResult = result;
 
@@ -636,7 +643,7 @@ PrintLabel = function() {
 		if (result.dateCodeList) {
 			console.log("datecodelist", result);
 			printLabel.dateCodeListTable.clear();
-			printLabel.dateCodeListTable.rows.add(result.dateCodeList);
+			printLabel.dateCodeListTable.rows.add(printLabelResult);
 
 			printLabel.dateCodeListTable.order([ 0, "asc" ]);
 			printLabel.dateCodeListTable.draw();
