@@ -14,6 +14,8 @@ $(document)
 			$('[data-toggle="tooltip"]').tooltip({
 				placement : 'top'
 			});
+			document.getElementById('searchLabelTypeCode').addEventListener("change", printLabel.searchLabelTypeCodeChange);
+			document.getElementById('DOSHCinbndSearchButton').addEventListener("click", printLabel.search);
 					document.getElementById('DOSHCClearButton')
 							.addEventListener('click', printLabel.clearAll);
 					document.getElementById('printButton').addEventListener(
@@ -135,13 +137,26 @@ $(document)
 												{
 									targets : 6,
 									data : "billToCustomer",
+									visible : false,
 									orderable : false
 												},
 												{
 									targets : 7,
 									data : "shipToCustomer",
+									visible : false,
 									orderable : false
-								}
+												},
+												{
+									targets : 8,
+									data : "pieceIdentifier",
+									orderable : false
+												},
+												{
+									targets : 9,
+									data : "caseIdentifier",
+									orderable : false
+												}
+								
 
 
 						]
@@ -165,6 +180,8 @@ PrintLabel = function() {
 	var selectedLabelId;
 	var loadId;
 	var dataset = [];
+	var labelListWaybill = '';
+	var labelListInbnd = '';
 
 	this.clearAll = function() {
 		printLabel.clear();
@@ -413,7 +430,7 @@ PrintLabel = function() {
 	}
 
 	this.search = function() {
-
+		$('#printSuccessMessageDiv').hide();
 		printLabel.clear();
 
 		var formData = new FormData();
@@ -619,7 +636,7 @@ PrintLabel = function() {
 		if (result.dateCodeList) {
 			console.log("datecodelist", result);
 			printLabel.dateCodeListTable.clear();
-			printLabel.dateCodeListTable.rows.add(printLabelResult);
+			printLabel.dateCodeListTable.rows.add(result.dateCodeList);
 
 			printLabel.dateCodeListTable.order([ 0, "asc" ]);
 			printLabel.dateCodeListTable.draw();
@@ -666,50 +683,51 @@ PrintLabel = function() {
 	this.searchResultRECWY = function(result) {
 		document.getElementById('shcDiv').style.display = 'none';
 		document.getElementById('dateCodeListDiv').style.display = 'none';
-		if (result.labelList) {
+		/*if (result.labelList) {
 			printLabel.labelListTable.clear();
 			printLabel.labelListTable.rows.add(printLabelResult);
 
 			printLabel.labelListTable.order([ 0, "asc" ]);
 			printLabel.labelListTable.draw();
 		}
-		var labelListDiv = '';
-		printLabel.labelList = result.labelList;
+		var labelListDiv = '';*/
+		$('#DOSHCDiv').hide();
+		$('#labelFieldDiv').hide();
+		$('#labelPrintDiv').hide();
+		$('#inbndLabel').show();
+		$('#waybilldiv').show();
+	//	printLabel.labelList = result.labelList;
+		printLabel.labelListWaybill = '';
 		// loop over the labels and added them to the screen
 		for (var l = 0; l < result.labelList.length; l++) {
-			// if (l > 0) labelListDiv += "<br>";
-			labelListDiv += "<div class='custom-control custom-checkbox'>"
-					+ "<input type='checkbox' value='Y' class='custom-control-input editor-selected' id='label-"
-					+ result.labelList[l].id + "' checked>"
-					+ "<label class='custom-control-label' for='label-"
-					+ result.labelList[l].id + "'>" + result.labelList[l].name
-					+ "</label>" + "</div>";
+			 if (result.labelList.length < 2) {
+				 printLabel.labelListWaybill +=  result.labelList[l].id;
+				 console.log("value in waybill",result.labelList[l].id,result.labelList[l].name);
+			 }
 		}
-		document.getElementById('labelListDiv').innerHTML = labelListDiv;
 
-		document.getElementById('labelFieldDiv').style.display = '';
+
+		//document.getElementById('labelFieldDiv').style.display = '';
 		$("#printForm").removeClass('was-validated');
 	}
 	this.searchResultINBND = function(result) {
 		document.getElementById('shcDiv').style.display = 'none';
 
-		document.getElementById('dateCodeListDiv').style.display = 'none';
-
-		var labelListDiv = '';
+		//document.getElementById('dateCodeListDiv').style.display = 'none';
+	var labelListDiv = '';
 		printLabel.labelList = result.labelList;
+		printLabel.labelListInbnd = '';
 		// loop over the labels and added them to the screen
 		for (var l = 0; l < result.labelList.length; l++) {
+			if(result.labelList.length < 2) {
 			// if (l > 0) labelListDiv += "<br>";
-			labelListDiv += "<div class='custom-control custom-checkbox'>"
-					+ "<input type='checkbox' value='Y' class='custom-control-input editor-selected' id='label-"
-					+ result.labelList[l].id + "' checked>"
-					+ "<label class='custom-control-label' for='label-"
-					+ result.labelList[l].id + "'>" + result.labelList[l].name
-					+ "</label>" + "</div>";
+				printLabel.labelListInbnd += result.labelList[l].id;
+				console.log("value in inbnd",result.labelList[l].id,result.labelList[l].name);
+			}
 		}
-		document.getElementById('labelListDiv').innerHTML = labelListDiv;
 
-		document.getElementById('labelFieldDiv').style.display = '';
+		$('#inbndLabel').show();
+		$('#waybilldiv').hide();
 		$("#printForm").removeClass('was-validated');
 	}
 	this.loadCooAutocomplete = function() {
@@ -787,10 +805,22 @@ PrintLabel = function() {
 		var labelIdList = [];
 		var formData = new FormData();
 		formData.append('searchLabelTypeCode', searchLabelTypeCode);
-		formData.append('delivery',document.getElementById('delivery').value.trim());
-		formData.append('deliveryLine', document.getElementById('deliveryLine').value.trim());
+		if (searchLabelTypeCode == 'DOSHC') {
+			formData.append('delivery',document.getElementById('delivery').value.trim());
+			formData.append('deliveryLine', document.getElementById('deliveryLine').value.trim());
+		} else if (searchLabelTypeCode == 'RECWY') {
+			// No additional data is required
+		} else if (searchLabelTypeCode == 'INBND') {
+			// No additional data is required
+		} else {
+			document.getElementById('printErrorMessage').innerHTML = 'Print is not ready yet for label type ' + searchLabelTypeCode;
+			document.getElementById('printErrorMessageDiv').style.display = '';
+			return;
+		}
+		
 		var dcPackageList = [];
 		var userInputList = [];
+		if (searchLabelTypeCode == 'DOSHC') {
 		dcPackageList
 				.push({
 					"packageNumber" : 1,
@@ -800,6 +830,7 @@ PrintLabel = function() {
 					"quantity" : printLabel.labelDetailsPerPackageGrp.printLabelByLoad[0].printLabelByLoadHeader['loadQty'],
 					"loadId": printLabel.metaData[0].LoadId
 				});
+		}
 		formData.append('printer',
 				document.getElementById('labelPrinter').value.trim());
 		
@@ -811,7 +842,20 @@ PrintLabel = function() {
 		var eachitem = labeldataValues.filter(function(eachrow) {
 			return (labelName == eachrow.name);
 		});*/
-		labelIdList.push(printLabel.selectedLabelId);
+		if (searchLabelTypeCode == 'DOSHC') {
+			labelIdList.push(printLabel.selectedLabelId);
+		} else if (searchLabelTypeCode == 'RECWY') {
+			labelIdList.push(printLabel.labelListWaybill);
+			
+		}
+			// No additional data is required
+		 else if (searchLabelTypeCode == 'INBND') {
+			labelIdList.push(printLabel.labelListInbnd);
+		}
+		else{
+			console.log("No Labels");
+		}
+		//labelIdList.push(printLabel.selectedLabelId);
 		formData.append('labelIdListJSON', JSON.stringify(labelIdList));
 		var elements = document.querySelectorAll('.user-input');
 		Array.prototype.forEach.call(elements, function(el, i) {
@@ -854,15 +898,28 @@ PrintLabel = function() {
 				var searchLabelTypeCode = document
 						.getElementById('searchLabelTypeCode').options[document
 						.getElementById('searchLabelTypeCode').selectedIndex].value;
-				$('#labelPrintDiv').hide();
-				$('#labelFieldDiv').show();
-				$('#DOSHCSearchButton').show();
-				$('#DOSHCClearButton').show();
-				$('.chckbody').prop("checked", false);
-				if($('#labelListTable tr').length != 2)
-				{
-				$('.radiochecked').prop("checked", false);
+				
+				if (searchLabelTypeCode == 'RECWY' || searchLabelTypeCode == 'INBND') {
+					document.getElementById('totalPackages').value = 1;
+					$('#labelFieldDiv').hide();
+					// clear input fields
+					var elements = document.querySelectorAll('.user-input');
+					Array.prototype.forEach.call(elements, function(el, i) {
+						el.value = '';
+					});
+					}
+				else{
+					$('#labelPrintDiv').hide();
+					$('#labelFieldDiv').show();
+					$('#DOSHCSearchButton').show();
+					$('#DOSHCClearButton').show();
+					$('.chckbody').prop("checked", false);
+					if($('#labelListTable tr').length != 2)
+					{
+					$('.radiochecked').prop("checked", false);
+					}
 				}
+				
 			//	$('.radiochecked').prop("checked", false);
 			}
 		};
@@ -870,7 +927,7 @@ PrintLabel = function() {
 		return false;
 
 	}
-	this.searchLabelTypeCodeChange = function() {
+	/*this.searchLabelTypeCodeChange = function() {
 		var options = document.getElementById('searchLabelTypeCode');
 		for (var i = 0; i < options.length; i++) {
 			if (options[i].selected) {
@@ -896,6 +953,44 @@ PrintLabel = function() {
 				}
 			}
 		}
+	}*/
+	this.searchLabelTypeCodeChange = function() {
+		
+		var options = document.getElementById('searchLabelTypeCode');
+		for (var i=0; i < options.length; i++) {
+			if (options[i].selected) {
+				if (options[i].value == 'DOSHC') {
+				if($('#DOSHCinbndSearchButton').show())
+					{
+					$('#DOSHCinbndSearchButton').hide();
+					}
+				$('#inbndLabel').hide();
+				$('#DOSHCDiv').show();
+			}
+				else {
+					$('#DOSHCinbndSearchButton').show();
+					$('#inbndLabel').hide();
+					$('#DOSHCDiv').hide();
+					}}
+				/*else {
+				$('#DOSHCinbndSearchButton').show();
+				$('#DOSHCDiv').hide();
+			//	document.getElementById(options[i].value + 'Div').style.display = 'none';
+			}*/
+	}
+}
+	this.searchWaybill = function() {
+		$('#inbndLabel').show();
+		var searchLabelTypeCode = document.getElementById('searchLabelTypeCode').options[document.getElementById('searchLabelTypeCode').selectedIndex].value;
+		if (searchLabelTypeCode == 'INBND')
+			{
+			//$('#wayBill').hide();
+			$('#waybilldiv').hide();
+			}
+		else {
+			$('#waybilldiv').show();
+		}
+		
 	}
 }
 var printLabel = new PrintLabel();
