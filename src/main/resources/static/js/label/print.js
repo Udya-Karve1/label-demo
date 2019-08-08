@@ -20,6 +20,8 @@ $(document)
 							.addEventListener('click', printLabel.clearAll);
 					document.getElementById('printButton').addEventListener(
 							'click', printLabel.print);
+					document.getElementById('printWayBillButton').addEventListener(
+							'click', printLabel.print);
 					document.getElementById('cancelButton').addEventListener(
 							'click', printLabel.cancel);
 					general.setInputFilter(document
@@ -312,6 +314,7 @@ PrintLabel = function() {
 			console.log("fields",printLabel.labelFieldsForSelectedLabel);
 			loadIdData = [];
 			printLabel.dataset = [];
+			var printLabelByLoadHeader = {};
 			//loop over checklist	
 			$.each(
 						$('.chckbody:checked'),
@@ -334,7 +337,7 @@ PrintLabel = function() {
 								eachitem[0].loadId = '';
 							}
 						printLabel.loadId = eachitem[0].loadId;
-							var printLabelByLoadHeader = {};
+							
 							printLabelByLoadHeader['loadId'] = eachitem[0].loadId;
 							printLabelByLoadHeader['loadQty'] = eachitem[0].quantity;
 							localDataset['printLabelByLoadHeader'] = printLabelByLoadHeader;
@@ -490,7 +493,7 @@ PrintLabel = function() {
 					eachRowRslt['uid'] = i+1;
 					printLabelResult.push(eachRowRslt);
 				}
-				printablelabels = [];
+			//	printablelabels = [];
 			}
 			/*if (result.dateCodeList) {
 				for (i = 0; i < result.dateCodeList.length; i++) {
@@ -966,7 +969,12 @@ PrintLabel = function() {
 		var options = document.getElementById('searchLabelTypeCode');
 		for (var i=0; i < options.length; i++) {
 			if (options[i].selected) {
+				$('#shcDiv').hide();
+				$('#labelPrintDiv').hide();
+				$('#labelFieldDiv').hide();
+				$('#printSuccessMessageDiv').hide();
 				if (options[i].value == 'DOSHC') {
+					$('#DOSHCSearchButton').show();
 				if($('#DOSHCinbndSearchButton').show())
 					{
 					$('#DOSHCinbndSearchButton').hide();
