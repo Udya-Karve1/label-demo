@@ -29,8 +29,8 @@ $(document)
 							.getElementById("deliveryLine"), function(value) {
 						return /^\d*$/.test(value);
 					});
-					document.getElementById('submitButton').addEventListener(
-							'click', printLabel.submit);
+					/*document.getElementById('submitButton').addEventListener(
+							'click', printLabel.submit);*/
 					//$('#submitButton').onClick();
 			general.addEnterEvent('labelPrinter', printLabel.search);
 			general.addEnterEvent('delivery', printLabel.search);
@@ -124,7 +124,7 @@ $(document)
 										var href = '';
 										
 										if(!eachitem[0].printed) {
-											onclick = ' onClick = "printLabel.printPage('+data+')"';
+											onclick = ' onClick = "printLabel.printPage(\''+data+'\')"';
 											href = ' href="#"';
 										}
 										return '<a ' + href + ' id = "'+idLoad+'" class="customLink" ' + onclick + '>'+eachitem[0].loadId+'</a>';
@@ -193,16 +193,15 @@ $(document)
 										console.log("VALUES ",uidId);
 										var idEdit = "editLoad"+data;
 										var onclick = '';
-										var href = '';
+										var style = 'style="pointer-events: none;"';
 										
-										if(!eachitem[0].printed) {
-											onclick = '';					
+										if(eachitem[0].printed) {
+											onclick = ' onClick = "printLabel.printPage(\''+data+'\')"';
+											style = 'style="pointer-events: auto;"';
 										}
-										else {
-											onclick = ' onClick = "printLabel.printPage('+data+')"';
-										}
+										
 											
-										return '<i class="far fa-edit click-edit" id = "'+idEdit+'" style="pointer-events: none;" ' + onclick + '/>';
+										return '<i class="far fa-edit click-edit" id = "'+idEdit+'" ' + style + ' ' + onclick + '/>';
 
 									}
 									
@@ -558,7 +557,7 @@ PrintLabel = function() {
 			
 			
 			var html = '<table id="labelprintlistTable" class="table table-striped table-bordered compact" cellspacing="0" border="0" cellpadding="0" style="width: 100% !important; border-collapse: collapse;">';
-			html += '<thead><tr><th style = "padding: 0 0.75rem;">Label Field Name</th><th style = "padding: 0 0.75rem;">Data to send to label</th>th style = "padding: 0 0.75rem;">Edit</th></tr>';
+			html += '<thead><tr><th style = "padding: 0 0.75rem;">Label Field Name</th><th style = "padding: 0 0.75rem;">Data to send to label</th><th style = "padding: 0 0.75rem;">Edit</th></tr>';
 			html += '<tr><td style = "padding: 0 0.75rem;">Load: '
 					+ labelPackageTable[i].printLabelByLoadHeader.loadId
 					+ '</td>';
@@ -577,22 +576,11 @@ PrintLabel = function() {
 						|| userInputStartValue == "NODATA"
 						|| userInputStartValue == "NULL") {
 					userInputStartValue = "";
-				} /*else {
-					printLoadList.push({
-						'name': printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm,
-						'value':userInputStartValue
-					});
-				}*/
+				} 
 				html += '<tr>'
 					+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-9">'
 					+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm
 					+ '</div></td>';
-
-				
-				
-				   
-				
-					
 						if(printLabel.labelFieldsForSelectedLabel[k].dataRequiredFl == "Y") {
 							html	+= '<td style = "padding: 0 0.75rem;">';
 							if(userInputStartValue != "") {
@@ -642,18 +630,13 @@ PrintLabel = function() {
 	}
 
 	this.enableUserInput = function(dataFor,oldVal) {
-	//	console.log('------ ',id);
+
 		var domObj = $('#'+dataFor);
 		domObj.prop("readonly", false);
 		console.log("*** id ***",domObj.val());
-		//domObj.attr("old-val",tempText);
+
 		domObj.focus();
-		/*var tempText = domObj.val();
-		printLabel.printLoadList.push({
-				'LableFieldName' : dataFor,
-				'OriginalValue' : oldVal,
-				'NewValue' : ''
-		});*/
+	
 	
 	}
 	this.newTextboVal = function(userInput,oldVal) {
@@ -1017,7 +1000,7 @@ PrintLabel = function() {
 			    dataType: 'json',
 			    async: false,
 			    success: function(msg) {
-			        alert(dataset);
+			      //  alert(dataset);
 			    }
 			});
 		}
