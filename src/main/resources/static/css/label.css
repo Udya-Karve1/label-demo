@@ -4,3 +4,10 @@
 table.dataTable tbody td {
   padding: 0.2rem!important;
 }
+.background-light-yellow {
+	background-color: #F9E79F !important;
+}
+.control-label:before {
+  content:"*";
+  color:red;
+}

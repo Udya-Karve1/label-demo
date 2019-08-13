@@ -401,4 +401,14 @@ public class LabelDao {
 	 {
 		 return labelMapper.getjobLoadLabelByJobLoad(jobLoad);
 	}
+	
+	 public void deleteJobLoad(Integer JobId) 
+		{
+		labelMapper.deleteJobLoad(JobId); 
+		}
+	 public void deleteJobLoadLabel(Integer JobId) 
+		{
+		labelMapper.deleteJobLoadLabel(JobId); 
+		}
+		
 }

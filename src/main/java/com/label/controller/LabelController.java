@@ -353,6 +353,8 @@ public class LabelController {
 			e.printStackTrace();
 			}
 		labelDao.insertJobHist(job);
+		labelDao.deleteJobLoad(job.getId());
+	//	labelDao.deleteJobLoadLabel(job.getJobLoadList().get);
 		deletePrintJob(job);
 		successMessages.add("Label job history added successfully");
 		if (!errorMessages.isEmpty())
@@ -414,7 +416,7 @@ public class LabelController {
 	@RequestMapping(value = "/label/saveJobLoad")
 	@ResponseBody
 	public Map<String, Object> saveJobLoad(@RequestBody List<JobRequest> dataset, HttpServletRequest request) {
-
+		System.out.println("values"+ dataset);
 		Map<String, Object> map = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
