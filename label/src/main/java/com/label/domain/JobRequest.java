@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 @Data @NoArgsConstructor
 public class JobRequest {
 	private String deliveryNo;
+	private String pieceIdentifierCd;
 	private String deliveryLineNo;
 	private List<JobLoad> jobLoadList;
 	private Integer labelId;

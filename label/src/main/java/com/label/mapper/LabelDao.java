@@ -17,6 +17,7 @@ import com.label.domain.JobLoad;
 import com.label.domain.JobLoadLabel;
 import com.label.domain.LabelMap;
 import com.label.domain.LabelPackagingType;
+import com.label.domain.LabelPrintAudit;
 import com.label.domain.LabelPrintHistDelivery;
 import com.label.domain.LabelPrinter;
 import com.label.domain.LabelType;
@@ -377,6 +378,7 @@ public class LabelDao {
 	 }
 	 public void insertJobLoadLabel(JobLoadLabel jobLoadLabel)
 	 {
+		 System.out.println("in insertJobLoadLabel"+jobLoadLabel);
 		 labelMapper.insertJobLoadLabel(jobLoadLabel);  
 	 }
 	 public Integer getJobLoadId(JobLoad jobLoad)
@@ -385,8 +387,25 @@ public class LabelDao {
 		 return labelMapper.getJobLoadId(jobLoad);
 	 }
 	 
-	 public List<Job> getOpenJobByUser(User user) {
-		 return labelMapper.getOpenJobByUser(user);
+	 public Job getOpenJobByUser(User user) {
+		 Job openJob = null;
+		 List<Job> openJobs = labelMapper.getOpenJobByUser(user);
+		 if(openJobs != null && openJobs.size() >0) {
+			 openJob = openJobs.get(0);
+			 List<JobLoad> jobLoads = labelMapper.getjobLoadByJob(openJob);
+			 for(JobLoad jobLoad : jobLoads) {
+				 List<JobLoadLabel> jobLoadLabels = labelMapper.getjobLoadLabelByJobLoad(jobLoad);
+				 if(jobLoadLabels != null && jobLoadLabels.size() > 0) {
+					 jobLoad.setJobLoadLabelList(jobLoadLabels); 
+				 }
+				 
+			 }
+			 if(jobLoads != null && jobLoads.size() > 0) {
+				 openJob.setJobLoadList(jobLoads);
+			 }
+		 }
+		 return openJob;
+		 
 	 }
 	 public List<Object> getJobData(Integer JobId, Integer JobLoadId)
 	 {
@@ -401,6 +420,16 @@ public class LabelDao {
 	 {
 		 return labelMapper.getjobLoadLabelByJobLoad(jobLoad);
 	}
+	 public Integer saveLabelFieldAudit(LabelPrintAudit labelPrintAudit) {
+		 return labelMapper.insertLabelFieldAudit(labelPrintAudit);
+	 }
+	 
+	 public List<LabelPrintAudit> getLabelPrintAudits(){
+		 return labelMapper.getLabelFieldAudits();
+	}
+	 public Integer deleteLabelPrintAuditByJob(Integer jobId) {
+		 return labelMapper.deleteLabelPrintAuditByJob(jobId);
+	 }
 	
 	 public void deleteJobLoad(Integer JobId) 
 		{
@@ -410,5 +439,4 @@ public class LabelDao {
 		{
 		labelMapper.deleteJobLoadLabel(JobId); 
 		}
-		
 }

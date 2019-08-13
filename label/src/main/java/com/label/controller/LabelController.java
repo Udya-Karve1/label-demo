@@ -129,17 +129,16 @@ public class LabelController {
 	@ResponseBody
 	public Map<String, Object> printSearch(@ModelAttribute PrintLabelSearch printLabelSearch) {
 		User user = labelDao.getAuthenticatedlUser();
-		Map<String, Object> map = new HashMap<>();
+		Map<String, Object> map = new HashMap<String,Object>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
 		boolean existingJob = false;
 		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())) {
-			List<Job> openJobs = labelDao.getOpenJobByUser(user);
-			Job openJob = null;
-			if(openJobs != null && openJobs.size() >0) {
-				//job table should have only one entry per user
-				openJob = openJobs.get(0);
+			Job openJob = labelDao.getOpenJobByUser(user);
+			if(openJob != null) {
+				map.put("openJob",openJob);
 			}
+			
 			if(openJob != null && !openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())) {
 				errorMessages.add(messageSource.getMessage("error.open.job.found",
 						new Object[] {openJob.getDeliveryNo(), openJob.getDeliveryLineNo() },
@@ -324,20 +323,19 @@ public class LabelController {
 		List<String> successMessages = new ArrayList<String>();
 		User user = labelDao.getAuthenticatedlUser();
 		//job.setCreateUser(user);	
-		List<Job> jobListForUser = labelDao.getOpenJobByUser(user);
-		Job job = null;
+		//List<Job> jobListForUser = labelDao.getOpenJobByUser(user);
+		Job job = labelDao.getOpenJobByUser(user);
 		//JobLoad jobLoad = null;
-		if(jobListForUser !=null  && jobListForUser.size() >0) {
-			job = jobListForUser.get(0);
-			List<JobLoad> jobLoadList = labelDao.getjobLoadByJob(job);
-			for(JobLoad jobLoad : jobLoadList ) {
-				//jobLoad.setJob(job);
-				List<JobLoadLabel> jobLoadLabelList = labelDao.getjobLoadLabelByJobLoad(jobLoad);
-				jobLoad.setJobLoadLabelList(jobLoadLabelList);
-			}
-			job.setJobLoadList(jobLoadList);
-			
-		}
+		/*
+		 * if(job != null) { //job = jobListForUser.get(0); List<JobLoad> jobLoadList =
+		 * labelDao.getjobLoadByJob(job); for(JobLoad jobLoad : jobLoadList ) {
+		 * //jobLoad.setJob(job); List<JobLoadLabel> jobLoadLabelList =
+		 * labelDao.getjobLoadLabelByJobLoad(jobLoad);
+		 * jobLoad.setJobLoadLabelList(jobLoadLabelList); }
+		 * job.setJobLoadList(jobLoadList);
+		 * 
+		 * }
+		 */
 		
 		mapData.put("wareHouse",user.getWarehouse());
 		mapData.put("job", job);
@@ -423,9 +421,9 @@ public class LabelController {
 		JobLoad jobLoad = new JobLoad();
 		JobLoadLabel jobLoadLabel = new JobLoadLabel();
 		User user = labelDao.getAuthenticatedlUser();
-		List<Job> openJob = labelDao.getOpenJobByUser(user);
-		for(Job job: openJob)
-		{
+		//List<Job> openJob = labelDao.getOpenJobByUser(user);
+		Job job =  labelDao.getOpenJobByUser(user);
+		if(job != null) {
 			jobLoad.setJob(job);
 		}
 		
@@ -435,13 +433,15 @@ public class LabelController {
 		
 		for(JobRequest jobLoadData : dataset)
 		{
+			jobLoad.setPieceIdentifierCd(jobLoadData.getPieceIdentifierCd());
 			jobLoadLabel.setLabelId(jobLoadData.getLabelId());
 			jobLoadLabel.setLabelQt(jobLoadData.getLabelQt());
 			for(String loadId : jobLoadData.getLoadId())
 			{	
 				jobLoad.setLoadId(loadId);
-				labelDao.insertJobLoad(jobLoad);
+				int jlId = labelDao.insertJobLoad(jobLoad);
 				int jobLoadId = labelDao.getJobLoadId(jobLoad);
+				System.out.println("jlId>>>>>"+jlId+">>>>jobLoadId>>"+jobLoadId);
 				jobLoadLabel.setJobLoadId(jobLoadId);
 				labelDao.insertJobLoadLabel(jobLoadLabel);
 			}

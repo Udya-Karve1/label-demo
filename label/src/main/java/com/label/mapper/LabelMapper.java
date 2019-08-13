@@ -18,6 +18,7 @@ import com.label.domain.Label;
 import com.label.domain.LabelField;
 import com.label.domain.LabelMap;
 import com.label.domain.LabelPackagingType;
+import com.label.domain.LabelPrintAudit;
 import com.label.domain.LabelPrintHistDelivery;
 import com.label.domain.LabelPrinter;
 import com.label.domain.LabelType;
@@ -642,9 +643,9 @@ public interface LabelMapper {
 		 
 	/**insert data in jobLoad table*****/
 		 @Insert("insert into label_own.JOB_LOAD " +
-				  "(JOB_ID, LOAD_ID, create_dt, create_user_id ) "
+				  "(JOB_ID, LOAD_ID,PIECE_IDENTIFIER_CD, create_dt, create_user_id ) "
 				  + "values " +
-				  "(#{job.id,jdbcType=INTEGER}, #{loadId}, "
+				  "(#{job.id,jdbcType=INTEGER}, #{loadId},#{pieceIdentifierCd,jdbcType=VARCHAR}, "
 				  +
 				  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id,jdbcType=INTEGER})"
 				  )
@@ -668,7 +669,7 @@ public interface LabelMapper {
 
 		 
 		 @Select("select JOB_LOAD_ID as jobLoadId "
-				  + "from label_own.JOB_LOAD where JOB_ID = #{job.id}  and CREATE_USER_ID = #{createUser.id,jdbcType=INTEGER}")
+				  + "from label_own.JOB_LOAD where JOB_ID = #{job.id}  and CREATE_USER_ID = #{createUser.id,jdbcType=INTEGER} and LOAD_ID=#{loadId,jdbcType=VARCHAR} and PIECE_IDENTIFIER_CD = #{pieceIdentifierCd,jdbcType=VARCHAR}")
 				  Integer getJobLoadId(JobLoad jobLoad);
 		 
 		 @Select("select LOAD_ID as loadId, JOB_LOAD_ID as jobLoadId "
@@ -685,19 +686,20 @@ public interface LabelMapper {
 					@Result(property = "sentToWmsFl", column = "SENT_TO_WMS_FL"),
 					@Result(property = "createUser.id", column = "CREATE_USER_ID"),
 					@Result(property = "createDt", column = "CREATE_DT") })
-			@Select("select JOB_ID, DELIVERY_NO,DELIVERY_LINE_NO,BILL_TO_ACCT_NO,SHIP_TO_ACCT_NO,SENT_TO_LSC_FL,SENT_TO_WMS_FL,CREATE_USER_ID,CREATE_DT from LABEL_OWN.JOB WHERE CREATE_USER_ID=#{id}")
-			
+		@Select("select JOB_ID, DELIVERY_NO,DELIVERY_LINE_NO,BILL_TO_ACCT_NO,SHIP_TO_ACCT_NO,SENT_TO_LSC_FL,SENT_TO_WMS_FL,CREATE_USER_ID,CREATE_DT from LABEL_OWN.JOB WHERE CREATE_USER_ID=#{id}")
 		List<Job> getOpenJobByUser(User user);
-		 @Select("select jl.LOAD_ID as loadId, jll.LABEL_QT as labelQt from label_own.job j inner join label_own.job_load jl on j.JOB_ID = jl.JOB_ID inner join label_own.job_load_label jll on jl.JOB_LOAD_ID = jll.JOB_LOAD_ID")
+		
+		 @Select("select jl.LOAD_ID as loadId, jll.LABEL_QT as labelQt from label_own.job j LEFT OUTER join label_own.job_load jl on j.JOB_ID = jl.JOB_ID LEFT OUTER join label_own.job_load_label jll on jl.JOB_LOAD_ID = jll.JOB_LOAD_ID")
 	
 		 List<Object> getJobData(Integer JobId,Integer JobLoadId);
 		 
 		 @Results(id = "jobLoadByJob", value = {
 					@Result(property = "id", column = "JOB_LOAD_ID", id = true),
 					@Result(property = "loadId", column = "LOAD_ID"),
+					@Result(property = "pieceIdentifierCd", column = "PIECE_IDENTIFIER_CD"),
 					@Result(property = "createUser.id", column = "CREATE_USER_ID"),
 					@Result(property = "createDt", column = "CREATE_DT") })
-			@Select("select JOB_LOAD_ID, LOAD_ID, CREATE_USER_ID, CREATE_DT from LABEL_OWN.JOB_LOAD where JOB_ID = #{id,jdbcType=NUMERIC}")
+			@Select("select JOB_LOAD_ID, LOAD_ID,PIECE_IDENTIFIER_CD, CREATE_USER_ID, CREATE_DT from LABEL_OWN.JOB_LOAD where JOB_ID = #{id,jdbcType=NUMERIC}")
 
 		List<JobLoad> getjobLoadByJob(Job job);
 		 
@@ -710,5 +712,34 @@ public interface LabelMapper {
 			@Select("select JOB_LOAD_LABEL_ID, LABEL_ID, LABEL_QT, CREATE_USER_ID, CREATE_DT from LABEL_OWN.JOB_LOAD_LABEL where JOB_LOAD_ID = #{id,jdbcType=NUMERIC}")
 
 		List<JobLoadLabel> getjobLoadLabelByJobLoad(JobLoad jobLoad);
+		 
+		 @Insert("insert into label_own.LABEL_PRINT_AUDIT " +
+				  "(JOB_ID, LOAD_ID, PIECE_IDENTIFIER_CD, LABEL_FIELD_ID,"
+				  + "ORIGINAL_VALUE_TX, NEW_VALUE_TX, CREATE_DT, CREATE_USER_ID ) "
+				  + "values " +
+				  "(#{jobId,jdbcType=INTEGER}, #{loadId,jdbcType=VARCHAR}, #{pieceIdentifierCD,jdbcType=VARCHAR}, "
+				  +"#{labelField.id,jdbcType=INTEGER},#{originalValueTx,jdbcType=VARCHAR},#{newValueTx,jdbcType=VARCHAR},"
+				  +
+				  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id,jdbcType=INTEGER})"
+				  )
+				  @SelectKey(statement="select MAX(LABEL_PRINT_AUDIT_ID) from LABEL_OWN.LABEL_PRINT_AUDIT",
+				  keyProperty="id", before=false, resultType=int.class) 
+				  int insertLabelFieldAudit(LabelPrintAudit labelPrintAudit);
+		 @Results(id = "labelFieldAuditResults", value = {
+					@Result(property = "id", column = "LABEL_PRINT_AUDIT_ID", id = true),
+					@Result(property = "jobId", column = "JOB_ID"),
+					@Result(property = "loadId", column = "LOAD_ID"),
+					@Result(property = "pieceIdentifierCD", column = "PIECE_IDENTIFIER_CD"),
+					@Result(property = "labelField.id", column = "LABEL_FIELD_ID"),
+					@Result(property = "createUser.id", column = "CREATE_USER_ID"),
+					@Result(property = "createDt", column = "CREATE_DT") })
+			@Select("select LABEL_PRINT_AUDIT_ID,JOB_ID, LOAD_ID, PIECE_IDENTIFIER_CD, LABEL_FIELD_ID, ORIGINAL_VALUE_TX, NEW_VALUE_TX, CREATE_DT, CREATE_USER_ID from  LABEL_OWN.LABEL_PRINT_AUDIT")
+
+		List<LabelPrintAudit> getLabelFieldAudits();
+		
+		 @Delete("delete from label_own.label_print_audit where job_id = #{jobId}")
+			int deleteLabelPrintAuditByJob(Integer jobId);
+		 
+		 
 		 
 }
