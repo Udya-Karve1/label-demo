@@ -435,8 +435,8 @@ public class LabelDao {
 		{
 		labelMapper.deleteJobLoad(JobId); 
 		}
-	 public void deleteJobLoadLabel(Integer JobId) 
+	 public void deleteJobLoadLabel(Integer JobLoadId) 
 		{
-		labelMapper.deleteJobLoadLabel(JobId); 
+		labelMapper.deleteJobLoadLabel(JobLoadId); 
 		}
 }

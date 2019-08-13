@@ -558,7 +558,7 @@ public interface LabelMapper {
 	@Delete("delete from label_own.job_load where job_id = #{jobId}") int deleteJobLoad(Integer JobId);
 	
 	/***delete from job_load_label****/
-	@Delete("delete from label_own.job_load where job_id = #{jobId}") int deleteJobLoadLabel(Integer JobId);
+	@Delete("delete from label_own.job_load_label where JOB_LOAD_ID = #{JobLoadId}") int deleteJobLoadLabel(Integer JobLoadId);
 	/****apls enhancement for label printer******/
 	/*** get the printer list *****/
 
