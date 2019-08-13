@@ -6,7 +6,7 @@ import java.util.HashMap;
 
 public class ServerEnvironmentUtil {
 	private static HashMap<String, String> serverMap = new HashMap<String, String>();
-
+	
 	static {
 		serverMap.put("192.168.227.240", "verbena1");
 		serverMap.put("192.168.227.241", "verbena2");

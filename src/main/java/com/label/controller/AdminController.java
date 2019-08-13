@@ -142,8 +142,6 @@ public class AdminController {
 			log.error(e);
 		}
 		*/
-		ServerEnvironmentUtil.getServerName();
-		
 		
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
