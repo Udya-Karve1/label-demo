@@ -193,16 +193,24 @@ $(document)
 										var idEdit = "editLoad"+data;
 										var onclick = '';
 										var style = 'style="pointer-events: none;"';
+										var href = '';
 										
 										if(eachitem[0].printed) {
+											onclick = ' onClick = "printLabel.printPage(\''+data+'\')"';
+											href = ' href="#"';
+										}
+										return '<a ' + href + ' class="customLink"><i class="far fa-edit click-edit" id = "'+idEdit+'" ' + onclick + '/></a>';
+
+									}
+										/*if(eachitem[0].printed) {
 											onclick = ' onClick = "printLabel.printPage(\''+data+'\')"';
 											style = 'style="pointer-events: auto;"';
 										}
 										
 											
 										return '<i class="far fa-edit click-edit" id = "'+idEdit+'" ' + style + ' ' + onclick + '/>';
-
-									}
+*/
+									
 									
 								
 									}
@@ -883,11 +891,13 @@ PrintLabel = function() {
 			printLabel.dateCodeListTable.clear();
 			for(var i = 0 ; i < printLabelResult.length ; i++)
 			{
-				for(var j = 0; j < openJob.jobLoadList.length; j++ ) {
-					if(openJob.jobLoadList[j].loadId == printLabelResult[i].loadId && openJob.jobLoadList[j].pieceIdentifierCd == printLabelResult[i].pieceIdentifier) {
-						for(var k = 0; k < openJob.jobLoadList[j].jobLoadLabelList.length; k++) {
-							if(selectedLabelId != null && openJob.jobLoadList[j].jobLoadLabelList[k].labelId == selectedLabelId) {
-								printLabelResult[i].printed = true;
+				if(openJob.jobLoadList){
+					for(var j = 0; j < openJob.jobLoadList.length; j++ ) {
+						if(openJob.jobLoadList[j].loadId == printLabelResult[i].loadId && openJob.jobLoadList[j].pieceIdentifierCd == printLabelResult[i].pieceIdentifier) {
+							for(var k = 0; k < openJob.jobLoadList[j].jobLoadLabelList.length; k++) {
+								if(selectedLabelId != null && openJob.jobLoadList[j].jobLoadLabelList[k].labelId == selectedLabelId) {
+									printLabelResult[i].printed = true;
+								}
 							}
 						}
 					}
