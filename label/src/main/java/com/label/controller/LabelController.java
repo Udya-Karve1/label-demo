@@ -322,20 +322,9 @@ public class LabelController {
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
 		User user = labelDao.getAuthenticatedlUser();
-		//job.setCreateUser(user);	
-		//List<Job> jobListForUser = labelDao.getOpenJobByUser(user);
+		
 		Job job = labelDao.getOpenJobByUser(user);
-		//JobLoad jobLoad = null;
-		/*
-		 * if(job != null) { //job = jobListForUser.get(0); List<JobLoad> jobLoadList =
-		 * labelDao.getjobLoadByJob(job); for(JobLoad jobLoad : jobLoadList ) {
-		 * //jobLoad.setJob(job); List<JobLoadLabel> jobLoadLabelList =
-		 * labelDao.getjobLoadLabelByJobLoad(jobLoad);
-		 * jobLoad.setJobLoadLabelList(jobLoadLabelList); }
-		 * job.setJobLoadList(jobLoadList);
-		 * 
-		 * }
-		 */
+		
 		
 		mapData.put("wareHouse",user.getWarehouse());
 		mapData.put("job", job);
@@ -352,6 +341,11 @@ public class LabelController {
 			}
 		labelDao.insertJobHist(job);
 		labelDao.deleteJobLoad(job.getId());
+		for(JobLoad val:job.getJobLoadList())
+		{
+			System.out.println("jobload label id"+val.getId());
+			labelDao.deleteJobLoadLabel(val.getId());
+		}
 	//	labelDao.deleteJobLoadLabel(job.getJobLoadList().get);
 		deletePrintJob(job);
 		successMessages.add("Label job history added successfully");
