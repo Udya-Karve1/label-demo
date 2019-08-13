@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 @Data @NoArgsConstructor
 public class JobLoad extends CodeName{
 	private String loadId;
+	private String pieceIdentifierCd;
 	private Job job;
 	private JobRequest jobRequest;
 	private JobLoad jobLoad;
