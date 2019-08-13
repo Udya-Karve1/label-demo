@@ -36,6 +36,7 @@ import com.label.form.UpdateLabelSearch;
 import com.label.form.UpdateUserSearch;
 import com.label.form.UpdateWarehouseSearch;
 import com.label.mapper.LabelDao;
+import com.label.service.ServerEnvironmentUtil;
 import com.label.springconfig.YAMLConfig;
 import com.label.webservice.ECCShipLabelInstructionsVSClient;
 import com.label.webservice.LdapPersonVSClient;
@@ -141,9 +142,12 @@ public class AdminController {
 			log.error(e);
 		}
 		*/
-
+		ServerEnvironmentUtil.getServerName();
+		
+		
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
+		params.put("serverName", ServerEnvironmentUtil.getServerName());
 		params.put("yamlConfig", yamlConfig);
 		params.put("themeTxPath", user.getThemeTxPath());
 		return new ModelAndView("admin/config", params);
