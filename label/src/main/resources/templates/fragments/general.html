@@ -44,6 +44,7 @@
 	          <a class="dropdown-item" href="/admin/updateWarehouse" th:text="#{warehouse.maintenance}" sec:authorize="hasAuthority('EDWAR')">Warehouse Maintenance</a>
 	          <a class="dropdown-item" href="/admin/getPackagingTypes" th:text="#{packagingType.maintanance}" >Packaging Type Maintenance</a>
 	          <a class="dropdown-item" href="/admin/getlabelPrinter" th:text="#{printer.maintanance}" >Printer Maintenance</a>
+				<a class="dropdown-item" href="/admin/getLabelType" th:text="#{label.field.maintanance}">Label Field Maintanance</a>
 	          <a class="dropdown-item" href="/admin/config" th:text="#{system.config}" sec:authorize="hasAuthority('SYSCN')">System Config</a>
 	        </div>
 	      </li>

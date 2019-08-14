@@ -1,0 +1,143 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<title th:text="#{label.field.maintanance}">Label Field
+	Maintanance</title>
+<!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
+
+
+
+
+
+</head>
+<body>
+	<header th:replace="fragments/general.html :: header"></header>
+	<div class='ui-main'>
+		<h3 th:text="#{label.field.maintanance}">Label Field
+	Maintanance</h3>
+		<div class="alert alert-success col-md-8 p-2" id="successMessageDiv" style="display: none;">
+			<div id="successMessage"></div>
+		</div>
+		<div class="alert alert-danger col-md-8 p-2" id="errorMessageDiv" style="display: none;">
+			<div id="errorMessage"></div>
+		</div>
+
+		<div class="card col-md-12 p-1">
+			<div class="card-body p-1">
+				<div class="form-row mb-1">
+					<div class="form-group col-md-12 mb-1">
+						<div style="float: right; padding-right: 15PX">
+
+
+							<button class="btn btn-success" id="addButton" type="button">Add
+								New LabelField</button>
+
+						</div>
+					</div>
+				</div>
+
+				<br />
+				<div id="labelTable" class="col-md-12">
+					<table id="labelTypeTable"
+						class="table table-striped table-bordered compact"
+						style="width: 100%">
+						<thead>
+							<tr>
+								<th class="text-center sortingth" th:text="#{cd}">CD</th>
+								<th class="text-center sortingth" th:text="#{name}">Name</th>
+								<th class="text-center sortingth" th:text="#{path}">Path</th>
+								<th class="text-center sortingth" th:text="#{CreatedBy}">Created
+									By</th>
+								<th class="text-center sortingth" th:text="#{CreatedDate}">Created
+									Date</th>
+								<th class="text-center sortingth" th:text="#{UpdatedBy}">Updated
+									By</th>
+								<th class="text-center sortingth" th:text="#{UpdatedDate}">Updated
+									Date</th>
+								<th class="text-center sortingth" th:text="#{edit}">Action</th>
+								<th class="text-center sortingth" th:text="#{delete}">Delete</th>
+							</tr>
+						</thead>
+					</table>
+				</div>
+			</div>
+</div>
+		</div>
+	<div class="modal" id="AddNewLabelModal" tabindex="-1"
+		role="dialog" aria-labelledby="AddNewLabelModalLabel"
+		aria-hidden="true">
+		<div class="modal-dialog modal-lg" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h4 class="modal-title" id="AddNewLabelModalLabel"
+						th:text="#{add.label.type}">Add Label Type</h4>
+					<button type="button" class="close" data-dismiss="modal"
+						aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body">
+					<div class="alert alert-danger p-2"
+						id="AddNewLabelErrorMessageDiv" style="display: none;">
+						<div id="AddNewLabelErrorMessage"></div>
+					</div>
+					<form id="AddNewLabelForm" class="col-md-12 p-1" novalidate>
+						<div class="pl-1 pr-4">
+							<div class="form-group">
+								<div class="row">
+    								<div class="col-md-2">
+									<label for="cd" class="font-weight-bold" th:text="#{cd}">CD</label>
+									</div>
+    								<div class="col-md-4">
+									<input type="text" class="form-control" id="cd"
+									maxlength="100" required>
+									</div>
+								</div>
+							</div>
+							<div class="form-group">
+								<div class="row">
+    								<div class="col-md-2">
+									<label for="name" class="font-weight-bold" th:text="#{name}">Name</label>
+									</div>
+    								<div class="col-md-4">
+									<input type="text" class="form-control" id="name"
+									maxlength="100" required>
+									</div>
+								</div>
+							</div>
+							<div class="form-group">
+								<div class="row">
+    								<div class="col-md-2">
+									<label for="path" class="font-weight-bold" th:text="#{path}">Path</label>
+									</div>
+    								<div class="col-md-4">
+									<input type="text" class="form-control" id="path"
+									maxlength="100" required>
+									</div>
+								</div>
+							</div>
+
+							
+
+						</div>
+					</form>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-primary" id="saveLabelType"
+						th:text="#{save}">Save</button>
+
+
+					<button type="button" class="btn btn-primary" id="cancelButton"
+						th:text="#{cancel}">Cancel</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+
+	<div th:replace="fragments/general.html :: processingModal"></div>
+	<th:block th:include="fragments/general.html :: jsScripts"></th:block>
+	<script th:src="@{/js/admin/packagingmaintenance.js}"></script>
+</body>
+</html>
