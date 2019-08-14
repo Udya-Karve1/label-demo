@@ -434,10 +434,16 @@ public class LabelController {
 			for(String loadId : jobLoadData.getLoadId())
 			{	load = loadId;
 				jobLoad.setLoadId(loadId);
-				int jlId = labelDao.insertJobLoad(jobLoad);
-				int jobLoadId = labelDao.getJobLoadId(jobLoad);
-				jobLoadLabel.setJobLoadId(jobLoadId);
-				labelDao.insertJobLoadLabel(jobLoadLabel);
+
+				if(labelDao.getDublicateJobLoads(jobLoad).size() == 0)
+				{
+					int jlId = labelDao.insertJobLoad(jobLoad);
+					int jobLoadId = labelDao.getJobLoadId(jobLoad);
+					System.out.println("jlId>>>>>"+jlId+">>>>jobLoadId>>"+jobLoadId);
+					jobLoadLabel.setJobLoadId(jobLoadId);
+					labelDao.insertJobLoadLabel(jobLoadLabel);
+				}
+				
 			}
 			List<LabelPrintAudit> lpaList = jobLoadData.getLabelPrintAuditList();
 			for(LabelPrintAudit lpa :lpaList) {

@@ -439,4 +439,8 @@ public class LabelDao {
 		{
 		labelMapper.deleteJobLoadLabel(JobLoadId); 
 		}
+	 public List<JobLoad> getDublicateJobLoads(JobLoad jobLoad)
+	 {
+		 return labelMapper.getDublicateJobLoads(jobLoad);
+	 }
 }

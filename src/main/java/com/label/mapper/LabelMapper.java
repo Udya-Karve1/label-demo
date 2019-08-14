@@ -740,6 +740,13 @@ public interface LabelMapper {
 		 @Delete("delete from label_own.label_print_audit where job_id = #{jobId}")
 			int deleteLabelPrintAuditByJob(Integer jobId);
 		 
-		 
+		 @Results(id = "jobsLoadsByUser", value = {
+					@Result(property = "id", column = "JOB_ID", id = true),
+					@Result(property = "loadId", column = "LOAD_ID"),
+					@Result(property = "createUser.id", column = "CREATE_USER_ID"),
+					@Result(property = "createDt", column = "CREATE_DT"),
+					@Result(property = "pieceIdentifierCd", column = "PIECE_IDENTIFIER_CD")})
+		@Select("select JOB_ID, LOAD_ID,CREATE_USER_ID,CREATE_DT,PIECE_IDENTIFIER_CD from LABEL_OWN.JOB_LOAD WHERE JOB_ID = #{job.id}  and CREATE_USER_ID = #{createUser.id,jdbcType=INTEGER} and LOAD_ID=#{loadId,jdbcType=VARCHAR} and PIECE_IDENTIFIER_CD = #{pieceIdentifierCd,jdbcType=VARCHAR}")
+		List<JobLoad> getDublicateJobLoads(JobLoad jobLoad);
 		 
 }
