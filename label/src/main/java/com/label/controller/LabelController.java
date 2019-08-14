@@ -32,6 +32,7 @@ import com.label.domain.Country;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
 import com.label.domain.LabelPackagingType;
+import com.label.domain.LabelPrintAudit;
 import com.label.domain.LabelPrintHistDelivery;
 import com.label.domain.LabelPrinter;
 import com.label.domain.LabelType;
@@ -424,22 +425,31 @@ public class LabelController {
 		jobLoad.setCreateUser(user);
 		jobLoadLabel.setJobLoad(jobLoad);
 		jobLoadLabel.setCreateUser(user);
-		
 		for(JobRequest jobLoadData : dataset)
 		{
 			jobLoad.setPieceIdentifierCd(jobLoadData.getPieceIdentifierCd());
 			jobLoadLabel.setLabelId(jobLoadData.getLabelId());
 			jobLoadLabel.setLabelQt(jobLoadData.getLabelQt());
+			String load = null;
 			for(String loadId : jobLoadData.getLoadId())
-			{	
+			{	load = loadId;
 				jobLoad.setLoadId(loadId);
 				int jlId = labelDao.insertJobLoad(jobLoad);
 				int jobLoadId = labelDao.getJobLoadId(jobLoad);
-				System.out.println("jlId>>>>>"+jlId+">>>>jobLoadId>>"+jobLoadId);
 				jobLoadLabel.setJobLoadId(jobLoadId);
 				labelDao.insertJobLoadLabel(jobLoadLabel);
 			}
+			List<LabelPrintAudit> lpaList = jobLoadData.getLabelPrintAuditList();
+			for(LabelPrintAudit lpa :lpaList) {
+				lpa.setJobId(job.getId());
+				lpa.setCreateUser(user);
+				lpa.setLoadId(load);
+				lpa.setPieceIdentifierCD(jobLoadData.getPieceIdentifierCd());
+				labelDao.saveLabelFieldAudit(lpa);
+			}
 		}
+		
+		map.put("openJob", labelDao.getOpenJobByUser(user));
 		return map;
 	}
 			
@@ -787,6 +797,7 @@ public class LabelController {
 								}
 
 								labelDao.insertLabelPrintHistoryDelivery(hist);
+								
 								
 							}
 						} catch (Exception he) {

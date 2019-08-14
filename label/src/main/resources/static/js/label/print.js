@@ -622,16 +622,14 @@ PrintLabel = function() {
 						else {
 							html	+= '<td style = "padding: 0 0.75rem;">';
 							if(userInputStartValue != "") {
-								onclick = ' onClick = "printLabel.enableUserInput(\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm+'\',\''+userInputStartValue+'\')"';
-								href = ' href="#"';
-							html +=	'<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" onBlur="printLabel.newTextboVal(\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm+'\',\''+userInputStartValue+'\')" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="control-label form-control form-control-sm user-input" id="'
+							html +=	'<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" onBlur="printLabel.newTextboVal(\''+printLabel.labelFieldsForSelectedLabel[k].id+'\',\''+userInputStartValue+'\',\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm+'\')" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="control-label form-control form-control-sm user-input" id="'
 							+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
 							+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx+'\')"/></td>'									
 							+ '<td class="text-center"><a ' + href + ' class="customLink"><i class="far fa-edit click-edit" ' + onclick + '/></a></td>'
 							+ '</tr>';
 							}
 							else {
-								html +=	'<input type="text" data-toggle="tooltip" data-placement="top" onBlur="printLabel.newTextboVal(\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm+'\',\''+userInputStartValue+'\')" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="form-control form-control-sm user-input" id="'
+								html +=	'<input type="text" data-toggle="tooltip" data-placement="top" onBlur="printLabel.newTextboVal(\''+printLabel.labelFieldsForSelectedLabel[k].id+'\',\''+userInputStartValue+'\',\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm+'\')" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="form-control form-control-sm user-input" id="'
 									+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
 									+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx+'\')"/></td>'
 									+ '<td class="text-center"><a ' + href + ' class="customLink"><i class="far fa-edit click-edit" ' + onclick + '/></a></td>'
@@ -663,13 +661,15 @@ PrintLabel = function() {
 	
 	
 	}
-	this.newTextboVal = function(userInput,oldVal) {
-		var newVal = $('#'+userInput).val()
+	this.newTextboVal = function(userInput,oldVal,fieldName) {
+		var newVal = $('#'+fieldName).val();
 		if(newVal != oldVal && oldVal != "") {
 		printLabel.printLoadList.push({
-			'LableFieldName' : userInput,
-			'OriginalValue' : oldVal,
-			'NewValue' : $('#'+userInput).val()
+			'labelField':{
+				'id':userInput
+			},
+			'originalValueTx' : oldVal,
+			'newValueTx' : newVal
 	});
 		}
 		/*printLabel.printLoadList.push({'NewValue': $('#'+userInput).val()});
@@ -900,7 +900,6 @@ PrintLabel = function() {
 		}
 
 		if (result.dateCodeList) {
-			console.log("structure", openJob);
 			printLabel.dateCodeListTable.clear();
 			for(var i = 0 ; i < printLabelResult.length ; i++)
 			{
@@ -1126,6 +1125,7 @@ PrintLabel = function() {
 		formData.append('labelsPerPackage', 1);
 		formData.append('totalPackages', 1);
 		formData.append('dcPackageListJSON', JSON.stringify(dcPackageList));
+		
 		/*var labelName = $('#labelname').value;
 		var eachitem = labeldataValues.filter(function(eachrow) {
 			return (labelName == eachrow.name);
@@ -1155,6 +1155,7 @@ PrintLabel = function() {
 
 		});
 		formData.append('userInputListJSON', JSON.stringify(userInputList));
+		
 		general.setCookie('labelPrinter', document
 				.getElementById('labelPrinter').value.trim(), 365);
 		general.setCookie('labelTypeCode', searchLabelTypeCode, 365);
@@ -1223,6 +1224,7 @@ PrintLabel = function() {
 		printLabel.dateCodeListTable.clear();
 		printLabel.dateCodeListTable.rows.add(printLabelResult);
 		printLabel.dateCodeListTable.draw();
+		printLabel.dataset[0].labelPrintAuditList = printLabel.printLoadList;
 		printLabel.fillJobLoad(printLabel.dataset);
 		//printLabel.printLoadList.NewValue = $('')
 		console.log('printLoadList',printLabel.printLoadList);
