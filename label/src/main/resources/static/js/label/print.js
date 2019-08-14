@@ -244,6 +244,8 @@ PrintLabel = function() {
 	var printedData = [];
 	this.clearAll = function() {
 		printLabel.clear();
+		document.getElementById('printSuccessMessageDiv').style.display = 'none';
+		document.getElementById('printErrorMessageDiv').style.display = 'none';
 		document.getElementById('delivery').value = '';
 		document.getElementById('deliveryLine').value = '';
 		$('#delivery').focus();
@@ -260,7 +262,8 @@ PrintLabel = function() {
 		gridtable.draw();
 	}
 	this.cancelPrint = function() {
-
+		document.getElementById('printSuccessMessageDiv').style.display = 'none';
+		document.getElementById('printErrorMessageDiv').style.display = 'none';
 		$('#labelPrintDiv').hide();
 		$('#labelFieldDiv').show();
 		$('#DOSHCSearchButton').show();
@@ -275,6 +278,8 @@ PrintLabel = function() {
 	}
 
 	this.clear = function() {
+		document.getElementById('printSuccessMessageDiv').style.display = 'none';
+		document.getElementById('printErrorMessageDiv').style.display = 'none';
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
 		document.getElementById('shcDiv').style.display = 'none';
@@ -286,7 +291,8 @@ PrintLabel = function() {
 	}
 
 	this.cancel = function() {
-
+		document.getElementById('printSuccessMessageDiv').style.display = 'none';
+		document.getElementById('printErrorMessageDiv').style.display = 'none';
 		var formData = new FormData();
 		var delivery = document.getElementById('delivery').value.trim();
 		var deliveryLine = document.getElementById('deliveryLine').value.trim();
@@ -311,7 +317,8 @@ PrintLabel = function() {
 	}
 	
 	this.printPage = function(uid) {
-		console.log("___________________",uid);
+		document.getElementById('printSuccessMessageDiv').style.display = 'none';
+		document.getElementById('printErrorMessageDiv').style.display = 'none';
 		$('#DOSHCSearchButton').hide();
 		$('#DOSHCClearButton').hide();
 		var searchLabelTypeCode = $('#searchLabelTypeCode').val();
@@ -558,14 +565,6 @@ PrintLabel = function() {
 		var onclick = '';
 		var style = 'style="pointer-events: none;"';
 		var href = '';
-		
-		/*printLabel.printLoadList = [
-			{
-				'LableFieldName' : '',
-				'OriginalValue' : '',
-				'NewValue' : ''
-			}
-			];*/
 			console.log("printLabel.labelDetailsPerPackageGrp",printLabel.labelDetailsPerPackageGrp);
 		var labelPackageTable = printLabel.labelDetailsPerPackageGrp.printLabelByLoad;
 		for (var i = 0; i < labelPackageTable.length; i++) {
@@ -597,16 +596,16 @@ PrintLabel = function() {
 				+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
 				+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx+'\')"/></td>'
 				+ '</tr>';
-				html += '<tr>'
-					+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-9">'
-					+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm
-					+ '</div><div class="col-md-2">'
-					+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'"></i></td></div>';
+				
 						if(printLabel.labelFieldsForSelectedLabel[k].dataRequiredFl == "Y") {
+							html += '<tr>'
+								+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-9">'
+								+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm
+								+ '<strong><span style="color:red;">*</span></strong></div><div class="col-md-2">'
+								+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'"></i></td></div>';
 							html	+= '<td style = "padding: 0 0.75rem;">';
 							if(userInputStartValue != "") {
-							html +=	'<div class="row"><div class="col-md-1"> <span style="color:red;"><h3 style="color:red;">*</h3></span></div><div class="col-md-10 p-1">'
-							+ '<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="control-label form-control form-control-sm user-input" id="'
+							html += '<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="control-label form-control form-control-sm user-input" id="'
 							+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
 							+ '" value="' + userInputStartValue + '"/ onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx+'\')" required></div></div></td>'									
 							+ '<td class="text-center"><i class="far fa-edit click-edit editButton" onClick = "printLabel.enableUserInput(\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm+'\',\''+userInputStartValue+'\')" style="cursor: pointer;"></td>'
@@ -621,6 +620,11 @@ PrintLabel = function() {
 							}
 						}
 						else {
+							html += '<tr>'
+								+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-9">'
+								+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm
+								+ '</div><div class="col-md-2">'
+								+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'"></i></td></div>';
 							html	+= '<td style = "padding: 0 0.75rem;">';
 							if(userInputStartValue != "") {
 							html +=	'<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" onBlur="printLabel.newTextboVal(\''+printLabel.labelFieldsForSelectedLabel[k].id+'\',\''+userInputStartValue+'\',\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm+'\')" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="control-label form-control form-control-sm user-input" id="'
@@ -677,7 +681,8 @@ PrintLabel = function() {
 		console.log(" + + + + ",printLabel.printLoadList);
 	}
 	this.search = function() {
-		$('#printSuccessMessageDiv').hide();
+		document.getElementById('printSuccessMessageDiv').style.display = 'none';
+		document.getElementById('printErrorMessageDiv').style.display = 'none';
 		
 		printLabel.clear();
 
@@ -957,7 +962,8 @@ PrintLabel = function() {
 	}
 	
 	this.getSelectedId = function(id) {
-		
+		document.getElementById('printSuccessMessageDiv').style.display = 'none';
+		document.getElementById('printErrorMessageDiv').style.display = 'none';
 		selectedLabelDataId = id;
 		for(var i = 0 ; i < printLabelResult.length ; i++)
 		{
@@ -987,7 +993,8 @@ PrintLabel = function() {
 		
 	}	
 	this.SearchLoadId = function() {
-
+		document.getElementById('printSuccessMessageDiv').style.display = 'none';
+		document.getElementById('printErrorMessageDiv').style.display = 'none';
 		var input, filter, table, tr, td, i, txtValue;
 		input = document.getElementById('SearchLoadIdText');
 		filter = input.value.toUpperCase();
@@ -1008,6 +1015,8 @@ PrintLabel = function() {
 	this.searchResultRECWY = function(result) {
 		document.getElementById('shcDiv').style.display = 'none';
 		document.getElementById('dateCodeListDiv').style.display = 'none';
+		document.getElementById('printSuccessMessageDiv').style.display = 'none';
+		document.getElementById('printErrorMessageDiv').style.display = 'none';
 		$('#DOSHCDiv').hide();
 		$('#labelFieldDiv').hide();
 		$('#labelPrintDiv').hide();
@@ -1028,6 +1037,8 @@ PrintLabel = function() {
 		$("#printForm").removeClass('was-validated');
 	}
 	this.searchResultINBND = function(result) {
+		document.getElementById('printSuccessMessageDiv').style.display = 'none';
+		document.getElementById('printErrorMessageDiv').style.display = 'none';
 		document.getElementById('shcDiv').style.display = 'none';
 
 		//document.getElementById('dateCodeListDiv').style.display = 'none';
@@ -1082,6 +1093,7 @@ PrintLabel = function() {
 		}
 		
 	this.completePrint = function() {
+		
 		$('#processingModal').modal('show');
 		var formData = new FormData();
 		var delivery = document.getElementById('delivery').value.trim();
@@ -1101,7 +1113,9 @@ PrintLabel = function() {
 			}
 
 			xhr.send(formData);
-			$('#printSuccessMessageDiv').hide();
+			document.getElementById('printSuccessMessageDiv').style.display = 'none';
+			document.getElementById('printErrorMessageDiv').style.display = 'none';
+			//$('#printSuccessMessageDiv').hide();
 			printLabel.clearAll();
 			return false;
 
@@ -1290,7 +1304,8 @@ PrintLabel = function() {
 				$('#shcDiv').hide();
 				$('#labelPrintDiv').hide();
 				$('#labelFieldDiv').hide();
-				$('#printSuccessMessageDiv').hide();
+				document.getElementById('printSuccessMessageDiv').style.display = 'none';
+				document.getElementById('printErrorMessageDiv').style.display = 'none';
 				if (options[i].value == 'DOSHC') {
 					$('#DOSHCSearchButton').show();
 				if($('#DOSHCinbndSearchButton').show())
