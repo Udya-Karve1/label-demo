@@ -125,11 +125,12 @@ public interface LabelMapper {
 			@Result(property = "labelApplicationFieldNm", column = "label_application_field_nm"),
 			@Result(property = "userInputRequiredFl", column = "user_input_required_fl"),
 			@Result(property = "maximumOccurrenceFl", column = "maximum_occurrence_fl"),
+			@Result(property = "displayFieldHelpTx", column = "DISPLAY_FIELD_HELP_TX"),
 			@Result(property = "labelType.id", column = "label_type_id"),
 			@Result(property = "labelType.code", column = "label_type_cd"),
 			@Result(property = "labelType.name", column = "label_type_nm"),
 			@Result(property = "labelType.directoryPathTx", column = "directory_path_tx") })
-	@Select("select ltf.label_type_field_id, nvl(ltfl.display_field_nm, ltf.display_field_nm) as display_field_nm, ltf.java_method_nm, ltf.label_application_field_nm, ltf.user_input_required_fl, ltf.maximum_occurrence_fl, "
+	@Select("select ltf.label_type_field_id, nvl(ltfl.display_field_nm, ltf.display_field_nm) as display_field_nm, ltf.java_method_nm, ltf.label_application_field_nm, ltf.user_input_required_fl, ltf.maximum_occurrence_fl, ltf.DISPLAY_FIELD_HELP_TX, "
 			+ "lt.label_type_id, lt.label_type_cd, nvl(ltl.label_type_nm, lt.label_type_nm) as label_type_nm, lt.directory_path_tx "
 			+ "from label_own.label_type_field ltf "
 			+ "inner join label_own.label_type lt on lt.label_type_id = ltf.label_type_id "
@@ -244,10 +245,10 @@ public interface LabelMapper {
 	int updateLabel(Label label);
 
 	@Insert("insert into label_own.label_field "
-			+ "(label_field_id, label_id, label_type_field_id, field_maximum_occurrence_qt, data_required_fl, create_user_id, create_dt, update_user_id, update_dt) "
+			+ "(label_field_id, label_id, label_type_field_id, data_required_fl, create_user_id, create_dt, update_user_id, update_dt, DISPLAY_FIELD_HELP_TX) "
 			+ "values "
-			+ "(#{id}, #{label.id}, #{labelTypeField.id}, #{fieldMaximumOccurrenceQt}, #{dataRequiredFl}, #{createUser.id}, "
-			+ "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE))")
+			+ "(#{id}, #{label.id}, #{labelTypeField.id}, #{dataRequiredFl}, #{createUser.id}, "
+			+ "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{displayFieldHelpTx,jdbcType=VARCHAR})")
 	@SelectKey(statement = "select label_own.label_field_id.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
 	int insertLabelField(LabelField labelField);
 
