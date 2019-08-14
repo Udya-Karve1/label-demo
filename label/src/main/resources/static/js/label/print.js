@@ -583,6 +583,8 @@ PrintLabel = function() {
 
 				
 				var userInputStartValue = printLabel.labelFieldsForSelectedLabel[k].userInputStartValue;
+				onclick = ' onClick = "printLabel.enableUserInput(\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm+'\',\''+userInputStartValue+'\')"';
+				href = ' href="#"';
 				if (userInputStartValue == null
 						|| userInputStartValue == "NODATA"
 						|| userInputStartValue == "NULL") {
@@ -604,11 +606,13 @@ PrintLabel = function() {
 								+ '<strong><span style="color:red;">*</span></strong></div><div class="col-md-2">'
 								+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'"></i></td></div>';
 							html	+= '<td style = "padding: 0 0.75rem;">';
+							console.log("tatata",userInputStartValue);
 							if(userInputStartValue != "") {
+								
 							html += '<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="control-label form-control form-control-sm user-input" id="'
 							+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
 							+ '" value="' + userInputStartValue + '"/ onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx+'\')" required></div></div></td>'									
-							+ '<td class="text-center"><i class="far fa-edit click-edit editButton" onClick = "printLabel.enableUserInput(\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm+'\',\''+userInputStartValue+'\')" style="cursor: pointer;"></td>'
+							+ '<td class="text-center"><a ' + href + ' class="customLink"><i class="far fa-edit click-edit editButton" ' + onclick + '"></td>'
 							+ '</tr>';
 							}
 							else {
@@ -637,7 +641,7 @@ PrintLabel = function() {
 								html +=	'<input type="text" data-toggle="tooltip" data-placement="top" onBlur="printLabel.newTextboVal(\''+printLabel.labelFieldsForSelectedLabel[k].id+'\',\''+userInputStartValue+'\',\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm+'\')" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="form-control form-control-sm user-input" id="'
 									+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
 									+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx+'\')"/></td>'
-									+ '<td class="text-center"><a ' + href + ' class="customLink"><i class="far fa-edit click-edit" ' + onclick + '/></a></td>'
+									+ '<td class="text-center"><i class="far fa-edit click-edit"/></a></td>'
 									+ '</tr>';
 							}
 						}

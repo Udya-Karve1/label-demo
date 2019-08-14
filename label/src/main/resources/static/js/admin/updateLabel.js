@@ -87,12 +87,13 @@ $(document).ready(function(){
     			}
 	        },
     		{targets: 3, className: "text-center", data: "userInputRequiredFl"},
-    		{targets: 4, data: "fieldMaximumOccurrenceQt", 
+    		{targets: 4, data: "displayFieldHelpTx", 
 	        	render: function (data, type, row, meta) {
-	        		if (type === 'display' || type === 'filter') {
-	        			if (row.maximumOccurrenceFl == 'Y') {
-	        				return "<input type='text' id='fieldMaximumOccurrenceQt-" + row.labelTypeFieldId + "' value='" + data + "' maxlength='2' class='form-control col-md-4 form-control-sm editor-fieldMaximumOccurrenceQt'>";
-	        			} else {
+	        		/*if (type === 'display' || type === 'filter') {
+	        			if (row.maximumOccurrenceFl == 'Y') {*/
+	        	//	return "<input type='text' readonly='readonly' id='" + displayFieldHelpTx + "' value='" + displayFieldHelpTx + "' maxlength='2' class='form-control col-md-4 form-control-sm'>";		
+	        		return "<input type='text' id='" + data + "' value='" + data + "' maxlength='200' class='form-control col-md-12 form-control-md'>";
+	        			/*} else {
 	        				return '';
 	        			}
 	        		} else {
@@ -103,12 +104,16 @@ $(document).ready(function(){
 	        				return 0;
 	        			}
 	        		}
-	        	}
+	        	}*/
 	        }
+    		}
         ],
         rowCallback: function (row, data) {
         	// Set the checked state of the checkbox in the table
         	$('input.editor-selected', row).prop('checked', data.selected == 'Y');
+        	if(data.selected == 'Y') {
+        		$('data.displayFieldHelpTx').prop("readonly", false);
+        	}
         	$('input.editor-dataRequiredFl', row).prop('checked', data.dataRequiredFl == 'Y');
         }
     } );
@@ -272,10 +277,11 @@ UpdateLabel = function() {
 		var idx = 0;
 		updateLabel.labelTypeFieldTable.rows().eq(0).each(function (index) {
 			var rowData = updateLabel.labelTypeFieldTable.row(index).data();
+			console.log('--DATA--',rowData);
 			if (rowData.selected == 'Y') {
 				labelFieldList.push({
 					"labelTypeField.id": rowData.labelTypeFieldId,
-					"fieldMaximumOccurrenceQt": rowData.fieldMaximumOccurrenceQt,
+					"displayFieldHelpTx": rowData.displayFieldHelpTx?rowData.displayFieldHelpTx:'',
 					"dataRequiredFl": rowData.dataRequiredFl
 	        	});
 				idx++;
@@ -290,7 +296,7 @@ UpdateLabel = function() {
 		}
 		formData.append('packagingTypeListJSON', JSON.stringify(packagingTypeList));
 		$('#processingModal').modal('show');
-		
+		console.log("FORM DATA ",labelFieldList);
 		var xhr = new XMLHttpRequest();
 		xhr.open('POST', '/admin/updateLabelSave', true);
 		xhr.onload = function () {
@@ -342,14 +348,15 @@ UpdateLabel = function() {
 	this.processLabelTypeFields = function(labelTypeFieldList) {
 		updateLabel.labelTypeFieldTable.clear();
 		for (var i = 0; i < labelTypeFieldList.length; i++) {
+			console.log("labelTypeFieldList",labelTypeFieldList);
 			var fieldMaximumOccurrenceQt = 0;
 			if (labelTypeFieldList[i].maximumOccurrenceFl == 'Y') fieldMaximumOccurrenceQt = 1;
 	    	var data = {
 	    		labelTypeFieldId: labelTypeFieldList[i].id,
 	    		labelApplicationFieldNm: labelTypeFieldList[i].labelApplicationFieldNm,
 	    		userInputRequiredFl: labelTypeFieldList[i].userInputRequiredFl,
-	    		maximumOccurrenceFl: labelTypeFieldList[i].maximumOccurrenceFl,
-	    		fieldMaximumOccurrenceQt: fieldMaximumOccurrenceQt,
+	    		//maximumOccurrenceFl: labelTypeFieldList[i].maximumOccurrenceFl,
+	    		displayFieldHelpTx: labelTypeFieldList[i].displayFieldHelpTx,
 	    		selected: 'N',
 	    		dataRequiredFl: 'N'
         	}
@@ -357,7 +364,7 @@ UpdateLabel = function() {
 				for (var f=0;f<updateLabel.savedLabel.labelFieldList.length;f++) {
 					if (updateLabel.savedLabel.labelFieldList[f].labelTypeField.id == labelTypeFieldList[i].id) {
 						data.selected = 'Y';
-						data.fieldMaximumOccurrenceQt = updateLabel.savedLabel.labelFieldList[f].fieldMaximumOccurrenceQt;
+						data.displayFieldHelpTx = updateLabel.savedLabel.labelFieldList[f].displayFieldHelpTx;
 						data.dataRequiredFl = updateLabel.savedLabel.labelFieldList[f].dataRequiredFl;
 						break;
 					}
@@ -380,7 +387,7 @@ UpdateLabel = function() {
 			$('#processingModal').modal('hide');
 			updateLabel.labelTypeFieldTable.clear();
 			var result = JSON.parse(xhr.response);
-			
+			console.log("@@@@@ ",result);
     		if (result.errorMessages) {
     			var errorMessage = '';
     			for (var i=0;i<result.errorMessages.length;i++) {
