@@ -268,10 +268,10 @@ PrintLabel = function() {
 		$('#labelFieldDiv').show();
 		$('#DOSHCSearchButton').show();
 		$('#DOSHCClearButton').show();
-		if($('#labelListTable tr').length != 2)
+		/*if($('#labelListTable tr').length != 2)
 			{
 		$('.radiochecked').prop("checked", false);
-			}
+			}*/
 		$('.chckbody').prop("checked", false);
 		
 
