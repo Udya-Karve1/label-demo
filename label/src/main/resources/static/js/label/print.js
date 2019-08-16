@@ -923,10 +923,12 @@ PrintLabel = function() {
 				if(openJob != null && openJob.jobLoadList != null){
 					for(var j = 0; j < openJob.jobLoadList.length; j++ ) {
 						if(openJob.jobLoadList[j].loadId == printLabelResult[i].loadId && openJob.jobLoadList[j].pieceIdentifierCd == printLabelResult[i].pieceIdentifier) {
+							if(openJob.jobLoadList[j].jobLoadLabelList != null) {
 							for(var k = 0; k < openJob.jobLoadList[j].jobLoadLabelList.length; k++) {
 								if(selectedLabelDataId != null && openJob.jobLoadList[j].jobLoadLabelList[k].labelId == selectedLabelDataId) {
 									printLabelResult[i].printed = true;
 								}
+							}
 							}
 						}
 					}
@@ -974,6 +976,7 @@ PrintLabel = function() {
 			if(openJob != null && openJob.jobLoadList != null){
 				for(var j = 0; j < openJob.jobLoadList.length; j++ ) {
 					if(openJob.jobLoadList[j].loadId == printLabelResult[i].loadId && openJob.jobLoadList[j].pieceIdentifierCd == printLabelResult[i].pieceIdentifier) {
+						if(openJob.jobLoadList[j].jobLoadLabelList != null) {
 						for(var k = 0; k < openJob.jobLoadList[j].jobLoadLabelList.length; k++) {
 							if(selectedLabelDataId != null && openJob.jobLoadList[j].jobLoadLabelList[k].labelId == selectedLabelDataId) {
 								printLabelResult[i].printed = true;
@@ -981,6 +984,7 @@ PrintLabel = function() {
 							else{
 								printLabelResult[i].printed = false;
 							}
+						}
 						}
 					}
 				}
@@ -1082,6 +1086,7 @@ PrintLabel = function() {
 	}
 
 		this.fillJobLoad = function(dataset) {
+			console.log("----sure data---",dataset);
 			$.ajax({
 			    url: '/label/saveJobLoad',
 			    type: 'POST',
