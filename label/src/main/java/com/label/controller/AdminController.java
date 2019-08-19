@@ -268,11 +268,18 @@ public class AdminController {
 				for (int i = 0; i < labelFieldListArray.length(); i++) {
 					JSONObject obj = labelFieldListArray.getJSONObject(i);
 					LabelField labelField = new LabelField();
+					System.out.println("******     " + obj);
 					labelField.setDataRequiredFl(obj.getString("dataRequiredFl"));
+					labelField.setDisplayFieldHelpTx(obj.getString("displayFieldHelpTx"));
+					/*
+					 * for(LabelField labelFieldData : label.getLabelFieldList()) {
+					 * System.out.println("LabelFieldData ---> " + label);
+					 * labelField.setDisplayFieldHelpTx(labelFieldData.getDisplayFieldHelpTx()); }
+					 */
 					LabelTypeField labelTypeField = new LabelTypeField();
 					labelField.setLabelTypeField(labelTypeField);
 					labelTypeField.setId(obj.getInt("labelTypeField.id"));
-					if (StringUtils.isNumeric(obj.get("fieldMaximumOccurrenceQt").toString())) labelField.setFieldMaximumOccurrenceQt(new Integer(obj.getInt("fieldMaximumOccurrenceQt")));
+				//	if (StringUtils.isNumeric(obj.get("fieldMaximumOccurrenceQt").toString())) labelField.setFieldMaximumOccurrenceQt(new Integer(obj.getInt("fieldMaximumOccurrenceQt")));
 					labelFieldList.add(labelField);
 				}
 			} catch (Exception e) {
@@ -313,11 +320,13 @@ public class AdminController {
 					errorMessages.add(messageSource.getMessage("error.label.already.exists", new Object []{label.getName()}, user.getLocale()));
 				} else {
 					label.setCreateUser(user);
+					System.out.println("in if case ");
 					labelDao.insertLabel(label);
 					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
 				}
 			} else {
 				label.setUpdateUser(user);
+				System.out.println("in else case ");
 				labelDao.updateLabel(label);
 				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
 			}
@@ -700,5 +709,13 @@ public class AdminController {
 		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
 		return map;
 	}
-	
+	/*
+	 * @RequestMapping(value = "/admin/getLabelType") public ModelAndView
+	 * getLabelTModel model) { User user = labelDao.getAuthenticatedlUser();
+	 * Map<String, Object> params = new HashMap<>(); params.put("themeTxPath",
+	 * user.getThemeTxPath()); System.out.println("before getting printers");
+	 * params.put("labelPrinters", labelDao.getLabelPrinterList());
+	 * System.out.println("before rendering"+params); return new
+	 * ModelAndView("admin/labelFieldMaintenance", params); }
+	 */
 }

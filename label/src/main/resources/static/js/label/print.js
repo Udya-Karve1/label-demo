@@ -17,6 +17,7 @@ $(document)
 			
 			document.getElementById('searchLabelTypeCode').addEventListener("change", printLabel.searchLabelTypeCodeChange);
 			document.getElementById('DOSHCinbndSearchButton').addEventListener("click", printLabel.search);
+			document.getElementById('errorMessage').addEventListener("click", printLabel.autoFillDeliveryData);
 					document.getElementById('DOSHCClearButton')
 							.addEventListener('click', printLabel.clearAll);
 					document.getElementById('printButton').addEventListener(
@@ -236,6 +237,7 @@ PrintLabel = function() {
 	var labelFieldsForSelectedLabel;
 	var selectedLabelId;
 	var loadId;
+	var openJobData;
 	var dataset = [];
 	var printLoadList;
 	var labelListWaybill = '';
@@ -250,7 +252,14 @@ PrintLabel = function() {
 		document.getElementById('deliveryLine').value = '';
 		$('#delivery').focus();
 	}
-
+	
+	this.autoFillDeliveryData = function() {
+		if(openJobData != null) {
+			document.getElementById('delivery').value = openJobData.deliveryNo;
+			document.getElementById('deliveryLine').value = openJobData.deliveryLineNo;
+		
+		}
+	}
 	this.drawDatatable = function (gridtable, data, order) {
 		gridtable.clear();
 		gridtable.rows.add(data)
@@ -569,16 +578,15 @@ PrintLabel = function() {
 		var labelPackageTable = printLabel.labelDetailsPerPackageGrp.printLabelByLoad;
 		for (var i = 0; i < labelPackageTable.length; i++) {
 			
-			
-			var html = '<table id="labelprintlistTable" class="table table-striped table-bordered compact" cellspacing="0" border="0" cellpadding="0" style="width: 100% !important; border-collapse: collapse;">';
+			var html = '<table id="labelprintlistTable" class="table table-striped table-bordered compact dataTable no-footer" style="width: 100%;" role="grid">';
 			html += '<thead><tr><th style = "padding: 0 0.75rem;">Label Field Name</th><th style = "padding: 0 0.75rem;">Data to send to label</th><th style = "padding: 0 0.75rem;">Edit</th></tr>';
-			html += '<tr><td style = "padding: 0 0.75rem;">Load: '
+			html += '</thead></tbody><tr><td style = "padding: 0 0.75rem;">Load: '
 					+ labelPackageTable[i].printLabelByLoadHeader.loadId
 					+ '</td>';
 			html += '<td style = "padding: 0 0.75rem;">Load Qty: '
 					+ labelPackageTable[i].printLabelByLoadHeader.loadQty
 					+ '<td class="text-center"><i class="far fa-edit click-edit editButton" style="cursor: pointer;"></td></tr>';
-
+			
 			for (var k = 0; k < printLabel.labelFieldsForSelectedLabel.length; k++) {
 
 				
@@ -589,14 +597,15 @@ PrintLabel = function() {
 						|| userInputStartValue == "NODATA"
 						|| userInputStartValue == "NULL") {
 					userInputStartValue = "";
-				} '<tr>'
+				}
+				'<tr>'
 				+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-9">'
 				+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm
 				+ '</div><div class="col-md-2">'
 				+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'"></i></td></div>'
 				+ ' <td style = "padding: 0 0.75rem;"><input type="text" class="form-control form-control-sm user-input" id="'
 				+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
-				+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx+'\')"/></td>'
+				+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx+'\')"  style="height: 23px;" /></td>'
 				+ '</tr>';
 				
 						if(printLabel.labelFieldsForSelectedLabel[k].dataRequiredFl == "Y") {
@@ -609,14 +618,14 @@ PrintLabel = function() {
 							console.log("tatata",userInputStartValue);
 							if(userInputStartValue != "") {
 								
-							html += '<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="control-label form-control form-control-sm user-input" id="'
+							html += '<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" style="height: 23px;" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="control-label form-control form-control-sm user-input" id="'
 							+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
 							+ '" value="' + userInputStartValue + '"/ onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx+'\')" required></div></div></td>'									
 							+ '<td class="text-center"><a ' + href + ' class="customLink"><i class="far fa-edit click-edit editButton" ' + onclick + '"></td>'
 							+ '</tr>';
 							}
 							else {
-								html +=	'<input type="text" data-toggle="tooltip" data-placement="top" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="form-control form-control-sm user-input" id="'
+								html +=	'<input type="text" data-toggle="tooltip" data-placement="top" style="height: 23px;" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="form-control form-control-sm user-input" id="'
 									+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
 									+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx+'\')"/></td>'
 									+ '<td class="text-center"><i class="far fa-edit click-edit editButton" style="cursor: pointer;"></td>'
@@ -631,14 +640,14 @@ PrintLabel = function() {
 								+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'"></i></td></div>';
 							html	+= '<td style = "padding: 0 0.75rem;">';
 							if(userInputStartValue != "") {
-							html +=	'<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" onBlur="printLabel.newTextboVal(\''+printLabel.labelFieldsForSelectedLabel[k].id+'\',\''+userInputStartValue+'\',\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm+'\')" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="control-label form-control form-control-sm user-input" id="'
+							html +=	'<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" style="height: 23px;" onBlur="printLabel.newTextboVal(\''+printLabel.labelFieldsForSelectedLabel[k].id+'\',\''+userInputStartValue+'\',\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm+'\')" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="control-label form-control form-control-sm user-input" id="'
 							+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
 							+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx+'\')"/></td>'									
 							+ '<td class="text-center"><a ' + href + ' class="customLink"><i class="far fa-edit click-edit" ' + onclick + '/></a></td>'
 							+ '</tr>';
 							}
 							else {
-								html +=	'<input type="text" data-toggle="tooltip" data-placement="top" onBlur="printLabel.newTextboVal(\''+printLabel.labelFieldsForSelectedLabel[k].id+'\',\''+userInputStartValue+'\',\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm+'\')" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="form-control form-control-sm user-input" id="'
+								html +=	'<input type="text" data-toggle="tooltip" data-placement="top" style="height: 23px;" onBlur="printLabel.newTextboVal(\''+printLabel.labelFieldsForSelectedLabel[k].id+'\',\''+userInputStartValue+'\',\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm+'\')" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="form-control form-control-sm user-input" id="'
 									+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
 									+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx+'\')"/></td>'
 									+ '<td class="text-center"><i class="far fa-edit click-edit"/></a></td>'
@@ -649,16 +658,25 @@ PrintLabel = function() {
 
 				
 			}
-			html += '</thead></table>';
+			html += '</tbody></table>';
 			html += '</div>';
 			$('#lbDiv').html(html);
 			
 			
 		}
+		for (var l = 0; l < printLabel.labelFieldsForSelectedLabel.length; l++) 
+		{
+			var	html = '<div class="col-md-4 p-1 ml-2">';
+			html += '<label for="fieldHelps" class="font-weight-bold" th:text="#{field.helps}">Field Help</label></div>';
+			html += '<div class="col-md-12" style="height: 150px; overflow-y: auto;"><textarea name="text" rows="5" cols="10" wrap="soft" class="form-control" id="fieldHelps" value = "'+printLabel.labelFieldsForSelectedLabel[l].labelTypeField.displayFieldHelpTx+'"></textarea></div>';
+			html += '</div>';
+		}
+			
+			$('#lbqDiv').html(html);
 
 	}
 	this.fieldLabelInput = function(userData) {
-		$('#fieldHelp').val(userData);
+		$('#fieldHelps').val(userData);
 	}
 	this.enableUserInput = function(dataFor,oldVal) {
 
@@ -673,14 +691,14 @@ PrintLabel = function() {
 	this.newTextboVal = function(userInput,oldVal,fieldName) {
 		var newVal = $('#'+fieldName).val();
 		if(newVal != oldVal && oldVal != "") {
-		printLabel.printLoadList.push({
+            printLabel.printLoadList.push({
 			'labelField':{
 				'id':userInput
 			},
-			'originalValueTx' : oldVal,
-			'newValueTx' : newVal
-	});
-		}
+                   'originalValueTx' : oldVal,
+                   'newValueTx' : newVal
+     });
+            }
 
 		console.log(" + + + + ",printLabel.printLoadList);
 	}
@@ -765,8 +783,18 @@ PrintLabel = function() {
 				for (var i = 0; i < result.errorMessages.length; i++) {
 					errorMessage += result.errorMessages[i] + "<br/>";
 				}
-				document.getElementById('errorMessage').innerHTML = errorMessage;
-				document.getElementById('errorMessageDiv').style.display = '';
+				if(result.openJob != null) {
+					openJobData = result.openJob;
+					document.getElementById('errorMessage').innerHTML = "<a href='#'>" +errorMessage +"</a>";
+					document.getElementById('errorMessageDiv').style.display = '';
+					
+				}
+				else {
+					document.getElementById('errorMessage').innerHTML = errorMessage;
+					document.getElementById('errorMessageDiv').style.display = '';
+				}
+				
+				
 			} else {
 
 				var searchLabelTypeCode = document
