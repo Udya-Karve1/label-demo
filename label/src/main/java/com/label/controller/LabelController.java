@@ -416,6 +416,7 @@ public class LabelController {
 		JobLoad jobLoad = new JobLoad();
 		JobLoadLabel jobLoadLabel = new JobLoadLabel();
 		User user = labelDao.getAuthenticatedlUser();
+		
 		//List<Job> openJob = labelDao.getOpenJobByUser(user);
 		Job job =  labelDao.getOpenJobByUser(user);
 		if(job != null) {
@@ -425,6 +426,7 @@ public class LabelController {
 		jobLoad.setCreateUser(user);
 		jobLoadLabel.setJobLoad(jobLoad);
 		jobLoadLabel.setCreateUser(user);
+		
 		for(JobRequest jobLoadData : dataset)
 		{
 			jobLoad.setPieceIdentifierCd(jobLoadData.getPieceIdentifierCd());
@@ -434,11 +436,11 @@ public class LabelController {
 			for(String loadId : jobLoadData.getLoadId())
 			{	load = loadId;
 				jobLoad.setLoadId(loadId);
-
-				if(labelDao.getDublicateJobLoads(jobLoad).size() == 0)
+				if(labelDao.getDublicateJobLoads(jobLoad,jobLoadData.getLabelId()).size() == 0)
 				{
 					int jlId = labelDao.insertJobLoad(jobLoad);
-					int jobLoadId = labelDao.getJobLoadId(jobLoad);
+					System.out.println("jlId>>>>>"+jobLoad+">>>>jobLoadId>>"+jobLoadData.getLabelId());
+					int jobLoadId = labelDao.getJobLoadId(jobLoad,jobLoadData.getLabelId());
 					System.out.println("jlId>>>>>"+jlId+">>>>jobLoadId>>"+jobLoadId);
 					jobLoadLabel.setJobLoadId(jobLoadId);
 					labelDao.insertJobLoadLabel(jobLoadLabel);
@@ -489,9 +491,9 @@ public class LabelController {
 		
 	
 
-	public Integer getJobLoadId(JobLoad jobLoad) {
+	public Integer getJobLoadId(JobLoad jobLoad,Integer labelId) {
 
-		int jobId = labelDao.getJobLoadId(jobLoad);
+		int jobId = labelDao.getJobLoadId(jobLoad,labelId);
 		System.out.println("getting jobLoad" + jobLoad);
 		return jobId;
 	}

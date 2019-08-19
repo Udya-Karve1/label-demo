@@ -381,10 +381,10 @@ public class LabelDao {
 		 System.out.println("in insertJobLoadLabel"+jobLoadLabel);
 		 labelMapper.insertJobLoadLabel(jobLoadLabel);  
 	 }
-	 public Integer getJobLoadId(JobLoad jobLoad)
+	 public Integer getJobLoadId(JobLoad jobLoad, Integer labelId)
 	 {
 		 System.out.println("getting l0oad id ------> ");
-		 return labelMapper.getJobLoadId(jobLoad);
+		 return labelMapper.getJobLoadId(jobLoad,labelId);
 	 }
 	 
 	 public Job getOpenJobByUser(User user) {
@@ -439,8 +439,12 @@ public class LabelDao {
 		{
 		labelMapper.deleteJobLoadLabel(JobLoadId); 
 		}
-	 public List<JobLoad> getDublicateJobLoads(JobLoad jobLoad)
+	 public List<JobLoad> getDublicateJobLoads(JobLoad jobLoad, Integer labelId)
 	 {
-		 return labelMapper.getDublicateJobLoads(jobLoad);
+		 return labelMapper.getDublicateJobLoads(jobLoad,labelId);
+	 }
+	 
+	 public List<LabelTypeField> getLabelTypeFields(Integer languageId){
+		 return labelMapper.getLabelTypeFields(languageId);
 	 }
 }
