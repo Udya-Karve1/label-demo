@@ -82,7 +82,7 @@
 				id="DOSHCClearButton" th:text="#{clear}">Clear</button>
 			</div>
 	
-			<div id="shcDiv" class="col-md-7 p-0 mt-2 ml-3" style="display: none">
+			<div id="shcDiv" class="col-md-10 p-0 mt-2 ml-3" style="display: none">
 			<div class="card">
 				<div class="card-header p-1">
 					<label th:text="#{special.handling.instructions}"
@@ -123,7 +123,7 @@
 
 		<div id="labelFieldDiv" class="col-md-12 p-0 mt-2 ml-3"
 			style="display: none">
-			<div class="col-md-7 m-0 float-left p-0 pr-1 pb-4">
+			<div class="col-md-10 m-0 float-left p-0 pr-1 pb-4">
 			<form id="printForm" class="mb-2" novalidate>
 				<div class="card">
 					<div class="card-header p-2" th:text="#{labels.checked.print}">Labels
@@ -177,7 +177,7 @@
 										<th th:text="#{ship.to.customer}">Ship To Customer</th>
 										<th th:text="#{piece.Identifier}">piece Identifier</th>
 										<th th:text="#{case.Identifier}">case Identifier</th>
-										<th th:text="#{edit}">Edit</th>
+										<th></th>
 
 									</tr>
 									
@@ -195,12 +195,12 @@
 </div>
 </div>
 <div id="labelPrintDiv" class="col-md-12 p-0 mt-2 ml-3" style="display: none">
-	<div class="col-md-7 m-0 float-left p-0 pr-1 pb-4">
+	<div class="col-md-10 m-0 float-left p-0 pr-1 pb-4">
 	<form id="LabelprintForm" class="mb-2" novalidate>
 		<div class="card">
 			<div class="card-header p-1 ml-2" style="height: 40px;">
 				<div class="form-row mb-2" id="lbprDiv">
-					<div class="col-md-2 p-1">
+					<div class="col-md-1 p-1">
 					<label for="labelname" class="font-weight-bold"
 					th:text="#{label.name}">Label Name</label>
 					</div>
@@ -208,11 +208,11 @@
 				 	<input type="text"
 					class="form-control" id="labelname" maxlength="12" style="height: 30px;">
 					</div>
-					<div class="col-md-4 p-1">
-					<label for="nooflabeltoprintperpackage" class="font-weight-bold"
+					<div class="col-md-7 p-1">
+					<label for="nooflabeltoprintperpackage" class="font-weight-bold col-md-12 text-right"
 					th:text="#{no.of.label.to.print.per.package}">No of label to print per package</label>
 					</div>
-					<div class="col-md-2">
+					<div class="col-md-1">
 					<input type="text" class="form-control"
 					id="nooflabeltoprintperpackage" maxlength="4" style="height: 30px;">
 					</div>
