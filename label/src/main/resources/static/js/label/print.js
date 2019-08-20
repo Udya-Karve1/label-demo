@@ -67,17 +67,17 @@ $(document)
 									data : "name"
 								},
 								{
-									targets : 1,
+									targets : 1,className: "text-center",
 									data : "packagingTypeName",
 									orderable : false
 								},
 								{
-									targets : 2,
+									targets : 2,className: "text-center",
 									data : "quantity",
 									orderable : false,
 											render : function(data,
 													type, row, meta) {
-												return '<input type="number" id="quantVal" value="1" class = "" min=1 />';
+												return '<input type="number" id="quantVal" value="1" class = "text-center" min=1 />';
 												/*+ data
 												+ '" class = "" min=1 />';*/
 									}
@@ -108,7 +108,7 @@ $(document)
 					    },
 						columnDefs : [
 							{
-									targets : 0,
+									targets : 0,className: "text-center",
 									data : "uid",
 									render : function(data,
 											type, row, meta) {
@@ -133,44 +133,44 @@ $(document)
 							},
 							{
 									targets : 1,
-									data : "dateCode",
+									data : "dateCode",className: "text-center",
 									orderable : false
 												},
 												{
 									targets : 2,
-									data : "lotCode",
+									data : "lotCode",className: "text-center",
 									orderable : false
 
 												},
 												{
 									targets : 3,
-									data : "coo",
+									data : "coo",className: "text-center",
 									orderable : false
 												},
 												{
-									targets : 4,
+									targets : 4,className: "text-center",
 									data : "quantity",
 									orderable : false
 												},
 												{
-									targets : 5,
+									targets : 5,className: "text-center",
 									data : "billToCustomer",
 									visible : false,
 									orderable : false
 												},
 												{
-									targets : 6,
+									targets : 6,className: "text-center",
 									data : "shipToCustomer",
 									visible : false,
 									orderable : false
 												},
 												{
-									targets : 7,
+									targets : 7,className: "text-center",
 									data : "pieceIdentifier",
 									orderable : false
 												},
 												{
-									targets : 8,
+									targets : 8,className: "text-center",
 									data : "caseIdentifier",
 									orderable : false
 												},
@@ -259,6 +259,7 @@ PrintLabel = function() {
 			document.getElementById('deliveryLine').value = openJobData.deliveryLineNo;
 		
 		}
+		$('#errorMessageDiv').hide();
 	}
 	this.drawDatatable = function (gridtable, data, order) {
 		gridtable.clear();
@@ -277,6 +278,10 @@ PrintLabel = function() {
 		$('#labelFieldDiv').show();
 		$('#DOSHCSearchButton').show();
 		$('#DOSHCClearButton').show();
+		$("#delivery").prop("readonly", false);
+		$("#deliveryLine").prop("readonly", false);
+		$("#labelPrinter").prop("readonly", false);
+		$("#searchLabelTypeCode").prop("readonly", false);
 		/*if($('#labelListTable tr').length != 2)
 			{
 		$('.radiochecked').prop("checked", false);
@@ -330,6 +335,7 @@ PrintLabel = function() {
 		document.getElementById('printErrorMessageDiv').style.display = 'none';
 		$('#DOSHCSearchButton').hide();
 		$('#DOSHCClearButton').hide();
+		
 		var searchLabelTypeCode = $('#searchLabelTypeCode').val();
 		var labelPrinter = $('#labelPrinter').val();
 		var delivery = $('#delivery').val();
@@ -426,18 +432,31 @@ PrintLabel = function() {
 	});
 	/*printLabel.dataset.loadId.push()*/
 	printLabel.labelDetailsPerPackageGrp.printLabelByLoad.push(localDataset);
-	$('#labelFieldDiv').hide();
-	printLabel.createTable();
-	//printLabel.jobLoadLabel();
-	//printLabel.fillJobLoad(printLabel.dataset);
-	$('#labelPrintDiv').show();
-	$('#nooflabeltoprintperpackage').val(nooflabeltoprintperpackage);
-	$('#labelname').val(labelNamePrint);
-	$('#fieldhelp').val(countryCode);
+	/*document.getElementById('errorMessage').innerHTML = document
+	.getElementById('enter.label.printer').value;*/
+	if(labelNamePrint != "") {
+		$("#delivery").prop("readonly", true);
+		$("#deliveryLine").prop("readonly", true);
+		$("#labelPrinter").prop("readonly", true);
+	//	$("#searchLabelTypeCode").prop("readonly", true);
+		$('#searchLabelTypeCode').attr("disabled", true); 
+		$('#labelsCheckedErrorDiv').hide();
+		$('#labelFieldDiv').hide();
+		printLabel.createTable();
+		//printLabel.jobLoadLabel();
+		//printLabel.fillJobLoad(printLabel.dataset);
+		$('#labelPrintDiv').show();
+		$('#nooflabeltoprintperpackage').val(nooflabeltoprintperpackage);
+		$('#labelname').val(labelNamePrint);
+		$('#fieldhelp').val(countryCode);	
+	}else {
+		$('#labelsCheckedErrorDiv').show();
 	}
-	$('#chckHead').click(function(event) {
+	
+	}
+	/*$('#chckHead').click(function(event) {
 		$('.chckbody:checkbox').prop('checked', this.checked);
-	});
+	});*/
 
 	this.submit = function() {
 		$('#DOSHCSearchButton').hide();
@@ -571,6 +590,7 @@ PrintLabel = function() {
 
 	this.createTable = function() {
 		printLabel.printLoadList = [];
+		
 		var onclick = '';
 		var style = 'style="pointer-events: none;"';
 		var href = '';
@@ -610,7 +630,7 @@ PrintLabel = function() {
 				
 						if(printLabel.labelFieldsForSelectedLabel[k].dataRequiredFl == "Y") {
 							html += '<tr>'
-								+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-9">'
+								+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-7">'
 								+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm
 								+ '<strong><span style="color:red;">*</span></strong></div><div class="col-md-2">'
 								+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'"></i></td></div>';
@@ -634,7 +654,7 @@ PrintLabel = function() {
 						}
 						else {
 							html += '<tr>'
-								+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-9">'
+								+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-7">'
 								+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm
 								+ '</div><div class="col-md-2">'
 								+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'"></i></td></div>';
@@ -1280,6 +1300,11 @@ PrintLabel = function() {
 				else{
 					$('#labelPrintDiv').hide();
 					$('#labelFieldDiv').show();
+					$("#delivery").prop("readonly", false);
+					$("#deliveryLine").prop("readonly", false);
+					$("#labelPrinter").prop("readonly", false);
+				//	$("#searchLabelTypeCode").prop("readonly", false);
+					$('#searchLabelTypeCode').attr("disabled", false); 
 					$('#DOSHCSearchButton').show();
 					$('#DOSHCClearButton').show();
 					$('.chckbody').prop("checked", false);
