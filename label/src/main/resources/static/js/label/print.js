@@ -1019,6 +1019,7 @@ PrintLabel = function() {
 		document.getElementById('printSuccessMessageDiv').style.display = 'none';
 		document.getElementById('printErrorMessageDiv').style.display = 'none';
 		selectedLabelDataId = id;
+		var printedLoads = [];
 		for(var i = 0 ; i < printLabelResult.length ; i++)
 		{
 			if(openJob != null && openJob.jobLoadList != null){
@@ -1027,11 +1028,11 @@ PrintLabel = function() {
 						if(openJob.jobLoadList[j].jobLoadLabelList != null) {
 						for(var k = 0; k < openJob.jobLoadList[j].jobLoadLabelList.length; k++) {
 							if(selectedLabelDataId != null && openJob.jobLoadList[j].jobLoadLabelList[k].labelId == selectedLabelDataId) {
-								printLabelResult[i].printed = true;
+								//printLabelResult[i].printed = true;
+								printedLoads.push(i);
+								
 							}
-							else{
-								printLabelResult[i].printed = false;
-							}
+							
 						}
 						}
 					}
@@ -1040,6 +1041,16 @@ PrintLabel = function() {
 				printLabelResult[i].printed = false;
 			}
 		}
+		
+			for(var index = 0; index < printLabelResult.length; index++){
+				if(printedLoads.indexOf(index) != -1){
+					printLabelResult[index].printed = true;
+				} else {
+					printLabelResult[index].printed = false;
+				}
+			}
+			
+		
 		
 		printLabel.dateCodeListTable.clear();
 		printLabel.dateCodeListTable.rows.add(printLabelResult);
