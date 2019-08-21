@@ -188,6 +188,11 @@ public class LabelDao {
 		// Label curLabel = this.getLabel(label.getId());
 
 		labelMapper.updateLabel(label);
+		List<Integer> fieldId = labelMapper.getLabelFieldId(label.getId());
+		for(int field:fieldId) {
+			labelMapper.deleteLabelFromAuditByLabelId(field);	
+		}
+		
 		labelMapper.deleteLabelFieldsByLabelId(label.getId());
 		labelMapper.deletePackagingTypeRef(label.getId());
 		if (label.getLabelFieldList() != null && label.getLabelFieldList().size() > 0) {

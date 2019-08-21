@@ -64,8 +64,9 @@ $(document).ready(function(){
 	updateLabel.labelTypeFieldTable = $('#labelTypeFieldTable').DataTable( {
 		language: { url: "/getDatatableLanguage" },
 		order: [[ 1, "asc" ]],
+		autoWidth: false,
     	columnDefs: [ 
-	        {targets: 0, className: "text-center", data: "selected", 
+	        { width: 1,targets: 0, className: "text-center", data: "selected", 
 	        	render: function (data, type, row, meta) {
 	        		if (type === 'display' || type === 'filter') {
 		        		return "<div class='custom-control custom-checkbox'>" +
@@ -76,8 +77,8 @@ $(document).ready(function(){
 	        		return data; // this will be used for sorting
 	        	}
 	        },
-    		{targets: 1, data: "labelApplicationFieldNm"},
-    		{targets: 2, className: "text-center", data: "dataRequiredFl", 
+    		{ width: 10,targets: 1, data: "labelApplicationFieldNm"},
+    		{ width: 2,targets: 2, className: "text-center",data: "dataRequiredFl", 
     			render: function (data, type, row, meta) {
     				if (type === 'display' || type === 'filter') {
 			    		return "<div class='custom-control custom-checkbox'>" +
@@ -88,8 +89,8 @@ $(document).ready(function(){
     				return data; // this will be used for sorting
     			}
 	        },
-    		{targets: 3, className: "text-center", data: "userInputRequiredFl"},
-    		{targets: 4, data: "displayFieldHelpTx", 
+    		{ width: 2,targets: 3, className: "text-center", data: "userInputRequiredFl"},
+    		{width: 500,targets: 4, data: "displayFieldHelpTx", 
 	        	render: function (data, type, row, meta) {
 	        		dispVal = data;
 	        		if (type === 'display' || type === 'filter') {
@@ -111,6 +112,9 @@ $(document).ready(function(){
 		var rowTR = $(this).closest('tr');
 		var rowData = updateLabel.labelTypeFieldTable.row(rowTR).data();
 		rowData.selected = $(this).prop('checked') ? 'Y' : 'N';
+		if(rowData.selected == 'Y') {
+			$("#displayFieldHelpTx-"+row.labelTypeFieldId).prop("readonly", false);
+		}
 		updateLabel.labelTypeFieldTable.row(rowTR).data(rowData).draw(false);
     } );
 	updateLabel.labelTypeFieldTable.on('change', 'input.editor-dataRequiredFl', function () {
@@ -367,7 +371,8 @@ UpdateLabel = function() {
 				for (var f=0;f<updateLabel.savedLabel.labelFieldList.length;f++) {
 					if (updateLabel.savedLabel.labelFieldList[f].labelTypeField.id == labelTypeFieldList[i].id) {
 						data.selected = 'Y';
-						data.displayFieldHelpTx = updateLabel.savedLabel.labelFieldList[f].labelTypeField.displayFieldHelpTx ?updateLabel.savedLabel.labelFieldList[f].labelTypeField.displayFieldHelpTx:'' ;
+						data.displayFieldHelpTx = data.displayFieldHelpTx;
+				//		data.displayFieldHelpTx = updateLabel.savedLabel.labelFieldList[f].labelTypeField.displayFieldHelpTx ?updateLabel.savedLabel.labelFieldList[f].labelTypeField.displayFieldHelpTx:'' ;
 						data.dataRequiredFl = updateLabel.savedLabel.labelFieldList[f].dataRequiredFl;
 						break;
 					}

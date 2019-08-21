@@ -200,7 +200,7 @@
 		<div class="card">
 			<div class="card-header p-1 ml-2" style="height: 40px;">
 				<div class="form-row mb-2" id="lbprDiv">
-					<div class="col-md-1 p-1">
+					<div class="col-md-1.5 p-1">
 					<label for="labelname" class="font-weight-bold"
 					th:text="#{label.name}">Label Name</label>
 					</div>
@@ -230,7 +230,7 @@
 			</div>	
 			<div id="labelListDiv" class="card-body p-2">
 				<div class="form-row mb-2" id="lblDiv">
-					<div class="col-md-8" id="lbDiv" style="height: 250px; overflow-y: auto;">
+					<div class="col-md-8" id="lbDiv">
 					<div style="border:2px solid black;"></div> 
 					</div>
 					<div class = "col-md-4" id="lbqDiv">
@@ -252,7 +252,7 @@
 			</div>
 		<div class="card-footer">
 			<button type="button" class="btn btn-primary" id="printButton" th:text="#{print}">print</button>
-				<button type="button" class="btn btn-primary" id="cancelprintButton" th:text="#{cancel}">cancel</button>			
+				<button type="button" class="btn btn-primary ml-2" id="cancelprintButton" th:text="#{cancel}">cancel</button>			
 			
 		</div>
 	</div>

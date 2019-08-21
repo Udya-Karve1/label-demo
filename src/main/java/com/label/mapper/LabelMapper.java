@@ -252,6 +252,11 @@ public interface LabelMapper {
 	@SelectKey(statement = "select label_own.label_field_id.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
 	int insertLabelField(LabelField labelField);
 
+	@Select("select LABEL_FIELD_ID from LABEL_OWN.label_field WHERE label_id = #{labelId,jdbcType=INTEGER}")
+	List<Integer> getLabelFieldId(Integer labelId);
+	
+	@Delete("delete from label_own.LABEL_PRINT_AUDIT where LABEL_FIELD_ID = #{fieldId}")
+	int deleteLabelFromAuditByLabelId(Integer fieldId);
 	@Delete("delete from label_own.label_field where label_id = #{labelId}")
 	int deleteLabelFieldsByLabelId(Integer labelId);
 
@@ -279,12 +284,13 @@ public interface LabelMapper {
 			@Result(property = "labelTypeField.labelApplicationFieldNm", column = "label_application_field_nm"),
 			@Result(property = "labelTypeField.userInputRequiredFl", column = "user_input_required_fl"),
 			@Result(property = "labelTypeField.displayFieldHelpTx", column = "DISPLAY_FIELD_HELP_TX"),
+			@Result(property = "displayFieldHelpTx", column = "DISPLAY_FIELD_HELP_TX"),
 			@Result(property = "labelTypeField.maximumOccurrenceFl", column = "maximum_occurrence_fl"),
 			@Result(property = "labelTypeField.labelType.id", column = "label_type_id"),
 			@Result(property = "labelTypeField.labelType.code", column = "label_type_cd"),
 			@Result(property = "labelTypeField.labelType.name", column = "label_type_nm"),
 			@Result(property = "labelTypeField.labelType.directoryPathTx", column = "directory_path_tx") })
-	@Select("select lf.label_field_id, lf.label_id, lf.field_maximum_occurrence_qt, lf.data_required_fl, "
+	@Select("select lf.label_field_id, lf.label_id, lf.field_maximum_occurrence_qt, lf.data_required_fl,lf.DISPLAY_FIELD_HELP_TX, "
 			+ "ltf.label_type_field_id, nvl(ltfl.display_field_nm, ltf.display_field_nm) as display_field_nm, ltf.java_method_nm, ltf.label_application_field_nm, ltf.user_input_required_fl, ltf.DISPLAY_FIELD_HELP_TX, ltf.maximum_occurrence_fl, "
 			+ "lt.label_type_id, lt.label_type_cd, nvl(ltl.label_type_nm, lt.label_type_nm) as label_type_nm, lt.directory_path_tx "
 			+ "from label_own.label_field lf "
