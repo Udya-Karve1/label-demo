@@ -49,9 +49,7 @@ $(document)
 			document.getElementById('delivery').focus();
 
 
-			$('#chckHead').click(function(event) {
-				$('.chckbody:checkbox').prop('checked', this.checked);
-			});
+			
 			printLabel.labelListTable = $('#labelListTable').DataTable(
 					{
 						paging : false,
@@ -167,6 +165,7 @@ $(document)
 												{
 									targets : 7,className: "text-center",
 									data : "pieceIdentifier",
+									visible : false,
 									orderable : false
 												},
 												{
@@ -281,7 +280,8 @@ PrintLabel = function() {
 		$("#delivery").prop("readonly", false);
 		$("#deliveryLine").prop("readonly", false);
 		$("#labelPrinter").prop("readonly", false);
-		$("#searchLabelTypeCode").prop("readonly", false);
+	//	$("#searchLabelTypeCode").prop("readonly", false);
+		$('#searchLabelTypeCode').attr("disabled", false); 
 		/*if($('#labelListTable tr').length != 2)
 			{
 		$('.radiochecked').prop("checked", false);
@@ -625,7 +625,7 @@ PrintLabel = function() {
 				+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'"></i></td></div>'
 				+ ' <td style = "padding: 0 0.75rem;"><input type="text" class="form-control form-control-sm user-input" id="'
 				+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
-				+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx+'\')"  style="height: 23px;" /></td>'
+				+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].displayFieldHelpTx+'\')"  style="height: 23px;" /></td>'
 				+ '</tr>';
 				
 						if(printLabel.labelFieldsForSelectedLabel[k].dataRequiredFl == "Y") {
@@ -640,14 +640,14 @@ PrintLabel = function() {
 								
 							html += '<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" style="height: 23px;" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="control-label form-control form-control-sm user-input" id="'
 							+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
-							+ '" value="' + userInputStartValue + '"/ onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx+'\')" required></div></div></td>'									
+							+ '" value="' + userInputStartValue + '"/ onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].displayFieldHelpTx+'\')" required></div></div></td>'									
 							+ '<td class="text-center"><a ' + href + ' class="customLink"><i class="far fa-edit click-edit editButton" ' + onclick + '"></td>'
 							+ '</tr>';
 							}
 							else {
 								html +=	'<input type="text" data-toggle="tooltip" data-placement="top" style="height: 23px;" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="form-control form-control-sm user-input" id="'
 									+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
-									+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx+'\')"/></td>'
+									+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].displayFieldHelpTx+'\')"/></td>'
 									+ '<td class="text-center"><i class="far fa-edit click-edit editButton" style="cursor: pointer;"></td>'
 									+ '</tr>';
 							}
@@ -662,14 +662,14 @@ PrintLabel = function() {
 							if(userInputStartValue != "") {
 							html +=	'<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" style="height: 23px;" onBlur="printLabel.newTextboVal(\''+printLabel.labelFieldsForSelectedLabel[k].id+'\',\''+userInputStartValue+'\',\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm+'\')" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="control-label form-control form-control-sm user-input" id="'
 							+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
-							+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx+'\')"/></td>'									
+							+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].displayFieldHelpTx+'\')"/></td>'									
 							+ '<td class="text-center"><a ' + href + ' class="customLink"><i class="far fa-edit click-edit" ' + onclick + '/></a></td>'
 							+ '</tr>';
 							}
 							else {
 								html +=	'<input type="text" data-toggle="tooltip" data-placement="top" style="height: 23px;" onBlur="printLabel.newTextboVal(\''+printLabel.labelFieldsForSelectedLabel[k].id+'\',\''+userInputStartValue+'\',\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm+'\')" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="form-control form-control-sm user-input" id="'
 									+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
-									+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx+'\')"/></td>'
+									+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].displayFieldHelpTx+'\')"/></td>'
 									+ '<td class="text-center"><i class="far fa-edit click-edit"/></a></td>'
 									+ '</tr>';
 							}
@@ -688,7 +688,7 @@ PrintLabel = function() {
 		{
 			var	html = '<div class="col-md-4 p-1 ml-2">';
 			html += '<label for="fieldHelps" class="font-weight-bold" th:text="#{field.helps}">Field Help</label></div>';
-			html += '<div class="col-md-12" style="height: 150px; overflow-y: auto;"><textarea name="text" rows="5" cols="10" wrap="soft" class="form-control" id="fieldHelps" value = "'+printLabel.labelFieldsForSelectedLabel[l].labelTypeField.displayFieldHelpTx+'"></textarea></div>';
+			html += '<div class="col-md-12" style="height: 150px; overflow-y: auto;"><textarea name="text" rows="5" cols="10" wrap="soft" class="form-control" id="fieldHelps" value = "'+printLabel.labelFieldsForSelectedLabel[l].displayFieldHelpTx+'"></textarea></div>';
 			html += '</div>';
 		}
 			
@@ -848,6 +848,7 @@ PrintLabel = function() {
 		document.getElementById('shcText').innerHTML = '';
 		var shcText = '';
 		openJob = result.openJob;
+		console.log("labeldata",result);
 	//	printLabel.selectedLabelDataId = "";
 		if (result.labelNoteList) {
 			for (var s = 0; s < result.labelNoteList.length; s++) {
