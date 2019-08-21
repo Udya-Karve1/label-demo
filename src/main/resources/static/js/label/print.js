@@ -71,11 +71,11 @@ $(document)
 								},
 								{
 									targets : 2,className: "text-center",
-									data : "quantity",
+									data : "id",
 									orderable : false,
 											render : function(data,
 													type, row, meta) {
-												return '<input type="number" id="quantVal" value="1" class = "text-center" min=1 />';
+												return "<input type='number' id='quantVal-" + data + "' value='1' class = 'text-center' min=1 />";
 												/*+ data
 												+ '" class = "" min=1 />';*/
 									}
@@ -371,14 +371,10 @@ PrintLabel = function() {
 				.filter(function(eachrow) {
 							return (idVal == eachrow.id);
 						});
-				if(eachitem[0].quantity != $('#quantVal').val())
-					{
-					eachitem[0].quantity = $('#quantVal').val();
-					}
-				else
-					{
-					eachitem[0].quantity = eachitem[0].quantity;
-					}
+				var quantVal = $('#quantVal-' + eachitem[0].id).val();
+
+				eachitem[0].quantity = quantVal;
+				
 				printLabel.labelDetailsPerPackageGrp.labelName = labelNamePrint;
 				printLabel.labelDetailsPerPackageGrp.noOfLabel = eachitem[0].quantity;
 				nooflabeltoprintperpackage = eachitem[0].quantity;
@@ -453,139 +449,6 @@ PrintLabel = function() {
 		$('#labelsCheckedErrorDiv').show();
 	}
 	
-	}
-	/*$('#chckHead').click(function(event) {
-		$('.chckbody:checkbox').prop('checked', this.checked);
-	});*/
-
-	this.submit = function() {
-		$('#DOSHCSearchButton').hide();
-		$('#DOSHCClearButton').hide();
-		var searchLabelTypeCode = $('#searchLabelTypeCode').val();
-		var labelPrinter = $('#labelPrinter').val();
-		var delivery = $('#delivery').val();
-		var deliveryLine = $('#deliveryLine').val();
-		var shcUrl = $('#shcUrl').val();
-		var labelNamePrint = "";
-			printLabel.dataset = {
-				'deliveryNo' : $('#delivery').val().trim(),
-				'deliveryLineNo' : $('#deliveryLine').val().trim(),
-				'loadId' : [],
-				'labelId' : '',
-				'labelQt' : '',
-			}
-		var localDataset = [];
-		var countryCode = "";
-		var printLabelByLoadHeader = {};
-			var loadIdData = [];
-		printLabel.labelDetailsPerPackageGrp = {
-			"labelName" : '',
-			"noOfLabel" : '',
-			"fieldHelp" : '',
-			"printLabelByLoad" : []
-		}
-
-		// loop over checked radio button
-
-			$.each($('.radiochecked:checked'),function() {
-							idVal = $(this).attr("id");
-					labelNamePrint = $("label[for='"+idVal+"']").text();
-							printLabel.selectedLabelId = idVal;
-					var eachitem = labeldataValues
-					.filter(function(eachrow) {
-								return (idVal == eachrow.id);
-							});
-					if(eachitem[0].quantity != $('#quantVal').val())
-						{
-						eachitem[0].quantity = $('#quantVal').val();
-						}
-					else
-						{
-						eachitem[0].quantity = eachitem[0].quantity;
-						}
-					printLabel.labelDetailsPerPackageGrp.labelName = $("label[for='"+idVal+"']").text();
-							printLabel.labelDetailsPerPackageGrp.noOfLabel = eachitem[0].quantity;
-							nooflabeltoprintperpackage = eachitem[0].quantity;
-					printLabel.dataset.labelId = printLabel.selectedLabelId;
-					printLabel.dataset.labelQt = nooflabeltoprintperpackage;
-
-						});
-
-
-		printLabel.labelFieldsForSelectedLabel = printLabel.labelFieldsByLabel[printLabel.labelDetailsPerPackageGrp.labelName];
-			console.log("fields",printLabel.labelFieldsForSelectedLabel);
-			loadIdData = [];
-			printLabel.dataset = [];
-			var printLabelByLoadHeader = {};
-			//loop over checklist	
-			$.each(
-						$('.chckbody:checked'),
-						function() {
-							var chkval = $(this).val();
-							console.log(printLabelResult, "=====");
-						var eachitem = printLabelResult
-								.filter(function(eachrow) {
-								console.log("VALUES " , chkval , printLabelResult);	
-								return (chkval == eachrow.uid);
-							});
-						printLabel.metaData = [{
-							'COO': eachitem[0].coo ? eachitem[0].coo : '',
-							'DateCode':	eachitem[0].dateCode ? eachitem[0].dateCode : '',
-							'LotCode':eachitem[0].lotCode ? eachitem[0].lotCode : '',
-								'LoadId':eachitem[0].loadId?eachitem[0].loadId:''
-						}
-						];
-						if(eachitem[0].loadId == undefined || eachitem[0].loadId == null ) {
-								eachitem[0].loadId = '';
-							}
-						printLabel.loadId = eachitem[0].loadId;
-							
-							printLabelByLoadHeader['loadId'] = eachitem[0].loadId;
-							printLabelByLoadHeader['loadQty'] = eachitem[0].quantity;
-							localDataset['printLabelByLoadHeader'] = printLabelByLoadHeader;
-
-						loadIdData.push(eachitem[0].loadId);
-							printLabel.labelDetailsPerPackageGrp.fieldHelp = eachitem[0].coo;
-							countryCode = eachitem[0].coo;
-							loadQty = eachitem[0].quantity;
-							var spreadDetails = [];
-
-							for (var i = 0; i < printLabel.labelDetailsPerPackageGrp.noOfLabel; i++) {
-								console.log("value inside spread sheet",
-										printLabel.labelDetailsPerPackageGrp,
-										eachitem[0]);
-								spreadDetails
-										.push({
-											labelNo : i + 1,
-											qty : (eachitem[0].quantity / printLabel.labelDetailsPerPackageGrp.noOfLabel)
-										});
-							}
-							localDataset['spreadDetails'] = spreadDetails;
-						
-			
-					});
-			console.log("first array",printLabel.labelDetailsPerPackageGrp);
-			printLabel.dataset
-			.push({
-				'deliveryNo' : $('#delivery').val().trim(),
-				'deliveryLineNo' : $('#deliveryLine').val().trim(),
-				'loadId' : loadIdData,
-				'labelId' : printLabel.selectedLabelId,
-				'labelQt' : printLabel.labelDetailsPerPackageGrp.noOfLabel
-				
-			});
-			/*printLabel.dataset.loadId.push()*/
-			printLabel.labelDetailsPerPackageGrp.printLabelByLoad.push(localDataset);
-		$('#labelFieldDiv').hide();
-		printLabel.createTable();
-			//printLabel.jobLoadLabel();
-		//	printLabel.fillJobLoad(printLabel.dataset);
-		$('#labelPrintDiv').show();
-		$('#nooflabeltoprintperpackage').val(nooflabeltoprintperpackage);
-		$('#labelname').val(labelNamePrint);
-		$('#fieldhelp').val(countryCode);
-
-			
 	}
 
 	this.createTable = function() {
@@ -911,19 +774,11 @@ PrintLabel = function() {
 
 				});
 			}
-					if($('#quantVal').val() != undefined || $('#quantVal').val() != null)
-						{
-						quantity = $('#quantVal').val();
-						}
-					else
-						{
-						quantity = 1;
-						}
 					labeldataValues.push({
 						id: result.labelList[l].id,
 						name: result.labelList[l].name,
 						packagingTypeName: result.labelList[l].packagingTypeList[0].packagingTypeName,
-						quantity: quantity
+						//quantity: quantity
 					})
 
 			if (flag) {
@@ -933,7 +788,8 @@ PrintLabel = function() {
 						name : '<div class="custom-control custom-radio"><input type="radio" name="labelRadio" checked="true" class="custom-control-input radiochecked" id="'+result.labelList[l].id+'"/>' 
 						+ '<label class="custom-control-label font-weight-bold" for="'+result.labelList[l].id+'">'+result.labelList[l].name+'</label></div>',
 							packagingTypeName : result.labelList[l].packagingTypeList[0].packagingTypeName,
-						quantity : quantity
+							id: result.labelList[l].id
+						
 						});
 				selectedLabelDataId = result.labelList[l].id;
 				}
@@ -943,7 +799,7 @@ PrintLabel = function() {
 					name : '<div class="custom-control custom-radio"><input type="radio" name="labelRadio" class="custom-control-input radiochecked" id="'+result.labelList[l].id+'" onclick = "printLabel.getSelectedId(\''+result.labelList[l].id+'\')"/>' 
 					+ '<label class="custom-control-label font-weight-bold" for="'+result.labelList[l].id+'">'+result.labelList[l].name+'</label></div>',
 							packagingTypeName : result.labelList[l].packagingTypeList[0].packagingTypeName,
-					quantity : quantity
+							id: result.labelList[l].id
 						});
 			}
 		}
