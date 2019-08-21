@@ -462,7 +462,7 @@ PrintLabel = function() {
 		for (var i = 0; i < labelPackageTable.length; i++) {
 			
 			var html = '<table id="labelprintlistTable" class="table table-striped table-bordered compact dataTable no-footer" style="width: 100%;" role="grid">';
-			html += '<thead><tr><th style = "padding: 0 0.75rem;">Label Field Name</th><th style = "padding: 0 0.75rem;">Data to send to label</th><th style = "padding: 0 0.75rem;">Edit</th></tr>';
+			html += '<col width="160"><col width="80"><col width="10"><thead><tr><th style = "padding: 0 0.75rem;">Label Field Name</th><th style = "padding: 0 0.75rem;">Data to send to label</th><th class="text-center" style = "padding: 0 0.75rem;">Edit</th></tr>';
 			html += '</thead></tbody><tr><td style = "padding: 0 0.75rem;">Load: '
 					+ labelPackageTable[i].printLabelByLoadHeader.loadId
 					+ '</td>';
