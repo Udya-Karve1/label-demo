@@ -93,11 +93,11 @@ $(document).ready(function(){
     		{width: 500,targets: 4, data: "displayFieldHelpTx", 
 	        	render: function (data, type, row, meta) {
 	        		dispVal = data;
-	        		if (type === 'display' || type === 'filter') {
+	        		//if (type === 'display' || type === 'filter') {
 	        				return "<input type='text' id='displayFieldHelpTx-" + row.labelTypeFieldId + "' value='" + data + "' maxlength='500' class='form-control col-md-12 form-control-sm editor-displayFieldHelpTx'>";
-	        			} else {
+	        			/*} else {
 	        				return '';
-	        			}
+	        			}*/
 	        }
     		}
         ],
@@ -112,8 +112,15 @@ $(document).ready(function(){
 		var rowTR = $(this).closest('tr');
 		var rowData = updateLabel.labelTypeFieldTable.row(rowTR).data();
 		rowData.selected = $(this).prop('checked') ? 'Y' : 'N';
+		
+		//console.log("################------ ",rowData.labelTypeFieldId,row.labelTypeFieldId);
 		if(rowData.selected == 'Y') {
-			$("#displayFieldHelpTx-"+row.labelTypeFieldId).prop("readonly", false);
+			console.log($('#displayFieldHelpTx-'+rowData.labelTypeFieldId),"*******************------ ",rowData.labelTypeFieldId);
+			$('#displayFieldHelpTx-'+rowData.labelTypeFieldId).prop('readonly', false);
+		//	$('#displayFieldHelpTx-'+rowData.labelTypeFieldId).prop('readonly', false);
+		}
+		else{
+			$('#displayFieldHelpTx-'+rowData.labelTypeFieldId).prop('readonly', true);
 		}
 		updateLabel.labelTypeFieldTable.row(rowTR).data(rowData).draw(false);
     } );
@@ -378,10 +385,16 @@ UpdateLabel = function() {
 					}
 				}
 			}
+	    	   	
 	    	updateLabel.labelTypeFieldTable.row.add(data);
+	    	
 		}
 		updateLabel.labelTypeFieldTable.order([ 1, "asc" ]);
 		updateLabel.labelTypeFieldTable.draw();
+		updateLabel.labelTypeFieldTable.rows().eq(0).each(function (index) {
+			var rowData = updateLabel.labelTypeFieldTable.row(index).data();
+		$('#displayFieldHelpTx-'+rowData.labelTypeFieldId).prop('readonly', true);	 
+		});
 	}
 	
 	this.getLabel = function(labelId) {
