@@ -72,6 +72,7 @@ public class DeliveryDataService {
 	
 	public LabelPrintData getData(String deliveryNo, String deliveryLineNo, User user) {
 		LabelPrintData labelPrintData = new LabelPrintData();
+		//redPrairieService.getRPdata(deliveryNo, deliveryLineNo);
 		ZLOG301ECCTOWBSSHPINSTResponse deliveryBySHC = shipLabelClient.call(deliveryNo, deliveryLineNo);
 		if (deliveryBySHC == null || StringUtils.isBlank(deliveryBySHC.getEOUTPUT().getVBELN())) {
 			return null;

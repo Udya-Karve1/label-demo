@@ -325,16 +325,24 @@ public class LabelController {
 		User user = labelDao.getAuthenticatedlUser();
 		
 		Job job = labelDao.getOpenJobByUser(user);
-		
-		
+		List<String> loadIds = new ArrayList<String>();
+		if(job.getJobLoadList() != null) {
+			for(JobLoad jl :job.getJobLoadList()) {
+				loadIds.add(jl.getLoadId());
+			}
+		}
 		mapData.put("wareHouse",user.getWarehouse());
 		mapData.put("job", job);
 		
 		mapData.put("user", user);
 		try
 		{ 
+			System.out.println("user.getWarehouse().getSendToWmsFl()"+user.getWarehouse().getSendToWmsFl());
 			if(user.getWarehouse().getSendToLscFl() != null && user.getWarehouse().getSendToLscFl().equals("Y")) {
 			FtpHelper.createFile(mapData); 
+			}
+			if(user.getWarehouse().getSendToWmsFl() != null && user.getWarehouse().getSendToWmsFl().equals("Y")) {
+				deliveryDataService.updateWMS(loadIds, user.getWarehouse().getName());
 			}
 		} 
 		catch (IOException e) { // TODO
