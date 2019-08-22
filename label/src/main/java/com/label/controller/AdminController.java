@@ -755,11 +755,11 @@ public class AdminController {
 			labelTypeField.setUpdateUser(user);
 			labelDao.insertLabelTypeField(labelTypeField);
 			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
-		} /*else {
-			labelPackagingType.setUpdateUser(user);
-			labelDao.updateLabelPackagingType(labelPackagingType);
+		} else {
+			labelTypeField.setUpdateUser(user);
+			labelDao.updateLabelTypeField(labelTypeField);
 			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
-		}*/
+		}
 
 		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
 		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
@@ -774,6 +774,35 @@ public class AdminController {
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
 		map.put("labelTypeField", labelDao.getLabelTypeFieldById(user.getLanguage().getId(),labelTypeId));
+		return map;
+	}
+	
+	@RequestMapping(value = "/admin/deleteLabelTypeField")
+	@ResponseBody
+	public Map<String,Object> deleteLabelTypeField(@RequestParam(name="labelTypeFieldId") Integer labelTypeFieldId) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+		
+		if(labelTypeFieldId == null) {
+			errorMessages.add("labelTypeField Id cannot be null");
+			
+		} else {
+			List<Label> associatedLabels = labelDao.getLabelByLabelTypeField(labelTypeFieldId);
+			if(associatedLabels != null && associatedLabels.size() >0) {
+				errorMessages.add("There are associated labels to the label type field. Please remove the assocations to delete the label type field");
+				
+			} else {
+				labelDao.deleteLabelTypeField(labelTypeFieldId);
+				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+			}
+			
+		}
+
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
 		return map;
 	}
 	

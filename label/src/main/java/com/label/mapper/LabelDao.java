@@ -441,7 +441,7 @@ public class LabelDao {
 		labelMapper.deleteJobLoad(JobId); 
 		}
 	 public void deleteJobLoadLabel(Integer JobLoadId) 
-		{
+	{
 		labelMapper.deleteJobLoadLabel(JobLoadId); 
 		}
 	 public List<JobLoad> getDublicateJobLoads(JobLoad jobLoad, Integer labelId)
@@ -455,8 +455,17 @@ public class LabelDao {
 	 
 	 public void insertLabelTypeField(LabelTypeField labelTypeField) {
 			labelMapper.insertLabelTypeField(labelTypeField);
-		}
+	}
 	 public LabelTypeField getLabelTypeFieldById(Integer languageId,Integer labelTypeFieldId) {
 			return labelMapper.getLabelTypeFieldById(languageId,labelTypeFieldId);
+	}
+	 public void updateLabelTypeField(LabelTypeField labelTypeField) {
+			labelMapper.updateLabelTypeField(labelTypeField);
+	}
+	 public void deleteLabelTypeField(Integer labelTypeFieldId) {
+			labelMapper.deleteLabelTypeField(labelTypeFieldId);
+	}
+	 public List<Label> getLabelByLabelTypeField(Integer labelTypeFieldId) {
+			return labelMapper.getLabelByLabelTypeField(labelTypeFieldId);
 		}
 }

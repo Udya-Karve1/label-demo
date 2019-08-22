@@ -800,5 +800,15 @@ public interface LabelMapper {
 					+"where ltf.label_type_field_id = #{labelTypeFieldId} "
 					+ " order by ltf.label_application_field_nm")
 			LabelTypeField getLabelTypeFieldById(Integer languageId,Integer labelTypeFieldId);
-		 
+		 	
+		 	@Update("UPDATE LABEL_OWN.LABEL_TYPE_FIELD SET display_field_nm = #{displayFieldNm}, java_method_nm = #{javaFieldNm},label_application_field_nm = #{labelApplicationFieldNm},user_input_required_fl = #{userInputRequiredFl},display_field_help_tx = #{displayFieldHelpTx},label_type_id = #{labelType.id}, UPDATE_USER_ID = #{updateUser.id}, UPDATE_DT = cast(sys_extract_utc(systimestamp) as DATE) where label_type_field_id = #{id}")
+			void updateLabelTypeField(LabelTypeField labelTypeField);
+		 	
+		 	@Delete("delete from LABEL_OWN.LABEL_TYPE_FIELD where LABEL_TYPE_FIELD_ID = #{labelTypeFieldId}")
+			int deleteLabelTypeField(Integer labelTypeFieldId);
+		 	
+		 	@Results(id = "labelByltfIdResult", value = { @Result(property = "id", column = "label_id", id = true),
+					@Result(property = "name", column = "label_nm") })
+			@Select("select lbl.label_id,lbl.label_nm from label_own.label_field lf inner join label_own.label lbl on lf.label_id = lbl.label_id where lf.label_type_field_id=#{labelTypeFieldId}")
+			List<Label> getLabelByLabelTypeField(Integer labelTypeFieldId);
 }
