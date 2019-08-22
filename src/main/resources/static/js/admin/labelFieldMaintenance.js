@@ -114,15 +114,15 @@ function displayEditLabelTypeFieldModal(id){
 
 	labelFieldType.getLabelTypeFieldById(id);
 
-}/*
+}
 function confirmDelete(id)
 {
-  var x = confirm("Are you sure you want to delete label packaging type ?");
+  var x = confirm("Are you sure you want to delete label  type field?");
   if (x)
-	  labelFieldType.deleteLabelType(id);
+	  labelFieldType.deleteLabelTypeField(id);
   else
     return false;
-}*/
+}
 LabelFieldType = function(){
 	
 	var savedLabelTypeField;
@@ -163,9 +163,9 @@ LabelFieldType = function(){
 	    //formData.append('labelApplicationFieldNm', document.getElementById('applicationFieldNm').value.trim());
 	    //formData.append('displayFieldHelpTx', document.getElementById('helpText').value.trim());
 	    //formData.append('userInputRequiredFl', document.getElementById('userInputRequiredFL').checked ? 'Y' : 'N');	
-	    /*if(labelPackagingType.savedPackagingType != null && labelPackagingType.savedPackagingType != undefined){
-	    	formData.append('id', labelPackagingType.savedPackagingType.id);
-	    }*/
+	    if(labelFieldType.savedLabelTypeField != null && labelFieldType.savedLabelTypeField != undefined){
+	    	labelTypeField.id = labelFieldType.savedLabelTypeField.id;
+	    }
 		$('#processingModal').modal('show');
 		
 		var xhr = new XMLHttpRequest();
@@ -190,7 +190,7 @@ LabelFieldType = function(){
     			}
 				document.getElementById('successMessage').innerHTML = successMessage;
 				document.getElementById('successMessageDiv').style.display = '';
-				labelPackagingType.callUpdatePackage();
+				labelFieldType.displayTable();
     		}
 		};
 		labelFieldType.savedLabelTypeField = null;
@@ -242,13 +242,13 @@ LabelFieldType = function(){
 		xhr.send(formData);
 		return false;
 	}
-	/*
-	this.deletePackagingType = function(id){
+	
+	this.deleteLabelTypeField = function(id){
 		$('#processingModal').modal('show');
 		var formData = new FormData();
-		formData.append('packagingTypeId', id);
+		formData.append('labelTypeFieldId', id);
 		var xhr = new XMLHttpRequest();
-		xhr.open('POST', '/admin/deletePackagingType', true);
+		xhr.open('POST', '/admin/deleteLabelTypeField', true);
 		xhr.onload = function () {
 			$('#processingModal').modal('hide');
 			var result = JSON.parse(xhr.response);
@@ -262,7 +262,7 @@ LabelFieldType = function(){
 				document.getElementById('errorMessageDiv').style.display = '';
     		}
     		else{
-    			labelPackagingType.callUpdatePackage();
+    			labelFieldType.displayTable();
     		}
 		};
 		xhr.send(formData);
@@ -273,7 +273,7 @@ LabelFieldType = function(){
 	this.close = function(){
 		$('#AddNewPackagingModal').modal('hide');
 	}
-	*/
+	
 	this.displayTable = function(){
 		$.ajax({
 			  url: 'getlabeltypefields',
