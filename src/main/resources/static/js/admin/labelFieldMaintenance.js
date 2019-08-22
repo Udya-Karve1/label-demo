@@ -3,14 +3,13 @@
 	var resultnew;
 	var dataset = [];
 	$(document).ready(function(){
-	//	labelPackagingType.callUpdatePackage();
+		labelFieldType.displayTable();
 	//$('.editButton').click(displayEditPackagingModal);
 	document.getElementById('addButton').addEventListener('click', labelFieldType.displayAddNewLabelFieldModal);
-	//document.getElementById('savePackagingType').addEventListener('click', labelPackagingType.saveUpdateLabelPackagingType);
-	//document.getElementById('cancelButton').addEventListener('click',labelPackagingType.close);
+	document.getElementById('saveLabelTypeField').addEventListener('click', labelFieldType.saveUpdateLabelTypeField);
+	document.getElementById('cancelButton').addEventListener('click',labelFieldType.close);
 	//document.getElementById('DeleteButton').addEventListener('click',ConfirmDelete);
-	
-	/*labelTypeTable = $('#labelTypeTable').DataTable(
+	labelTypeTable = $('#labelTypeFieldTable').DataTable(
 			{
 				paging : false,
 
@@ -26,52 +25,45 @@
 				columnDefs : [
 						{
 							targets : 0, className: "text-center",
-							data : "cd"
+							data : "id"
 						},
 						{
 							targets : 1, className: "text-center",
-							data : "name",
+							data : "displayFieldNm",
 							orderable : false								
 						},
 						{
 							targets : 2, className: "text-center",
-							data : "path",
+							data : "typeName",
 							orderable : false								
-						}
+						},
 						{
 							targets : 3, className: "text-center",
-							data : "createUser",
+							data : "javaFieldNm",
 							orderable : false								
 								
 						},
 						{
 							targets : 4, className: "text-center",
-							data : "createDt",
-							orderable : false,
-						render : function(data,type, row, meta) {
-							return (moment(data).format('MM-DD-YYYY'));
-							
-							return data;
-						}
-															
+							data : "labelApplicationFieldNm",
+							orderable : false								
+								
 						},
 						{
 							targets : 5, className: "text-center",
-							data : "updateUser",
+							data : "userInputRequiredFl",
 							orderable : false								
+								
 						},
 						{
-							targets : 6,className: "text-center",
-							data : "updateDt",
-							orderable : false,
-							render : function(data,type, row, meta) {
-								    return (moment(data).format('MM-DD-YYYY'));
-								return data; 
-							}
+							targets : 6, className: "text-center",
+							data : "displayFieldHelpTx",
+							orderable : false								
+								
 						},
 						{targets: 7, className: "text-center", orderable: false, data: "id", 
 				        	render: function (data, type, row, meta) {
-				        		return '<i class="far fa-edit click-edit" onClick= "displayEditLabelTypeModal('+data+')"/>';
+				        		return '<i class="far fa-edit click-edit" onClick= "displayEditLabelTypeFieldModal('+data+')"/>';
 				        	}
 				        } ,
 				        {targets: 8, className: "text-center", orderable: false, data: "id", 
@@ -82,46 +74,47 @@
 	
 				]
 
-			});*/
+			});
+	
 
 	
 	
 
 });
 
-/*function displayAddNewLabelFieldModal() {
-		$('#AddNewLabelModal').modal('show');
-	}
+function displayAddNewLabelFieldModal() {
+		$('#AddNewLabelTypeFieldModal').modal('show');
+}
 
 function fillData(resultnew){
-	packagingTypeTable.clear();
+	labelTypeTable.clear();
 	dataset = [];
-	for(var i = 0; i<resultnew.packagingTypes.length;i++){
-	resultnew.packagingTypes.map(function(eachrow) {
+	for(var i = 0; i<resultnew.labelTypeFields.length;i++){
+	
 		dataset
 		.push({
-			id : resultnew.packagingTypes[i].id,
-			packagingTypeName : resultnew.packagingTypes[i].packagingTypeName,
-			activeFl : resultnew.packagingTypes[i].activeFl,
-			createUser : resultnew.packagingTypes[i].createUser != null ? resultnew.packagingTypes[i].createUser.avnetGlobalUserId : '' ,
-			createDt : resultnew.packagingTypes[i].createDt,
-			updateUser : resultnew.packagingTypes[i].updateUser != null ? resultnew.packagingTypes[i].updateUser.avnetGlobalUserId : '' ,
-			updateDt : resultnew.packagingTypes[i].updateDt
+			id : resultnew.labelTypeFields[i].id,
+			displayFieldNm : resultnew.labelTypeFields[i].displayFieldNm,
+			typeName : resultnew.labelTypeFields[i].labelType.name,
+			javaFieldNm : resultnew.labelTypeFields[i].javaFieldNm,
+			labelApplicationFieldNm : resultnew.labelTypeFields[i].labelApplicationFieldNm,
+			userInputRequiredFl : resultnew.labelTypeFields[i].userInputRequiredFl,
+			displayFieldHelpTx : resultnew.labelTypeFields[i].displayFieldHelpTx
 		});
 	}
 
-	packagingTypeTable.rows.add(dataset);
+	labelTypeTable.rows.add(dataset);
 	
-packagingTypeTable.order([ 0, "asc" ]);
-packagingTypeTable.draw();
+	labelTypeTable.order([ 0, "asc" ]);
+	labelTypeTable.draw();
 
 }
 
-function displayEditLabelTypeModal(id){
+function displayEditLabelTypeFieldModal(id){
 
-	labelFieldType.getLabelTypeById(id);
+	labelFieldType.getLabelTypeFieldById(id);
 
-}
+}/*
 function confirmDelete(id)
 {
   var x = confirm("Are you sure you want to delete label packaging type ?");
@@ -131,43 +124,52 @@ function confirmDelete(id)
     return false;
 }*/
 LabelFieldType = function(){
-	/*var labelTypeTable;
-	var savedPackagingType;
-	//this.table = function(){
 	
-		document.getElementById('dateCodeListDiv').style.display = '';
-		$("#dateCodeListTable tbody tr").css('cursor', 'pointer');
+	var savedLabelTypeField;
+	
 	
 	this.displayAddNewLabelFieldModal = function() {
 		
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
-		$('#AddNewLabelModalLabel').text("Add Label Type");
-		$('#AddNewLabelModal').modal('show');
-		$('#AddNewLabelForm').trigger("reset");
-		$("#AddNewLabelForm").removeClass('was-validated');
+		$('#AddNewLabelTypeFieldModalLabel').text("Add Label Type Field");
+		$('#AddNewLabelTypeFieldModal').modal('show');
+		$('#AddNewLabelTypeFieldForm').trigger("reset");
+		$("#AddNewLabelTypeFieldForm").removeClass('was-validated');
 		
 	}
-	this.saveUpdateLabelPackagingType = function() {
-		document.getElementById('AddNewPackagingErrorMessageDiv').style.display = 'none';
+	this.saveUpdateLabelTypeField = function() {
+		document.getElementById('AddNewLabelTypeFieldErrorMessageDiv').style.display = 'none';
 		
-	    var form = $("#AddNewPackagingForm");
+	    var form = $("#AddNewLabelTypeFieldForm");
 	    if (form[0].checkValidity() === false) {
 	    	form.addClass('was-validated');
 	    	return;
 	    }
 	    
 	    var formData = new FormData();
-	    
-	    formData.append('packagingTypeName', document.getElementById('name').value.trim());
-	    formData.append('activeFl', document.getElementById('activeFl').checked ? 'Y' : 'N');	
-	    if(labelPackagingType.savedPackagingType != null && labelPackagingType.savedPackagingType != undefined){
+	    var labelTypeField = {};
+	    var labelType = {};
+	    labelTypeField.displayFieldNm = document.getElementById('name').value.trim();
+	    //formData.append('displayFieldNm', document.getElementById('name').value.trim());
+	    labelType.id = $('#labelType').val();
+	    labelTypeField.labelType = labelType;
+	    //formData.append('labelType', labelType);
+	    labelTypeField.javaFieldNm = document.getElementById('method').value.trim();
+	    labelTypeField.labelApplicationFieldNm = document.getElementById('applicationFieldNm').value.trim();
+	    labelTypeField.displayFieldHelpTx = document.getElementById('helpText').value.trim();
+	    labelTypeField.userInputRequiredFl = document.getElementById('userInputRequiredFL').checked ? 'Y' : 'N';
+	    //formData.append('javaFieldNm', document.getElementById('method').value.trim());
+	    //formData.append('labelApplicationFieldNm', document.getElementById('applicationFieldNm').value.trim());
+	    //formData.append('displayFieldHelpTx', document.getElementById('helpText').value.trim());
+	    //formData.append('userInputRequiredFl', document.getElementById('userInputRequiredFL').checked ? 'Y' : 'N');	
+	    /*if(labelPackagingType.savedPackagingType != null && labelPackagingType.savedPackagingType != undefined){
 	    	formData.append('id', labelPackagingType.savedPackagingType.id);
-	    }
+	    }*/
 		$('#processingModal').modal('show');
 		
 		var xhr = new XMLHttpRequest();
-		xhr.open('POST', '/admin/savePackagingTypes', true);
+		xhr.open('POST', '/admin/saveLabelTypeField', true);
 		xhr.onload = function () {
 			$('#processingModal').modal('hide');
 			
@@ -177,11 +179,11 @@ LabelFieldType = function(){
     			for (var i=0;i<result.errorMessages.length;i++) {
     				errorMessage += result.errorMessages[i] + "<br/>";
     			}
-				document.getElementById('AddNewPackagingErrorMessage').innerHTML = errorMessage;
-				document.getElementById('AddNewPackagingErrorMessageDiv').style.display = '';
+				document.getElementById('AddNewLabelFieldErrorMessage').innerHTML = errorMessage;
+				document.getElementById('AddNewLabelTypeFieldErrorMessageDiv').style.display = '';
     		}
     		if (result.successMessages) {
-    			$('#AddNewPackagingModal').modal('hide');
+    			$('#AddNewLabelTypeFieldModal').modal('hide');
     			var successMessage = '';
     			for (var i=0;i<result.successMessages.length;i++) {
     				successMessage += result.successMessages[i] + "<br/>";
@@ -191,22 +193,23 @@ LabelFieldType = function(){
 				labelPackagingType.callUpdatePackage();
     		}
 		};
-		 labelPackagingType.savedPackagingType = null;
-		xhr.send(formData);
+		labelFieldType.savedLabelTypeField = null;
+		xhr.setRequestHeader("Content-Type", "application/json");
+		xhr.send(JSON.stringify(labelTypeField));
 		return false;
 	}
 	
-	this.getPackagingTypeById = function(packagingTypeId) {
+	this.getLabelTypeFieldById = function(labelTypeFieldId) {
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
-		document.getElementById('EditPackagingErrorMessageDiv').style.display = 'none';
+		document.getElementById('AddNewLabelTypeFieldErrorMessageDiv').style.display = 'none';
 		
 		$('#processingModal').modal('show');
 		
 		var formData = new FormData();
-		formData.append('packagingTypeId', packagingTypeId);
+		formData.append('labelTypeFieldId', labelTypeFieldId);
 		var xhr = new XMLHttpRequest();
-		xhr.open('POST', '/admin/getPackagingTypeById', true);
+		xhr.open('POST', '/admin/getLabelTypeFieldById', true);
 		xhr.onload = function () {
 			$('#processingModal').modal('hide');
 			var result = JSON.parse(xhr.response);
@@ -220,22 +223,26 @@ LabelFieldType = function(){
 				document.getElementById('errorMessageDiv').style.display = '';
     		} else {
     			
-    			labelPackagingType.savedPackagingType = result.packagingType;
+    			labelFieldType.savedLabelTypeField = result.labelTypeField;
     			
-    			document.getElementById('name').value = labelPackagingType.savedPackagingType.packagingTypeName;
-    			document.getElementById('activeFl').checked = (labelPackagingType.savedPackagingType.activeFl == 'Y' ? true : false);
+    			document.getElementById('name').value = labelFieldType.savedLabelTypeField.displayFieldNm;
+    			 $("#labelType").val(labelFieldType.savedLabelTypeField.labelType.id);
+    			 document.getElementById('method').value = labelFieldType.savedLabelTypeField.javaFieldNm;
+    			 document.getElementById('applicationFieldNm').value = labelFieldType.savedLabelTypeField.labelApplicationFieldNm;
+    			 document.getElementById('helpText').value = labelFieldType.savedLabelTypeField.displayFieldHelpTx;
+    			 document.getElementById('userInputRequiredFL').checked = (labelFieldType.savedLabelTypeField.userInputRequiredFl == 'Y' ? true : false);
     			
-    			$("#AddNewPackagingForm").removeClass('was-validated');
-    			$('#AddNewPackagingModalLabel').text("Edit Packaging Type");
-    			$('#AddNewPackagingModal').modal('show');
-    			labelPackagingType.callUpdatePackage();
+    			$("#AddNewLabelTypeFieldForm").removeClass('was-validated');
+    			$('#AddNewLabelTypeFieldModalLabel').text("Edit Label Type Field");
+    			$('#AddNewLabelTypeFieldModal').modal('show');
+    			labelFieldType.displayTable();
     			
     		}
 		};
 		xhr.send(formData);
 		return false;
 	}
-	
+	/*
 	this.deletePackagingType = function(id){
 		$('#processingModal').modal('show');
 		var formData = new FormData();
@@ -266,10 +273,10 @@ LabelFieldType = function(){
 	this.close = function(){
 		$('#AddNewPackagingModal').modal('hide');
 	}
-	
-	this.callUpdatePackage = function(){
+	*/
+	this.displayTable = function(){
 		$.ajax({
-			  url: '/admin/getUpdatedPackagingTypes',
+			  url: 'getlabeltypefields',
 			  method: 'POST'
 
 			}).done(function(response) {
@@ -285,7 +292,7 @@ LabelFieldType = function(){
 				  console.log( e );
 			});
 
-	}*/
+	}
 }
 
 var labelFieldType = new LabelFieldType();
