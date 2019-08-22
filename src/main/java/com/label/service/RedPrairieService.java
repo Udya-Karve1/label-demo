@@ -131,7 +131,7 @@ public class RedPrairieService {
 			conn = this.getNewRedPrairieConnection();
 
 			MocaResults results = 
-					conn.executeCommandWithArgs("[select id.inv_attr_str1, id.lotnum, id.orgcod, id.untqty, iv.lodnum, od.btcust, od.stcust,pd.ordnum, pd.ordlin from pckwrk_dtl pd inner join invdtl id on id.wrkref = pd.wrkref inner join ord od on pd.ordnum = od.ordnum inner join inventory_view iv on iv.wrkref = pd.wrkref where rownum<=20]");
+					conn.executeCommandWithArgs("[select id.inv_attr_str1, id.lotnum, id.orgcod, id.untqty, iv.lodnum, od.wh_id,od.btcust, od.stcust,pd.ordnum, pd.ordlin from pckwrk_dtl pd inner join invdtl id on id.wrkref = pd.wrkref inner join ord od on pd.ordnum = od.ordnum inner join inventory_view iv on iv.wrkref = pd.wrkref where rownum<=20]");
 			while (results.next()) {
 				/*
 				 * DateCode dateCode = new DateCode();
@@ -223,5 +223,5 @@ public class RedPrairieService {
 		+ "and n.ordlin = '@ordlin' "
 		+ "order by n.notlin]";
 	
-	private static final String MOCA_UPDATE_WMS_COMMAND = "[complete usr special handling where lodnum = '@LOADNUM' and wh_id = '@WHNAME']";
+	private static final String MOCA_UPDATE_WMS_COMMAND = "complete usr special handling where lodnum = '@LOADNUM' and wh_id = '@WHNAME'";
 }
