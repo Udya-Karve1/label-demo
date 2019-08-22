@@ -765,14 +765,40 @@ public interface LabelMapper {
 					@Result(property = "labelType.id", column = "label_type_id"),
 					@Result(property = "labelType.code", column = "label_type_cd"),
 					@Result(property = "labelType.name", column = "label_type_nm"),
+					@Result(property = "displayFieldHelpTx", column = "display_field_help_tx"),
 					@Result(property = "labelType.directoryPathTx", column = "directory_path_tx") })
 			@Select("select ltf.label_type_field_id, nvl(ltfl.display_field_nm, ltf.display_field_nm) as display_field_nm, ltf.java_method_nm, ltf.label_application_field_nm, ltf.user_input_required_fl, ltf.maximum_occurrence_fl, "
-					+ "lt.label_type_id, lt.label_type_cd, nvl(ltl.label_type_nm, lt.label_type_nm) as label_type_nm, lt.directory_path_tx "
+					+ "lt.label_type_id, lt.label_type_cd, nvl(ltl.label_type_nm, lt.label_type_nm) as label_type_nm, lt.directory_path_tx,ltf.display_field_help_tx "
 					+ "from label_own.label_type_field ltf "
 					+ "inner join label_own.label_type lt on lt.label_type_id = ltf.label_type_id "
 					+ "left outer join label_own.label_type_field_lang ltfl on ltfl.label_type_field_id = ltf.label_type_field_id and ltfl.language_id = #{languageId} "
 					+ "left outer join label_own.label_type_lang ltl on ltl.label_type_id = lt.label_type_id and ltl.language_id = #{languageId} "
 					+  " order by ltf.label_application_field_nm")
 			List<LabelTypeField> getLabelTypeFields(Integer languageId);
+		
+		 	@Insert("insert into LABEL_OWN.LABEL_TYPE_FIELD(LABEL_TYPE_FIELD_ID,LABEL_TYPE_ID,DISPLAY_FIELD_NM,JAVA_METHOD_NM,LABEL_APPLICATION_FIELD_NM,USER_INPUT_REQUIRED_FL,DISPLAY_FIELD_HELP_TX,CREATE_DT,CREATE_USER_ID,UPDATE_DT,UPDATE_USER_ID) values(#{id},#{labelType.id},#{displayFieldNm},#{javaFieldNm},#{labelApplicationFieldNm},#{userInputRequiredFl},#{displayFieldHelpTx},cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id},cast(sys_extract_utc(systimestamp) as DATE),#{createUser.id})")
+		 	@SelectKey(statement = "select label_own.label_type_field_id.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
+			int insertLabelTypeField(LabelTypeField labelTypeField);
+		 	
+		 	@Results(id = "getLabelTypeFieldById", value = { @Result(property = "id", column = "label_type_field_id", id = true),
+					@Result(property = "displayFieldNm", column = "display_field_nm"),
+					@Result(property = "javaFieldNm", column = "java_method_nm"),
+					@Result(property = "labelApplicationFieldNm", column = "label_application_field_nm"),
+					@Result(property = "userInputRequiredFl", column = "user_input_required_fl"),
+					@Result(property = "maximumOccurrenceFl", column = "maximum_occurrence_fl"),
+					@Result(property = "labelType.id", column = "label_type_id"),
+					@Result(property = "labelType.code", column = "label_type_cd"),
+					@Result(property = "labelType.name", column = "label_type_nm"),
+					@Result(property = "displayFieldHelpTx", column = "display_field_help_tx"),
+					@Result(property = "labelType.directoryPathTx", column = "directory_path_tx") })
+			@Select("select ltf.label_type_field_id, nvl(ltfl.display_field_nm, ltf.display_field_nm) as display_field_nm, ltf.java_method_nm, ltf.label_application_field_nm, ltf.user_input_required_fl, ltf.maximum_occurrence_fl, "
+					+ "lt.label_type_id, lt.label_type_cd, nvl(ltl.label_type_nm, lt.label_type_nm) as label_type_nm, lt.directory_path_tx,ltf.display_field_help_tx "
+					+ "from label_own.label_type_field ltf "
+					+ "inner join label_own.label_type lt on lt.label_type_id = ltf.label_type_id "
+					+ "left outer join label_own.label_type_field_lang ltfl on ltfl.label_type_field_id = ltf.label_type_field_id and ltfl.language_id = #{languageId} "
+					+ "left outer join label_own.label_type_lang ltl on ltl.label_type_id = lt.label_type_id and ltl.language_id = #{languageId} "
+					+"where ltf.label_type_field_id = #{labelTypeFieldId} "
+					+ " order by ltf.label_application_field_nm")
+			LabelTypeField getLabelTypeFieldById(Integer languageId,Integer labelTypeFieldId);
 		 
 }

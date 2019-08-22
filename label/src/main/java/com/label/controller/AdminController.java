@@ -18,6 +18,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -718,4 +719,62 @@ public class AdminController {
 	 * System.out.println("before rendering"+params); return new
 	 * ModelAndView("admin/labelFieldMaintenance", params); }
 	 */
+	/*Controller methods for Label field type*/
+	@RequestMapping(value = "/admin/getlabeltypefield")
+	public ModelAndView getLabelFieldType(Model model) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> params = new HashMap<>();
+		params.put("themeTxPath", user.getThemeTxPath());
+		params.put("labelTypes", labelDao.getLabelTypeList(user.getLanguage().getId()));
+		return new ModelAndView("admin/labelFieldMaintenance", params);
+	}
+	@RequestMapping(value = "/admin/getlabeltypefields")
+	@ResponseBody
+	public Map<String, Object> getLabelTypeFields() {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> params = new HashMap<String,Object>();
+		
+		params.put("labelTypeFields", labelDao.getLabelTypeFields(user.getLanguage().getId()));
+		
+		return params;
+	}
+	
+	@RequestMapping(value = "/admin/saveLabelTypeField")
+	@ResponseBody
+	public Map<String,Object> saveLabelTypeField(@RequestBody LabelTypeField labelTypeField,  HttpServletRequest request) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+		if(labelTypeField.getDisplayFieldNm() == null) {
+			errorMessages.add(messageSource.getMessage("blank.empty.package.name", new Object []{}, user.getLocale()));
+		}
+		if(labelTypeField.getId() == null) {
+			labelTypeField.setCreateUser(user);
+			labelTypeField.setUpdateUser(user);
+			labelDao.insertLabelTypeField(labelTypeField);
+			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+		} /*else {
+			labelPackagingType.setUpdateUser(user);
+			labelDao.updateLabelPackagingType(labelPackagingType);
+			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+		}*/
+
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+		return map;
+	}
+	
+	@RequestMapping(value = "/admin/getLabelTypeFieldById")
+	@ResponseBody
+	public Map<String, Object> getLabelTypeFieldById(@RequestParam(name="labelTypeFieldId") Integer labelTypeId) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+		map.put("labelTypeField", labelDao.getLabelTypeFieldById(user.getLanguage().getId(),labelTypeId));
+		return map;
+	}
+	
 }

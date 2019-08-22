@@ -452,4 +452,11 @@ public class LabelDao {
 	 public List<LabelTypeField> getLabelTypeFields(Integer languageId){
 		 return labelMapper.getLabelTypeFields(languageId);
 	 }
+	 
+	 public void insertLabelTypeField(LabelTypeField labelTypeField) {
+			labelMapper.insertLabelTypeField(labelTypeField);
+		}
+	 public LabelTypeField getLabelTypeFieldById(Integer languageId,Integer labelTypeFieldId) {
+			return labelMapper.getLabelTypeFieldById(languageId,labelTypeFieldId);
+		}
 }
