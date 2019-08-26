@@ -35,12 +35,17 @@
 						},
 						{
 							targets : 2, className: "text-center",
+							data : "averageCost",
+							orderable : false								
+						},
+						{
+							targets : 3, className: "text-center",
 							data : "createUser",
 							orderable : false								
 								
 						},
 						{
-							targets : 3, className: "text-center",
+							targets : 4, className: "text-center",
 							data : "createDt",
 							orderable : false,
 						render : function(data,type, row, meta) {
@@ -51,12 +56,12 @@
 															
 						},
 						{
-							targets : 4, className: "text-center",
+							targets : 5, className: "text-center",
 							data : "updateUser",
 							orderable : false								
 						},
 						{
-							targets : 5,className: "text-center",
+							targets : 6,className: "text-center",
 							data : "updateDt",
 							orderable : false,
 							render : function(data,type, row, meta) {
@@ -64,12 +69,12 @@
 								return data; 
 							}
 						},
-						{targets: 6, className: "text-center", orderable: false, data: "id", 
+						{targets: 7, className: "text-center", orderable: false, data: "id", 
 				        	render: function (data, type, row, meta) {
 				        		return '<i class="far fa-edit click-edit" onClick= "displayEditPackagingModal('+data+')"/>';
 				        	}
 				        } ,
-				        {targets: 7, className: "text-center", orderable: false, data: "id", 
+				        {targets: 8, className: "text-center", orderable: false, data: "id", 
 				        	render: function (data, type, row, meta) {
 				        		return '<i class="fas fa-trash-alt" onClick = "confirmDelete('+data+')"/>';
 				        	}
@@ -106,6 +111,7 @@ function fillData(resultnew){
 			id : resultnew.packagingTypes[i].id,
 			packagingTypeName : resultnew.packagingTypes[i].packagingTypeName,
 			activeFl : resultnew.packagingTypes[i].activeFl,
+			averageCost : resultnew.packagingTypes[i].averageCost,
 			createUser : resultnew.packagingTypes[i].createUser != null ? resultnew.packagingTypes[i].createUser.avnetGlobalUserId : '' ,
 			createDt : resultnew.packagingTypes[i].createDt,
 			updateUser : resultnew.packagingTypes[i].updateUser != null ? resultnew.packagingTypes[i].updateUser.avnetGlobalUserId : '' ,
@@ -167,6 +173,7 @@ LabelPackagingType = function(){
 	    
 	    formData.append('packagingTypeName', document.getElementById('name').value.trim());
 	    formData.append('activeFl', document.getElementById('activeFl').checked ? 'Y' : 'N');	
+	    formData.append('averageCost', document.getElementById('averageCost').value.trim());	
 	    if(labelPackagingType.savedPackagingType != null && labelPackagingType.savedPackagingType != undefined){
 	    	formData.append('id', labelPackagingType.savedPackagingType.id);
 	    }

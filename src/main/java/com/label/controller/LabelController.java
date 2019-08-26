@@ -79,7 +79,7 @@ public class LabelController {
 	@RequestMapping(value = "/")
 	public ModelAndView defaultLanding(Model model) {
 		User user = labelDao.getAuthenticatedlUser();
-		if (user.getWarehouse() == null || user.getWarehouse().getId() == null || user.getLabelPrinter() == null || user.getLabelPrinter().getId() == null) {
+		if (user.getWarehouse() == null || user.getWarehouse().getId() == null || user.getLabelPrinter() == null || user.getLabelPrinter().getLabelPrinterId() == null) {
 			return new ModelAndView("redirect:/admin/userSettings");
 		} else {
 			return new ModelAndView("redirect:/label/printScreen");
@@ -97,7 +97,7 @@ public class LabelController {
 	@RequestMapping(value = "/label/printScreen")
 	public ModelAndView printScreen(ModelMap model) {
 		User user = labelDao.getAuthenticatedlUser();
-		if (user.getWarehouse() == null || user.getWarehouse().getId() == null|| user.getLabelPrinter() == null || user.getLabelPrinter().getId() == null) {
+		if (user.getWarehouse() == null || user.getWarehouse().getId() == null|| user.getLabelPrinter() == null || user.getLabelPrinter().getLabelPrinterId() == null) {
 			// The user must have their warehouse set before they can print a label
 			return new ModelAndView("redirect:../admin/userSettings");
 		}

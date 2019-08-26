@@ -189,6 +189,7 @@ public class AdminController {
 		params.put("warehouseList", labelDao.getWarehouseList());
 		params.put("labelPrinterList", labelDao.getLabelPrinterList());
 		params.put("successMessage", messageSource.getMessage("save.successful", null, user.getLocale()));
+		System.out.println("data in == "+ params);
 		return new ModelAndView("admin/userSettings", params);
 	}
 
