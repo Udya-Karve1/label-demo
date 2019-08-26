@@ -29,8 +29,8 @@
 						},
 						{
 							targets : 1, className: "text-center",
-							data : "displayFieldNm",
-							orderable : false								
+							data : "displayFieldNm"
+															
 						},
 						{
 							targets : 2, className: "text-center",
@@ -45,8 +45,8 @@
 						},
 						{
 							targets : 4, className: "text-center",
-							data : "labelApplicationFieldNm",
-							orderable : false								
+							data : "labelApplicationFieldNm"
+															
 								
 						},
 						{

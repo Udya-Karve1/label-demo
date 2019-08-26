@@ -64,13 +64,9 @@ $(document)
 									targets : 0,
 									data : "name"
 								},
+								
 								{
 									targets : 1,className: "text-center",
-									data : "packagingTypeName",
-									orderable : false
-								},
-								{
-									targets : 2,className: "text-center",
 									data : "id",
 									orderable : false,
 											render : function(data,
@@ -80,7 +76,12 @@ $(document)
 												+ '" class = "" min=1 />';*/
 									}
 
-										}
+										},
+										{
+											targets : 2,className: "text-center",
+											data : "packagingTypeName",
+											orderable : false
+										},
 										]
 
 					});
