@@ -172,8 +172,9 @@ LabelPackagingType = function(){
 	    var formData = new FormData();
 	    
 	    formData.append('packagingTypeName', document.getElementById('name').value.trim());
-	    formData.append('activeFl', document.getElementById('activeFl').checked ? 'Y' : 'N');	
 	    formData.append('averageCost', document.getElementById('averageCost').value.trim());	
+	    formData.append('activeFl', document.getElementById('activeFl').checked ? 'Y' : 'N');	
+	   	
 	    if(labelPackagingType.savedPackagingType != null && labelPackagingType.savedPackagingType != undefined){
 	    	formData.append('id', labelPackagingType.savedPackagingType.id);
 	    }
@@ -234,8 +235,8 @@ LabelPackagingType = function(){
     		} else {
     			
     			labelPackagingType.savedPackagingType = result.packagingType;
-    			
     			document.getElementById('name').value = labelPackagingType.savedPackagingType.packagingTypeName;
+    			document.getElementById('averageCost').value = labelPackagingType.savedPackagingType.averageCost;
     			document.getElementById('activeFl').checked = (labelPackagingType.savedPackagingType.activeFl == 'Y' ? true : false);
     			
     			$("#AddNewPackagingForm").removeClass('was-validated');
