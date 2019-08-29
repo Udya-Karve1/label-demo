@@ -118,7 +118,7 @@ $(document)
 										
 										
 										var idLoad = "gotoLoad"+data;
-										console.log("VALUES ",idLoad);
+										
 										var onclick = '';
 										var href = '';
 										
@@ -190,7 +190,7 @@ $(document)
 										
 										//var uidId = $.trim(eachitem[0].uid);
 										var uidId = (eachitem[0].uid).toString();
-										console.log("VALUES ",uidId);
+										
 										var idEdit = "editLoad"+data;
 										var onclick = '';
 										var style = 'style="pointer-events: none;"';
@@ -311,7 +311,7 @@ PrintLabel = function() {
 		var formData = new FormData();
 		var delivery = document.getElementById('delivery').value.trim();
 		var deliveryLine = document.getElementById('deliveryLine').value.trim();
-		console.log(delivery, deliveryLine);
+		
 		if (delivery == '' || deliveryLine == '') {
 			valid = false;
 		} else {
@@ -383,10 +383,10 @@ PrintLabel = function() {
 				printLabel.dataset.labelQt = nooflabeltoprintperpackage;
 
 					});
-
+		console.log("----qty-- ", nooflabeltoprintperpackage);
 
 	printLabel.labelFieldsForSelectedLabel = printLabel.labelFieldsByLabel[printLabel.labelDetailsPerPackageGrp.labelName];
-		console.log("fields",printLabel.labelFieldsForSelectedLabel);
+		
 		//loadIdData = [];
 		printLabel.dataset = [];
 		var printLabelByLoadHeader = {};
@@ -416,7 +416,7 @@ PrintLabel = function() {
 		printLabel.labelDetailsPerPackageGrp.fieldHelp = eachitem[0].coo;
 		countryCode = eachitem[0].coo;
 		loadQty = eachitem[0].quantity;
-	console.log("first array",printLabel.labelDetailsPerPackageGrp);
+	
 	
 	printLabel.dataset
 	.push({
@@ -427,6 +427,7 @@ PrintLabel = function() {
 		'labelQt' : printLabel.labelDetailsPerPackageGrp.noOfLabel,
 		'pieceIdentifierCd' : pieceIdentifierCd
 	});
+	console.log("--label--qty-- ", printLabel.dataset);
 	/*printLabel.dataset.loadId.push()*/
 	printLabel.labelDetailsPerPackageGrp.printLabelByLoad.push(localDataset);
 	/*document.getElementById('errorMessage').innerHTML = document
@@ -458,7 +459,7 @@ PrintLabel = function() {
 		var onclick = '';
 		var style = 'style="pointer-events: none;"';
 		var href = '';
-			console.log("printLabel.labelDetailsPerPackageGrp",printLabel.labelDetailsPerPackageGrp);
+			
 		var labelPackageTable = printLabel.labelDetailsPerPackageGrp.printLabelByLoad;
 		for (var i = 0; i < labelPackageTable.length; i++) {
 			
@@ -499,7 +500,7 @@ PrintLabel = function() {
 								+ '<strong><span style="color:red;">*</span></strong></div><div class="col-md-2">'
 								+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'"></i></td></div>';
 							html	+= '<td style = "padding: 0 0.75rem;">';
-							console.log("tatata",userInputStartValue);
+							
 							if(userInputStartValue != "") {
 								
 							html += '<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" style="height: 23px;" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="control-label form-control form-control-sm user-input" id="'
@@ -566,7 +567,7 @@ PrintLabel = function() {
 
 		var domObj = $('#'+dataFor);
 		domObj.prop("readonly", false);
-		console.log("*** id ***",domObj.val());
+		
 
 		domObj.focus();
 	
@@ -584,7 +585,7 @@ PrintLabel = function() {
      });
             }
 
-		console.log(" + + + + ",printLabel.printLoadList);
+		
 	}
 	this.search = function() {
 		document.getElementById('printSuccessMessageDiv').style.display = 'none';
@@ -1087,11 +1088,12 @@ PrintLabel = function() {
 					"loadId": printLabel.metaData[0].LoadId
 				});
 		}
+	console.log("value of qtty -- " ,dcPackageList);
 		formData.append('printer',
 				document.getElementById('labelPrinter').value.trim());
 		
 		// may need changes based on discussion
-		formData.append('labelsPerPackage', 1);
+		formData.append('labelsPerPackage', nooflabeltoprintperpackage);
 		formData.append('totalPackages', 1);
 		formData.append('dcPackageListJSON', JSON.stringify(dcPackageList));
 		

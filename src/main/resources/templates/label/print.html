@@ -32,9 +32,10 @@
 							th:text="#{print.to}">Printer</label>
 		</div>
 		<div class="col-md-2">
-		 <select class="form-control" id="printer">
-		 <option th:each="pName: ${printerName}" th:value="${pName.labelPrinterId}" th:text="${pName.printerNm}"></option>
+		 <select class="form-control" id="labelPrinter">
+		 <option th:each="pName: ${printerName}" th:value="${pName.printerNm}" th:text="${pName.printerNm}"></option>
 		</select>
+		
 		</div>
 		<button type="button" class="btn btn-primary mb-5"
 				id="DOSHCinbndSearchButton" th:text="#{search}" style="display: none;">Search</button>
