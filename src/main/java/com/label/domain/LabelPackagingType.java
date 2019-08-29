@@ -14,4 +14,5 @@ public class LabelPackagingType extends CodeName {
 	private String activeFl;
 	private List<Label> labels;
 	private Label currentLabel;
+
 }

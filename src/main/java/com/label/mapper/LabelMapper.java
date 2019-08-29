@@ -12,6 +12,7 @@ import org.apache.ibatis.annotations.SelectKey;
 import org.apache.ibatis.annotations.SelectProvider;
 import org.apache.ibatis.annotations.Update;
 
+import com.label.domain.AvgCostXref;
 import com.label.domain.CodeName;
 import com.label.domain.Country;
 import com.label.domain.Label;
@@ -383,7 +384,7 @@ public interface LabelMapper {
 
 	@Update("update label_own.warehouse "
 			+ "set warehouse_cd = #{code}, warehouse_nm = #{name}, address_tx_01 = #{addressTx01}, address_tx_02 = #{addressTx02}, address_tx_03 = #{addressTx03}, address_tx_04 = #{addressTx04}, "
-			+ "shc_url_tx = #{shcUrl}, send_to_lsc_fl = #{sendToLscFl}, send_to_wms_fl = #{sendToWmsFl}, wms_type_cd = #{wmsTypeCd}, average_label_rate = #{averageLabelRate}, update_user_id = #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE) "
+			+ "shc_url_tx = #{shcUrl}, send_to_lsc_fl = #{sendToLscFl}, send_to_wms_fl = #{sendToWmsFl}, wms_type_cd = #{wmsTypeCd}, update_user_id = #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE) "
 			+ "where warehouse_id = #{id}")
 	void updateWarehouse(Warehouse warehouse);
 
@@ -445,7 +446,9 @@ public interface LabelMapper {
 	@Insert("insert into LABEL_OWN.LABEL_PACKAGING_TYPE(NAME_TX,ACTIVE_FL,AVERAGE_COST,CREATE_DT,CREATE_USER_ID,UPDATE_DT,UPDATE_USER_ID) values(#{packagingTypeName},#{activeFl},#{averageCost},cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id},cast(sys_extract_utc(systimestamp) as DATE),#{createUser.id})")
 	@SelectKey(statement = "select max(PACKAGING_TYPE_ID) from LABEL_OWN.LABEL_PACKAGING_TYPE", keyProperty = "id", resultType = int.class, before = false)
 	int insertLabelPackagingType(LabelPackagingType labelPackagingType);
-
+	
+	 @Select("select PACKAGING_TYPE_ID as packagingTypeId "
+			 + "from label_own.LABEL_PACKAGING_TYPE where NAME_TX=#{name} and CREATE_USER_ID=#{userId}") Integer getLabelPackagingTypeId(String name,Integer userId);
 	/* ALPS Enhancements: update packaging type */
 	@Update("UPDATE LABEL_OWN.LABEL_PACKAGING_TYPE SET NAME_TX = #{packagingTypeName}, ACTIVE_FL = #{activeFl},AVERAGE_COST = #{averageCost}, UPDATE_USER_ID = #{updateUser.id}, UPDATE_DT = cast(sys_extract_utc(systimestamp) as DATE) where PACKAGING_TYPE_ID = #{id}")
 	void updateLabelPackagingType(LabelPackagingType labelPackagingType);
@@ -815,4 +818,52 @@ public interface LabelMapper {
 					@Result(property = "name", column = "label_nm") })
 			@Select("select lbl.label_id,lbl.label_nm from label_own.label_field lf inner join label_own.label lbl on lf.label_id = lbl.label_id where lf.label_type_field_id=#{labelTypeFieldId}")
 			List<Label> getLabelByLabelTypeField(Integer labelTypeFieldId);
+		 	
+		 	/*****ADD WAREHOUSE AND LABEL_PACKAGING MAPPING***/
+		 	/* ALPS Enhancements: Add mapping for label and packaging type */
+			@Insert("insert into LABEL_OWN.AVG_COST_XREF" + "(WAREHOUSE_ID, PACKAGING_TYPE_ID,AVERAGE_COST,CREATE_DT,CREATE_USER_ID) "
+					+ "values " + "(#{warehouseId}, #{packagingTypeId}, #{averageCost}, cast(sys_extract_utc(systimestamp) as DATE),  #{userId}) ")
+
+			@SelectKey(statement = "select max(AVG_COST_ID) from LABEL_OWN.AVG_COST_XREF", keyProperty = "id", before = true, resultType = int.class)
+			int insertAvgCostXref(Integer warehouseId, Integer packagingTypeId, Double averageCost,Integer userId);
+			
+			@Delete("delete from LABEL_OWN.AVG_COST_XREF where WAREHOUSE_ID = #{warehouseId}")
+			int deleteAvgCostXref(Integer warehouseId);
+			
+			@Results(id = "avgXCostByWarehouseIdResult", value = {
+					@Result(property = "id", column = "AVG_COST_ID", id = true),
+					@Result(property = "packagingType.id", column = "PACKAGING_TYPE_ID"),
+					@Result(property = "packagingType.packagingTypeName", column = "NAME_TX"),
+					@Result(property = "warehouse.id", column = "WAREHOUSE_ID"),
+					@Result(property = "averageCost", column = "AVERAGE_COST")})
+			
+			@Select("select acx.PACKAGING_TYPE_ID, lp.NAME_TX, acx.WAREHOUSE_ID, acx.AVERAGE_COST from LABEL_OWN.AVG_COST_XREF acx Inner join LABEL_OWN.LABEL_PACKAGING_TYPE lp on acx.PACKAGING_TYPE_ID = lp.PACKAGING_TYPE_ID where acx.WAREHOUSE_ID = #{warehouseId} and lp.ACTIVE_FL = 'Y'")
+			List<AvgCostXref> getavgXCostByWarehouseId(Integer warehouseId);
+			
+			@Results(id = "packagingTypeByWarehouseIdResult", value = {
+					@Result(property = "id", column = "PACKAGING_TYPE_ID", id = true),
+					@Result(property = "packagingTypeName", column = "NAME_TX"),
+					@Result(property = "activeFl", column = "ACTIVE_FL"),
+					@Result(property = "averageCost", column = "AVERAGE_COST")})
+			@Select("select lpt.PACKAGING_TYPE_ID, lpt.NAME_TX,  lpt.ACTIVE_FL,lpt.AVERAGE_COST from LABEL_OWN.LABEL_PACKAGING_TYPE lpt Inner join LABEL_OWN.AVG_COST_XREF acx on lpt.PACKAGING_TYPE_ID = acx.PACKAGING_TYPE_ID	where acx.WAREHOUSE_ID = #{warehouseId} and lpt.ACTIVE_FL = 'Y'")
+			List<LabelPackagingType> getPackagingTypesbyWarehouseId(Integer warehouseId);
+
+			@Results(id = "warehouseByPkgIdResult", value = { @Result(property = "id", column = "warehouse_id", id = true), 
+					@Result(property = "name", column = "WAREHOUSE_NM") })
+			@Select("select W.WAREHOUSE_ID,W.WAREHOUSE_NM from LABEL_OWN.AVG_COST_XREF acx inner join label_own.WAREHOUSE W on acx.WAREHOUSE_ID = W.WAREHOUSE_ID where acx.packaging_type_id=#{packagingTypeId}")
+			List<Label> getWarehouseByPackagingType(Integer packagingTypeId);
+
+			@Update("update LABEL_OWN.AVG_COST_XREF " + "set WAREHOUSE_ID = #{warehouseId}, PACKAGING_TYPE_ID = #{packagingTypeId}, AVERAGE_COST = #{averageCost} "
+					 + "where WAREHOUSE_ID = #{warehouseId}") void updateAvgCostXref(Integer warehouseId,Integer packagingTypeId,Double averageCost);
+			 @Insert("insert into LABEL_OWN.AVG_COST_XREF" +
+					  "(WAREHOUSE_ID, PACKAGING_TYPE_ID,AVERAGE_COST,CREATE_DT,CREATE_USER_ID) "
+					  + "select" +
+					 " WAREHOUSE_ID, #{packagingTypeId}, #{averageCost},cast(sys_extract_utc(systimestamp) as DATE),  #{userId}"
+					  +" from label_own.warehouse" )
+			 @SelectKey(statement = "select max(AVG_COST_ID) from LABEL_OWN.AVG_COST_XREF", keyProperty = "id", before = true, resultType = int.class)
+					  int insertAvgTable(int packagingTypeId, double averageCost, Integer userId);
+				
+			 @Delete("delete from LABEL_OWN.AVG_COST_XREF where PACKAGING_TYPE_ID = #{packagingTypeId}")
+				int deleteAvgCost(Integer packagingTypeId);
+					
 }

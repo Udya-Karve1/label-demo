@@ -3,6 +3,7 @@ package com.label.model;
 import java.util.Date;
 import java.util.List;
 
+import com.label.domain.LabelNote;
 import com.label.domain.Warehouse;
 import com.label.service.BartenderLabelService;
 
@@ -54,6 +55,8 @@ public class LabelPrintData {
 	private String waybill;
 	private List<DateCode> dateCodeList;
 	private Warehouse warehouse;
+	private List<LabelNote> labelList;
+	
 	private List<String> labelNoteList;
 	private boolean rpmOrderFl;
 	

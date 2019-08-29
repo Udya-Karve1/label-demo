@@ -42,6 +42,50 @@ $(document).ready(function(){
 	
 	document.getElementById('warehouseTableDiv').style.display = 'none';
 	// warehouseTable - END
+	updateWarehouse.packagingTypeListTable = $('#packagingTypeListTable').DataTable(
+			{
+				paging : false,
+				info : false,
+				searching : false,
+				language : {
+					url : "/getDatatableLanguage"
+				},
+				order : [ [ 0, "asc" ] ],
+				columnDefs : [
+						{
+							targets : 0,
+							className: "text-center",
+							data : "packagingTypeName"
+						},
+						{
+							targets : 1,
+							className: "text-center",visible : false,
+							data : "id"
+						},
+						
+						{
+							targets : 2,className: "text-center",
+							data : "averageCost",
+							orderable : false,
+							render: function (data, type, row, meta) {
+				        		dispVal = data;
+				        		//if (type === 'display' || type === 'filter') {
+				        				return "<input type='text' id='averageCost-" + row.id + "' value='" + data + "' maxlength='90' class='form-control col-md-5 form-control-sm editor-averageCost'>";
+				        			/*} else {
+				        				return '';
+				        			}*/
+				        }
+						}	
+								]
+
+			});
+	updateWarehouse.packagingTypeListTable.on('change', 'input.editor-averageCost', function () {
+		var rowTR = $(this).closest('tr');
+		var rowData = updateWarehouse.packagingTypeListTable.row(rowTR).data();
+		rowData.averageCost = $(this).prop('value');
+		/*console.log('!!!!!!!!!!!!!1 ',rowData.displayFieldHelpTx);
+		updateLabel.labelTypeFieldTable.row(rowTR).data(rowData).draw(false);*/
+    } );
 });
 
 UpdateWarehouse = function() {
@@ -75,7 +119,7 @@ UpdateWarehouse = function() {
 			$('#processingModal').modal('hide');
 			
 			var result = JSON.parse(xhr.response);
-			console.log(" upadtae warehouse search"+ result);
+			console.log(" upadtae warehouse search", result);
 			if (result.warehouseList && result.warehouseList.length > 0) {
 				updateWarehouse.warehouseTable.rows.add(result.warehouseList);
 				updateWarehouse.warehouseTable.order([ 1, "asc" ]);
@@ -102,6 +146,7 @@ UpdateWarehouse = function() {
 		document.getElementById("updateWarehouseForm").reset();
 		updateWarehouse.savedWarehouse = null;
 		$("#updateWarehouseForm").removeClass('was-validated');
+		updateWarehouse.callUpdateWarehouse();
 		$('#updateWarehouseModalLabel').text("Add Warehouse");
 		$('#updateWarehouseModal').modal('show');
 	}
@@ -130,8 +175,25 @@ UpdateWarehouse = function() {
 	    console.log(document.getElementById('sendToWmsFl').checked,"values 2");
 	    formData.append('sendToWmsFl', (document.getElementById('sendToWmsFl').checked)?'Y':'N');
 	    formData.append('wmsTypeCd', $('#searchWmsTypeCode').val());
+	    var fieldList = [];
+	    var packagingType
+		var idx = 0;
+	    updateWarehouse.packagingTypeListTable.rows().eq(0).each(function (index) {
+	    	
+	    	var rowData = updateWarehouse.packagingTypeListTable.row(index).data();
+	    	console.log(rowData);
+	    	fieldList.push({ 
+	    		"LabelPackagingType.id" : rowData.id,
+				"packagingTypeName": rowData.packagingTypeName,
+				"averageCost": rowData.averageCost
+        	});
+	    	
+			idx++;
+	});
+	    formData.append('fieldListJSON', JSON.stringify(fieldList));
 	    
-	    formData.append('averageLabelRate', parseFloat(document.getElementById('averageLabelRate').value.trim()));
+//	   formData.append('PackagingListJSON', JSON.stringify(${activePackagingTypeList}));
+	   // formData.append('averageLabelRate', parseFloat(document.getElementById('averageLabelRate').value.trim()));
 		
 		$('#processingModal').modal('show');
 		
@@ -188,6 +250,7 @@ UpdateWarehouse = function() {
 				document.getElementById('errorMessage').innerHTML = errorMessage;
 				document.getElementById('errorMessageDiv').style.display = '';
     		} else {
+    			console.log("warehouse search", result);
     			updateWarehouse.savedWarehouse = result.warehouse;
     			console.log('value of wmstype',result);
     			$('#updateWarehouseModalLabel').text('Edit Warehouse');
@@ -208,9 +271,21 @@ UpdateWarehouse = function() {
     		    if(updateWarehouse.savedWarehouse.wmsTypeCd != null){
     		    	$('#searchWmsTypeCode').val(updateWarehouse.savedWarehouse.wmsTypeCd);
     		    }
-    		    
+    		    updateWarehouse.packagingTypeListTable.clear();
+    			for (var i = 0; i < result.packagingTypes.length; i++) {
+    				console.log("result.packagingTypes",result.packagingTypes);
+    		    	var data = {
+    		    			averageCost: result.packagingTypes[i].averageCost,
+    		    			id: result.packagingTypes[i].packagingType.id,
+    		    			packagingTypeName: result.packagingTypes[i].packagingType.packagingTypeName
+    		    		
+    	        	}
+    		    	updateWarehouse.packagingTypeListTable.row.add(data);
+    			}
+    			updateWarehouse.packagingTypeListTable.order([ 1, "asc" ]);
+    			updateWarehouse.packagingTypeListTable.draw();
     		   // document.getElementById('searchWmsTypeCode').selected = updateWarehouse.savedWarehouse.wmsTypeCd;
-    		    document.getElementById('averageLabelRate').value = updateWarehouse.savedWarehouse.averageLabelRate;
+    		//    document.getElementById('averageLabelRate').value = updateWarehouse.savedWarehouse.averageLabelRate;
     			
     			
     			$("#updateWarehouseForm").removeClass('was-validated');
@@ -220,5 +295,33 @@ UpdateWarehouse = function() {
 		xhr.send(formData);
 		return false;
 	}
+	this.callUpdateWarehouse = function(){
+		$.ajax({
+			  url: '/admin/updatedWarehouse',
+			  method: 'POST'
+
+			}).done(function(response) {
+				
+
+				resultnew = response;
+				console.log(resultnew);
+				updateWarehouse.fillData(resultnew);
+			
+			  
+			}).fail(function( jqXHR, textStatus ) {
+				  console.log( "Request failed: " + textStatus );
+			}).catch(function( e ) {
+				  console.log( e );
+			});
+
+	}
+
+this.fillData = function(result) {
+	updateWarehouse.packagingTypeListTable.clear();
+	updateWarehouse.packagingTypeListTable.rows.add(result.activePackagingTypeList);
+	updateWarehouse.packagingTypeListTable.order([ 0, "asc" ]);
+	updateWarehouse.packagingTypeListTable.draw();
+		
+}
 }
 var updateWarehouse = new UpdateWarehouse();
