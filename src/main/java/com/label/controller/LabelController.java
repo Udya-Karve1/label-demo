@@ -105,6 +105,10 @@ public class LabelController {
 		Map<String, Object> params = new HashMap<>();
 		params.put("labelTypeList", labelDao.getLabelTypeList(user.getLanguage().getId()));
 		params.put("themeTxPath", user.getThemeTxPath());
+		System.out.println("++++$$$$ " + user.getLabelPrinter());
+		params.put("printerName", user.getLabelPrinter());
+		params.put("printer", user.getLabelPrinter().getLabelPrinterId());
+		
 		if (!StringUtils.equals(yamlConfig.getEnvironment(), "prod")) {
 			// makes testing easier so i don't have to enter a value each time
 			params.put("delivery", "8008590248");
