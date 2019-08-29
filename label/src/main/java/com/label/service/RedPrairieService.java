@@ -20,11 +20,12 @@ import com.redprairie.moca.client.MocaConnection;
 public class RedPrairieService {
 
 	private static final Log log = LogFactory.getLog(RedPrairieService.class);
-	private static final String INV_ATTR_STR1 = "inv_attr_str1";		// DATE_CODE
-	private static final String INV_ATTR_STR2 = "inv_attr_str2";		// LOAD_ID
+	private static final String INV_ATTR_STR1 = "inv_attr_str1"; // DATE_CODE
+	private static final String INV_ATTR_STR2 = "inv_attr_str2"; // LOAD_ID
 	private static final String LOTNUM = "lotnum";
 	private static final String ORGCOD = "orgcod";
 	private static final String UNTQTY = "untqty";
+	private static final String SHTDESC = "short_desc";
 	private static final String NOTTXT = "nottxt";
 	private static final String BTCUST = "btcust";
 	private static final String STCUST = "stcust";
@@ -32,31 +33,33 @@ public class RedPrairieService {
 	// ME: 08/07/2019 - Added for these 2 new attributes
 	private static final String CASE_IDENTIFIER = "subnum";
 	private static final String PIECE_IDENTIFITER = "dtlnum";
-	
-	
+
 	@Autowired
 	private YAMLConfig yamlConfig;
-	
+
 	public List<DateCode> getPickDetailsByDelivery(String deliveryNo, String deliveryLineNo) {
 		MocaConnection conn = null;
 		List<DateCode> dateCodeList = new ArrayList<DateCode>();
 		try {
 			conn = this.getNewRedPrairieConnection();
 			//
-			MocaResults results = conn.executeCommandWithArgs(MOCA_GET_PICK_DETAILS_BY_DELIVERY.replaceAll("@ordnum", deliveryNo).replaceAll("@ordlin", deliveryLineNo));
+			MocaResults results = conn.executeCommandWithArgs(MOCA_GET_PICK_DETAILS_BY_DELIVERY
+					.replaceAll("@ordnum", deliveryNo).replaceAll("@ordlin", deliveryLineNo));
 			while (results.next()) {
 				DateCode dateCode = new DateCode();
 				dateCode.setDateCode(cleanNonAsciiAndTrim(results.getString(RedPrairieService.INV_ATTR_STR1)));
-				dateCode.setLotCode(StringUtils.replace(cleanNonAsciiAndTrim(results.getString(RedPrairieService.LOTNUM)), "-", ""));
+				dateCode.setLotCode(StringUtils
+						.replace(cleanNonAsciiAndTrim(results.getString(RedPrairieService.LOTNUM)), "-", ""));
 				dateCode.setQuantity(new Integer(results.getInt(RedPrairieService.UNTQTY)));
 				dateCode.setCoo(cleanNonAsciiAndTrim(results.getString(RedPrairieService.ORGCOD)));
-				//dateCode.setLoadId(cleanNonAsciiAndTrim(results.getString(RedPrairieService.INV_ATTR_STR2)));
+				// dateCode.setLoadId(cleanNonAsciiAndTrim(results.getString(RedPrairieService.INV_ATTR_STR2)));
 				dateCode.setLoadId(cleanNonAsciiAndTrim(results.getString(RedPrairieService.LODNUM)));
 				dateCode.setBillToCustomer(cleanNonAsciiAndTrim(results.getString(RedPrairieService.BTCUST)));
 				dateCode.setShipToCustomer(cleanNonAsciiAndTrim(results.getString(RedPrairieService.STCUST)));
 				// ME: 08/07/2019 - Added for these 2 new attributes
 				dateCode.setCaseIdentifier(cleanNonAsciiAndTrim(results.getString(RedPrairieService.CASE_IDENTIFIER)));
-				dateCode.setPieceIdentifier(cleanNonAsciiAndTrim(results.getString(RedPrairieService.PIECE_IDENTIFITER)));
+				dateCode.setPieceIdentifier(
+						cleanNonAsciiAndTrim(results.getString(RedPrairieService.PIECE_IDENTIFITER)));
 				dateCodeList.add(dateCode);
 			}
 		} catch (com.redprairie.moca.NotFoundException nfe) {
@@ -66,29 +69,46 @@ public class RedPrairieService {
 		} finally {
 			this.closeRedPrairieConnection(conn);
 		}
-		//getRPdata(deliveryNo, deliveryLineNo);
+		// getRPdata(deliveryNo, deliveryLineNo);
 		return dateCodeList;
 	}
-	
+
 	public List<String> getLabelNotesByDelivery(String deliveryNo, String deliveryLineNo) {
+
 		MocaConnection conn = null;
 		List<String> returnList = new ArrayList<String>();
 		try {
 			conn = this.getNewRedPrairieConnection();
-			//
-			MocaResults results = conn.executeCommandWithArgs(MOCA_GET_LABEL_NOTES_BY_DELIVERY.replaceAll("@ordnum", deliveryNo).replaceAll("@ordlin", deliveryLineNo));
+			MocaResults results = conn.executeCommandWithArgs(MOCA_GET_LABEL_NOTES_BY_DELIVERY_NO
+					.replaceAll("@ordnum", deliveryNo).replaceAll("@ordlin", deliveryLineNo));
+
+			System.out.println(" @ @ @ @ middle2 @ @ @ @ ");
+			/*
+			 * MocaResults results =
+			 * conn.executeCommandWithArgs(MOCA_GET_LABEL_NOTES_BY_DELIVERY
+			 * .replaceAll("@ordnum", deliveryNo).replaceAll("@ordlin", deliveryLineNo));
+			 * System.out.println(" @ @ @ @ middle3 @ @ @ @ ");
+			 */
+		//	String labelNote = null;
 			String labelNote = null;
+			// System.out.println(" - - - - results1- - - - " + results1);
+		//	System.out.println(" @ @ @ @ result @ @ @ @ " + results);
 			while (results.next()) {
+				System.out.println(" @ @ @ @ result @ @ @ @ " + results + "--TEXT--" + cleanNonAsciiAndTrim(results.getString(RedPrairieService.NOTTXT)) + "--DESC--"+ cleanNonAsciiAndTrim(results.getString(RedPrairieService.SHTDESC)));
 				labelNote = cleanNonAsciiAndTrim(results.getString(RedPrairieService.NOTTXT));
-				if (StringUtils.isNoneBlank(labelNote)) returnList.add(labelNote);
+				labelNote += " " +cleanNonAsciiAndTrim(results.getString(RedPrairieService.SHTDESC));
+				System.out.println(" @ @ @ @ result @ @ @ @ " + labelNote);
+				if (StringUtils.isNoneBlank(labelNote))
+					returnList.add(labelNote);
 			}
+			 
 		} catch (com.redprairie.moca.NotFoundException nfe) {
 			// No need log an error this is expected for non RPM orders
 		} catch (Exception e) {
 			log.error("Problem getting label notes for " + deliveryNo + " " + deliveryLineNo, e);
 		} finally {
 			this.closeRedPrairieConnection(conn);
-		}	
+		}
 		return returnList;
 	}
 
@@ -111,7 +131,7 @@ public class RedPrairieService {
 		}
 		return conn;
 	}
-	
+
 	private void closeRedPrairieConnection(MocaConnection conn) {
 		if (conn != null) {
 			try {
@@ -122,7 +142,8 @@ public class RedPrairieService {
 			}
 		}
 	}
-	/*POC method: dont forget to remove*/
+
+	/* POC method: dont forget to remove */
 	public void getRPdata(String deliveryNo, String deliveryLineNo) {
 		System.out.println("in getRPdata");
 		MocaConnection conn = null;
@@ -130,8 +151,8 @@ public class RedPrairieService {
 		try {
 			conn = this.getNewRedPrairieConnection();
 
-			MocaResults results = 
-					conn.executeCommandWithArgs("[select id.inv_attr_str1, id.lotnum, id.orgcod, id.untqty, iv.lodnum, od.wh_id,od.btcust, od.stcust,pd.ordnum, pd.ordlin from pckwrk_dtl pd inner join invdtl id on id.wrkref = pd.wrkref inner join ord od on pd.ordnum = od.ordnum inner join inventory_view iv on iv.wrkref = pd.wrkref where rownum<=20]");
+			MocaResults results = conn.executeCommandWithArgs(
+					"[select id.inv_attr_str1, id.lotnum, id.orgcod, id.untqty, iv.lodnum, od.wh_id,od.btcust, od.stcust,pd.ordnum, pd.ordlin from pckwrk_dtl pd inner join invdtl id on id.wrkref = pd.wrkref inner join ord od on pd.ordnum = od.ordnum inner join inventory_view iv on iv.wrkref = pd.wrkref where rownum<=20]");
 			while (results.next()) {
 				/*
 				 * DateCode dateCode = new DateCode();
@@ -145,9 +166,9 @@ public class RedPrairieService {
 				 * dateCode.setLoadId(cleanNonAsciiAndTrim(results.getString(RedPrairieService.
 				 * INV_ATTR_STR2))); dateCodeList.add(dateCode);
 				 */
-				for (int i =0;i<results.getColumnCount();i++) {
-					System.out.println("col>>>"+results.getColumnName(i));
-					System.out.println("val>>>"+results.getValue(results.getColumnName(i)));
+				for (int i = 0; i < results.getColumnCount(); i++) {
+					System.out.println("col>>>" + results.getColumnName(i));
+					System.out.println("val>>>" + results.getValue(results.getColumnName(i)));
 				}
 			}
 		} catch (com.redprairie.moca.NotFoundException nfe) {
@@ -158,22 +179,23 @@ public class RedPrairieService {
 			log.error("Problem getting pick data for " + deliveryNo + " " + deliveryLineNo, e);
 		} finally {
 			this.closeRedPrairieConnection(conn);
-		}	
-		
+		}
+
 	}
-	
+
 	public void updateWMS(String loadNum, String whId) {
 		System.out.println("in updateWMS");
 		MocaConnection conn = null;
 		List<DateCode> dateCodeList = new ArrayList<DateCode>();
 		try {
 			conn = this.getNewRedPrairieConnection();
-			System.out.println("executing::"+MOCA_UPDATE_WMS_COMMAND.replaceAll("@LOADNUM", loadNum).replaceAll("@WHNAME", whId));
-			MocaResults results = 
-					conn.executeCommandWithArgs(MOCA_UPDATE_WMS_COMMAND.replaceAll("@LOADNUM", loadNum).replaceAll("@WHNAME", whId));
-			
+			System.out.println("executing::"
+					+ MOCA_UPDATE_WMS_COMMAND.replaceAll("@LOADNUM", loadNum).replaceAll("@WHNAME", whId));
+			MocaResults results = conn.executeCommandWithArgs(
+					MOCA_UPDATE_WMS_COMMAND.replaceAll("@LOADNUM", loadNum).replaceAll("@WHNAME", whId));
+
 		} catch (com.redprairie.moca.NotFoundException nfe) {
-			//remove
+			// remove
 			nfe.printStackTrace();
 		} catch (Exception e) {
 			log.error(e.getMessage());
@@ -182,46 +204,39 @@ public class RedPrairieService {
 		}
 		System.out.println("done updating");
 	}
-	
+
 	/**
-	 * ME: 08/07/2019 - Added to correct issue with using inventory_view.  No need for that.
-	 * Also added additional data in case we need it!
+	 * ME: 08/07/2019 - Added to correct issue with using inventory_view. No need
+	 * for that. Also added additional data in case we need it!
 	 */
-	private static final String MOCA_GET_PICK_DETAILS_BY_DELIVERY =
-		"[select p.ordnum, p.ordlin, p.wrkref, p.wrkref_dtl, p.wh_id, p.client_id, p.appqty"+ 
-		", d.inv_attr_str1, d.lotnum, d.dtlnum, d.subnum, d.orgcod, d.untqty"+ 
-		", s.lodnum, o.btcust, o.stcust "+ 
-		"from pckwrk_dtl p, invdtl d, invsub s, ord o "+ 
-		"where p.ordnum = '@ordnum' and p.ordlin = '@ordlin' "+ 
-		"and p.wrkref = d.wrkref "+ 
-		"and d.subnum = s.subnum "+ 
-		"and o.ordnum = p.ordnum "+ 
-		"order by s.lodnum, d.dtlnum]";
-	
-	
-	/*private static final String MOCA_GET_PICK_DETAILS_BY_DELIVERY =
-		"[select id.inv_attr_str1, id.lotnum, id.orgcod, id.untqty, iv.lodnum, od.btcust, od.stcust "
-		+ "from pckwrk_dtl pd "
-		+ "inner join invdtl id on id.wrkref = pd.wrkref "
-		+ "inner join ord od on pd.ordnum = od.ordnum "
-		+ "inner join inventory_view iv on iv.wrkref = pd.wrkref "
-		+ "where pd.ordnum = '@ordnum' and pd.ordlin = '@ordlin']"; */
-	/*private static final String MOCA_GET_PICK_DETAILS_BY_DELIVERY =
-			"[select id.inv_attr_str1, id.lotnum, id.orgcod, id.untqty, id.inv_attr_str2, od.btcust, od.stcust "
-			+ "from pckwrk_dtl pd "
-			+ "inner join invdtl id on id.wrkref = pd.wrkref "
-			+ "inner join ord od on pd.ordnum = od.ordnum "
-			+ "inner join inventory_view iv on iv.wrkref = pd.wrkref "
-			+ "where pd.ordnum = '@ordnum' and pd.ordlin = '@ordlin']";*/
-	
-	private static final String MOCA_GET_LABEL_NOTES_BY_DELIVERY =
-		"[select distinct n.notlin, n.nottxt "
-		+ "from ord_line_note n "
-		+ "where n.wh_id = 'USMC' "
-		+ "and n.nottyp in ('I') "
-		+ "and n.ordnum = '@ordnum' "
-		+ "and n.ordlin = '@ordlin' "
-		+ "order by n.notlin]";
-	
+	private static final String MOCA_GET_PICK_DETAILS_BY_DELIVERY = "[select p.ordnum, p.ordlin, p.wrkref, p.wrkref_dtl, p.wh_id, p.client_id, p.appqty"
+			+ ", d.inv_attr_str1, d.lotnum, d.dtlnum, d.subnum, d.orgcod, d.untqty" + ", s.lodnum, o.btcust, o.stcust "
+			+ "from pckwrk_dtl p, invdtl d, invsub s, ord o " + "where p.ordnum = '@ordnum' and p.ordlin = '@ordlin' "
+			+ "and p.wrkref = d.wrkref " + "and d.subnum = s.subnum " + "and o.ordnum = p.ordnum "
+			+ "order by s.lodnum, d.dtlnum]";
+
+	/*
+	 * private static final String MOCA_GET_PICK_DETAILS_BY_DELIVERY =
+	 * "[select id.inv_attr_str1, id.lotnum, id.orgcod, id.untqty, iv.lodnum, od.btcust, od.stcust "
+	 * + "from pckwrk_dtl pd " + "inner join invdtl id on id.wrkref = pd.wrkref " +
+	 * "inner join ord od on pd.ordnum = od.ordnum " +
+	 * "inner join inventory_view iv on iv.wrkref = pd.wrkref " +
+	 * "where pd.ordnum = '@ordnum' and pd.ordlin = '@ordlin']";
+	 */
+	/*
+	 * private static final String MOCA_GET_PICK_DETAILS_BY_DELIVERY =
+	 * "[select id.inv_attr_str1, id.lotnum, id.orgcod, id.untqty, id.inv_attr_str2, od.btcust, od.stcust "
+	 * + "from pckwrk_dtl pd " + "inner join invdtl id on id.wrkref = pd.wrkref " +
+	 * "inner join ord od on pd.ordnum = od.ordnum " +
+	 * "inner join inventory_view iv on iv.wrkref = pd.wrkref " +
+	 * "where pd.ordnum = '@ordnum' and pd.ordlin = '@ordlin']";
+	 */
+
+	private static final String MOCA_GET_LABEL_NOTES_BY_DELIVERY = "[select distinct n.notlin, n.nottxt "
+			+ "from ord_line_note n " + "where n.wh_id = 'USMC' " + "and n.nottyp in ('I') "
+			+ "and n.ordnum = '@ordnum' " + "and n.ordlin = '@ordlin' " + "order by n.notlin]";
+	private static final String MOCA_GET_LABEL_NOTES_BY_DELIVERY_NO = "[select notlin, nottyp, nottxt, decode(nottyp, 'I', 'LABELS', 'A', 'PACKING', 'OTHER') as short_desc "
+			+ "from ord_line_note " + "where ordnum = '@ordnum' " + "and ordlin = '@ordlin' " + "and nottyp in ('A','I') minus select notlin, nottyp, nottxt, decode(nottyp, 'I', 'LABELS', 'A', 'PACKING', 'OTHER') as short_desc "
+			+ "from ord_note " + "where ordnum = '@ordnum' " + "and nottyp in ('A','I') order by notlin]";
 	private static final String MOCA_UPDATE_WMS_COMMAND = "complete usr special handling where lodnum = '@LOADNUM' and wh_id = '@WHNAME'";
 }

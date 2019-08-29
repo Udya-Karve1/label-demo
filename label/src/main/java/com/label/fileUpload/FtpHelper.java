@@ -70,6 +70,7 @@ public void createFile(Map<String,Object> mapData) throws IOException
 			else if(entry.getKey().equals("user")) {
 				
 				user = (User) entry.getValue();
+				
 				empNo = user.getAvnetGlobalUserId();
 				data.put("empNo", empNo);
 				empName = user.getFirstNm() + " " + user.getLastNm();

@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
+import com.label.domain.AvgCostXref;
 import com.label.domain.CodeName;
 import com.label.domain.Country;
 import com.label.domain.Label;
@@ -263,13 +264,40 @@ public class LabelDao {
 	}
 
 	public void insertWarehouse(Warehouse warehouse) {
+		System.out.println("warehouse data"+warehouse);
 		labelMapper.insertWarehouse(warehouse);
+	//	System.out.println("VALUES -  -" +warehouse.getId()+"--"+warehouse.getPackagingType().getId()+"--"+ warehouse.getAverageLabelRate());
+		/*if (warehouse.getPackagingType() != null) { 
+			warehouse.getPackagingType().setCreateUser(warehouse.getCreateUser());
+			labelMapper.insertAvgCostXref(warehouse.getId(),warehouse.getPackagingType().getId(), warehouse.getAverageLabelRate(),warehouse.getCreateUser().getId()); 
+			}
+		 
+	}*/
 	}
-
-	public void updateWarehouse(Warehouse warehouse) {
-		labelMapper.updateWarehouse(warehouse);
-	}
-
+		public void insertAvgCostXref(Integer warehouseId, Integer packagingTypeId, Double averageCost,Integer userId) {
+			
+				labelMapper.insertAvgCostXref(warehouseId,packagingTypeId, averageCost,userId); 
+				
+		}
+		public List<AvgCostXref> getavgXCostByWarehouseId(Integer id) {
+			System.out.println("warehouse data"+id);
+			return labelMapper.getavgXCostByWarehouseId(id);
+		}
+	
+	  public void updateWarehouse(Warehouse warehouse) {
+	  labelMapper.updateWarehouse(warehouse);
+	  System.out.println("getting id - " + warehouse.getId());
+	  labelMapper. deleteAvgCostXref(warehouse.getId());
+	  }
+	   public void insertAvgTable(Integer packagingTypeId, Double averageCost,Integer userId) {
+		   labelMapper.insertAvgTable(packagingTypeId,averageCost,userId);
+	   }
+	  public void updateAvgCostXref(Integer warehouseId, Integer packagingTypeId, Double averageCost)
+	  {
+		  
+		  labelMapper.updateAvgCostXref(warehouseId, packagingTypeId, averageCost);
+	  }
+	 
 	/* ALPS Enhancements: DAO methods for LABEL PACKAGING TYPE */
 	public List<LabelPackagingType> getLabelPackagingTypes() {
 		return labelMapper.getAllPackagingType();
@@ -281,13 +309,22 @@ public class LabelDao {
 
 	public void insertLabelPackagingType(LabelPackagingType labelPackagingType) {
 		labelMapper.insertLabelPackagingType(labelPackagingType);
+		Integer id = labelPackagingType.getId(); /*
+						 * labelMapper.getLabelPackagingTypeId(labelPackagingType.getPackagingTypeName()
+						 * ,labelPackagingType.getCreateUser().getId());
+						 */
+		labelMapper.insertAvgTable(labelPackagingType.getId(), labelPackagingType.getAverageCost(), labelPackagingType.getCreateUser().getId());
 	}
 
 	public void updateLabelPackagingType(LabelPackagingType labelPackagingType) {
 		labelMapper.updateLabelPackagingType(labelPackagingType);
+		//labelMapper.deleteAvgCost(labelPackagingType.getId());
+		//System.out.println("la la la a la"+ labelPackagingType + "--" + labelPackagingType.getId() + labelPackagingType.getCreateUser().getId());
+	//	labelMapper.insertAvgTable(labelPackagingType.getId(), labelPackagingType.getAverageCost(), labelPackagingType.getUpdateUser().getId());
 	}
 
 	public void deleteLabelPackagingType(Integer packagingTypeId) {
+		labelMapper.deleteAvgCost(packagingTypeId);
 		labelMapper.deletePackagingType(packagingTypeId);
 	}
 
@@ -468,4 +505,10 @@ public class LabelDao {
 	 public List<Label> getLabelByLabelTypeField(Integer labelTypeFieldId) {
 			return labelMapper.getLabelByLabelTypeField(labelTypeFieldId);
 		}
+	 public List<LabelPackagingType> getPackagingTypesbyWarehouseId(Warehouse warehouse) {
+		 System.out.println("WAREHOUSE ID"+ warehouse.getId());
+		 	return labelMapper.getPackagingTypesbyWarehouseId(warehouse.getId());
+	 }
+
+
 }

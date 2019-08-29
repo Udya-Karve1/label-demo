@@ -215,13 +215,37 @@ public class LabelController {
 			} else {
 				map.put("shc", labelPrintData.getSpecialHandlingCode());
 				map.put("shcUrl", user.getWarehouse().getShcUrl());
-				if (labelPrintData.getSpecialHandlingTextList() != null
-						&& labelPrintData.getSpecialHandlingTextList().size() > 0)
-					map.put("specialHandlingTextList", labelPrintData.getSpecialHandlingTextList());
-				if (labelPrintData.getLabelNoteList() != null && labelPrintData.getLabelNoteList().size() > 0)
+				if(!labelPrintData.getWarehouse().getWmsTypeCd().equals("RP2012")) {
+					System.out.println("-------WMS TYPE-----"+labelPrintData.getWarehouse().getWmsTypeCd());
+					if (labelPrintData.getSpecialHandlingTextList() != null
+							&& labelPrintData.getSpecialHandlingTextList().size() > 0)
+						map.put("specialHandlingTextList", labelPrintData.getSpecialHandlingTextList());
+					if (StringUtils.isNotBlank(labelPrintData.getSpecialInstructions()))
+						map.put("specialInstructions", labelPrintData.getSpecialInstructions());
+				}
+				else {
+					if (labelPrintData.getLabelNoteList() != null && labelPrintData.getLabelNoteList().size() > 0)
+					System.out.println("LabelNoteList ==== " + labelPrintData.getLabelNoteList());
 					map.put("labelNoteList", labelPrintData.getLabelNoteList());
-				if (StringUtils.isNotBlank(labelPrintData.getSpecialInstructions()))
-					map.put("specialInstructions", labelPrintData.getSpecialInstructions());
+					}
+				/*
+				 * if (labelPrintData.getSpecialHandlingTextList() != null &&
+				 * labelPrintData.getSpecialHandlingTextList().size() > 0)
+				 * map.put("specialHandlingTextList",
+				 * labelPrintData.getSpecialHandlingTextList());
+				 */
+			//	System.out.println("LabelNoteList ==== " + labelPrintData.getLabelNoteList());
+				/*
+				 * if (labelPrintData.getLabelNoteList() != null &&
+				 * labelPrintData.getLabelNoteList().size() > 0)
+				 * System.out.println("LabelNoteList ==== " +
+				 * labelPrintData.getLabelNoteList()); map.put("labelNoteList",
+				 * labelPrintData.getLabelNoteList());
+				 */
+				/*
+				 * if (StringUtils.isNotBlank(labelPrintData.getSpecialInstructions()))
+				 * map.put("specialInstructions", labelPrintData.getSpecialInstructions());
+				 */
 				map.put("labelList", labelList);
 				map.put("totalQuantity", labelPrintData.getDeliveryQty());
 				map.put("rpmOrderFl", labelPrintData.isRpmOrderFl());
@@ -979,12 +1003,17 @@ public class LabelController {
 		String returnValue = null;
 		try {
 			Class<?> labelPrintDataClass = Class.forName("com.label.model.LabelPrintData");
-			Method method = labelPrintDataClass.getDeclaredMethod(labelField.getLabelTypeField().getJavaFieldNm());
-			if (method != null) {
-				Object value = method.invoke(labelPrintData);
-				if (value != null)
-					returnValue = value.toString();
-			}
+			
+			 if(labelPrintDataClass.getDeclaredMethod(labelField.getLabelTypeField().
+			  getJavaFieldNm()) != null ){
+				 Method method =  labelPrintDataClass.getDeclaredMethod(labelField.getLabelTypeField().getJavaFieldNm()); 
+				 if (method != null) {
+					 Object value = method.invoke(labelPrintData); 
+				 if (value != null) 
+					 returnValue = value.toString(); 
+				 } 
+			  }
+			 
 		} catch (Exception e) {
 			log.error("Problem pulling label print data", e);
 		}

@@ -62,87 +62,95 @@
 					</div>
 					<form id="updateWarehouseForm" class="col-md-12 p-1" novalidate>
 						<div class="pl-1 pr-4">
-							<div class="form-group">
+							<div class="form-group mb-1">
 							<div class="row">
-    							<div class="col-md-4">
-								<label for="code" class="font-weight-bold" th:text="#{code}">Code : </label>
+    							<div class="col-md-2">
+								<label for="code" class="font-weight-bold" th:text="#{code}" style="height: 24px;">Code : </label>
 								</div>
-    							<div class="col-md-4">
-								<input type="text" class="form-control" id="code" maxlength="100" required>
+    							<div class="col-md-3">
+								<input type="text" class="form-control form-control-sm" id="code" maxlength="100" required>
 								</div>
+								<div class="col-md-2 text-right">
+								<label for="name" class="font-weight-bold" th:text="#{name}">Name</label>
+    							</div>
+    							<div class="col-md-5">
+								<input type="text" class="form-control form-control-sm" id="name" maxlength="100" required>
+    							</div>
+    						</div>
 							</div>
 								<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value</div>
-							</div>
-							<div class="form-group">
+							
+							<!-- <div class="form-group">
 							<div class="row">
     							<div class="col-md-4">
 								<label for="name" class="font-weight-bold" th:text="#{name}">Name</label>
     							</div>
     							<div class="col-md-4">
-								<input type="text" class="form-control" id="name" maxlength="100" required>
+								<input type="text" class="form-control form-control-sm" id="name" maxlength="100" required>
     							</div>
     						</div>
 							<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value</div>
-							</div>
-							<div class="form-group">
+							</div> -->
+							<div class="form-group mb-1">
 							<div class="row">
-    							<div class="col-md-4">
-								<label for="addressTx01" class="font-weight-bold" th:text="#{address1}">Address 1</label>
+    							<div class="col-md-2">
+								<label for="addressTx01" class="font-weight-bold">Address 1</label>
 								</div>
-    							<div class="col-md-4">
-								<input type="text" class="form-control" id="addressTx01" maxlength="100" required>
+    							<div class="col-md-10">
+								<input type="text" class="form-control form-control-sm " id="addressTx01" maxlength="100" required>
 								</div>
+    						</div>
     						</div>
 								<div class="invalid-feedback alert alert-danger" th:text="#{enter.value}">Please enter a value</div>
-							</div>
 							
-							<div class="form-group">
+							
+							<div class="form-group mb-1">
 							<div class="row">
-    							<div class="col-md-4">
+    							<div class="col-md-2">
 								<label for="addressTx02" class="font-weight-bold" th:text="#{address2}">Address 2</label>
 								</div>
-    							<div class="col-md-4">
-								<input type="text" class="form-control" id="addressTx02" maxlength="100" >
-							</div>
+    							<div class="col-md-10">
+								<input type="text" class="form-control form-control-sm" id="addressTx02" maxlength="100" >
+								</div>
     						</div>
 							</div>
-							<div class="form-group">
+							<div class="form-group mb-1">
 							<div class="row">
-    							<div class="col-md-4">
+    							<div class="col-md-2">
 								<label for="addressTx03" class="font-weight-bold" th:text="#{address3}">Address 3</label>
 								</div>
-    							<div class="col-md-4">
-								<input type="text" class="form-control" id="addressTx03" maxlength="100" >
+    							<div class="col-md-10">
+								<input type="text" class="form-control form-control-sm" id="addressTx03" maxlength="100" >
+								</div>
 							</div>
 							</div>
-							</div>
-							<div class="form-group">
+							<div class="form-group mb-1">
 							<div class="row">
-    							<div class="col-md-4">
+    							<div class="col-md-2">
 								<label for="addressTx04" class="font-weight-bold" th:text="#{address4}">Address 4</label>
 								</div>
-    							<div class="col-md-4">
-								<input type="text" class="form-control" id="addressTx04" maxlength="100" >
+    							<div class="col-md-10">
+								<input type="text" class="form-control form-control-sm" id="addressTx04" maxlength="100" >
 								</div>
 							</div>
 							</div>
 							
-							<div class="form-group">
+							<div class="form-group mb-1">
 							<div class="row">
-    							<div class="col-md-4">
+    							<div class="col-md-2">
 								<label for="shcUrl" class="font-weight-bold" th:text="#{shc.url}">Special Handling Code URL</label>
 								</div>
-    							<div class="col-md-4">
-								<textarea class="form-control" id="shcUrl" rows="3" maxlength="1000"></textarea>
+    							<div class="col-md-10">
+								<textarea class="form-control form-control-sm" id="shcUrl" rows="3" maxlength="1000"></textarea>
+								</div>
 							</div>
 							</div>
-						</div>
-						<div class="form-group">
+							<div class="form-group mb-1">
 							<div class="row">
-    							<div class="col-md-3">
+    							<div class="col-md-2">
 								<label for="sendToLscFl" class="font-weight-bold" th:text="#{send.to.lsc.fl}">SEND_TO_LSC_FL </label>
 								</div>
-    							<div class="col-md-2">
+    							<div class="col-md-4">
     							
 									<div class="custom-control custom-checkbox">
 									<input type="checkbox" class="custom-control-input"
@@ -166,46 +174,47 @@
 								</div>
     						</div>
     						</div>
-    						<div class="form-group">
+    						<div class="form-group mb-1">
 							<div class="row">
+    							<div class="col-md-3">
+    							<label for="wmsTypeCd" class="font-weight-bold"
+								th:text="#{wms.type.cd}">WMS Type Cd</label> 
+								</div>
     							<div class="col-md-4">
-    						<label for="wmsTypeCd" class="font-weight-bold"
-							th:text="#{wms.type.cd}">WMS Type Cd</label> 
-							</div>
-    							<div class="col-md-4">
-							<select
-							class="form-control" id="searchWmsTypeCode">
-							<option th:text="'--Select WMS Type--'" disabled selected=true></option>
-							<option th:each="wms: ${wmsType}"
+								<select
+								class="form-group mb-1" id="searchWmsTypeCode">
+								<option th:text="'--Select WMS Type--'" disabled selected=true></option>
+								<option th:each="wms: ${wmsType}"
 								th:value="${wms.wmsTypeCd}" th:text="${wms.wmsTypeCd}"></option>
-						</select>
-						</div>
-						</div>
-    						</div>
-    						
-							
-    						<!-- <div class="form-group">
-							<div class="row">
-    							<div class="col-md-4">
-								<label for="wmsTypeCd" class="font-weight-bold" th:text="#{wms.type.cd}">WMS_TYPE_CD</label>
+								</select>
 								</div>
-    							<div class="col-md-4">
-								<input type="text" class="form-control" id="wmsTypeCd" maxlength="100" required>
-								</div>
-    						</div>
-    						</div> -->
-							
-							<div class="form-group">
-							<div class="row">
-    							<div class="col-md-4">
-								<label for="averageLabelRate" class="font-weight-bold" th:text="#{average.label.rate}">AVERAGE_LABEL_RATE</label>
-								</div>
-    							<div class="col-md-4">
-								<input type="text" class="form-control" id="averageLabelRate" maxlength="100" >
-								</div>
-    						</div>
 							</div>
-						
+							</div>
+    						
+    						
+						<div class="form-group mb-1">
+						<div class="row">
+						<div style="border:2px;" class="ml-3">
+						<table id="packagingTypeListTable"
+								class="table table-striped table-bordered compact dataTable no-footer"
+								style="width: 100% !important;">
+								<thead>
+									<tr>
+										<th th:text="#{packaging.Type}">Packaging Type</th>	
+										<th th:text="#{packaging.Id}">Packaging Id</th>										
+										<th th:text="#{average.label.rate}">Average Label rate</th>
+									</tr>
+								</thead>
+								<!-- <tbody>
+									<tr th:each="packagingType: ${activePackagingTypeList}">
+										<td th:value="${packagingType.id}" th:text="${packagingType.packagingTypeName}"></td>
+										<td> <input type='text'th:text="${packagingType.averageCost}" class='form-control'/></td>
+									</tr>
+								</tbody> -->
+							</table>
+    						</div>
+						</div>
+						</div>
 						</div>
 					</form>
 				</div>

@@ -478,13 +478,25 @@ public class AdminController {
 	
 	@RequestMapping(value = "/admin/updateWarehouse")
 	@PreAuthorize("hasAuthority('EDWAR')")
+	@ResponseBody
 	public ModelAndView updateWarehouse(Model model) {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
 		params.put("themeTxPath", user.getThemeTxPath());
 		params.put("wmsType", labelDao.getWMSTypeList());
+		params.put("activePackagingTypeList", labelDao.getActiveLabelPackagingTypes());
 		
 		return new ModelAndView("admin/updateWarehouse", params);
+	}
+	
+	@RequestMapping(value = "/admin/updatedWarehouse")
+	@ResponseBody
+	public Map<String,Object> updatedWarehouse(Model model) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> params = new HashMap<>();
+		params.put("activePackagingTypeList", labelDao.getActiveLabelPackagingTypes());
+		
+		return params;
 	}
 	
 	@RequestMapping(value = "/admin/updateWarehouseSearch")
@@ -499,8 +511,17 @@ public class AdminController {
 	@ResponseBody
 	public Map<String, Object> getWarehouse(@RequestParam(name="warehouseCd") String warehouseCd) {
 		Map<String, Object> map = new HashMap<>();
+		List<Warehouse> warehouseList = new ArrayList<>();
+		warehouseList.add(labelDao.getWarehouseByCode(warehouseCd));
 		map.put("warehouse", labelDao.getWarehouseByCode(warehouseCd));
+		for(Warehouse data : warehouseList) {
+			System.out.println("data  " + data.getId());
+			System.out.println("average cost"+labelDao.getavgXCostByWarehouseId(data.getId()));
+			map.put("packagingTypes", labelDao.getavgXCostByWarehouseId(data.getId()));
+		}
+		
 		/* map.put("wmsType", labelDao.getWMSTypeListByCode(warehouseCd)); */
+		
 		System.out.println("VALUES"+ map);
 		return map;
 	}
@@ -512,27 +533,91 @@ public class AdminController {
 		Map<String, Object> map = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
-		
+		List<Double> avgCost = new ArrayList<Double>();
+		String fieldListJSON = request.getParameter("fieldListJSON");
+	//	warehouse.setPackagingTypeList(labelDao.getPackagingTypesbyWarehouseId(warehouse));
 		if (warehouse.getId() == null) {
 			Warehouse exisitngWarehouse = labelDao.getWarehouseByCode(warehouse.getCode());
 			if (exisitngWarehouse == null) {
+				System.out.println("-- packaging type ---" + warehouse.getId());
 				warehouse.setCreateUser(user);
 				warehouse.setUpdateUser(user);
 				labelDao.insertWarehouse(warehouse);
 				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
-			} else {
-				errorMessages.add(messageSource.getMessage("error.warehouse.already.exists", new Object []{warehouse.getCode()}, user.getLocale()));
+				if (StringUtils.isNotBlank(fieldListJSON)) {
+					try {
+						JSONArray fieldListArray = new JSONArray(fieldListJSON);
+				
+						for (int i = 0; i < fieldListArray.length(); i++) {
+							JSONObject obj = fieldListArray.getJSONObject(i);
+							LabelPackagingType labelPackagingType = new LabelPackagingType();
+							labelPackagingType.setId(obj.getInt("LabelPackagingType.id"));
+							warehouse.setAverageLabelRate(obj.getDouble("averageCost"));
+							warehouse.setPackagingType(labelPackagingType);
+						//	System.out.println("- - - id - - - "+ warehouse.getId() + " " +warehouse.getPackagingType().getId()+" "+warehouse.getAverageLabelRate()+" "+warehouse.getCreateUser().getId());
+					
+					
+					
+							if (warehouse.getPackagingType() != null) { 
+								warehouse.getPackagingType().setCreateUser(warehouse.getCreateUser());
+								labelDao.insertAvgCostXref(warehouse.getId(),warehouse.getPackagingType().getId(), warehouse.getAverageLabelRate(),warehouse.getCreateUser().getId()); 
+								}
+						}
+					}
+					catch(Exception e)
+					{
+						System.out.println("--exception--" + e);
+					}
+				}
 			}
-		} else {
-			warehouse.setUpdateUser(user);
-			labelDao.updateWarehouse(warehouse);
-			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
-		}
+						else {
+					
+					errorMessages.add(messageSource.getMessage("error.warehouse.already.exists", new Object []{warehouse.getCode()}, user.getLocale()));
+				}
+			} else {
+				warehouse.setUpdateUser(user);
+				warehouse.setCreateUser(user);
+			 labelDao.updateWarehouse(warehouse);
+			
+				if (StringUtils.isNotBlank(fieldListJSON)) {
+					try {
+						JSONArray fieldListArray = new JSONArray(fieldListJSON);
+				
+						for (int i = 0; i < fieldListArray.length(); i++) {
+							JSONObject obj = fieldListArray.getJSONObject(i);
+							LabelPackagingType labelPackagingType = new LabelPackagingType();
+							labelPackagingType.setId(obj.getInt("LabelPackagingType.id"));
+							warehouse.setAverageLabelRate(obj.getDouble("averageCost"));
+							warehouse.setPackagingType(labelPackagingType);
+							System.out.println(" - - " + fieldListArray );
+							System.out.println(" **** " + warehouse.getId() );
+							System.out.println(" #### " + warehouse.getPackagingType().getId());
+							System.out.println(" #?? " + warehouse.getCreateUser().getId());
+						//	System.out.println("- - - id - - - "+fieldListArray.length()+ warehouse.getId() + " " +warehouse.getPackagingType().getId()+" "+warehouse.getAverageLabelRate()+" "+warehouse.getCreateUser().getId());
+					
+					
+					
+							if (warehouse.getPackagingType() != null) { 
+								warehouse.getPackagingType().setCreateUser(warehouse.getCreateUser());
+								labelDao.insertAvgCostXref(warehouse.getId(),warehouse.getPackagingType().getId(), warehouse.getAverageLabelRate(),warehouse.getCreateUser().getId()); 
+								}
+						}
+					}
+					catch(Exception e)
+					{
+						e.printStackTrace();
+						System.out.println("--exception--" + e);
+					}
+				}
+				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+			}
+			
+			if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+			if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+			return map;
 		
-		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
-		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
-		return map;
 	}
+		
 	
 	@RequestMapping(value = "/admin/getPackagingTypes")
 	public ModelAndView getPackagingTypes(Model model) {
@@ -564,12 +649,17 @@ public class AdminController {
 		if(labelPackagingType.getPackagingTypeName() == null) {
 			errorMessages.add(messageSource.getMessage("blank.empty.package.name", new Object []{}, user.getLocale()));
 		}
+		System.out.println("ID--" + labelPackagingType.getId());
+		
 		if(labelPackagingType.getId() == null) {
+			System.out.println("IN IF-" + labelPackagingType.getId());
 			labelPackagingType.setCreateUser(user);
 			labelPackagingType.setUpdateUser(user);
 			labelDao.insertLabelPackagingType(labelPackagingType);
 			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+			
 		} else {
+			System.out.println("IN else-" + labelPackagingType.getId());
 			labelPackagingType.setUpdateUser(user);
 			labelDao.updateLabelPackagingType(labelPackagingType);
 			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));

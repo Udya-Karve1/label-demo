@@ -119,6 +119,7 @@ public class DeliveryDataService {
 		labelPrintData.setWaybill(deliveryBySHC.getEOUTPUT().getZWAYBILL());
 		labelPrintData.setWarehouse(user.getWarehouse());
 		
+		
 		List<String> specialHandlingTextList = new ArrayList<String>();
 		if (StringUtils.isNoneBlank(deliveryBySHC.getEOUTPUT().getSHCTEXT1())) specialHandlingTextList.add(deliveryBySHC.getEOUTPUT().getSHCTEXT1());
 		if (StringUtils.isNoneBlank(deliveryBySHC.getEOUTPUT().getSHCTEXT2())) specialHandlingTextList.add(deliveryBySHC.getEOUTPUT().getSHCTEXT2());
@@ -127,6 +128,7 @@ public class DeliveryDataService {
 		
 		labelPrintData.setDateCodeList(redPrairieService.getPickDetailsByDelivery(deliveryNo, deliveryLineNo));
 		labelPrintData.setLabelNoteList(redPrairieService.getLabelNotesByDelivery(deliveryNo, deliveryLineNo));
+		labelPrintData.setLabelList(labelPrintData.getLabelList());
 		labelPrintData.setRpmOrderFl(true);
 		
 		if (labelPrintData.getDateCodeList() == null || labelPrintData.getDateCodeList().size() == 0) {
