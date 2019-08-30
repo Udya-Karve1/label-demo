@@ -717,11 +717,13 @@ PrintLabel = function() {
 	//	printLabel.selectedLabelDataId = "";
 		if (result.labelNoteList) {
 			for (var s = 0; s < result.labelNoteList.length; s++) {
+				console.log("",result.labelNoteList);
+				document.getElementById('rpm.label.note').value = "RPM " +result.labelNoteList[s].shortDesc+" NOTE";
 				if (shcText != '')
 					shcText += '<br>';
 				shcText += "<label style='font-weight:bold;padding-right:5px;'>"
 						+ document.getElementById('rpm.label.note').value
-						+ ":</label>" + result.labelNoteList[s];
+						+ ":</label>" + result.labelNoteList[s].noteText;
 			}
 		} else if (result.specialHandlingTextList) {
 			for (var s = 0; s < result.specialHandlingTextList.length; s++) {
