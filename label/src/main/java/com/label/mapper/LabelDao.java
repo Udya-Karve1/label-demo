@@ -289,9 +289,12 @@ public class LabelDao {
 	  System.out.println("getting id - " + warehouse.getId());
 	  labelMapper. deleteAvgCostXref(warehouse.getId());
 	  }
-	   public void insertAvgTable(Integer packagingTypeId, Double averageCost,Integer userId) {
-		   labelMapper.insertAvgTable(packagingTypeId,averageCost,userId);
-	   }
+
+	/*
+	 * public void insertAvgTable(Integer packagingTypeId, Double
+	 * averageCost,Integer userId) {
+	 * labelMapper.insertAvgTable(packagingTypeId,averageCost,userId,); }
+	 */
 	  public void updateAvgCostXref(Integer warehouseId, Integer packagingTypeId, Double averageCost)
 	  {
 		  
@@ -308,11 +311,13 @@ public class LabelDao {
 	}
 
 	public void insertLabelPackagingType(LabelPackagingType labelPackagingType) {
+		System.out.println("@@@@@@@@@@@@--INSERT ");
 		labelMapper.insertLabelPackagingType(labelPackagingType);
 		Integer id = labelPackagingType.getId(); /*
 						 * labelMapper.getLabelPackagingTypeId(labelPackagingType.getPackagingTypeName()
 						 * ,labelPackagingType.getCreateUser().getId());
 						 */
+		System.out.println("@@@@@@@@@@@@2 " + labelPackagingType.getActiveFl());
 		labelMapper.insertAvgTable(labelPackagingType.getId(), labelPackagingType.getAverageCost(), labelPackagingType.getCreateUser().getId());
 	}
 

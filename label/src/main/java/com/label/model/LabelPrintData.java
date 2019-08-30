@@ -55,9 +55,9 @@ public class LabelPrintData {
 	private String waybill;
 	private List<DateCode> dateCodeList;
 	private Warehouse warehouse;
-	private List<LabelNote> labelList;
+	//private List<LabelNote> labelList;
 	
-	private List<String> labelNoteList;
+	private List<LabelNote> labelNoteList;
 	private boolean rpmOrderFl;
 	
 	public String getDeliveryCreationDate() {

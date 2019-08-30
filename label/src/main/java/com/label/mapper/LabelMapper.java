@@ -859,7 +859,7 @@ public interface LabelMapper {
 					  "(WAREHOUSE_ID, PACKAGING_TYPE_ID,AVERAGE_COST,CREATE_DT,CREATE_USER_ID) "
 					  + "select" +
 					 " WAREHOUSE_ID, #{packagingTypeId}, #{averageCost},cast(sys_extract_utc(systimestamp) as DATE),  #{userId}"
-					  +" from label_own.warehouse" )
+					  +" from label_own.warehouse")
 			 @SelectKey(statement = "select max(AVG_COST_ID) from LABEL_OWN.AVG_COST_XREF", keyProperty = "id", before = true, resultType = int.class)
 					  int insertAvgTable(int packagingTypeId, double averageCost, Integer userId);
 				
