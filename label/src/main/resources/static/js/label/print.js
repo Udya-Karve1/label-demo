@@ -20,8 +20,8 @@ $(document)
 			document.getElementById('errorMessage').addEventListener("click", printLabel.autoFillDeliveryData);
 					document.getElementById('DOSHCClearButton')
 							.addEventListener('click', printLabel.clearAll);
-					document.getElementById('printButton').addEventListener(
-							'click', printLabel.print);
+					/*document.getElementById('printButton').addEventListener(
+							'click', printLabel.print);*/
 					document.getElementById('printWayBillButton').addEventListener(
 							'click', printLabel.print);
 					document.getElementById('cancelButton').addEventListener(
@@ -1052,12 +1052,15 @@ PrintLabel = function() {
 	}
 
 	this.print = function() {
+		
+		
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
 		// document.getElementById('dcErrorMessageDiv').style.display = 'none';
 		document.getElementById('printErrorMessageDiv').style.display = 'none';
 		document.getElementById('printSuccessMessageDiv').style.display = 'none';
 		document.getElementById('labelsCheckedErrorDiv').style.display = 'none';
+		
 		var searchLabelTypeCode = document
 				.getElementById('searchLabelTypeCode').options[document
 				.getElementById('searchLabelTypeCode').selectedIndex].value;
@@ -1133,8 +1136,6 @@ PrintLabel = function() {
 				.getElementById('labelPrinter').value.trim(), 365);
 		general.setCookie('labelTypeCode', searchLabelTypeCode, 365);
 
-		$('#processingModal').modal('show');
-
 		var xhr = new XMLHttpRequest();
 		xhr.open('POST', '/label/print', true);
 		xhr.onload = function() {
@@ -1185,10 +1186,6 @@ PrintLabel = function() {
 					{
 					$('.radiochecked').prop("checked", false);
 					}*/
-				}
-			}
-		};
-		xhr.send(formData);
 		printLabel.printedValue(printLabel.metaData[0].uid);
 		console.log(" data ",printLabelResult);
 		$('#dateCodeListDiv').show();
@@ -1202,6 +1199,13 @@ PrintLabel = function() {
 		
 		//printLabel.fillAuditTable();
 		printLabel.printLoadList = [];
+				}
+			}
+		};
+		$('#processingModal').modal('show');
+		xhr.send(formData);
+	//	result.errorMessages
+		
 		return false;
 
 	}
