@@ -10,6 +10,8 @@ import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import com.label.domain.LabelNote;
+import com.label.domain.LabelType;
 import com.label.model.DateCode;
 import com.label.springconfig.YAMLConfig;
 import com.redprairie.moca.MocaResults;
@@ -29,6 +31,8 @@ public class RedPrairieService {
 	private static final String NOTTXT = "nottxt";
 	private static final String BTCUST = "btcust";
 	private static final String STCUST = "stcust";
+	private static final String NOTLIN = "notlin";
+	private static final String NOTTYP = "nottyp";
 	private static final String LODNUM = "lodnum";
 	// ME: 08/07/2019 - Added for these 2 new attributes
 	private static final String CASE_IDENTIFIER = "subnum";
@@ -73,44 +77,59 @@ public class RedPrairieService {
 		return dateCodeList;
 	}
 
-	public List<String> getLabelNotesByDelivery(String deliveryNo, String deliveryLineNo) {
+	public List<LabelNote> getLabelNotesByDelivery(String deliveryNo, String deliveryLineNo) {
 
 		MocaConnection conn = null;
-		List<String> returnList = new ArrayList<String>();
+		List<LabelNote> labelNoteList = new ArrayList<LabelNote>();
 		try {
 			conn = this.getNewRedPrairieConnection();
 			MocaResults results = conn.executeCommandWithArgs(MOCA_GET_LABEL_NOTES_BY_DELIVERY_NO
 					.replaceAll("@ordnum", deliveryNo).replaceAll("@ordlin", deliveryLineNo));
-
-			System.out.println(" @ @ @ @ middle2 @ @ @ @ ");
-			/*
-			 * MocaResults results =
-			 * conn.executeCommandWithArgs(MOCA_GET_LABEL_NOTES_BY_DELIVERY
-			 * .replaceAll("@ordnum", deliveryNo).replaceAll("@ordlin", deliveryLineNo));
-			 * System.out.println(" @ @ @ @ middle3 @ @ @ @ ");
-			 */
-		//	String labelNote = null;
-			String labelNote = null;
-			// System.out.println(" - - - - results1- - - - " + results1);
-		//	System.out.println(" @ @ @ @ result @ @ @ @ " + results);
 			while (results.next()) {
-				System.out.println(" @ @ @ @ result @ @ @ @ " + results + "--TEXT--" + cleanNonAsciiAndTrim(results.getString(RedPrairieService.NOTTXT)) + "--DESC--"+ cleanNonAsciiAndTrim(results.getString(RedPrairieService.SHTDESC)));
-				labelNote = cleanNonAsciiAndTrim(results.getString(RedPrairieService.NOTTXT));
-				labelNote += " " +cleanNonAsciiAndTrim(results.getString(RedPrairieService.SHTDESC));
-				System.out.println(" @ @ @ @ result @ @ @ @ " + labelNote);
-				if (StringUtils.isNoneBlank(labelNote))
-					returnList.add(labelNote);
+				LabelNote labelNote = new LabelNote();
+				labelNote.setNoteLine(cleanNonAsciiAndTrim(results.getString(RedPrairieService.NOTLIN)));
+				labelNote.setNoteText(cleanNonAsciiAndTrim(results.getString(RedPrairieService.NOTTXT)));
+				labelNote.setNoteType(cleanNonAsciiAndTrim(results.getString(RedPrairieService.NOTTYP)));
+				labelNote.setShortDesc(cleanNonAsciiAndTrim(results.getString(RedPrairieService.SHTDESC)));
+				System.out.println(" @ @ @ @ middle2 @ @ @ @ ");
+				labelNoteList.add(labelNote);
 			}
-			 
 		} catch (com.redprairie.moca.NotFoundException nfe) {
 			// No need log an error this is expected for non RPM orders
 		} catch (Exception e) {
-			log.error("Problem getting label notes for " + deliveryNo + " " + deliveryLineNo, e);
+			log.error("Problem getting pick data for " + deliveryNo + " " + deliveryLineNo, e);
 		} finally {
 			this.closeRedPrairieConnection(conn);
 		}
-		return returnList;
+		// getRPdata(deliveryNo, deliveryLineNo);
+		return labelNoteList;
 	}
+	/*
+	 * MocaResults results =
+	 * conn.executeCommandWithArgs(MOCA_GET_LABEL_NOTES_BY_DELIVERY
+	 * .replaceAll("@ordnum", deliveryNo).replaceAll("@ordlin", deliveryLineNo));
+	 * System.out.println(" @ @ @ @ middle3 @ @ @ @ ");
+	 * 
+	 * // String labelNote = null; String labelNote = null; //
+	 * System.out.println(" - - - - results1- - - - " + results1); //
+	 * System.out.println(" @ @ @ @ result @ @ @ @ " + results); while
+	 * (results.next()) { System.out.println(" @ @ @ @ result @ @ @ @ " + results +
+	 * "--TEXT--" +
+	 * cleanNonAsciiAndTrim(results.getString(RedPrairieService.NOTTXT)) +
+	 * "--DESC--"+
+	 * cleanNonAsciiAndTrim(results.getString(RedPrairieService.SHTDESC)));
+	 * labelNote =
+	 * cleanNonAsciiAndTrim(results.getString(RedPrairieService.NOTTXT)); labelNote
+	 * += " " +cleanNonAsciiAndTrim(results.getString(RedPrairieService.SHTDESC));
+	 * System.out.println(" @ @ @ @ result @ @ @ @ " + labelNote); if
+	 * (StringUtils.isNoneBlank(labelNote)) returnList.add(labelNote); }
+	 * 
+	 * } catch (com.redprairie.moca.NotFoundException nfe) { // No need log an error
+	 * this is expected for non RPM orders } catch (Exception e) {
+	 * log.error("Problem getting label notes for " + deliveryNo + " " +
+	 * deliveryLineNo, e); } finally { this.closeRedPrairieConnection(conn); }
+	 * return returnList; }
+	 */
 
 	private String cleanNonAsciiAndTrim(String value) {
 		if (StringUtils.isNotBlank(value)) {
@@ -236,7 +255,8 @@ public class RedPrairieService {
 			+ "from ord_line_note n " + "where n.wh_id = 'USMC' " + "and n.nottyp in ('I') "
 			+ "and n.ordnum = '@ordnum' " + "and n.ordlin = '@ordlin' " + "order by n.notlin]";
 	private static final String MOCA_GET_LABEL_NOTES_BY_DELIVERY_NO = "[select notlin, nottyp, nottxt, decode(nottyp, 'I', 'LABELS', 'A', 'PACKING', 'OTHER') as short_desc "
-			+ "from ord_line_note " + "where ordnum = '@ordnum' " + "and ordlin = '@ordlin' " + "and nottyp in ('A','I') minus select notlin, nottyp, nottxt, decode(nottyp, 'I', 'LABELS', 'A', 'PACKING', 'OTHER') as short_desc "
+			+ "from ord_line_note " + "where ordnum = '@ordnum' " + "and ordlin = '@ordlin' "
+			+ "and nottyp in ('A','I') minus select notlin, nottyp, nottxt, decode(nottyp, 'I', 'LABELS', 'A', 'PACKING', 'OTHER') as short_desc "
 			+ "from ord_note " + "where ordnum = '@ordnum' " + "and nottyp in ('A','I') order by notlin]";
 	private static final String MOCA_UPDATE_WMS_COMMAND = "complete usr special handling where lodnum = '@LOADNUM' and wh_id = '@WHNAME'";
 }

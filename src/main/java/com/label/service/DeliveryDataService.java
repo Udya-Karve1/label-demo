@@ -128,7 +128,7 @@ public class DeliveryDataService {
 		
 		labelPrintData.setDateCodeList(redPrairieService.getPickDetailsByDelivery(deliveryNo, deliveryLineNo));
 		labelPrintData.setLabelNoteList(redPrairieService.getLabelNotesByDelivery(deliveryNo, deliveryLineNo));
-		labelPrintData.setLabelList(labelPrintData.getLabelList());
+	//	labelPrintData.setLabelList(labelPrintData.getLabelList());
 		labelPrintData.setRpmOrderFl(true);
 		
 		if (labelPrintData.getDateCodeList() == null || labelPrintData.getDateCodeList().size() == 0) {

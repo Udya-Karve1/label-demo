@@ -228,9 +228,17 @@ public class LabelController {
 						map.put("specialInstructions", labelPrintData.getSpecialInstructions());
 				}
 				else {
-					if (labelPrintData.getLabelNoteList() != null && labelPrintData.getLabelNoteList().size() > 0)
-					System.out.println("LabelNoteList ==== " + labelPrintData.getLabelNoteList());
-					map.put("labelNoteList", labelPrintData.getLabelNoteList());
+					if (labelPrintData.getLabelNoteList() != null && labelPrintData.getLabelNoteList().size() > 0) {
+						map.put("labelNoteList", labelPrintData.getLabelNoteList());
+						System.out.println("LabelNoteList ==== " + labelPrintData.getLabelNoteList());
+					}
+					/*
+					 * if (labelPrintData.getLabelNoteList() != null &&
+					 * labelPrintData.getLabelNoteList().size() > 0)
+					 * System.out.println("LabelNoteList ==== " +
+					 * labelPrintData.getLabelNoteList()); map.put("labelNoteList",
+					 * labelPrintData.getLabelNoteList());
+					 */
 					}
 				/*
 				 * if (labelPrintData.getSpecialHandlingTextList() != null &&
@@ -328,13 +336,6 @@ public class LabelController {
 				}
 			}
 		}
-		
-		 /*Job job = new Job(); job.setCreateUser(user);
-		  job.setDeliveryLineNo(labelPrintData.getDeliveryLineNumber());
-		  job.setDeliveryNo(labelPrintData.getDeliveryNumber());
-		  
-		  labelDao.insertJob(job);*/
-		 
 		
 	}
 
@@ -496,36 +497,6 @@ public class LabelController {
 		map.put("openJob", labelDao.getOpenJobByUser(user));
 		return map;
 	}
-			
-		//	int jobId = getJobId(jobLoadData.getDeliveryNo(),jobLoadData.getDeliveryLineNo(),jobLoad.getCreateUser().getId());
-		
-			/*
-			 * for(String jobLoadId : jobLoadData.getLoadIdList()) {
-			 * jobLoad.setLoadId(jobLoadId); }
-			 */
-			
-		
-			
-			
-
-		
-		
-			
-		//jobLoad.setCreateUser(user);
-	//	jobLoad.setJobId(jobId);
-		
-	//	int jobLoadId = labelDao.insertJobLoad(jobLoad);
-	//	System.out.println("data inserted inside jobLoad");
-	//	JobLoadLabel jobLoadLabel = new JobLoadLabel();
-		//jobLoadLabel.setCreateUser(user);
-		//jobLoadLabel.setJobLoadId(jobLoadId);
-		/*
-		 * jobLoadLabel.setLabelId(job.getLabelId());
-		 * jobLoadLabel.setLabelQt(job.getLabelQt());
-		 */
-		//labelDao.insertJobLoadLabel(jobLoadLabel);
-		
-	
 
 	public Integer getJobLoadId(JobLoad jobLoad,Integer labelId) {
 

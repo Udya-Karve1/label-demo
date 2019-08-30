@@ -94,6 +94,7 @@ UpdateWarehouse = function() {
 	var savedWarehouse;
 	
 	this.search = function() {
+		$('#errorWarehouseMessage').hide();
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
 		updateWarehouse.warehouseTable.clear();
@@ -140,6 +141,7 @@ UpdateWarehouse = function() {
 	}
 	
 	this.displayAddNewWarehouseModal = function() {
+		$('#errorWarehouseMessage').hide();
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
 		document.getElementById('updateWarehouseErrorMessageDiv').style.display = 'none';
@@ -152,6 +154,7 @@ UpdateWarehouse = function() {
 	}
 	
 	this.saveUpdateWarehouse = function() {
+		$('#errorWarehouseMessage').hide();
 		document.getElementById('updateWarehouseErrorMessageDiv').style.display = 'none';
 		
 	    var form = $("#updateWarehouseForm");
@@ -174,7 +177,17 @@ UpdateWarehouse = function() {
 	    console.log(document.getElementById('sendToLscFl').checked,"values 1");
 	    console.log(document.getElementById('sendToWmsFl').checked,"values 2");
 	    formData.append('sendToWmsFl', (document.getElementById('sendToWmsFl').checked)?'Y':'N');
-	    formData.append('wmsTypeCd', $('#searchWmsTypeCode').val());
+	    
+	    if($('#searchWmsTypeCode').val() != null)
+	    	{
+	    	formData.append('wmsTypeCd', $('#searchWmsTypeCode').val());
+	    	}
+	    else{
+	    	$('#errorWarehouseMessage').html('Kindly select WMS type');
+			
+			$('#errorWarehouseMessage').show();
+			return;
+	    }
 	    var fieldList = [];
 	    var packagingType
 		var idx = 0;
@@ -228,6 +241,7 @@ UpdateWarehouse = function() {
 	}
 	
 	this.getWarehouse = function(warehouseCd) {
+		$('#errorWarehouseMessage').hide();
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
 		document.getElementById('updateWarehouseErrorMessageDiv').style.display = 'none';
