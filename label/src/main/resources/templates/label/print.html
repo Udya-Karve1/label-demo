@@ -104,12 +104,12 @@
 					<div class="card-body p-2">
 							<div class="form-group row m-0 mb-1" id="labelToPrintPerPackageDiv">
 								<label for="totalPackages" class="font-weight-bold col-md-6 text-right" th:text="#{total.packages}">Total Package</label>
-								<input type="text" id="totalPackages" class="form-control form-control-sm col-md-2" maxlength="2" required>
+								<input type="number" id="totalPackages" class="form-control form-control-sm col-md-2" maxlength="2" required>
 								<div class="invalid-feedback alert alert-danger m-2 ml-3 mr-3" th:text="#{enter.value}">Please enter a value.</div>
 							</div>
 							<div id="waybilldiv" class="form-group row m-0 mb-1">
-								<label for="wayBill" class="font-weight-bold col-md-6 text-right" id="waybillLabel" th:text="#{waybill}">WayBill</label>
-								<input type="text" id="wayBill" class="form-control form-control-sm col-md-4 user-input" maxlength="12" required>
+								<label for="WAYBILL" class="font-weight-bold col-md-6 text-right" id="waybillLabel" th:text="#{waybill}">WayBill</label>
+								<input type="text" id="WAYBILL" class="form-control form-control-sm col-md-4 user-input" maxlength="13" required>
 								<div class="invalid-feedback alert alert-danger m-2 ml-3 mr-3" th:text="#{enter.value}">Please enter a value.</div>
 							</div>
 				<div id="userInputFieldDiv"></div>
