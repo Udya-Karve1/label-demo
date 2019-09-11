@@ -1098,22 +1098,32 @@ PrintLabel = function() {
 				document.getElementById('labelPrinter').value.trim());
 		
 		// may need changes based on discussion
-		formData.append('labelsPerPackage', nooflabeltoprintperpackage);
-		formData.append('totalPackages', 1);
+		/*formData.append('labelsPerPackage', nooflabeltoprintperpackage);*/
+		//formData.append('totalPackages', 1);
 		formData.append('dcPackageListJSON', JSON.stringify(dcPackageList));
 		
 		/*var labelName = $('#labelname').value;
 		var eachitem = labeldataValues.filter(function(eachrow) {
 			return (labelName == eachrow.name);
 		});*/
+		var noToPrint = $('#totalPackages').val();
+		var waybill = $('#wayBill').val();
 		if (searchLabelTypeCode == 'DOSHC') {
+			formData.append('labelsPerPackage', nooflabeltoprintperpackage);
+			formData.append('totalPackages', 1);
 			labelIdList.push(printLabel.selectedLabelId);
 		} else if (searchLabelTypeCode == 'RECWY') {
+			formData.append('waybill', waybill);
+			formData.append('labelsPerPackage', 1);
+			formData.append('totalPackages', noToPrint);
 			labelIdList.push(printLabel.labelListWaybill);
 			
 		}
 			// No additional data is required
 		 else if (searchLabelTypeCode == 'INBND') {
+			 console.log("TOTAL-PACKAGES ", noToPrint);
+			 formData.append('labelsPerPackage', 1);
+			 formData.append('totalPackages', noToPrint);
 			labelIdList.push(printLabel.labelListInbnd);
 		}
 		else{
@@ -1130,6 +1140,7 @@ PrintLabel = function() {
 			});
 
 		});
+		
 		formData.append('userInputListJSON', JSON.stringify(userInputList));
 		
 		general.setCookie('labelPrinter', document
