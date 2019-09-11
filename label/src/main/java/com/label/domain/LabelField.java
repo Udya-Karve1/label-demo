@@ -22,7 +22,10 @@ public class LabelField extends CodeName {
 	public static final String MSL_CODE = "MSL_CODE";
 	public static final String MSL_EXPOSED_HOURS = "MSL_EXPOSED_HOURS";
 	public static final String DATE_LOT_COO_PER_PACKAGE = "DATE_LOT_COO_PER_PACKAGE";
-	
+	public static final String REVISION = "REVISION";
+	public static final String SERIAL = "SERIAL";
+	public static final String BATCH = "BATCH";
+	public static final String CAGE = "CAGE";
 	private Label label;
 	private LabelTypeField labelTypeField;
 	private Integer fieldMaximumOccurrenceQt;
