@@ -230,7 +230,7 @@ public class LabelController {
 				else {
 					if (labelPrintData.getLabelNoteList() != null && labelPrintData.getLabelNoteList().size() > 0) {
 						map.put("labelNoteList", labelPrintData.getLabelNoteList());
-						System.out.println("LabelNoteList ==== " + labelPrintData.getLabelNoteList());
+						
 					}
 					/*
 					 * if (labelPrintData.getLabelNoteList() != null &&
@@ -315,11 +315,13 @@ public class LabelController {
 							 */
 							if (StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm())) {
 								labelField.setUserInputStartValue(getLabalPrintData(labelPrintData, labelField));
+								System.out.println(("labelField.getUserInputStartValue()"+labelField.getUserInputStartValue()));
 								// labelField.getLabelTypeField().getDis
 							}
 							userInputFieldLMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(),
 									labelField);
 						}
+						System.out.println("please ignore getting value from rp " + labelFieldsByLabel + " ############ " + userInputFieldLMap);
 						labelFieldsByLabel.put(label.getName(), labelFieldList);
 					}
 				}
@@ -333,6 +335,7 @@ public class LabelController {
 				map.put("dcPerPackage", dcPerPackage);
 				if (labelPrintData.getDateCodeList() != null && labelPrintData.getDateCodeList().size() > 0) {
 					map.put("dateCodeList", labelPrintData.getDateCodeList());
+					System.out.println("datecodelist " + labelPrintData.getDateCodeList() );
 				}
 			}
 		}
@@ -552,8 +555,10 @@ public class LabelController {
 					for (LabelField labelField : labelFieldList) {
 						if ("Y".equals(labelField.getLabelTypeField().getUserInputRequiredFl()) && !userInputFieldLMap
 								.containsKey(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
+							
 							userInputFieldLMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(),
 									labelField);
+							
 						}
 					}
 				}
@@ -727,6 +732,7 @@ public class LabelController {
 				for (int i = 0; i < userInputListArray.length(); i++) {
 					JSONObject obj = userInputListArray.getJSONObject(i);
 					userInputStringMap.put(obj.getString("name"), obj.get("value").toString());
+					
 				}
 			} catch (Exception e) {
 				log.error("Problem parsing JSON string for user input fields", e);
@@ -860,6 +866,7 @@ public class LabelController {
 			for (int i = 0; i < userInputListArray.length(); i++) {
 				JSONObject obj = userInputListArray.getJSONObject(i);
 				userInputStringMap.put(obj.getString("name"), obj.get("value").toString());
+				System.out.println("%data"+userInputStringMap);
 			}
 		} catch (Exception e) {
 			log.error("Problem parsing JSON string for user input fields", e);
@@ -877,13 +884,16 @@ public class LabelController {
 					labelRequest.setLabel(label);
 					labelRequest.setPrinter(printLabelSearch.getPrinter());
 					labelRequest.setPackageDataList(packageDataList);
-					labelRequest.setPrintQty(printLabelSearch.getTotalPackages());
-
+				//	labelRequest.setPrintQty(printLabelSearch.getTotalPackages());
+					labelRequest.setPrintQty(printLabelSearch.getLabelsPerPackage());
+					
+					labelRequest.setTotalPackage(printLabelSearch.getTotalPackages());
 					Map<String, String> namedSubStringMap = new HashMap<String, String>();
 					labelRequest.setNamedSubStringMap(namedSubStringMap);
-					namedSubStringMap.put(LabelField.TOTAL_PACKAGES, Integer.toString(packageDataList.size()));
-
+					namedSubStringMap.put(LabelField.TOTAL_PACKAGES, Integer.toString(printLabelSearch.getTotalPackages()));
+				//	namedSubStringMap.put(LabelField.WAYBILL, printLabelSearch.getWaybill());
 					for (LabelField labelField : label.getLabelFieldList()) {
+						System.out.println(labelField.getLabelTypeField().getLabelApplicationFieldNm() + "waybill data - " + userInputStringMap.get(labelField.getLabelTypeField().getLabelApplicationFieldNm().trim()));
 						namedSubStringMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(),
 								userInputStringMap.get(labelField.getLabelTypeField().getLabelApplicationFieldNm()));
 					}
@@ -944,11 +954,12 @@ public class LabelController {
 					labelRequest.setLabel(label);
 					labelRequest.setPrinter(printLabelSearch.getPrinter());
 					labelRequest.setPackageDataList(packageDataList);
-					labelRequest.setPrintQty(printLabelSearch.getTotalPackages());
+					labelRequest.setPrintQty(printLabelSearch.getLabelsPerPackage());
+					labelRequest.setTotalPackage(printLabelSearch.getTotalPackages());
 
 					Map<String, String> namedSubStringMap = new HashMap<String, String>();
 					labelRequest.setNamedSubStringMap(namedSubStringMap);
-					namedSubStringMap.put(LabelField.TOTAL_PACKAGES, Integer.toString(packageDataList.size()));
+					namedSubStringMap.put(LabelField.TOTAL_PACKAGES, Integer.toString(printLabelSearch.getTotalPackages()));
 
 					for (LabelField labelField : label.getLabelFieldList()) {
 						namedSubStringMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(),
@@ -978,7 +989,7 @@ public class LabelController {
 		String returnValue = null;
 		try {
 			Class<?> labelPrintDataClass = Class.forName("com.label.model.LabelPrintData");
-			
+			System.out.println("!!!!!!!!!!!!!!!!!!!!!!!!!  " + labelField.getLabelTypeField().getJavaFieldNm() );
 			 if(labelPrintDataClass.getDeclaredMethod(labelField.getLabelTypeField().
 			  getJavaFieldNm()) != null ){
 				 Method method =  labelPrintDataClass.getDeclaredMethod(labelField.getLabelTypeField().getJavaFieldNm()); 

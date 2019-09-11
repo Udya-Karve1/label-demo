@@ -9,6 +9,7 @@ public class DateCode {
 	private String dateCode;
 	private String lotCode;
 	private String traceCode;
+	private String batch;
 	private String coo;
 	private Integer quantity;
 	private String loadId;

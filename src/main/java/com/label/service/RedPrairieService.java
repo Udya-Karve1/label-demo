@@ -34,6 +34,7 @@ public class RedPrairieService {
 	private static final String NOTLIN = "notlin";
 	private static final String NOTTYP = "nottyp";
 	private static final String LODNUM = "lodnum";
+	private static final String BATCH = "batchNo";
 	// ME: 08/07/2019 - Added for these 2 new attributes
 	private static final String CASE_IDENTIFIER = "subnum";
 	private static final String PIECE_IDENTIFITER = "dtlnum";
@@ -51,6 +52,8 @@ public class RedPrairieService {
 					.replaceAll("@ordnum", deliveryNo).replaceAll("@ordlin", deliveryLineNo));
 			while (results.next()) {
 				DateCode dateCode = new DateCode();
+				dateCode.setBatch(cleanNonAsciiAndTrim(results.getString(RedPrairieService.BATCH)));
+				System.out.println("{{{{{{{{{{{{{{{{{{{{{{{{{"+ cleanNonAsciiAndTrim(results.getString(RedPrairieService.BATCH)));
 				dateCode.setDateCode(cleanNonAsciiAndTrim(results.getString(RedPrairieService.INV_ATTR_STR1)));
 				dateCode.setLotCode(StringUtils
 						.replace(cleanNonAsciiAndTrim(results.getString(RedPrairieService.LOTNUM)), "-", ""));
@@ -73,7 +76,7 @@ public class RedPrairieService {
 		} finally {
 			this.closeRedPrairieConnection(conn);
 		}
-		// getRPdata(deliveryNo, deliveryLineNo);
+		//getRPdata(deliveryNo, deliveryLineNo);
 		return dateCodeList;
 	}
 
@@ -91,7 +94,7 @@ public class RedPrairieService {
 				labelNote.setNoteText(cleanNonAsciiAndTrim(results.getString(RedPrairieService.NOTTXT)));
 				labelNote.setNoteType(cleanNonAsciiAndTrim(results.getString(RedPrairieService.NOTTYP)));
 				labelNote.setShortDesc(cleanNonAsciiAndTrim(results.getString(RedPrairieService.SHTDESC)));
-				System.out.println(" @ @ @ @ middle2 @ @ @ @ ");
+				
 				labelNoteList.add(labelNote);
 			}
 		} catch (com.redprairie.moca.NotFoundException nfe) {
@@ -101,7 +104,7 @@ public class RedPrairieService {
 		} finally {
 			this.closeRedPrairieConnection(conn);
 		}
-		// getRPdata(deliveryNo, deliveryLineNo);
+		//getRPdata(deliveryNo, deliveryLineNo);
 		return labelNoteList;
 	}
 	/*
@@ -229,7 +232,7 @@ public class RedPrairieService {
 	 * for that. Also added additional data in case we need it!
 	 */
 	private static final String MOCA_GET_PICK_DETAILS_BY_DELIVERY = "[select p.ordnum, p.ordlin, p.wrkref, p.wrkref_dtl, p.wh_id, p.client_id, p.appqty"
-			+ ", d.inv_attr_str1, d.lotnum, d.dtlnum, d.subnum, d.orgcod, d.untqty" + ", s.lodnum, o.btcust, o.stcust "
+			+ ", d.inv_attr_str1, d.lotnum, d.dtlnum, d.subnum, d.orgcod, d.untqty, d.inv_attr_str13 as batchNo" + ", s.lodnum, o.btcust, o.stcust "
 			+ "from pckwrk_dtl p, invdtl d, invsub s, ord o " + "where p.ordnum = '@ordnum' and p.ordlin = '@ordlin' "
 			+ "and p.wrkref = d.wrkref " + "and d.subnum = s.subnum " + "and o.ordnum = p.ordnum "
 			+ "order by s.lodnum, d.dtlnum]";
