@@ -180,59 +180,76 @@ public class LabelController {
 		return map;
 	}
 
-	private void printSearchDeliveryBySHC(User user, Map<String, Object> map, List<String> errorMessages,
-			List<String> successMessages, PrintLabelSearch printLabelSearch) {
-
-		
-		LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(),
-				printLabelSearch.getDeliveryLine(), user);
-		if (labelPrintData == null) {
-			errorMessages.add(messageSource.getMessage("error.delivery.line.not.found",
-					new Object[] { printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine() },
-					user.getLocale()));
-			return;
-		} else {
-			
-			System.out.println("getting data for batch " + labelPrintData.getBatch() +labelPrintData.getDateCode1());
-			LabelType labelType = labelDao.getLabelTypeByCode(printLabelSearch.getSearchLabelTypeCode(),
-					user.getLanguage().getId());
-			CodeName labelMapType = labelDao.getLabelMapTypeByCode(CodeName.LABEL_MAP_TYPE_SHC_CD,
-					user.getLanguage().getId());
-			UpdateLabelSearch updateLabelSearch = new UpdateLabelSearch();
-			updateLabelSearch.setSearchLabelTypeId(labelType.getId());
-			updateLabelSearch.setSearchLabelMapTypeId(labelMapType.getId());
-			updateLabelSearch.setSearchLabelMapTypeValue(labelPrintData.getSpecialHandlingCode());
-			updateLabelSearch.setLanguageId(user.getLanguage().getId());
-			List<Label> labelList = null;
-			if (StringUtils.isNotBlank(labelPrintData.getSpecialHandlingCode())) {
-				labelList = labelDao.searchLabels(updateLabelSearch);
-			}
-			if (labelList == null || labelList.size() == 0) {
-				// Look for default labels
-				updateLabelSearch.setSearchLabelMapTypeId(null);
-				updateLabelSearch.setSearchLabelMapTypeValue(null);
-				updateLabelSearch.setDefaultLabelFl("Y");
-				labelList = labelDao.searchLabels(updateLabelSearch);
-			}
-
-			if (labelList == null || labelList.size() == 0) {
-				errorMessages.add(messageSource.getMessage("error.no.labels.found.shc",
-						new Object[] { labelPrintData.getSpecialHandlingCode() }, user.getLocale()));
+	private void printSearchDeliveryBySHC(User user, Map<String, Object> map, List<String> errorMessages, List<String> successMessages, PrintLabelSearch printLabelSearch) {
+		int dbug = 0;
+		try {
+			LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user);
+			if (labelPrintData == null) {
+				dbug = 1;
+				errorMessages.add(messageSource.getMessage("error.delivery.line.not.found",
+						new Object[] { printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine() },
+						user.getLocale()));
+				return;
 			} else {
-				map.put("shc", labelPrintData.getSpecialHandlingCode());
-				map.put("shcUrl", user.getWarehouse().getShcUrl());
-				if(!labelPrintData.getWarehouse().getWmsTypeCd().equals("RP2012")) {
-					if (labelPrintData.getSpecialHandlingTextList() != null
-							&& labelPrintData.getSpecialHandlingTextList().size() > 0)
-						map.put("specialHandlingTextList", labelPrintData.getSpecialHandlingTextList());
-					if (StringUtils.isNotBlank(labelPrintData.getSpecialInstructions()))
-						map.put("specialInstructions", labelPrintData.getSpecialInstructions());
+				dbug = 2;
+				System.out.println(" | Getting data for batch: " + labelPrintData.getBatch() + " | DateCode1: " +labelPrintData.getDateCode1());
+				LabelType labelType = labelDao.getLabelTypeByCode(printLabelSearch.getSearchLabelTypeCode(), user.getLanguage().getId());
+				CodeName labelMapType = labelDao.getLabelMapTypeByCode(CodeName.LABEL_MAP_TYPE_SHC_CD, user.getLanguage().getId());
+				UpdateLabelSearch updateLabelSearch = new UpdateLabelSearch();
+				updateLabelSearch.setSearchLabelTypeId(labelType.getId());
+				updateLabelSearch.setSearchLabelMapTypeId(labelMapType.getId());
+				updateLabelSearch.setSearchLabelMapTypeValue(labelPrintData.getSpecialHandlingCode());
+				updateLabelSearch.setLanguageId(user.getLanguage().getId());
+				List<Label> labelList = null;
+				dbug = 3;
+				if (StringUtils.isNotBlank(labelPrintData.getSpecialHandlingCode())) {
+					labelList = labelDao.searchLabels(updateLabelSearch);
 				}
-				else {
-					if (labelPrintData.getLabelNoteList() != null && labelPrintData.getLabelNoteList().size() > 0) {
-						map.put("labelNoteList", labelPrintData.getLabelNoteList());
-						
+				dbug = 4;
+				if (labelList == null || labelList.size() == 0) {
+					// Look for default labels
+					updateLabelSearch.setSearchLabelMapTypeId(null);
+					updateLabelSearch.setSearchLabelMapTypeValue(null);
+					updateLabelSearch.setDefaultLabelFl("Y");
+					labelList = labelDao.searchLabels(updateLabelSearch);
+				}
+				dbug = 5;
+				if (labelList == null || labelList.size() == 0) {
+					dbug = 6;
+					errorMessages.add(messageSource.getMessage("error.no.labels.found.shc",	new Object[] { labelPrintData.getSpecialHandlingCode() }, user.getLocale()));
+				} else {
+					dbug = 7;
+					map.put("shc", labelPrintData.getSpecialHandlingCode());
+					dbug = 71;
+					map.put("shcUrl", user.getWarehouse().getShcUrl());
+					dbug = 72;
+					System.out.println(" | getWmsTypeCd: "+labelPrintData.getWarehouse().getName()+": "+labelPrintData.getWarehouse().getWmsTypeCd());
+					if(labelPrintData.getWarehouse().getWmsTypeCd() != null && !"RP2012".equalsIgnoreCase(labelPrintData.getWarehouse().getWmsTypeCd())) {
+						dbug = 8;
+						if (labelPrintData.getSpecialHandlingTextList() != null && labelPrintData.getSpecialHandlingTextList().size() > 0)
+							map.put("specialHandlingTextList", labelPrintData.getSpecialHandlingTextList());
+						if (StringUtils.isNotBlank(labelPrintData.getSpecialInstructions()))
+							map.put("specialInstructions", labelPrintData.getSpecialInstructions());
+					} else {
+						dbug = 9;
+						if (labelPrintData.getLabelNoteList() != null && labelPrintData.getLabelNoteList().size() > 0) {
+							map.put("labelNoteList", labelPrintData.getLabelNoteList());
+						}
+						/*
+						 * if (labelPrintData.getLabelNoteList() != null &&
+						 * labelPrintData.getLabelNoteList().size() > 0)
+						 * System.out.println("LabelNoteList ==== " +
+						 * labelPrintData.getLabelNoteList()); map.put("labelNoteList",
+						 * labelPrintData.getLabelNoteList());
+						 */
 					}
+					/*
+					 * if (labelPrintData.getSpecialHandlingTextList() != null &&
+					 * labelPrintData.getSpecialHandlingTextList().size() > 0)
+					 * map.put("specialHandlingTextList",
+					 * labelPrintData.getSpecialHandlingTextList());
+					 */
+				//	System.out.println("LabelNoteList ==== " + labelPrintData.getLabelNoteList());
 					/*
 					 * if (labelPrintData.getLabelNoteList() != null &&
 					 * labelPrintData.getLabelNoteList().size() > 0)
@@ -240,102 +257,100 @@ public class LabelController {
 					 * labelPrintData.getLabelNoteList()); map.put("labelNoteList",
 					 * labelPrintData.getLabelNoteList());
 					 */
-					}
-				/*
-				 * if (labelPrintData.getSpecialHandlingTextList() != null &&
-				 * labelPrintData.getSpecialHandlingTextList().size() > 0)
-				 * map.put("specialHandlingTextList",
-				 * labelPrintData.getSpecialHandlingTextList());
-				 */
-			//	System.out.println("LabelNoteList ==== " + labelPrintData.getLabelNoteList());
-				/*
-				 * if (labelPrintData.getLabelNoteList() != null &&
-				 * labelPrintData.getLabelNoteList().size() > 0)
-				 * System.out.println("LabelNoteList ==== " +
-				 * labelPrintData.getLabelNoteList()); map.put("labelNoteList",
-				 * labelPrintData.getLabelNoteList());
-				 */
-				/*
-				 * if (StringUtils.isNotBlank(labelPrintData.getSpecialInstructions()))
-				 * map.put("specialInstructions", labelPrintData.getSpecialInstructions());
-				 */
-				map.put("labelList", labelList);
-				map.put("totalQuantity", labelPrintData.getDeliveryQty());
-				map.put("rpmOrderFl", labelPrintData.isRpmOrderFl());
-
-				List<String> ciiList = new ArrayList<String>();
-				// Search through the SHC test for CII=. The next 5 digits will be the CII.
-				// There can be multiple CII= on each line.
-				if (labelPrintData.getSpecialHandlingTextList() != null) {
-					int idx = -1;
-					for (String text : labelPrintData.getSpecialHandlingTextList()) {
-						idx = StringUtils.indexOf(text, "CII=");
-						while (idx > -1) {
-							try {
-								ciiList.add(text.substring(idx + 4, idx + 9));
-								idx = StringUtils.indexOf(text, "CII=", idx + 9);
-							} catch (Exception e) {
-								idx = -1;
+					/*
+					 * if (StringUtils.isNotBlank(labelPrintData.getSpecialInstructions()))
+					 * map.put("specialInstructions", labelPrintData.getSpecialInstructions());
+					 */
+					map.put("labelList", labelList);
+					map.put("totalQuantity", labelPrintData.getDeliveryQty());
+					map.put("rpmOrderFl", labelPrintData.isRpmOrderFl());
+	
+					List<String> ciiList = new ArrayList<String>();
+					// Search through the SHC test for CII=. The next 5 digits will be the CII.
+					// There can be multiple CII= on each line.
+					dbug = 10;
+					if (labelPrintData.getSpecialHandlingTextList() != null) {
+						dbug = 11;
+						int idx = -1;
+						for (String text : labelPrintData.getSpecialHandlingTextList()) {
+							dbug = 12;
+							idx = StringUtils.indexOf(text, "CII=");
+							while (idx > -1) {
+								dbug = 13;
+								try {
+									ciiList.add(text.substring(idx + 4, idx + 9));
+									idx = StringUtils.indexOf(text, "CII=", idx + 9);
+								} catch (Exception e) {
+									idx = -1;
+								}
 							}
 						}
 					}
-				}
-				map.put("ciiList", ciiList);
-
-				boolean packageWeightRequired = false;
-				boolean mslData = false;
-				boolean dcPerPackage = false;
-				Map<String, LabelField> userInputFieldLMap = new HashMap<String, LabelField>();
-				Map<String, List<LabelField>> labelFieldsByLabel = new HashMap<String, List<LabelField>>();
-				// Find fields that require user input
-				for (Label label : labelList) {
-					// List<LabelPackagingType> labelPackagingTypeList =
-					// labelDao.getPackagingTypesbyLabelId(label.getId());
-					label.setPackagingTypeList(labelDao.getPackagingTypesbyLabelId(label.getId()));
-					List<LabelField> labelFieldList = labelDao.getLabelFieldListByLabelId(label.getId(),
-							user.getLanguage().getId());
-					if (labelFieldList != null) {
-						for (LabelField labelField : labelFieldList) {
-							/*
-							 * if (LabelField.PACKAGE_WEIGHT.equals(labelField.getLabelTypeField().
-							 * getLabelApplicationFieldNm())) { packageWeightRequired = true; } else if
-							 * (LabelField.DATE_LOT_COO_PER_PACKAGE.equals(labelField.getLabelTypeField().
-							 * getLabelApplicationFieldNm())) { dcPerPackage = true; } else if
-							 * ("Y".equals(labelField.getLabelTypeField().getUserInputRequiredFl()) &&
-							 * !userInputFieldLMap.containsKey(labelField.getLabelTypeField().
-							 * getLabelApplicationFieldNm())) {
-							 * userInputFieldLMap.put(labelField.getLabelTypeField().
-							 * getLabelApplicationFieldNm(), labelField); if
-							 * (LabelField.MSL_CODE.equals(labelField.getLabelTypeField().
-							 * getLabelApplicationFieldNm()) ||
-							 * LabelField.MSL_EXPOSED_HOURS.equals(labelField.getLabelTypeField().
-							 * getLabelApplicationFieldNm())) { mslData = true; } if
-							 * (StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm()))
-							 * labelField.setUserInputStartValue(getLabalPrintData(labelPrintData,
-							 * labelField)); }
-							 */
-							if (StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm())) {
-								labelField.setUserInputStartValue(getLabalPrintData(labelPrintData, labelField));
-								// labelField.getLabelTypeField().getDis
+					map.put("ciiList", ciiList);
+					dbug = 14;
+					boolean packageWeightRequired = false;
+					boolean mslData = false;
+					boolean dcPerPackage = false;
+					Map<String, LabelField> userInputFieldLMap = new HashMap<String, LabelField>();
+					Map<String, List<LabelField>> labelFieldsByLabel = new HashMap<String, List<LabelField>>();
+					// Find fields that require user input
+					dbug = 15;
+					for (Label label : labelList) {
+						dbug = 20;
+						// List<LabelPackagingType> labelPackagingTypeList =
+						// labelDao.getPackagingTypesbyLabelId(label.getId());
+						label.setPackagingTypeList(labelDao.getPackagingTypesbyLabelId(label.getId()));
+						List<LabelField> labelFieldList = labelDao.getLabelFieldListByLabelId(label.getId(),
+								user.getLanguage().getId());
+						if (labelFieldList != null) {
+							dbug = 21;
+							for (LabelField labelField : labelFieldList) {
+								dbug = 22;
+								/*
+								 * if (LabelField.PACKAGE_WEIGHT.equals(labelField.getLabelTypeField().
+								 * getLabelApplicationFieldNm())) { packageWeightRequired = true; } else if
+								 * (LabelField.DATE_LOT_COO_PER_PACKAGE.equals(labelField.getLabelTypeField().
+								 * getLabelApplicationFieldNm())) { dcPerPackage = true; } else if
+								 * ("Y".equals(labelField.getLabelTypeField().getUserInputRequiredFl()) &&
+								 * !userInputFieldLMap.containsKey(labelField.getLabelTypeField().
+								 * getLabelApplicationFieldNm())) {
+								 * userInputFieldLMap.put(labelField.getLabelTypeField().
+								 * getLabelApplicationFieldNm(), labelField); if
+								 * (LabelField.MSL_CODE.equals(labelField.getLabelTypeField().
+								 * getLabelApplicationFieldNm()) ||
+								 * LabelField.MSL_EXPOSED_HOURS.equals(labelField.getLabelTypeField().
+								 * getLabelApplicationFieldNm())) { mslData = true; } if
+								 * (StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm()))
+								 * labelField.setUserInputStartValue(getLabalPrintData(labelPrintData,
+								 * labelField)); }
+								 */
+								if (StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm())) {
+									labelField.setUserInputStartValue(getLabalPrintData(labelPrintData, labelField));
+									// labelField.getLabelTypeField().getDis
+								}
+								userInputFieldLMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(),
+										labelField);
 							}
-							userInputFieldLMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(),
-									labelField);
+							labelFieldsByLabel.put(label.getName(), labelFieldList);
 						}
-						labelFieldsByLabel.put(label.getName(), labelFieldList);
 					}
-				}
-				map.put("labelFieldsByLabel", labelFieldsByLabel);
-				if (userInputFieldLMap.size() > 0)
-					map.put("userInputLabelFieldList", userInputFieldLMap.values());
-				if (mslData) {
-					map.put("mslList", labelDao.getMoistureSensitivityLevelList());
-				}
-				map.put("packageWeightRequired", packageWeightRequired);
-				map.put("dcPerPackage", dcPerPackage);
-				if (labelPrintData.getDateCodeList() != null && labelPrintData.getDateCodeList().size() > 0) {
-					map.put("dateCodeList", labelPrintData.getDateCodeList());
+					dbug = 30;
+					map.put("labelFieldsByLabel", labelFieldsByLabel);
+					if (userInputFieldLMap.size() > 0)
+						map.put("userInputLabelFieldList", userInputFieldLMap.values());
+					if (mslData) {
+						map.put("mslList", labelDao.getMoistureSensitivityLevelList());
+					}
+					dbug = 35;
+					map.put("packageWeightRequired", packageWeightRequired);
+					map.put("dcPerPackage", dcPerPackage);
+					if (labelPrintData.getDateCodeList() != null && labelPrintData.getDateCodeList().size() > 0) {
+						map.put("dateCodeList", labelPrintData.getDateCodeList());
+					}
 				}
 			}
+		} catch(Exception e) {
+			System.out.println(" | "+this.getClass().getName()+".printSearchDeliveryBySHC() - dbug: "+dbug+" | Error: "+e.toString());
 		}
 		
 	}
@@ -875,10 +890,14 @@ public class LabelController {
 					labelRequest.setLabel(label);
 					labelRequest.setPrinter(printLabelSearch.getPrinter());
 					labelRequest.setPackageDataList(packageDataList);
-				//	labelRequest.setPrintQty(printLabelSearch.getTotalPackages());
-					labelRequest.setPrintQty(printLabelSearch.getLabelsPerPackage());
+					labelRequest.setPrintQty(printLabelSearch.getTotalPackages());
+				//	labelRequest.setPrintQty(printLabelSearch.getLabelsPerPackage());
 					
 					labelRequest.setTotalPackage(printLabelSearch.getTotalPackages());
+					
+				//	System.out.println(" | printQty: "+labelRequest.getPrintQty().intValue()+" | totalPackages: "+labelRequest.getTotalPackage().intValue());
+					
+					
 					Map<String, String> namedSubStringMap = new HashMap<String, String>();
 					labelRequest.setNamedSubStringMap(namedSubStringMap);
 					namedSubStringMap.put(LabelField.TOTAL_PACKAGES, Integer.toString(printLabelSearch.getTotalPackages()));
@@ -945,7 +964,8 @@ public class LabelController {
 					labelRequest.setLabel(label);
 					labelRequest.setPrinter(printLabelSearch.getPrinter());
 					labelRequest.setPackageDataList(packageDataList);
-					labelRequest.setPrintQty(printLabelSearch.getLabelsPerPackage());
+				//	labelRequest.setPrintQty(printLabelSearch.getLabelsPerPackage());
+					labelRequest.setPrintQty(printLabelSearch.getTotalPackages());
 					labelRequest.setTotalPackage(printLabelSearch.getTotalPackages());
 
 					Map<String, String> namedSubStringMap = new HashMap<String, String>();
