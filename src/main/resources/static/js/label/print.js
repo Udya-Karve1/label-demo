@@ -81,7 +81,7 @@ $(document)
 											targets : 2,className: "text-center",
 											data : "packagingTypeName",
 											orderable : false
-										},
+										}
 										]
 
 					});
@@ -100,7 +100,6 @@ $(document)
 						},
 						order : [ [ 0, "asc" ] ],
 						rowCallback: function (row, data) {
-							console.log(row,"&&&&",data);
 							if ( data.printed) {
 					            $(row).addClass('background-light-yellow');
 					        }
@@ -383,16 +382,13 @@ PrintLabel = function() {
 				printLabel.dataset.labelQt = nooflabeltoprintperpackage;
 
 					});
-		console.log("----qty-- ", nooflabeltoprintperpackage);
 
 	printLabel.labelFieldsForSelectedLabel = printLabel.labelFieldsByLabel[printLabel.labelDetailsPerPackageGrp.labelName];
-		
 		//loadIdData = [];
 		printLabel.dataset = [];
 		var printLabelByLoadHeader = {};
 		var eachitem = printLabelResult
 		.filter(function(eachrow) {
-	//	console.log("VALUES ",loadIdVal, printLabelResult);	
 		return (uid == eachrow.uid);
 	});
 		printLabel.metaData = [{
@@ -427,7 +423,6 @@ PrintLabel = function() {
 		'labelQt' : printLabel.labelDetailsPerPackageGrp.noOfLabel,
 		'pieceIdentifierCd' : pieceIdentifierCd
 	});
-	console.log("--label--qty-- ", printLabel.dataset);
 	/*printLabel.dataset.loadId.push()*/
 	printLabel.labelDetailsPerPackageGrp.printLabelByLoad.push(localDataset);
 	/*document.getElementById('errorMessage').innerHTML = document
@@ -651,13 +646,10 @@ PrintLabel = function() {
 					var eachRowRslt = result.dateCodeList[i];
 					eachRowRslt['uid'] = i+1;
 					eachRowRslt['printed'] = printLabel.printed;
-					console.log("cccccc",printLabel.printed);
 					printLabelResult.push(eachRowRslt);
-				//	printLabelResult.push(printLabel.printed);
 					
 				}
-			//	printLabelResult.push(printed);
-			//	printablelabels = [];
+
 			}
 			
 
@@ -700,7 +692,6 @@ PrintLabel = function() {
 	}
 
 	this.drawDCListTable = function(printLabelResult) {
-		console.log('Data for drawing table',printLabelResult);
 		printLabel.dateCodeListTable.clear();
 		
 		
@@ -713,11 +704,9 @@ PrintLabel = function() {
 		document.getElementById('shcText').innerHTML = '';
 		var shcText = '';
 		openJob = result.openJob;
-		console.log("labeldata",result);
 	//	printLabel.selectedLabelDataId = "";
 		if (result.labelNoteList) {
 			for (var s = 0; s < result.labelNoteList.length; s++) {
-				console.log("",result.labelNoteList);
 				document.getElementById('rpm.label.note').value = "RPM " +result.labelNoteList[s].shortDesc+" NOTE";
 				if (shcText != '')
 					shcText += '<br>';
@@ -772,7 +761,6 @@ PrintLabel = function() {
 			if (eachLabel.packagingTypeList
 					&& (0 < eachLabel.packagingTypeList.length)) {
 				eachLabel.packagingTypeList.forEach(function(eachType) {
-
 					packageTypeList += eachType.packagingTypeName + ', ';
 					packageTypeList = packageTypeList.slice(0, -2);
 
@@ -793,7 +781,6 @@ PrintLabel = function() {
 						+ '<label class="custom-control-label font-weight-bold" for="'+result.labelList[l].id+'">'+result.labelList[l].name+'</label></div>',
 							packagingTypeName : result.labelList[l].packagingTypeList[0].packagingTypeName,
 							id: result.labelList[l].id
-						
 						});
 				selectedLabelDataId = result.labelList[l].id;
 				}
@@ -808,7 +795,6 @@ PrintLabel = function() {
 			}
 		}
 		// printLabel.drawlabelDataTable(labeldataValues);
-		console.log('selected id',printLabel.selectedLabelDataId);
 		if (result.labelList) {
 			printLabel.labelListTable.clear();
 			printLabel.labelListTable.rows.add(labelData);
@@ -820,12 +806,7 @@ PrintLabel = function() {
 		
 
 		if (result.dateCodeList) {
-
-			console.log("structure", openJob,selectedLabelDataId);
-
-			console.log("structure", openJob);
-
-
+			console.log("DatecodeList", result.dateCodeList);
 			printLabel.dateCodeListTable.clear();
 			for(var i = 0 ; i < printLabelResult.length ; i++)
 			{
@@ -848,7 +829,6 @@ PrintLabel = function() {
 			
 			}
 			printLabel.dateCodeListTable.rows.add(printLabelResult);
-		//	
 
 			printLabel.dateCodeListTable.order([ 0, "asc" ]);
 			printLabel.dateCodeListTable.draw();
@@ -868,7 +848,6 @@ PrintLabel = function() {
 
 		}
 		if (result.labelFieldsByLabel) {
-			console.log("LABELSFOR",result);
 			printLabel.labelFieldsByLabel = result.labelFieldsByLabel;
 		}
 
@@ -917,7 +896,6 @@ PrintLabel = function() {
 		printLabel.dateCodeListTable.rows.add(printLabelResult);
 		printLabel.dateCodeListTable.order([ 0, "asc" ]);
 			printLabel.dateCodeListTable.draw();
-		console.log('onchanging radio',selectedLabelDataId ,id);
 		
 	}	
 	this.SearchLoadId = function() {
@@ -956,7 +934,6 @@ PrintLabel = function() {
 		for (var l = 0; l < result.labelList.length; l++) {
 			 if (result.labelList.length < 2) {
 				 printLabel.labelListWaybill +=  result.labelList[l].id;
-				 console.log("value in waybill",result.labelList[l].id,result.labelList[l].name);
 			 }
 		}
 
@@ -978,7 +955,6 @@ PrintLabel = function() {
 			if(result.labelList.length < 2) {
 			// if (l > 0) labelListDiv += "<br>";
 				printLabel.labelListInbnd += result.labelList[l].id;
-				console.log("value in inbnd",result.labelList[l].id,result.labelList[l].name);
 			}
 		}
 
@@ -1006,7 +982,6 @@ PrintLabel = function() {
 	}
 
 		this.fillJobLoad = function(dataset) {
-			console.log("----sure data---",dataset);
 			$.ajax({
 			    url: '/label/saveJobLoad',
 			    type: 'POST',
@@ -1015,7 +990,6 @@ PrintLabel = function() {
 			    dataType: 'json',
 			    async: false,
 			    success: function(result) {
-			       console.log('--- val --',result);
 			       openJob = result.openJob;
 			    }
 			});
@@ -1028,7 +1002,6 @@ PrintLabel = function() {
 		var delivery = document.getElementById('delivery').value.trim();
 			var deliveryLine = document.getElementById('deliveryLine').value
 					.trim();
-			console.log(delivery,deliveryLine);
 		if (delivery == '' || deliveryLine == '') {
 			valid = false;
 		} else {
@@ -1093,7 +1066,6 @@ PrintLabel = function() {
 					"loadId": printLabel.metaData[0].LoadId
 				});
 		}
-	console.log("value of qtty -- " ,dcPackageList);
 		formData.append('printer',
 				document.getElementById('labelPrinter').value.trim());
 		
@@ -1121,7 +1093,6 @@ PrintLabel = function() {
 		}
 			// No additional data is required
 		 else if (searchLabelTypeCode == 'INBND') {
-			 console.log("TOTAL-PACKAGES ", noToPrint);
 			 formData.append('labelsPerPackage', 1);
 			 formData.append('totalPackages', noToPrint);
 			labelIdList.push(printLabel.labelListInbnd);
@@ -1198,24 +1169,19 @@ PrintLabel = function() {
 					$('.radiochecked').prop("checked", false);
 					}*/
 		printLabel.printedValue(printLabel.metaData[0].uid);
-		console.log(" data ",printLabelResult);
 		$('#dateCodeListDiv').show();
 		printLabel.dateCodeListTable.clear();
 		printLabel.dateCodeListTable.rows.add(printLabelResult);
 		printLabel.dateCodeListTable.draw();
 		printLabel.dataset[0].labelPrintAuditList = printLabel.printLoadList;
 		printLabel.fillJobLoad(printLabel.dataset);
-		//printLabel.printLoadList.NewValue = $('')
-		console.log('printLoadList',printLabel.printLoadList);
-		
-		//printLabel.fillAuditTable();
 		printLabel.printLoadList = [];
 				}
 			}
 		};
 		$('#processingModal').modal('show');
 		xhr.send(formData);
-	//	result.errorMessages
+
 		
 		return false;
 
@@ -1270,11 +1236,7 @@ PrintLabel = function() {
 					$('#inbndLabel').hide();
 					$('#DOSHCDiv').hide();
 					}}
-				/*else {
-				$('#DOSHCinbndSearchButton').show();
-				$('#DOSHCDiv').hide();
-			//	document.getElementById(options[i].value + 'Div').style.display = 'none';
-			}*/
+				
 	}
 }
 	this.searchWaybill = function() {
