@@ -74,8 +74,9 @@ public class BartenderLabelService {
 		int loopQty = 1;
 		String requestXml = "";
 		String responseXml = "";
+		int dbug = 0;
 		try {
-			System.out.println(" | HERE- "+this.getClass().getName()+".print() - labelRequests.size(): "+labelRequests.size());
+			System.out.println(" | "+this.getClass().getName()+".print() - labelRequests.size(): "+labelRequests.size());
 			if(labelRequests != null && labelRequests.size() > 0) {
 				LabelRequest lr = null;
 				for(int i = 0; i < labelRequests.size(); i++) {
@@ -88,7 +89,9 @@ public class BartenderLabelService {
 					}
 				}
 			}
+			dbug = 1;
 			if(doLoop) {
+				dbug = 2;
 		//		System.out.println(" | B4 Refactoring....");
 		//		requestXml = getRequestXml(labelRequests, user);
 		//		System.out.println(" | AFTER Refactoring\n\n");
@@ -101,6 +104,7 @@ public class BartenderLabelService {
 					lr.setPrintQty(new Integer(1));
 					al.add(lr);
 				}
+				dbug = 5;
 				//
 				for(int i = 0; i < loopQty; i++) {
 					requestXml = getRequestXml((List<LabelRequest>)al, user);
@@ -115,23 +119,29 @@ public class BartenderLabelService {
 						
 					}
 				}
+				dbug = 10;
 			//	if (labelResponse.isSuccess()) {
 				if(showSuccess) {
+					dbug = 11;
 					// use a generic success message instead of the one returned from BarTener
 					labelResponse.setMessage(messageSource.getMessage("label.print.success", null, user.getLocale()));
 				} else {
 					// Shouldn't have to do anything here if it fails
 				}
 			} else {
+				dbug = 20;
 				requestXml = getRequestXml(labelRequests, user);
+				dbug = 21;
 				responseXml = sendMessage(requestXml);
+				dbug = 22;
 				parseResponse(responseXml, labelResponse);
+				dbug = 23;
 				//
 				if (labelResponse.isSuccess()) {
+					dbug = 24;
 					// use a generic success message instead of the one returned from BarTener
 					labelResponse.setMessage(messageSource.getMessage("label.print.success", null, user.getLocale()));
 				}
-			
 			}
 		} catch (SocketTimeoutException to) {
 			log.info("Socket Timeout");
@@ -139,8 +149,9 @@ public class BartenderLabelService {
 			labelResponse.setMessage(messageSource.getMessage("label.print.success.sto", null, user.getLocale()));
 		} catch (Exception e) {
 			log.error("Send Print Label Error", e);
+			System.out.println(" | "+this.getClass().getName()+".print() - dbug: "+dbug+" | Error: "+e.toString());
 			labelResponse.setSuccess(false);
-			labelResponse.setMessage(e.toString());
+			labelResponse.setMessage("Unable to Print Label - Print Job Failed - Exception thrown: "+e.toString());
 		}
 		return labelResponse;
 	}
@@ -150,101 +161,135 @@ public class BartenderLabelService {
 		xmlScript.setVersion("2.0");
 		XMLScript.Command command = new XMLScript.Command();
 		command.setName(user.getAvnetGlobalUserId() + PRINT_DATE_FORMAT.format(new Date()));
-		
-		for (LabelRequest labelRequest : labelRequests) {
-			labelRequest.getNamedSubStringMap().put(LabelField.TOTAL_QUANTITY, labelRequest.getTotalQuantityAcrossAllBoxes().toString());
-			LabelField multiOccuranceField = labelRequest.getLabel().getMultiOccurrenceField();
-			if (multiOccuranceField != null) {
-				if (LabelField.DATE_LOT_COO_PER_PACKAGE.equals(multiOccuranceField.getLabelTypeField().getLabelApplicationFieldNm())) {
-					TreeMap<Integer, List<DateCode>> jobDateCodeBoxData = labelRequest.getDateCodeBoxData();
-					for (Integer boxNumber : jobDateCodeBoxData.keySet()) {
-						BigDecimal qtyInBox = new BigDecimal(0);
-						List<DateCode> dltcList = jobDateCodeBoxData.get(boxNumber);
-						for (DateCode dltc : dltcList) {
-							qtyInBox = qtyInBox.add(new BigDecimal(dltc.getQuantity()));
-						}
-						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, boxNumber.toString());
-						labelRequest.getNamedSubStringMap().put(LabelField.QTY_PER_PACKAGE, qtyInBox.toString());
-						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, labelRequest.getPackageWeight(boxNumber));
-						
-						BigDecimal dataCount = new BigDecimal(dltcList.size());
-						int numberOfLabels =  dataCount.divide(new BigDecimal(multiOccuranceField.getFieldMaximumOccurrenceQt()), BigDecimal.ROUND_UP).intValue();
-						for (int i=0;i<numberOfLabels;i++) {
-							int startIndex = multiOccuranceField.getFieldMaximumOccurrenceQt().intValue()*i;
-							int endIndex = multiOccuranceField.getFieldMaximumOccurrenceQt().intValue()*(i+1);
-							if (endIndex > dltcList.size()) {
-								endIndex = dltcList.size();
+		String xmlOutput = "";
+		int dbug = 0;
+	//	System.out.println(" | Inside of getRequestXml() method...");
+		try {
+			for (LabelRequest labelRequest : labelRequests) {
+				dbug = 1;
+				labelRequest.getNamedSubStringMap().put(LabelField.TOTAL_QUANTITY, labelRequest.getTotalQuantityAcrossAllBoxes().toString());
+				dbug = 2;
+				LabelField multiOccuranceField = null;
+				if(labelRequest.getLabel().getMultiOccurrenceField() != null) {
+					multiOccuranceField = (LabelField)labelRequest.getLabel().getMultiOccurrenceField();
+					System.out.println(" multiOccurField Name: "+multiOccuranceField.getLabelTypeField().getDisplayFieldNm());
+				}
+				dbug = 3;
+				if (multiOccuranceField != null) {
+					dbug = 4;
+					if (LabelField.DATE_LOT_COO_PER_PACKAGE.equals(multiOccuranceField.getLabelTypeField().getLabelApplicationFieldNm())) {
+						dbug = 5;
+						TreeMap<Integer, List<DateCode>> jobDateCodeBoxData = labelRequest.getDateCodeBoxData();
+						for (Integer boxNumber : jobDateCodeBoxData.keySet()) {
+							dbug = 6;
+							BigDecimal qtyInBox = new BigDecimal(0);
+							List<DateCode> dltcList = jobDateCodeBoxData.get(boxNumber);
+							dbug = 7;
+							for (DateCode dltc : dltcList) {
+								qtyInBox = qtyInBox.add(new BigDecimal(dltc.getQuantity()));
 							}
-							command.getFormatSetupOrPrintOrExportPrintPreviewToImage().add(getPrintObject(labelRequest, startIndex, endIndex, multiOccuranceField, dltcList));
+							dbug = 8;
+							labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, boxNumber.toString());
+							labelRequest.getNamedSubStringMap().put(LabelField.QTY_PER_PACKAGE, qtyInBox.toString());
+							labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, labelRequest.getPackageWeight(boxNumber));
+							dbug = 9;
+							BigDecimal dataCount = new BigDecimal(dltcList.size());
+							dbug = 10;
+							int numberOfLabels =  dataCount.divide(new BigDecimal(multiOccuranceField.getFieldMaximumOccurrenceQt()), BigDecimal.ROUND_UP).intValue();
+							dbug = 11;
+							for (int i=0;i<numberOfLabels;i++) {
+								dbug = 12;
+								int startIndex = multiOccuranceField.getFieldMaximumOccurrenceQt().intValue()*i;
+								int endIndex = multiOccuranceField.getFieldMaximumOccurrenceQt().intValue()*(i+1);
+								dbug = 13;
+								if (endIndex > dltcList.size()) {
+									endIndex = dltcList.size();
+								}
+								dbug = 14;
+								command.getFormatSetupOrPrintOrExportPrintPreviewToImage().add(getPrintObject(labelRequest, startIndex, endIndex, multiOccuranceField, dltcList));
+							}
 						}
 					}
-				}
-			} else if (labelRequest.getPackageDataList() != null) {
-				for (PackageData packageData : labelRequest.getPackageDataList()) {
-					labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, packageData.getPackageNumber().toString());
-					labelRequest.getNamedSubStringMap().put(LabelField.QTY_PER_PACKAGE, packageData.getQuantity().toString());
-					labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, packageData.getWeight());
-					
-					command.getFormatSetupOrPrintOrExportPrintPreviewToImage().add(getPrintObject(labelRequest, -1, -1, multiOccuranceField, null));
-				}
-			} else {
-				String totalPackages = labelRequest.getNamedSubStringMap().get(LabelField.TOTAL_PACKAGES);
-				if (totalPackages != null) {
-					int totalPackagesInt = Integer.parseInt(totalPackages);
-					for (int i=1;i<=totalPackagesInt;i++) {
-						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, Integer.toString(i));
-						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, labelRequest.getPackageWeight(new Integer(i)));;
+				} else if (labelRequest.getPackageDataList() != null) {
+					dbug = 20;
+					for (PackageData packageData : labelRequest.getPackageDataList()) {
+						dbug = 21;
+						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, packageData.getPackageNumber().toString());
+						labelRequest.getNamedSubStringMap().put(LabelField.QTY_PER_PACKAGE, packageData.getQuantity().toString());
+						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, packageData.getWeight());
 						
 						command.getFormatSetupOrPrintOrExportPrintPreviewToImage().add(getPrintObject(labelRequest, -1, -1, multiOccuranceField, null));
 					}
 				} else {
-					labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, "1");
-					labelRequest.getNamedSubStringMap().put(LabelField.TOTAL_PACKAGES, "1");
-					labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, labelRequest.getPackageWeight(new Integer("1")));
-
-					command.getFormatSetupOrPrintOrExportPrintPreviewToImage().add(getPrintObject(labelRequest, -1, -1, multiOccuranceField, null));
+					String totalPackages = labelRequest.getNamedSubStringMap().get(LabelField.TOTAL_PACKAGES);
+					if (totalPackages != null) {
+						int totalPackagesInt = Integer.parseInt(totalPackages);
+						for (int i=1;i<=totalPackagesInt;i++) {
+							labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, Integer.toString(i));
+							labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, labelRequest.getPackageWeight(new Integer(i)));;
+							
+							command.getFormatSetupOrPrintOrExportPrintPreviewToImage().add(getPrintObject(labelRequest, -1, -1, multiOccuranceField, null));
+						}
+					} else {
+						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, "1");
+						labelRequest.getNamedSubStringMap().put(LabelField.TOTAL_PACKAGES, "1");
+						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, labelRequest.getPackageWeight(new Integer("1")));
+	
+						command.getFormatSetupOrPrintOrExportPrintPreviewToImage().add(getPrintObject(labelRequest, -1, -1, multiOccuranceField, null));
+					}
 				}
 			}
-		}
-		// Reorder the print objects so all the packages print together.
-		List<Object> ordered = new ArrayList<Object>();
-		int packageNumber = 1;
-		int toBoxRange = labelRequests.get(0).getPackageDataList().size();
-		boolean packageFound = true;
-		while (packageFound) {
-			packageFound = false;
-			String packageNum = Integer.toString(packageNumber);
-			for (Object printObject : command.getFormatSetupOrPrintOrExportPrintPreviewToImage()) {
-				Print print = (Print)printObject;
-				for (Object subTypeObject : print.getFormatOrMediaHandlingOrLicenseServer()) {
-					if (subTypeObject instanceof NamedSubStringType) {
-						NamedSubStringType subType = (NamedSubStringType)subTypeObject;
-						if (LabelField.PACKAGE_NUMBER.equals(subType.getName())) {
-							if (packageNum.equals(subType.getValue())) {
-								packageFound = true;
-								ordered.add(print);
+			dbug = 40;
+			// Reorder the print objects so all the packages print together.
+			List<Object> ordered = new ArrayList<Object>();
+			int packageNumber = 1;
+			int toBoxRange = labelRequests.get(0).getPackageDataList().size();
+			boolean packageFound = true;
+			while (packageFound) {
+				dbug = 42;
+				packageFound = false;
+				String packageNum = Integer.toString(packageNumber);
+				for (Object printObject : command.getFormatSetupOrPrintOrExportPrintPreviewToImage()) {
+					dbug = 44;
+					Print print = (Print)printObject;
+					for (Object subTypeObject : print.getFormatOrMediaHandlingOrLicenseServer()) {
+						dbug = 45;
+						if (subTypeObject instanceof NamedSubStringType) {
+							dbug = 46;
+							NamedSubStringType subType = (NamedSubStringType)subTypeObject;
+							if (LabelField.PACKAGE_NUMBER.equals(subType.getName())) {
+								dbug = 47;
+								if (packageNum.equals(subType.getValue())) {
+									dbug = 48;
+									packageFound = true;
+									ordered.add(print);
+								}
 							}
 						}
 					}
 				}
+				dbug = 50;
+				packageNumber++;
+				if (toBoxRange > 0 && packageNumber > toBoxRange) packageFound = false;
 			}
-			packageNumber++;
-			if (toBoxRange > 0 && packageNumber > toBoxRange) packageFound = false;
+			dbug = 52;
+			command.getFormatSetupOrPrintOrExportPrintPreviewToImage().clear();
+			command.getFormatSetupOrPrintOrExportPrintPreviewToImage().addAll(ordered);
+			dbug = 54;
+			xmlScript.getCommand().add(command);
+			dbug = 55;
+			JAXBContext jcMarshall = JAXBContext.newInstance("bartender.xsd");
+			Marshaller marshaller = jcMarshall.createMarshaller();
+			marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, Boolean.TRUE);
+			StringWriter writer = new StringWriter();
+			marshaller.marshal(xmlScript, writer);
+			xmlOutput = writer.toString();
+			// Do not log label requests in prod
+			if (!"prod".equalsIgnoreCase(yamlConfig.getEnvironment())) { System.out.println("START "+this.getClass().getName()+".getRequestXml() - logging Info now..."); log.info(xmlOutput); System.out.println("END logging Info now."); }
+			return xmlOutput;
+		} catch(Exception e) {
+			throw new Exception(" | "+this.getClass().getName()+".getRequestXml() - dbug: "+dbug+" | Error: "+e.toString()+" ");
 		}
-		command.getFormatSetupOrPrintOrExportPrintPreviewToImage().clear();
-		command.getFormatSetupOrPrintOrExportPrintPreviewToImage().addAll(ordered);
-		
-		xmlScript.getCommand().add(command);
-		
-		JAXBContext jcMarshall = JAXBContext.newInstance("bartender.xsd");
-		Marshaller marshaller = jcMarshall.createMarshaller();
-		marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, Boolean.TRUE);
-		StringWriter writer = new StringWriter();
-		marshaller.marshal(xmlScript, writer);
-		String xmlOutput = writer.toString();
-		// Do not log label requests in prod
-		if (!"prod".equalsIgnoreCase(yamlConfig.getEnvironment())) { System.out.println("START "+this.getClass().getName()+".getRequestXml() - logging Info now..."); log.info(xmlOutput); System.out.println("END logging Info now."); }
-		return xmlOutput;
 	}
 	
 	private Print getPrintObject(
@@ -277,7 +322,6 @@ public class BartenderLabelService {
 			}
 			print.getFormatOrMediaHandlingOrLicenseServer().add(subType);
 		}
-		System.out.println("hello");
 		System.out.println("## ****__##  " + LabelField.DATE_CODE + "++ " + LabelField.REVISION);
 		if (startIndex > -1 && multiOccuranceField != null) {
 			int fieldIndex = 0;
