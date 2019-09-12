@@ -865,5 +865,6 @@ public interface LabelMapper {
 				
 			 @Delete("delete from LABEL_OWN.AVG_COST_XREF where PACKAGING_TYPE_ID = #{packagingTypeId}")
 				int deleteAvgCost(Integer packagingTypeId);
-					
+			 @Select("select AVERAGE_COST as averageCost from LABEL_OWN.AVG_COST_XREF where packaging_type_id=#{packagingTypeId} and WAREHOUSE_ID=#{warehouseId}")
+				List<Double> getAvgRate(Integer packagingTypeId,Integer warehouseId); 	
 }

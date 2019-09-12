@@ -4,8 +4,10 @@ import java.io.FileInputStream;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
@@ -28,9 +30,10 @@ public class FtpHelper {
 
 public void createFile(Map<String,Object> mapData) throws IOException
 		{
+	System.out.println("get map value -- " + mapData);
 		try {
-		 
-	Map<String,Object> data = new HashMap<>();
+	List<String> data = new ArrayList<>(); 
+	//Map<String,Object> data = new HashMap<>();
 		Warehouse wareHouse = null;
 		String sendToLsc = "";
 		String wmsTypeCd = null;
@@ -39,16 +42,18 @@ public void createFile(Map<String,Object> mapData) throws IOException
 		String empName = null;
 		User user = null;
 		Job job = null;
+		int labelQty = 0;
+		Object avgLblRate =  0.0;
 		
 		for(Entry<String, Object> entry : mapData.entrySet()) {
 			
 			if(entry.getKey().equals("wareHouse")) {
 				wareHouse = (Warehouse) entry.getValue();
-				double avgLblRate = wareHouse.getAverageLabelRate();
+			//	double avgLblRate = wareHouse.getAverageLabelRate();
 				wmsTypeCd = wareHouse.getWmsTypeCd();
 				sendToLsc = wareHouse.getSendToLscFl();
-				data.put("wmsTypeCd", wmsTypeCd);
-				data.put("avgLblRate", avgLblRate);
+			//	data.put("wmsTypeCd", wmsTypeCd);
+				
 				
 			} else if(entry.getKey().equals("job")) {
 				job = (Job) entry.getValue();
@@ -57,11 +62,12 @@ public void createFile(Map<String,Object> mapData) throws IOException
 				{
 					loadId = job.getJobLoadList().get(i).getLoadId();
 					System.out.println("get load id"+job.getJobLoadList().get(i).getLoadId()+" "+loadId);
-					data.put("loadId", loadId);
+					data.add(loadId);
 					for(int j = 0 ; j <job.getJobLoadList().get(i).getJobLoadLabelList().size();j++)
 					{System.out.println("get load id"+job.getJobLoadList().get(i).getJobLoadLabelList().get(j).getLabelQt());
-						int labelQty = job.getJobLoadList().get(i).getJobLoadLabelList().get(j).getLabelQt();
-						data.put("labelQty", labelQty);
+						labelQty = job.getJobLoadList().get(i).getJobLoadLabelList().get(j).getLabelQt();
+						System.out.println("LabelQuantity" + labelQty);
+				//		data.put("labelQty", labelQty);
 		}
 		}
 				
@@ -72,11 +78,15 @@ public void createFile(Map<String,Object> mapData) throws IOException
 				user = (User) entry.getValue();
 				
 				empNo = user.getAvnetGlobalUserId();
-				data.put("empNo", empNo);
+			//	data.put("empNo", empNo);
 				empName = user.getFirstNm() + " " + user.getLastNm();
-				data.put("empName", empName);
+			//	data.put("empName", empName);
 		
 		}
+			else if(entry.getKey().equals("avgLabelRate")) {
+				avgLblRate = entry.getValue();
+		//		data.put("avgLblRate", entry.getValue());
+			}
 			else {
 				System.out.println("NO MATCHING DATA");
 			}
@@ -103,20 +113,28 @@ public void createFile(Map<String,Object> mapData) throws IOException
 		String dataToFill = ""; 
 
 		FileWriter writer = new FileWriter(file);
-		/* for(Entry val : data.entrySet()) { */
-			dataToFill = data.get("loadId")
+		System.out.println("data values - " + data);
+		for(String loadId1 : data)
+		{
+			dataToFill += loadId1
 					+
 					"|" + "Label"
-				  + "|" + data.get("labelQty")
-				  + "|" + data.get("avgLblRate")
-				  + "|" + data.get("empNo")
-				  + "|" + data.get("empName")
-				  + "|" + data.get("wmsTypeCd");
-	
+				  + "|" + labelQty
+				  + "|" + avgLblRate
+				  + "|" + empNo
+				  + "|" + empName
+				  + "|" + wmsTypeCd;
+			writer.write(dataToFill);
+		}
+		/* for(Entry val : data.entrySet()) { */
+			
 
-		writer.write(dataToFill);
+		//writer.write(dataToFill);
 		writer.close();
 		ftp_Connect(file, sendToLsc);
+		dataToFill = "";
+		data.clear();
+		
 	}
 	catch(Exception e)
 	{
@@ -136,11 +154,11 @@ public void ftp_Connect(File file,String sendToLsc) {
 	 
 	 FTPClient ftpClient = new FTPClient();
 	 FileInputStream fis = null;
-	if(sendToLsc.contains("N"))
-	{
+	/*if(sendToLsc.contains("N"))
+	{*/
 		System.out.println("CANNOT FTP ..SEND TO LSC IS N" + sendToLsc);
-	}
-	else {
+	/*}
+	else {*/
 		
 	 try {
 
@@ -181,6 +199,6 @@ public void ftp_Connect(File file,String sendToLsc) {
 		 }
 		  
 		}
-	}
+	//}
  }
 }

@@ -153,7 +153,6 @@ public class BartenderLabelService {
 		
 		for (LabelRequest labelRequest : labelRequests) {
 			labelRequest.getNamedSubStringMap().put(LabelField.TOTAL_QUANTITY, labelRequest.getTotalQuantityAcrossAllBoxes().toString());
-	
 			LabelField multiOccuranceField = labelRequest.getLabel().getMultiOccurrenceField();
 			if (multiOccuranceField != null) {
 				if (LabelField.DATE_LOT_COO_PER_PACKAGE.equals(multiOccuranceField.getLabelTypeField().getLabelApplicationFieldNm())) {
@@ -278,13 +277,15 @@ public class BartenderLabelService {
 			}
 			print.getFormatOrMediaHandlingOrLicenseServer().add(subType);
 		}
-		
+		System.out.println("hello");
+		System.out.println("## ****__##  " + LabelField.DATE_CODE + "++ " + LabelField.REVISION);
 		if (startIndex > -1 && multiOccuranceField != null) {
 			int fieldIndex = 0;
 			for (int i=startIndex;i<endIndex;i++) {
 				DateCode dc = (DateCode)multiOccruanceFields.get(i);
 				if (dc.getQuantity() != null && dc.getQuantity().intValue() > 0) {
 					++fieldIndex;
+					//System.out.println("## __##  " + LabelField.DATE_CODE + "++ " + LabelField.REVISION);
 					if (LabelField.DATE_LOT_COO_PER_PACKAGE.equals(multiOccuranceField.getLabelTypeField().getLabelApplicationFieldNm())) {
 						NamedSubStringType subType = new NamedSubStringType();
 						if (!StringUtils.isBlank(dc.getDateCode())) {
@@ -297,6 +298,12 @@ public class BartenderLabelService {
 							subType = new NamedSubStringType();
 							subType.setName(LabelField.LOT_CODE + fieldIndex);
 							subType.setValue(dc.getLotCode());
+							print.getFormatOrMediaHandlingOrLicenseServer().add(subType);
+						}
+						if (!StringUtils.isBlank(dc.getBatch())) {
+							subType = new NamedSubStringType();
+							subType.setName(LabelField.BATCH + fieldIndex);
+							subType.setValue(dc.getBatch());
 							print.getFormatOrMediaHandlingOrLicenseServer().add(subType);
 						}
 						if (!StringUtils.isBlank(dc.getTraceCode())) {

@@ -12,6 +12,8 @@ public class JobRequest {
 	private String deliveryLineNo;
 	private List<JobLoad> jobLoadList;
 	private Integer labelId;
+	private Integer packagingType;
+	private List<String> avgLabelList;
 	private Integer labelQt;
 	private List<String> loadId;
 	private List<LabelPrintAudit> labelPrintAuditList;
