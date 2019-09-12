@@ -109,7 +109,7 @@
 							</div>
 							<div id="waybilldiv" class="form-group row m-0 mb-1">
 								<label for="WAYBILL" class="font-weight-bold col-md-6 text-right" id="waybillLabel" th:text="#{waybill}">WayBill</label>
-								<input type="text" id="WAYBILL" class="form-control form-control-sm col-md-4 user-input" maxlength="13" required>
+								<input type="text" id="WAYBILL" class="form-control form-control-sm col-md-4 user-input" maxlength="30" required>
 								<div class="invalid-feedback alert alert-danger m-2 ml-3 mr-3" th:text="#{enter.value}">Please enter a value.</div>
 							</div>
 				<div id="userInputFieldDiv"></div>
@@ -139,6 +139,7 @@
 										<th th:text="#{label}">Label</th>										
 										<th th:text="#{qty.to.print}">Qty to Print</th>
 										<th th:text="#{type}" >Type</th>
+										
 									</tr>
 									
 								</thead>
