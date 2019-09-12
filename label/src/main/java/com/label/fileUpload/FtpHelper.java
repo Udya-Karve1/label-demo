@@ -116,7 +116,7 @@ public void createFile(Map<String,Object> mapData) throws IOException
 		System.out.println("data values - " + data);
 		for(String loadId1 : data)
 		{
-			dataToFill += loadId1
+			dataToFill = loadId1
 					+
 					"|" + "Label"
 				  + "|" + labelQty
@@ -125,6 +125,8 @@ public void createFile(Map<String,Object> mapData) throws IOException
 				  + "|" + empName
 				  + "|" + wmsTypeCd;
 			writer.write(dataToFill);
+			writer.write("\r\n");
+			dataToFill = "";
 		}
 		/* for(Entry val : data.entrySet()) { */
 			
