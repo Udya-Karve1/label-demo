@@ -127,6 +127,24 @@ public class DeliveryDataService {
 		labelPrintData.setSpecialHandlingTextList(specialHandlingTextList);
 		
 		labelPrintData.setDateCodeList(redPrairieService.getPickDetailsByDelivery(deliveryNo, deliveryLineNo));
+		
+		
+		if(labelPrintData.getDateCodeList() != null) {
+			for (DateCode dateCodeVal : labelPrintData.getDateCodeList()) {
+				if(dateCodeVal.getBatch() != null) {
+					labelPrintData.setBatch(dateCodeVal.getBatch());
+				}
+				if(dateCodeVal.getCoo() != null) {
+					labelPrintData.setCoo1(dateCodeVal.getCoo());
+				}
+				if(dateCodeVal.getLotCode() != null) {
+					labelPrintData.setLotCode1(dateCodeVal.getLotCode());
+				}
+				if(dateCodeVal.getDateCode() != null) {
+					labelPrintData.setDateCode1(dateCodeVal.getDateCode());
+				}
+			}
+		}
 		labelPrintData.setLabelNoteList(redPrairieService.getLabelNotesByDelivery(deliveryNo, deliveryLineNo));
 	//	labelPrintData.setLabelList(labelPrintData.getLabelList());
 		labelPrintData.setRpmOrderFl(true);
@@ -202,7 +220,6 @@ public class DeliveryDataService {
 	}
 	
 	public void updateWMS(List<String> loadIds, String whName) {
-		System.out.println("in deliveryDataService updateWMS"+loadIds);
 		for(String loadId : loadIds) {
 			System.out.println("calling updateWMS");
 			redPrairieService.updateWMS(loadId, whName);

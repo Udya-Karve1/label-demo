@@ -53,7 +53,6 @@ public class RedPrairieService {
 			while (results.next()) {
 				DateCode dateCode = new DateCode();
 				dateCode.setBatch(cleanNonAsciiAndTrim(results.getString(RedPrairieService.BATCH)));
-				System.out.println("{{{{{{{{{{{{{{{{{{{{{{{{{"+ cleanNonAsciiAndTrim(results.getString(RedPrairieService.BATCH)));
 				dateCode.setDateCode(cleanNonAsciiAndTrim(results.getString(RedPrairieService.INV_ATTR_STR1)));
 				dateCode.setLotCode(StringUtils
 						.replace(cleanNonAsciiAndTrim(results.getString(RedPrairieService.LOTNUM)), "-", ""));
@@ -76,7 +75,7 @@ public class RedPrairieService {
 		} finally {
 			this.closeRedPrairieConnection(conn);
 		}
-		//getRPdata(deliveryNo, deliveryLineNo);
+		getRPdata(deliveryNo, deliveryLineNo);
 		return dateCodeList;
 	}
 
@@ -174,7 +173,7 @@ public class RedPrairieService {
 			conn = this.getNewRedPrairieConnection();
 
 			MocaResults results = conn.executeCommandWithArgs(
-					"[select id.inv_attr_str1, id.lotnum, id.orgcod, id.untqty, iv.lodnum, od.wh_id,od.btcust, od.stcust,pd.ordnum, pd.ordlin from pckwrk_dtl pd inner join invdtl id on id.wrkref = pd.wrkref inner join ord od on pd.ordnum = od.ordnum inner join inventory_view iv on iv.wrkref = pd.wrkref where rownum<=20]");
+					"[select id.inv_attr_str1, id.lotnum, id.orgcod, id.untqty, iv.lodnum, od.wh_id,od.btcust, od.stcust,pd.ordnum, pd.ordlin from pckwrk_dtl pd inner join invdtl id on id.wrkref = pd.wrkref inner join ord od on pd.ordnum = od.ordnum inner join inventory_view iv on iv.wrkref = pd.wrkref where rownum<=20 and pd.ordnum = '8009055244']");
 			while (results.next()) {
 				/*
 				 * DateCode dateCode = new DateCode();

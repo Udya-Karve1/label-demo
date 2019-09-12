@@ -514,6 +514,9 @@ public class LabelDao {
 		 System.out.println("WAREHOUSE ID"+ warehouse.getId());
 		 	return labelMapper.getPackagingTypesbyWarehouseId(warehouse.getId());
 	 }
-
+	 
+	 public List<Double> getAvgRate(Integer packagingId, Integer warehouseId){
+		 return labelMapper.getAvgRate(packagingId,warehouseId);
+	 }
 
 }

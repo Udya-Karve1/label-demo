@@ -53,6 +53,10 @@ public class LabelPrintData {
 	private List<String> specialHandlingTextList;
 	private String specialInstructions;
 	private String waybill;
+	private String batch;
+	private String dateCode1;
+	private String lotCode1;
+	private String coo1;
 	private List<DateCode> dateCodeList;
 	private Warehouse warehouse;
 	//private List<LabelNote> labelList;
