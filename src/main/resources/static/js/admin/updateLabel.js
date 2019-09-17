@@ -112,10 +112,8 @@ $(document).ready(function(){
 		var rowTR = $(this).closest('tr');
 		var rowData = updateLabel.labelTypeFieldTable.row(rowTR).data();
 		rowData.selected = $(this).prop('checked') ? 'Y' : 'N';
-		
-		//console.log("################------ ",rowData.labelTypeFieldId,row.labelTypeFieldId);
 		if(rowData.selected == 'Y') {
-			console.log($('#displayFieldHelpTx-'+rowData.labelTypeFieldId),"*******************------ ",rowData.labelTypeFieldId);
+			
 			$('#displayFieldHelpTx-'+rowData.labelTypeFieldId).prop('readonly', false);
 		//	$('#displayFieldHelpTx-'+rowData.labelTypeFieldId).prop('readonly', false);
 		}
@@ -135,7 +133,7 @@ $(document).ready(function(){
 		var rowTR = $(this).closest('tr');
 		var rowData = updateLabel.labelTypeFieldTable.row(rowTR).data();
 		rowData.displayFieldHelpTx = $(this).prop('value');
-		console.log('!!!!!!!!!!!!!1 ',rowData.displayFieldHelpTx);
+		
 		updateLabel.labelTypeFieldTable.row(rowTR).data(rowData).draw(false);
     } );
 	// labelTypeFieldTable - END
@@ -287,10 +285,7 @@ UpdateLabel = function() {
 		var idx = 0;
 		updateLabel.labelTypeFieldTable.rows().eq(0).each(function (index) {
 			var rowData = updateLabel.labelTypeFieldTable.row(index).data();
-			console.log('--DATA--',rowData);
 			var newVal = '';
-			console.log('--DATA-VALUE--',rowData.displayFieldHelpTx);
-			
 			//formData.append('displayFieldHelpTx',rowData.displayFieldHelpTx?rowData.displayFieldHelpTx:'');
 			if (rowData.selected == 'Y') {
 				labelFieldList.push({
@@ -310,7 +305,6 @@ UpdateLabel = function() {
 		}
 		formData.append('packagingTypeListJSON', JSON.stringify(packagingTypeList));
 		$('#processingModal').modal('show');
-		//console.log("FORM DATA ",labelFieldList);
 		var xhr = new XMLHttpRequest();
 		xhr.open('POST', '/admin/updateLabelSave', true);
 		xhr.onload = function () {
@@ -362,14 +356,15 @@ UpdateLabel = function() {
 	this.processLabelTypeFields = function(labelTypeFieldList) {
 		updateLabel.labelTypeFieldTable.clear();
 		for (var i = 0; i < labelTypeFieldList.length; i++) {
-			console.log("labelTypeFieldList",labelTypeFieldList);
+			
 			var fieldMaximumOccurrenceQt = 0;
 			if (labelTypeFieldList[i].maximumOccurrenceFl == 'Y') fieldMaximumOccurrenceQt = 1;
 	    	var data = {
 	    		labelTypeFieldId: labelTypeFieldList[i].id,
 	    		labelApplicationFieldNm: labelTypeFieldList[i].labelApplicationFieldNm,
 	    		userInputRequiredFl: labelTypeFieldList[i].userInputRequiredFl,
-	    		//maximumOccurrenceFl: labelTypeFieldList[i].maximumOccurrenceFl,
+	    		maximumOccurrenceFl: labelTypeFieldList[i].maximumOccurrenceFl,
+	    		fieldMaximumOccurrenceQt: fieldMaximumOccurrenceQt,
 	    		displayFieldHelpTx: labelTypeFieldList[i].displayFieldHelpTx ? labelTypeFieldList[i].displayFieldHelpTx :'',
 	    		selected: 'N',
 	    		dataRequiredFl: 'N'
@@ -378,6 +373,7 @@ UpdateLabel = function() {
 				for (var f=0;f<updateLabel.savedLabel.labelFieldList.length;f++) {
 					if (updateLabel.savedLabel.labelFieldList[f].labelTypeField.id == labelTypeFieldList[i].id) {
 						data.selected = 'Y';
+						data.fieldMaximumOccurrenceQt = updateLabel.savedLabel.labelFieldList[f].fieldMaximumOccurrenceQt;
 						data.displayFieldHelpTx = data.displayFieldHelpTx;
 				//		data.displayFieldHelpTx = updateLabel.savedLabel.labelFieldList[f].labelTypeField.displayFieldHelpTx ?updateLabel.savedLabel.labelFieldList[f].labelTypeField.displayFieldHelpTx:'' ;
 						data.dataRequiredFl = updateLabel.savedLabel.labelFieldList[f].dataRequiredFl;
@@ -408,7 +404,6 @@ UpdateLabel = function() {
 			$('#processingModal').modal('hide');
 			updateLabel.labelTypeFieldTable.clear();
 			var result = JSON.parse(xhr.response);
-			console.log("@@@@@ ",result);
     		if (result.errorMessages) {
     			var errorMessage = '';
     			for (var i=0;i<result.errorMessages.length;i++) {

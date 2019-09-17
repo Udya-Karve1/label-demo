@@ -806,7 +806,7 @@ PrintLabel = function() {
 		
 
 		if (result.dateCodeList) {
-			console.log("DatecodeList", result.dateCodeList);
+			
 			printLabel.dateCodeListTable.clear();
 			for(var i = 0 ; i < printLabelResult.length ; i++)
 			{

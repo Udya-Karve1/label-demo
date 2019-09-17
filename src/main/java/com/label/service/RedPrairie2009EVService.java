@@ -41,15 +41,10 @@ public class RedPrairie2009EVService {
 				DateCode dateCode = new DateCode();
 				//dateCode.setDateCode(cleanNonAsciiAndTrim(results.getString(RedPrairieService.INV_ATTR_STR1)));
 				dateCode.setQuantity(new Integer(results.getInt(RedPrairie2009EVService.QTY)));
-				System.out.println("quantity++++++"+results.getInt(RedPrairie2009EVService.QTY));
 				dateCode.setCoo(cleanNonAsciiAndTrim(results.getString(RedPrairie2009EVService.ORGCOD)));
-				System.out.println("coo++++++++"+cleanNonAsciiAndTrim(results.getString(RedPrairie2009EVService.ORGCOD)));
 				dateCode.setLoadId(cleanNonAsciiAndTrim(results.getString(RedPrairie2009EVService.LODNUM)));
-				System.out.println("loadID++++++++++++++++++++"+cleanNonAsciiAndTrim(results.getString(RedPrairie2009EVService.LODNUM)));
 				dateCode.setBillToCustomer(cleanNonAsciiAndTrim(results.getString(RedPrairie2009EVService.BTCUST)));
-				System.out.println("bill to customer++++++++"+cleanNonAsciiAndTrim(results.getString(RedPrairie2009EVService.BTCUST)));
 				dateCode.setShipToCustomer(cleanNonAsciiAndTrim(results.getString(RedPrairie2009EVService.STCUST)));
-				System.out.println("ship to Customer++++++"+cleanNonAsciiAndTrim(results.getString(RedPrairie2009EVService.STCUST)));
 				dateCodeList.add(dateCode);
 			}
 		} catch (com.redprairie.moca.NotFoundException nfe) {

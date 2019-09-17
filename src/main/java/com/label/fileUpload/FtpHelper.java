@@ -15,6 +15,7 @@ import org.apache.commons.net.ftp.FTPClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import com.label.domain.AvgCostPerLoad;
 import com.label.domain.Job;
 import com.label.domain.User;
 import com.label.domain.Warehouse;
@@ -28,36 +29,42 @@ public class FtpHelper {
 	LabelDao labelDao;
 	 
 
-public void createFile(Map<String,Object> mapData) throws IOException
+public void createFile(Map<String,Object> mapData, List<AvgCostPerLoad> avgCostloadperLabel) throws IOException
 		{
 	System.out.println("get map value -- " + mapData);
 		try {
 	List<String> data = new ArrayList<>(); 
 	//Map<String,Object> data = new HashMap<>();
 		Warehouse wareHouse = null;
+		AvgCostPerLoad avgCostPerLoad = null;
 		String sendToLsc = "";
 		String wmsTypeCd = null;
 		String loadId = null;
+		File file = null;
+		FileWriter writer = null;
 		String empNo = null;
 		String empName = null;
 		User user = null;
 		Job job = null;
+		int cnt = 0;
 		int labelQty = 0;
 		Object avgLblRate =  0.0;
+		int jobId = 0;
 		
 		for(Entry<String, Object> entry : mapData.entrySet()) {
 			
-			if(entry.getKey().equals("wareHouse")) {
+			/*if(entry.getKey().equals("wareHouse")) {
 				wareHouse = (Warehouse) entry.getValue();
-			//	double avgLblRate = wareHouse.getAverageLabelRate();
 				wmsTypeCd = wareHouse.getWmsTypeCd();
-				sendToLsc = wareHouse.getSendToLscFl();
-			//	data.put("wmsTypeCd", wmsTypeCd);
+				sendToLsc = wareHouse.getSendToLscFl();								
+			} else if(entry.getKey().equals("avgCostloadperLabel")) {
+				avgCostPerLoad = (AvgCostPerLoad) entry.getValue();
+				jobId = avgCostPerLoad.getJobId();
+				loadId = avgCostPerLoad.getLoadId();
+				avgLblRate = avgCostPerLoad.getAverageCost();
+				cnt = avgCostPerLoad.getCnt();*/
 				
-				
-			} else if(entry.getKey().equals("job")) {
-				job = (Job) entry.getValue();
-			//	System.out.println("get JOB"+job.getJobLoadList().get(0).getLoadId());
+			/*
 				for(int i = 0; i<job.getJobLoadList().size();i++)
 				{
 					loadId = job.getJobLoadList().get(i).getLoadId();
@@ -68,14 +75,12 @@ public void createFile(Map<String,Object> mapData) throws IOException
 						labelQty = job.getJobLoadList().get(i).getJobLoadLabelList().get(j).getLabelQt();
 						System.out.println("LabelQuantity" + labelQty);
 				//		data.put("labelQty", labelQty);
-		}
-		}
-				
-			
-		}
-			else if(entry.getKey().equals("user")) {
+		}*/
+		
+			if(entry.getKey().equals("user")) {
 				
 				user = (User) entry.getValue();
+				wmsTypeCd = user.getWarehouse().getWmsTypeCd();
 				
 				empNo = user.getAvnetGlobalUserId();
 			//	data.put("empNo", empNo);
@@ -83,22 +88,23 @@ public void createFile(Map<String,Object> mapData) throws IOException
 			//	data.put("empName", empName);
 		
 		}
-			else if(entry.getKey().equals("avgLabelRate")) {
-				avgLblRate = entry.getValue();
-		//		data.put("avgLblRate", entry.getValue());
+			else if(entry.getKey().equals("job")) {
+				job = (Job)entry.getValue();
+				jobId = job.getId();
 			}
 			else {
 				System.out.println("NO MATCHING DATA");
 			}
-      
-			
 		}
+		
+			
+		
 		
 		
 		Date date = new Date();
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd'T'HHmmss");
 	
-		File file = new File("LPSMODC_"+ loadId + "_" + sdf.format(date) + ".txt");
+		file = new File("LPSMODC_"+ jobId + "_" + sdf.format(date) + ".txt");
 	  
 		//Create the file
 		
@@ -112,30 +118,31 @@ public void createFile(Map<String,Object> mapData) throws IOException
 		}
 		String dataToFill = ""; 
 
-		FileWriter writer = new FileWriter(file);
+		writer = new FileWriter(file);
 		System.out.println("data values - " + data);
-		for(String loadId1 : data)
-		{
-			dataToFill = loadId1
+		for(AvgCostPerLoad loadId1 : avgCostloadperLabel)
+		{ 
+			System.out.println("loadid1 @@@@@@@ " + loadId1 + loadId1.getLoadId() + loadId1.getAverageCost());
+			dataToFill = loadId1.getLoadId()
 					+
 					"|" + "Label"
-				  + "|" + labelQty
-				  + "|" + avgLblRate
+				  + "|" + loadId1.getCnt()
+				  + "|" + loadId1.getAverageCost()
 				  + "|" + empNo
 				  + "|" + empName
 				  + "|" + wmsTypeCd;
 			writer.write(dataToFill);
 			writer.write("\r\n");
 			dataToFill = "";
-		}
+		
 		/* for(Entry val : data.entrySet()) { */
 			
-
+		}
 		//writer.write(dataToFill);
 		writer.close();
 		ftp_Connect(file, sendToLsc);
-		dataToFill = "";
-		data.clear();
+		
+		//data.clear();
 		
 	}
 	catch(Exception e)

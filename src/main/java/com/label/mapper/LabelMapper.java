@@ -12,6 +12,7 @@ import org.apache.ibatis.annotations.SelectKey;
 import org.apache.ibatis.annotations.SelectProvider;
 import org.apache.ibatis.annotations.Update;
 
+import com.label.domain.AvgCostPerLoad;
 import com.label.domain.AvgCostXref;
 import com.label.domain.CodeName;
 import com.label.domain.Country;
@@ -246,9 +247,9 @@ public interface LabelMapper {
 	int updateLabel(Label label);
 
 	@Insert("insert into label_own.label_field "
-			+ "(label_field_id, label_id, label_type_field_id, data_required_fl, create_user_id, create_dt, update_user_id, update_dt, DISPLAY_FIELD_HELP_TX) "
+			+ "(label_field_id, label_id, label_type_field_id,FIELD_MAXIMUM_OCCURRENCE_QT, data_required_fl, create_user_id, create_dt, update_user_id, update_dt, DISPLAY_FIELD_HELP_TX) "
 			+ "values "
-			+ "(#{id}, #{label.id}, #{labelTypeField.id}, #{dataRequiredFl}, #{createUser.id}, "
+			+ "(#{id}, #{label.id}, #{labelTypeField.id},'1', #{dataRequiredFl}, #{createUser.id}, "
 			+ "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{displayFieldHelpTx,jdbcType=VARCHAR})")
 	@SelectKey(statement = "select label_own.label_field_id.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
 	int insertLabelField(LabelField labelField);
@@ -867,4 +868,13 @@ public interface LabelMapper {
 				int deleteAvgCost(Integer packagingTypeId);
 			 @Select("select AVERAGE_COST as averageCost from LABEL_OWN.AVG_COST_XREF where packaging_type_id=#{packagingTypeId} and WAREHOUSE_ID=#{warehouseId}")
 				List<Double> getAvgRate(Integer packagingTypeId,Integer warehouseId); 	
+			 
+			 @Select("select max(jl.job_id) as jobId,max(jl.load_id) as loadId, max(jll.label_id) as labelId,max(acx.packaging_type_id) as packagingTypeId ,max(acx.average_cost) as averageCost,count(jl.load_id) as cnt "
+					 +"from LABEL_OWN.job_load jl "
+					 +"inner join label_own.job_load_label jll on jll.job_load_id = jl.job_load_id "
+					 +"inner join label_own.label_packaging_xref lpt on jll.label_id = lpt.label_id "
+					 +"inner join label_own.avg_cost_xref acx on acx.packaging_type_id = lpt.packaging_type_id "
+					 +"where jl.load_ID = #{loadId,jdbcType=VARCHAR} and acx.warehouse_id = #{warehouseId,javaType=int,jdbcType=NUMERIC} "
+					 +"group by jl.load_id, acx.packaging_type_id")
+			 List<AvgCostPerLoad> getAvgCostLoadPerLabel(String loadId,Integer warehouseId);
 }

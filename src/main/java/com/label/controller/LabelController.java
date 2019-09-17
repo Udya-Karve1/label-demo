@@ -27,6 +27,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 import com.label.fileUpload.FtpHelper;
+import com.label.domain.AvgCostPerLoad;
 import com.label.domain.CodeName;
 import com.label.domain.Country;
 import com.label.domain.Label;
@@ -105,14 +106,15 @@ public class LabelController {
 		Map<String, Object> params = new HashMap<>();
 		params.put("labelTypeList", labelDao.getLabelTypeList(user.getLanguage().getId()));
 		params.put("themeTxPath", user.getThemeTxPath());
-		System.out.println("++++$$$$ " + user.getLabelPrinter());
+		
 		params.put("printerName", user.getLabelPrinter());
 		params.put("printer", user.getLabelPrinter().getLabelPrinterId());
 		
 		if (!StringUtils.equals(yamlConfig.getEnvironment(), "prod")) {
 			// makes testing easier so i don't have to enter a value each time
-			params.put("delivery", "8008590248");
-			params.put("deliveryLine", "420");
+			/*
+			 * params.put("delivery", "8008590248"); params.put("deliveryLine", "420");
+			 */
 		}
 		return new ModelAndView("label/print", params);
 	}
@@ -192,7 +194,7 @@ public class LabelController {
 				return;
 			} else {
 				dbug = 2;
-				System.out.println(" | Getting data for batch: " + labelPrintData.getBatch() + " | DateCode1: " +labelPrintData.getDateCode1());
+				
 				LabelType labelType = labelDao.getLabelTypeByCode(printLabelSearch.getSearchLabelTypeCode(), user.getLanguage().getId());
 				CodeName labelMapType = labelDao.getLabelMapTypeByCode(CodeName.LABEL_MAP_TYPE_SHC_CD, user.getLanguage().getId());
 				UpdateLabelSearch updateLabelSearch = new UpdateLabelSearch();
@@ -223,7 +225,6 @@ public class LabelController {
 					dbug = 71;
 					map.put("shcUrl", user.getWarehouse().getShcUrl());
 					dbug = 72;
-					System.out.println(" | getWmsTypeCd: "+labelPrintData.getWarehouse().getName()+": "+labelPrintData.getWarehouse().getWmsTypeCd());
 					if(labelPrintData.getWarehouse().getWmsTypeCd() != null && !"RP2012".equalsIgnoreCase(labelPrintData.getWarehouse().getWmsTypeCd())) {
 						dbug = 8;
 						if (labelPrintData.getSpecialHandlingTextList() != null && labelPrintData.getSpecialHandlingTextList().size() > 0)
@@ -359,7 +360,7 @@ public class LabelController {
 	@RequestMapping(value = "/label/completePrint")
 	@ResponseBody
 	public Map<String, Object> completePrint(@ModelAttribute JobRequest jobReq, HttpServletRequest request) {
-		System.out.println("in complete Print");
+		
 		Map<String, Object> map = new HashMap<>();
 		Map<String,Object> mapData = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
@@ -368,20 +369,24 @@ public class LabelController {
 		
 		Job job = labelDao.getOpenJobByUser(user);
 		List<String> loadIds = new ArrayList<String>();
+		List<AvgCostPerLoad> avgCostloadperLabel = new ArrayList<AvgCostPerLoad>();
 		if(job.getJobLoadList() != null) {
 			for(JobLoad jl :job.getJobLoadList()) {
 				loadIds.add(jl.getLoadId());
-				if(jl.getJobLoadLabelList() != null) {
+				 avgCostloadperLabel = labelDao.getAvgCostLoadPerLabel(jl.getLoadId(), user.getWarehouse().getId());
+			
+				System.out.println("avgCostloadperLabel"+avgCostloadperLabel);
+				System.out.println("sizeofavg"+avgCostloadperLabel.size());/*	if(jl.getJobLoadLabelList() != null) {
 					for(JobLoadLabel jll :jl.getJobLoadLabelList()) {
 					List<LabelPackagingType> packagingId = labelDao.getPackagingTypesbyLabelId(jll.getLabelId());
 					for(LabelPackagingType lpt : packagingId)
 					{
-						System.out.println("-----"+ lpt);
+						
 						//labelDao.getAvgRate(lpt.getId(), user.getWarehouse().getId());
 						mapData.put("avgLabelRate",labelDao.getAvgRate(lpt.getId(), user.getWarehouse().getId()));
 					}
 					}
-				}
+				}*/
 			}
 		}
 		
@@ -401,9 +406,9 @@ public class LabelController {
 		mapData.put("user", user);
 		try
 		{ 
-			System.out.println("user.getWarehouse().getSendToWmsFl()"+user.getWarehouse().getSendToWmsFl());
+			
 			if(user.getWarehouse().getSendToLscFl() != null && user.getWarehouse().getSendToLscFl().equals("Y")) {
-			FtpHelper.createFile(mapData); 
+			FtpHelper.createFile(mapData,avgCostloadperLabel); 
 			}
 			if(user.getWarehouse().getSendToWmsFl() != null && user.getWarehouse().getSendToWmsFl().equals("Y")) {
 				deliveryDataService.updateWMS(loadIds, user.getWarehouse().getName());
@@ -433,7 +438,7 @@ public class LabelController {
 	@RequestMapping(value = "/label/deleteJob")
 	@ResponseBody
 	public Map<String, Object> deleteJob(@ModelAttribute Job job, HttpServletRequest request) {
-		System.out.println("in delete Print");
+		
 		Map<String, Object> map = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
@@ -476,7 +481,7 @@ public class LabelController {
 	@RequestMapping(value = "/label/saveJobLoad")
 	@ResponseBody
 	public Map<String, Object> saveJobLoad(@RequestBody List<JobRequest> dataset, HttpServletRequest request) {
-		System.out.println("values"+ dataset);
+		
 		Map<String, Object> map = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
@@ -903,7 +908,7 @@ public class LabelController {
 					namedSubStringMap.put(LabelField.TOTAL_PACKAGES, Integer.toString(printLabelSearch.getTotalPackages()));
 				//	namedSubStringMap.put(LabelField.WAYBILL, printLabelSearch.getWaybill());
 					for (LabelField labelField : label.getLabelFieldList()) {
-						System.out.println(labelField.getLabelTypeField().getLabelApplicationFieldNm() + "waybill data - " + userInputStringMap.get(labelField.getLabelTypeField().getLabelApplicationFieldNm().trim()));
+						
 						namedSubStringMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(),
 								userInputStringMap.get(labelField.getLabelTypeField().getLabelApplicationFieldNm()));
 					}
