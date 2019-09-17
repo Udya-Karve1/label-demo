@@ -76,12 +76,12 @@ public class BartenderLabelService {
 		String responseXml = "";
 		int dbug = 0;
 		try {
-			System.out.println(" | "+this.getClass().getName()+".print() - labelRequests.size(): "+labelRequests.size());
+			
 			if(labelRequests != null && labelRequests.size() > 0) {
 				LabelRequest lr = null;
 				for(int i = 0; i < labelRequests.size(); i++) {
 					lr = (LabelRequest)labelRequests.get(i);
-					System.out.println(" | LabelType: "+lr.getLabel().getLabelType().getId()+" | Qty: "+(lr.getPrintQty() != null ? lr.getPrintQty().intValue() : "null"));
+					
 					if(lr.getLabel() != null && lr.getLabel().getLabelType() != null && lr.getLabel().getLabelType().getId() != null && (lr.getLabel().getLabelType().getId().intValue() == this.WAYBILL_LABEL_TYPE_ID || lr.getLabel().getLabelType().getId().intValue() == this.INBOND_LABEL_TYPE_ID)) {
 						doLoop = true;
 						loopQty = (lr.getPrintQty() != null ? lr.getPrintQty().intValue() : 1);
@@ -172,7 +172,7 @@ public class BartenderLabelService {
 				LabelField multiOccuranceField = null;
 				if(labelRequest.getLabel().getMultiOccurrenceField() != null) {
 					multiOccuranceField = (LabelField)labelRequest.getLabel().getMultiOccurrenceField();
-					System.out.println(" multiOccurField Name: "+multiOccuranceField.getLabelTypeField().getDisplayFieldNm());
+					
 				}
 				dbug = 3;
 				if (multiOccuranceField != null) {
@@ -322,7 +322,7 @@ public class BartenderLabelService {
 			}
 			print.getFormatOrMediaHandlingOrLicenseServer().add(subType);
 		}
-		System.out.println("## ****__##  " + LabelField.DATE_CODE + "++ " + LabelField.REVISION);
+		
 		if (startIndex > -1 && multiOccuranceField != null) {
 			int fieldIndex = 0;
 			for (int i=startIndex;i<endIndex;i++) {

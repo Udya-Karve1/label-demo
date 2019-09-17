@@ -177,7 +177,7 @@ LabelPrinter = function(){
 		xhr.onload = function () {
 			$('#processingModal').modal('hide');
 			var result = JSON.parse(xhr.response);
-			console.log('PRINTER VALUES',result);
+			
     		if (result.errorMessages) {
     			var errorMessage = '';
     			for (var i=0;i<result.errorMessages.length;i++) {
@@ -244,7 +244,7 @@ LabelPrinter = function(){
 				
 
 				resultnew = response;
-				console.log("value of result",resultnew);
+				
 				fillData(resultnew);
 			
 			  

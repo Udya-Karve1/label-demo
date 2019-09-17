@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
+import com.label.domain.AvgCostPerLoad;
 import com.label.domain.AvgCostXref;
 import com.label.domain.CodeName;
 import com.label.domain.Country;
@@ -264,15 +265,9 @@ public class LabelDao {
 	}
 
 	public void insertWarehouse(Warehouse warehouse) {
-		System.out.println("warehouse data"+warehouse);
+		
 		labelMapper.insertWarehouse(warehouse);
-	//	System.out.println("VALUES -  -" +warehouse.getId()+"--"+warehouse.getPackagingType().getId()+"--"+ warehouse.getAverageLabelRate());
-		/*if (warehouse.getPackagingType() != null) { 
-			warehouse.getPackagingType().setCreateUser(warehouse.getCreateUser());
-			labelMapper.insertAvgCostXref(warehouse.getId(),warehouse.getPackagingType().getId(), warehouse.getAverageLabelRate(),warehouse.getCreateUser().getId()); 
-			}
-		 
-	}*/
+	
 	}
 		public void insertAvgCostXref(Integer warehouseId, Integer packagingTypeId, Double averageCost,Integer userId) {
 			
@@ -280,13 +275,13 @@ public class LabelDao {
 				
 		}
 		public List<AvgCostXref> getavgXCostByWarehouseId(Integer id) {
-			System.out.println("warehouse data"+id);
+			
 			return labelMapper.getavgXCostByWarehouseId(id);
 		}
 	
 	  public void updateWarehouse(Warehouse warehouse) {
 	  labelMapper.updateWarehouse(warehouse);
-	  System.out.println("getting id - " + warehouse.getId());
+	  
 	  labelMapper. deleteAvgCostXref(warehouse.getId());
 	  }
 
@@ -311,13 +306,13 @@ public class LabelDao {
 	}
 
 	public void insertLabelPackagingType(LabelPackagingType labelPackagingType) {
-		System.out.println("@@@@@@@@@@@@--INSERT ");
+		
 		labelMapper.insertLabelPackagingType(labelPackagingType);
 		Integer id = labelPackagingType.getId(); /*
 						 * labelMapper.getLabelPackagingTypeId(labelPackagingType.getPackagingTypeName()
 						 * ,labelPackagingType.getCreateUser().getId());
 						 */
-		System.out.println("@@@@@@@@@@@@2 " + labelPackagingType.getActiveFl());
+		
 		labelMapper.insertAvgTable(labelPackagingType.getId(), labelPackagingType.getAverageCost(), labelPackagingType.getCreateUser().getId());
 	}
 
@@ -358,7 +353,7 @@ public class LabelDao {
 	 
 	 public int getJobId(String deliveryNo,String deliveryLineNo,Integer user)
 	 {
-		// System.out.println("********************"+job);
+		
 		 return labelMapper.getJobId(deliveryNo,deliveryLineNo,user);
 	 }
 	/* alps enhancement for label printer ***/
@@ -394,10 +389,10 @@ public class LabelDao {
 	} 
 	public void insertJobHist(Job job)
 	{
-		System.out.println("job dao" +job +"////" +job.getId());
+		
 		
 		int i =labelMapper.insertJobHist(job.getId(),job.getCreateUser().getId());
-		System.out.println("inside job hist dao" + i );
+		
 	}
 	 
 	public void updateJobHist(Job Job) 
@@ -420,17 +415,14 @@ public class LabelDao {
 	 
 	 public int insertJobLoad(JobLoad jobLoad)
 	 {
-		 System.out.println("job load" +jobLoad);
 		 return labelMapper.insertJobLoad(jobLoad);  
 	 }
 	 public void insertJobLoadLabel(JobLoadLabel jobLoadLabel)
 	 {
-		 System.out.println("in insertJobLoadLabel"+jobLoadLabel);
 		 labelMapper.insertJobLoadLabel(jobLoadLabel);  
 	 }
 	 public Integer getJobLoadId(JobLoad jobLoad, Integer labelId)
 	 {
-		 System.out.println("getting l0oad id ------> ");
 		 return labelMapper.getJobLoadId(jobLoad,labelId);
 	 }
 	 
@@ -511,12 +503,13 @@ public class LabelDao {
 			return labelMapper.getLabelByLabelTypeField(labelTypeFieldId);
 		}
 	 public List<LabelPackagingType> getPackagingTypesbyWarehouseId(Warehouse warehouse) {
-		 System.out.println("WAREHOUSE ID"+ warehouse.getId());
 		 	return labelMapper.getPackagingTypesbyWarehouseId(warehouse.getId());
 	 }
 	 
 	 public List<Double> getAvgRate(Integer packagingId, Integer warehouseId){
 		 return labelMapper.getAvgRate(packagingId,warehouseId);
 	 }
-
+	 public List<AvgCostPerLoad> getAvgCostLoadPerLabel(String loadId, Integer warehouseId) {
+		 return labelMapper.getAvgCostLoadPerLabel(loadId, warehouseId);
+	 }
 }

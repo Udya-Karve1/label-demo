@@ -87,7 +87,7 @@ public class AdminController {
 	@RequestMapping(value = "/admin/test")
 	@PreAuthorize("hasAuthority('SYSCN')")
 	public ModelAndView test(Model model) {
-		System.out.println(" | at admin/test now!");
+		
 		
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
@@ -106,7 +106,7 @@ public class AdminController {
 	@RequestMapping(value = "/admin/test2")
 	@PreAuthorize("hasAuthority('SYSCN')")
 	public ModelAndView test2(Model model) {
-		System.out.println(" | at admin/test2 now!");
+		
 		
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
@@ -189,7 +189,7 @@ public class AdminController {
 		params.put("warehouseList", labelDao.getWarehouseList());
 		params.put("labelPrinterList", labelDao.getLabelPrinterList());
 		params.put("successMessage", messageSource.getMessage("save.successful", null, user.getLocale()));
-		System.out.println("data in == "+ params);
+		
 		return new ModelAndView("admin/userSettings", params);
 	}
 
@@ -270,7 +270,7 @@ public class AdminController {
 				for (int i = 0; i < labelFieldListArray.length(); i++) {
 					JSONObject obj = labelFieldListArray.getJSONObject(i);
 					LabelField labelField = new LabelField();
-					System.out.println("******     " + obj);
+					
 					labelField.setDataRequiredFl(obj.getString("dataRequiredFl"));
 					labelField.setDisplayFieldHelpTx(obj.getString("displayFieldHelpTx"));
 					/*
@@ -322,13 +322,13 @@ public class AdminController {
 					errorMessages.add(messageSource.getMessage("error.label.already.exists", new Object []{label.getName()}, user.getLocale()));
 				} else {
 					label.setCreateUser(user);
-					System.out.println("in if case ");
+					
 					labelDao.insertLabel(label);
 					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
 				}
 			} else {
 				label.setUpdateUser(user);
-				System.out.println("in else case ");
+				
 				labelDao.updateLabel(label);
 				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
 			}
@@ -515,14 +515,13 @@ public class AdminController {
 		warehouseList.add(labelDao.getWarehouseByCode(warehouseCd));
 		map.put("warehouse", labelDao.getWarehouseByCode(warehouseCd));
 		for(Warehouse data : warehouseList) {
-			System.out.println("data  " + data.getId());
-			System.out.println("average cost"+labelDao.getavgXCostByWarehouseId(data.getId()));
+			
 			map.put("packagingTypes", labelDao.getavgXCostByWarehouseId(data.getId()));
 		}
 		
 		/* map.put("wmsType", labelDao.getWMSTypeListByCode(warehouseCd)); */
 		
-		System.out.println("VALUES"+ map);
+		
 		return map;
 	}
 
@@ -539,7 +538,7 @@ public class AdminController {
 		if (warehouse.getId() == null) {
 			Warehouse exisitngWarehouse = labelDao.getWarehouseByCode(warehouse.getCode());
 			if (exisitngWarehouse == null) {
-				System.out.println("-- packaging type ---" + warehouse.getId());
+				
 				warehouse.setCreateUser(user);
 				warehouse.setUpdateUser(user);
 				labelDao.insertWarehouse(warehouse);
@@ -554,7 +553,6 @@ public class AdminController {
 							labelPackagingType.setId(obj.getInt("LabelPackagingType.id"));
 							warehouse.setAverageLabelRate(obj.getDouble("averageCost"));
 							warehouse.setPackagingType(labelPackagingType);
-						//	System.out.println("- - - id - - - "+ warehouse.getId() + " " +warehouse.getPackagingType().getId()+" "+warehouse.getAverageLabelRate()+" "+warehouse.getCreateUser().getId());
 					
 					
 					
@@ -566,7 +564,7 @@ public class AdminController {
 					}
 					catch(Exception e)
 					{
-						System.out.println("--exception--" + e);
+						e.printStackTrace();
 					}
 				}
 			}
@@ -589,10 +587,7 @@ public class AdminController {
 							labelPackagingType.setId(obj.getInt("LabelPackagingType.id"));
 							warehouse.setAverageLabelRate(obj.getDouble("averageCost"));
 							warehouse.setPackagingType(labelPackagingType);
-							System.out.println(" - - " + fieldListArray );
-							System.out.println(" **** " + warehouse.getId() );
-							System.out.println(" #### " + warehouse.getPackagingType().getId());
-							System.out.println(" #?? " + warehouse.getCreateUser().getId());
+							
 						//	System.out.println("- - - id - - - "+fieldListArray.length()+ warehouse.getId() + " " +warehouse.getPackagingType().getId()+" "+warehouse.getAverageLabelRate()+" "+warehouse.getCreateUser().getId());
 					
 					
@@ -606,7 +601,7 @@ public class AdminController {
 					catch(Exception e)
 					{
 						e.printStackTrace();
-						System.out.println("--exception--" + e);
+						
 					}
 				}
 				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
@@ -649,17 +644,17 @@ public class AdminController {
 		if(labelPackagingType.getPackagingTypeName() == null) {
 			errorMessages.add(messageSource.getMessage("blank.empty.package.name", new Object []{}, user.getLocale()));
 		}
-		System.out.println("ID--" + labelPackagingType.getId());
+		
 		
 		if(labelPackagingType.getId() == null) {
-			System.out.println("IN IF-" + labelPackagingType.getId());
+			
 			labelPackagingType.setCreateUser(user);
 			labelPackagingType.setUpdateUser(user);
 			labelDao.insertLabelPackagingType(labelPackagingType);
 			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
 			
 		} else {
-			System.out.println("IN else-" + labelPackagingType.getId());
+			
 			labelPackagingType.setUpdateUser(user);
 			labelDao.updateLabelPackagingType(labelPackagingType);
 			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
@@ -725,9 +720,9 @@ public class AdminController {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
 		params.put("themeTxPath", user.getThemeTxPath());
-		System.out.println("before getting printers");
+		
 		params.put("labelPrinters", labelDao.getLabelPrinterList());
-		System.out.println("before rendering"+params);
+		
 		return new ModelAndView("admin/printerManagement", params);
 	}
 	@RequestMapping(value = "/admin/getUpdatedLabelPrinter")
@@ -750,19 +745,19 @@ public class AdminController {
 		if(labelPrinter.getPrinterNm() == null) {
 			errorMessages.add(messageSource.getMessage("blank.empty.package.name", new Object []{}, user.getLocale()));
 		}
-		System.out.println("LABEL PRINTER ID"+labelPrinter.getLabelPrinterId());
+		
 		
 		if(labelPrinter.getLabelPrinterId() == null) {
 			labelPrinter.setCreateUser(user);
 			labelPrinter.setUpdateUser(user);
 			labelDao.insertLabelPrinter(labelPrinter);
-			System.out.println("inside insert ========");
+			
 			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
 		} else {
-			System.out.println("inside update ========");
+			
 			labelPrinter.setUpdateUser(user);
 			labelDao.updateLabelPrinter(labelPrinter);
-			System.out.println("updated value ========");
+			
 			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
 		}
 
@@ -775,9 +770,9 @@ public class AdminController {
 	public Map<String, Object> getPrinterById(@RequestParam(name="labelPrinterId") Integer labelPrinterId) {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> map = new HashMap<>();
-		System.out.println("map"+map);
+		
 		map.put("labelPrinters", labelDao.getLabelPrinterbyId(labelPrinterId));
-		System.out.println("map values"+map);
+		
 		return map;
 	}
 	@RequestMapping(value = "/admin/deleteLabelPrinter")
@@ -788,7 +783,7 @@ public class AdminController {
 		
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
-		System.out.println("deleting data --------------------------"+labelPrinterId);
+		
 		if(labelPrinterId == null) {
 			errorMessages.add("Packaging Id cannot be null");
 			
