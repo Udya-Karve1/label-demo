@@ -642,6 +642,9 @@ public class LabelController {
 
 		String billToCustomer = null;
 		String shipToCustomer = null;
+		String pieceIdentifier = null;
+		String caseIdentifier = null;
+		
 		List<String> loadIds = new ArrayList<String>();
 		if (labelPrintData == null) {
 			errorMessages.add(messageSource.getMessage("error.delivery.line.not.found",
@@ -654,6 +657,13 @@ public class LabelController {
 
 			try {
 				for (DateCode dateCode : labelPrintData.getDateCodeList()) {
+					if (dateCode.getPieceIdentifier() != null) {
+					pieceIdentifier = dateCode.getPieceIdentifier();
+					}
+					if (dateCode.getCaseIdentifier() != null) {
+						caseIdentifier = dateCode.getCaseIdentifier();	
+					}
+					
 					if (dateCode.getBillToCustomer() != null) {
 						billToCustomer = dateCode.getBillToCustomer();
 
@@ -765,35 +775,7 @@ public class LabelController {
 						labelRequest.setNamedSubStringMap(namedSubStringMap);
 						namedSubStringMap.put(LabelField.TOTAL_PACKAGES, Integer.toString(packageDataList.size()));
 
-						for (LabelField labelField : label.getLabelFieldList()) {
-							/*if (!"Y".equals(labelField.getLabelTypeField().getUserInputRequiredFl())
-									&& StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm())) {
-							System.out.println("fieldName:::::::::::::::::::::::"+labelField.getLabelTypeField().getName()+":::::javaFieldNm:::::::"+labelField.getLabelTypeField().getJavaFieldNm());
-							if (StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm())) {
-								Method method = labelPrintDataClass
-										.getDeclaredMethod(labelField.getLabelTypeField().getJavaFieldNm());
-								if (method != null) {
-									Object value = method.invoke(labelPrintData);
-									if (value != null) {
-										System.out.println("got value:::::::"+value.toString());
-										namedSubStringMap.put(
-												labelField.getLabelTypeField().getLabelApplicationFieldNm(),
-												value.toString());
-									} else if ("Y".equals(labelField.getDataRequiredFl())) {
-										errorMessages.add(messageSource.getMessage("error.data.required.label.field",
-												new Object[] { labelField.getLabelTypeField().getDisplayFieldNm() },
-												user.getLocale()));
-									} else {
-										namedSubStringMap
-												.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(), "");
-									}
-								}
-							} else if (userInputStringMap
-									.containsKey(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
-								namedSubStringMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(),
-										userInputStringMap
-												.get(labelField.getLabelTypeField().getLabelApplicationFieldNm()));
-							}*/
+						for (LabelField labelField : label.getLabelFieldList()) {							
 							 if (userInputStringMap
 										.containsKey(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
 									namedSubStringMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(),
@@ -805,17 +787,30 @@ public class LabelController {
 						labelRequestList.add(labelRequest);
 					}
 				}
-
+				int jobId = getJobId(printLabelSearch.getDelivery(),printLabelSearch.getDeliveryLine(),user.getId());
 				if (errorMessages.size() == 0) {
 					LabelResponse labelReponse = bartenderLabelService.print(labelRequestList, user);
 					if (labelReponse.isSuccess()) {
 						try {
 							for (LabelRequest labelRequest : labelRequestList) {
 								LabelPrintHistDelivery hist = new LabelPrintHistDelivery();
+								hist.setLabelQty(printLabelSearch.getLabelsPerPackage());
 								hist.setCreateUser(user);
+								//hist.setXml(xml);
+								//System.out.println("---xml file---"+ labelReponse);
+								//System.out.println("---xml---"+ labelRequest);
+								hist.setXml(labelReponse.getXml());
 								hist.setDeliveryLineNo(printLabelSearch.getDeliveryLine());
 								hist.setDeliveryNo(printLabelSearch.getDelivery());
 								hist.setLabel(labelRequest.getLabel());
+								hist.setJobId(jobId);
+								//System.out.println("jobid" + jobId + "pcid" +pieceIdentifier + "case" + caseIdentifier  + printLabelSearch.getLabelsPerPackage() );
+								if (pieceIdentifier != null) {
+									hist.setPieceIdentifier(pieceIdentifier);
+								}
+								if(caseIdentifier != null) {
+									hist.setCaseIdentifier(caseIdentifier);
+								}
 								if (billToCustomer != null) {
 									hist.setBillToCustomer(billToCustomer);
 								}
