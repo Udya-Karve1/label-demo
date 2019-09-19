@@ -249,6 +249,7 @@ public class LabelDao {
 	}
 
 	public void insertLabelPrintHistoryDelivery(LabelPrintHistDelivery labelPrintHistDelivery) {
+		System.out.println("data -- " + labelPrintHistDelivery);
 		labelMapper.insertLabelPrintHistoryDelivery(labelPrintHistDelivery);
 	}
 

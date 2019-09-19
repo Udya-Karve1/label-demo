@@ -8,4 +8,5 @@ public class LabelResponse {
 
 	private boolean success = true;
 	private String message;
+	private String xml;
 }

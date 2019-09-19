@@ -7,9 +7,13 @@ import lombok.ToString;
 
 @Data @NoArgsConstructor @EqualsAndHashCode(callSuper=false) @ToString(callSuper=true)
 public class LabelPrintHistDelivery extends LabelPrintHist {
-
+	private Integer labelQty;
 	private String deliveryNo;
 	private String deliveryLineNo;
 	private String billToCustomer;
 	private String shipToCustomer;
+	private String xml;
+	private Integer jobId;
+	private String pieceIdentifier;
+	private String caseIdentifier;
 }
