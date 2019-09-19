@@ -125,9 +125,9 @@ public class DeliveryDataService {
 		if (StringUtils.isNoneBlank(deliveryBySHC.getEOUTPUT().getSHCTEXT2())) specialHandlingTextList.add(deliveryBySHC.getEOUTPUT().getSHCTEXT2());
 		if (StringUtils.isNoneBlank(deliveryBySHC.getEOUTPUT().getSHCTEXT3())) specialHandlingTextList.add(deliveryBySHC.getEOUTPUT().getSHCTEXT3());
 		labelPrintData.setSpecialHandlingTextList(specialHandlingTextList);
-		
+		System.out.println("get wmscd " + labelPrintData.getWarehouse().getWmsTypeCd());
+		if(labelPrintData.getWarehouse().getWmsTypeCd().equals("RP2012")) {
 		labelPrintData.setDateCodeList(redPrairieService.getPickDetailsByDelivery(deliveryNo, deliveryLineNo));
-		
 		
 		if(labelPrintData.getDateCodeList() != null) {
 			for (DateCode dateCodeVal : labelPrintData.getDateCodeList()) {
@@ -148,12 +148,14 @@ public class DeliveryDataService {
 		labelPrintData.setLabelNoteList(redPrairieService.getLabelNotesByDelivery(deliveryNo, deliveryLineNo));
 	//	labelPrintData.setLabelList(labelPrintData.getLabelList());
 		labelPrintData.setRpmOrderFl(true);
-		
+		}
+		else if(labelPrintData.getWarehouse().getWmsTypeCd().equals("RP2009")) {
 		if (labelPrintData.getDateCodeList() == null || labelPrintData.getDateCodeList().size() == 0) {
 			// Check RP2009
 			labelPrintData.setDateCodeList(redPrairie2009EVService.getPickDetailsByDelivery(deliveryNo, deliveryLineNo));
 		}
-
+		}
+		else if(labelPrintData.getWarehouse().getWmsTypeCd().equals("ASRS")) {
 		// If there are no date codes from RedPrairie check Evolve
 		if (labelPrintData.getDateCodeList() == null || labelPrintData.getDateCodeList().size() == 0) {
 			labelPrintData.setRpmOrderFl(false);
@@ -170,6 +172,11 @@ public class DeliveryDataService {
 								dateCode.setLotCode(feightItem.getLOTCODE());
 								dateCode.setCoo(feightItem.getCOO());
 								dateCode.setQuantity(feightItem.getPICKQTY().intValue());
+								dateCode.setBatch(feightItem.getBATCH());
+								labelPrintData.setBatch(dateCode.getBatch());
+								labelPrintData.setCoo1(dateCode.getCoo());
+								labelPrintData.setLotCode1(dateCode.getLotCode());
+								labelPrintData.setDateCode1(dateCode.getDateCode());
 								dateCodeList.add(dateCode);
 							}
 						}
@@ -207,6 +214,10 @@ public class DeliveryDataService {
 			} catch (Exception e) {
 				log.error("Problem processing line item data from Evolve", e);
 			}
+		}
+		}
+		else {
+			System.out.println("no data found");
 		}
 		return labelPrintData;
 	}

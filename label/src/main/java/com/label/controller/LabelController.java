@@ -375,31 +375,9 @@ public class LabelController {
 				loadIds.add(jl.getLoadId());
 				 avgCostloadperLabel = labelDao.getAvgCostLoadPerLabel(jl.getLoadId(), user.getWarehouse().getId());
 			
-				System.out.println("avgCostloadperLabel"+avgCostloadperLabel);
-				System.out.println("sizeofavg"+avgCostloadperLabel.size());/*	if(jl.getJobLoadLabelList() != null) {
-					for(JobLoadLabel jll :jl.getJobLoadLabelList()) {
-					List<LabelPackagingType> packagingId = labelDao.getPackagingTypesbyLabelId(jll.getLabelId());
-					for(LabelPackagingType lpt : packagingId)
-					{
-						
-						//labelDao.getAvgRate(lpt.getId(), user.getWarehouse().getId());
-						mapData.put("avgLabelRate",labelDao.getAvgRate(lpt.getId(), user.getWarehouse().getId()));
-					}
-					}
-				}*/
+				
 			}
-		}
-		
-		/*
-		 * String avgLabelListJSON = request.getParameter("avgLabelListJSON"); if
-		 * (StringUtils.isNotBlank(avgLabelListJSON)) { try { JSONArray
-		 * avgLabelListArray = new JSONArray(avgLabelListJSON); for (int i = 0; i <
-		 * avgLabelListArray.length(); i++) { JSONObject obj =
-		 * avgLabelListArray.getJSONObject(i);
-		 * 
-		 * System.out.println("******     " + obj + user.getWarehouse().getId()); } }
-		 * catch(Exception e) { System.out.println("error"); } }
-		 */		
+		}	
 		
 		mapData.put("job", job);
 		
@@ -407,10 +385,10 @@ public class LabelController {
 		try
 		{ 
 			
-			if(user.getWarehouse().getSendToLscFl() != null && user.getWarehouse().getSendToLscFl().equals("Y")) {
+			if(user.getWarehouse().getSendToLscFl() != null && user.getWarehouse().getSendToLscFl().equals("Y") && user.getWarehouse().getWmsTypeCd().equals("RP2012")) {
 			FtpHelper.createFile(mapData,avgCostloadperLabel); 
 			}
-			if(user.getWarehouse().getSendToWmsFl() != null && user.getWarehouse().getSendToWmsFl().equals("Y")) {
+			if(user.getWarehouse().getSendToWmsFl() != null && user.getWarehouse().getSendToWmsFl().equals("Y") && user.getWarehouse().getWmsTypeCd().equals("RP2012")) {
 				deliveryDataService.updateWMS(loadIds, user.getWarehouse().getName());
 			}
 		} 
@@ -418,11 +396,16 @@ public class LabelController {
 			e.printStackTrace();
 			}
 		labelDao.insertJobHist(job);
-		labelDao.deleteJobLoad(job.getId());
+		if(job.getJobLoadList() != null)
+		{
+			labelDao.deleteJobLoad(job.getId());
 		for(JobLoad val:job.getJobLoadList())
 		{
 			labelDao.deleteJobLoadLabel(val.getId());
 		}
+			
+		}
+		
 	//	labelDao.deleteJobLoadLabel(job.getJobLoadList().get);
 		deletePrintJob(job);
 		successMessages.add("Label job history added successfully");
@@ -498,7 +481,7 @@ public class LabelController {
 		jobLoad.setCreateUser(user);
 		jobLoadLabel.setJobLoad(jobLoad);
 		jobLoadLabel.setCreateUser(user);
-		
+		System.out.println("jobload list dataset -- " + dataset);
 		for(JobRequest jobLoadData : dataset)
 		{
 			jobLoad.setPieceIdentifierCd(jobLoadData.getPieceIdentifierCd());
@@ -506,24 +489,35 @@ public class LabelController {
 			jobLoadLabel.setLabelQt(jobLoadData.getLabelQt());
 			String load = null;
 			for(String loadId : jobLoadData.getLoadId())
-			{	load = loadId;
-				jobLoad.setLoadId(loadId);
-				if(labelDao.getDublicateJobLoads(jobLoad,jobLoadData.getLabelId()).size() == 0)
-				{
-					int jlId = labelDao.insertJobLoad(jobLoad);
-					int jobLoadId = labelDao.getJobLoadId(jobLoad,jobLoadData.getLabelId());
-					jobLoadLabel.setJobLoadId(jobLoadId);
-					labelDao.insertJobLoadLabel(jobLoadLabel);
+			{	
+				if(!loadId.trim().equalsIgnoreCase("")) {
+					load = loadId;
+					jobLoad.setLoadId(loadId);
+					if(labelDao.getDublicateJobLoads(jobLoad,jobLoadData.getLabelId()).size() == 0)
+					{
+						int jlId = labelDao.insertJobLoad(jobLoad);
+						int jobLoadId = labelDao.getJobLoadId(jobLoad,jobLoadData.getLabelId());
+						jobLoadLabel.setJobLoadId(jobLoadId);
+						labelDao.insertJobLoadLabel(jobLoadLabel);
+					}
+				}
+				else {
+					System.out.println("Load Id is not present");
 				}
 				
 			}
-			List<LabelPrintAudit> lpaList = jobLoadData.getLabelPrintAuditList();
-			for(LabelPrintAudit lpa :lpaList) {
-				lpa.setJobId(job.getId());
-				lpa.setCreateUser(user);
-				lpa.setLoadId(load);
-				lpa.setPieceIdentifierCD(jobLoadData.getPieceIdentifierCd());
-				labelDao.saveLabelFieldAudit(lpa);
+			if(load != null) {
+				List<LabelPrintAudit> lpaList = jobLoadData.getLabelPrintAuditList();
+				for(LabelPrintAudit lpa :lpaList) {
+					lpa.setJobId(job.getId());
+					lpa.setCreateUser(user);
+					lpa.setLoadId(load);
+					lpa.setPieceIdentifierCD(jobLoadData.getPieceIdentifierCd());
+					labelDao.saveLabelFieldAudit(lpa);
+				}
+			}
+			else {
+				System.out.println("loadId not present cannot store data ");
 			}
 		}
 		

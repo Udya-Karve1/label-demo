@@ -43,6 +43,7 @@ public class RedPrairieService {
 	private YAMLConfig yamlConfig;
 
 	public List<DateCode> getPickDetailsByDelivery(String deliveryNo, String deliveryLineNo) {
+		System.out.println("insisde redprairie 12");
 		MocaConnection conn = null;
 		List<DateCode> dateCodeList = new ArrayList<DateCode>();
 		try {
@@ -75,7 +76,7 @@ public class RedPrairieService {
 		} finally {
 			this.closeRedPrairieConnection(conn);
 		}
-		getRPdata(deliveryNo, deliveryLineNo);
+	//	getRPdata(deliveryNo, deliveryLineNo);
 		return dateCodeList;
 	}
 
