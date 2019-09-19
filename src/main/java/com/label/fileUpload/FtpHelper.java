@@ -31,7 +31,7 @@ public class FtpHelper {
 
 public void createFile(Map<String,Object> mapData, List<AvgCostPerLoad> avgCostloadperLabel) throws IOException
 		{
-	System.out.println("get map value -- " + mapData);
+	System.out.println("get map value -- " + avgCostloadperLabel);
 		try {
 	List<String> data = new ArrayList<>(); 
 	//Map<String,Object> data = new HashMap<>();
@@ -120,9 +120,10 @@ public void createFile(Map<String,Object> mapData, List<AvgCostPerLoad> avgCostl
 
 		writer = new FileWriter(file);
 		System.out.println("data values - " + data);
+		//StringBuilder dataToFill=new StringBuilder("Hello "); 
 		for(AvgCostPerLoad loadId1 : avgCostloadperLabel)
 		{ 
-			System.out.println("loadid1 @@@@@@@ " + loadId1 + loadId1.getLoadId() + loadId1.getAverageCost());
+			System.out.println("loadid1 @@@@@@@ " + loadId1 + avgCostloadperLabel);
 			dataToFill = loadId1.getLoadId()
 					+
 					"|" + "Label"
