@@ -271,7 +271,7 @@ LabelFieldType = function(){
 	}
 	
 	this.close = function(){
-		$('#AddNewPackagingModal').modal('hide');
+		$('#AddNewLabelTypeFieldModal').modal('hide');
 	}
 	
 	this.displayTable = function(){

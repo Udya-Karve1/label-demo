@@ -106,8 +106,9 @@ public class LabelController {
 		Map<String, Object> params = new HashMap<>();
 		params.put("labelTypeList", labelDao.getLabelTypeList(user.getLanguage().getId()));
 		params.put("themeTxPath", user.getThemeTxPath());
+		params.put("labelPrinterList", labelDao.getActiveLabelPrinter());
 		
-		params.put("printerName", user.getLabelPrinter());
+		params.put("printerName", user.getLabelPrinter().getPrinterNm());
 		params.put("printer", user.getLabelPrinter().getLabelPrinterId());
 		
 		if (!StringUtils.equals(yamlConfig.getEnvironment(), "prod")) {

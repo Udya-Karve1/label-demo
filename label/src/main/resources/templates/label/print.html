@@ -26,14 +26,15 @@
 						th:value="${labelType.code}" th:text="${labelType.name}"></option>
 					</select>
 		</div>
+		
 		<div class="col-md-0.5 ml-2 p-1">
 				<!-- <div class="form-group col-md-2 mb-1"> -->
 						<label for="labelPrinter" class="font-weight-bold"
 							th:text="#{print.to}">Printer</label>
 		</div>
 		<div class="col-md-2">
-		 <select class="form-control" id="labelPrinter">
-		 <option th:each="pName: ${printerName}" th:value="${pName.printerNm}" th:text="${pName.printerNm}"></option>
+		 <select class="form-control" id="labelPrinter" required>
+		 <option th:each="labelPrinterVal: ${labelPrinterList}" th:value="${labelPrinterVal.printerNm}" th:text="${labelPrinterVal.printerNm}" th:selected="${labelPrinterVal.printerNm==printerName}"></option>
 		</select>
 		
 		</div>
