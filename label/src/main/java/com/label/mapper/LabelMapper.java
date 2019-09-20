@@ -784,7 +784,7 @@ public interface LabelMapper {
 					+  " order by ltf.label_application_field_nm")
 			List<LabelTypeField> getLabelTypeFields(Integer languageId);
 		
-		 	@Insert("insert into LABEL_OWN.LABEL_TYPE_FIELD(LABEL_TYPE_FIELD_ID,LABEL_TYPE_ID,DISPLAY_FIELD_NM,JAVA_METHOD_NM,LABEL_APPLICATION_FIELD_NM,USER_INPUT_REQUIRED_FL,DISPLAY_FIELD_HELP_TX,CREATE_DT,CREATE_USER_ID,UPDATE_DT,UPDATE_USER_ID) values(#{id},#{labelType.id},#{displayFieldNm},#{javaFieldNm},#{labelApplicationFieldNm},#{userInputRequiredFl},#{displayFieldHelpTx},cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id},cast(sys_extract_utc(systimestamp) as DATE),#{createUser.id})")
+		 	@Insert("insert into LABEL_OWN.LABEL_TYPE_FIELD(LABEL_TYPE_FIELD_ID,LABEL_TYPE_ID,DISPLAY_FIELD_NM,JAVA_METHOD_NM,LABEL_APPLICATION_FIELD_NM,USER_INPUT_REQUIRED_FL,MAXIMUM_OCCURRENCE_FL,DISPLAY_FIELD_HELP_TX,CREATE_DT,CREATE_USER_ID,UPDATE_DT,UPDATE_USER_ID) values(#{id},#{labelType.id},#{displayFieldNm},#{javaFieldNm},#{labelApplicationFieldNm},#{userInputRequiredFl},#{maximumOccurrenceFl},#{displayFieldHelpTx},cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id},cast(sys_extract_utc(systimestamp) as DATE),#{createUser.id})")
 		 	@SelectKey(statement = "select label_own.label_type_field_id.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
 			int insertLabelTypeField(LabelTypeField labelTypeField);
 		 	
@@ -809,7 +809,7 @@ public interface LabelMapper {
 					+ " order by ltf.label_application_field_nm")
 			LabelTypeField getLabelTypeFieldById(Integer languageId,Integer labelTypeFieldId);
 		 	
-		 	@Update("UPDATE LABEL_OWN.LABEL_TYPE_FIELD SET display_field_nm = #{displayFieldNm}, java_method_nm = #{javaFieldNm},label_application_field_nm = #{labelApplicationFieldNm},user_input_required_fl = #{userInputRequiredFl},display_field_help_tx = #{displayFieldHelpTx},label_type_id = #{labelType.id}, UPDATE_USER_ID = #{updateUser.id}, UPDATE_DT = cast(sys_extract_utc(systimestamp) as DATE) where label_type_field_id = #{id}")
+		 	@Update("UPDATE LABEL_OWN.LABEL_TYPE_FIELD SET display_field_nm = #{displayFieldNm}, java_method_nm = #{javaFieldNm},label_application_field_nm = #{labelApplicationFieldNm},user_input_required_fl = #{userInputRequiredFl}, MAXIMUM_OCCURRENCE_FL= #{maximumOccurrenceFl},display_field_help_tx = #{displayFieldHelpTx},label_type_id = #{labelType.id}, UPDATE_USER_ID = #{updateUser.id}, UPDATE_DT = cast(sys_extract_utc(systimestamp) as DATE) where label_type_field_id = #{id}")
 			void updateLabelTypeField(LabelTypeField labelTypeField);
 		 	
 		 	@Delete("delete from LABEL_OWN.LABEL_TYPE_FIELD where LABEL_TYPE_FIELD_ID = #{labelTypeFieldId}")

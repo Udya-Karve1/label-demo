@@ -8,6 +8,7 @@
 	document.getElementById('addButton').addEventListener('click', labelFieldType.displayAddNewLabelFieldModal);
 	document.getElementById('saveLabelTypeField').addEventListener('click', labelFieldType.saveUpdateLabelTypeField);
 	document.getElementById('cancelButton').addEventListener('click',labelFieldType.close);
+	document.getElementById('maxOccField').addEventListener("change", labelFieldType.maxOccFieldChange);
 	//document.getElementById('DeleteButton').addEventListener('click',ConfirmDelete);
 	labelTypeTable = $('#labelTypeFieldTable').DataTable(
 			{
@@ -57,16 +58,23 @@
 						},
 						{
 							targets : 6, className: "text-center",
+							data : "maximumOccurrenceFl",
+							orderable : false,
+							visible : false
+							
+						},
+						{
+							targets : 7, className: "text-center",
 							data : "displayFieldHelpTx",
 							orderable : false								
 								
 						},
-						{targets: 7, className: "text-center", orderable: false, data: "id", 
+						{targets: 8, className: "text-center", orderable: false, data: "id", 
 				        	render: function (data, type, row, meta) {
 				        		return '<i class="far fa-edit click-edit" onClick= "displayEditLabelTypeFieldModal('+data+')"/>';
 				        	}
 				        } ,
-				        {targets: 8, className: "text-center", orderable: false, data: "id", 
+				        {targets: 9, className: "text-center", orderable: false, data: "id", 
 				        	render: function (data, type, row, meta) {
 				        		return '<i class="fas fa-trash-alt" onClick = "confirmDelete('+data+')"/>';
 				        	}
@@ -99,6 +107,7 @@ function fillData(resultnew){
 			javaFieldNm : resultnew.labelTypeFields[i].javaFieldNm,
 			labelApplicationFieldNm : resultnew.labelTypeFields[i].labelApplicationFieldNm,
 			userInputRequiredFl : resultnew.labelTypeFields[i].userInputRequiredFl,
+			maximumOccurrenceFl : resultnew.labelTypeFields[i].maximumOccurrenceFl,
 			displayFieldHelpTx : resultnew.labelTypeFields[i].displayFieldHelpTx
 		});
 	}
@@ -138,6 +147,21 @@ LabelFieldType = function(){
 		$("#AddNewLabelTypeFieldForm").removeClass('was-validated');
 		
 	}
+	
+	this.maxOccFieldChange = function() {
+		var options = document.getElementById('maxOccField');
+		for (var i=0; i < options.length; i++) {
+			if (options[i].selected) {
+				if (options[i].value == 'Y') {
+					$('#userInputRequiredFL').attr("checked",true);
+				}
+				else {
+					$('#userInputRequiredFL').attr("checked",false);
+				}
+			}
+		}
+	}
+	
 	this.saveUpdateLabelTypeField = function() {
 		document.getElementById('AddNewLabelTypeFieldErrorMessageDiv').style.display = 'none';
 		
@@ -158,7 +182,13 @@ LabelFieldType = function(){
 	    labelTypeField.javaFieldNm = document.getElementById('method').value.trim();
 	    labelTypeField.labelApplicationFieldNm = document.getElementById('applicationFieldNm').value.trim();
 	    labelTypeField.displayFieldHelpTx = document.getElementById('helpText').value.trim();
+	    labelTypeField.maximumOccurrenceFl= document.getElementById('maxOccField').value.trim();
+	    console.log("maximum occurence field",labelFieldType.maximumOccurrenceFl);
+	    /*if(labelFieldType.maximumOccurrenceFl == 'Y') {
+	    	$('#userInputRequiredFL').attr("checked",true);
+	    }*/
 	    labelTypeField.userInputRequiredFl = document.getElementById('userInputRequiredFL').checked ? 'Y' : 'N';
+	    console.log('labelTypeField',labelTypeField);
 	    //formData.append('javaFieldNm', document.getElementById('method').value.trim());
 	    //formData.append('labelApplicationFieldNm', document.getElementById('applicationFieldNm').value.trim());
 	    //formData.append('displayFieldHelpTx', document.getElementById('helpText').value.trim());
@@ -230,8 +260,11 @@ LabelFieldType = function(){
     			 document.getElementById('method').value = labelFieldType.savedLabelTypeField.javaFieldNm;
     			 document.getElementById('applicationFieldNm').value = labelFieldType.savedLabelTypeField.labelApplicationFieldNm;
     			 document.getElementById('helpText').value = labelFieldType.savedLabelTypeField.displayFieldHelpTx;
+    			 document.getElementById('maxOccField').value = labelFieldType.savedLabelTypeField.maximumOccurrenceFl;
     			 document.getElementById('userInputRequiredFL').checked = (labelFieldType.savedLabelTypeField.userInputRequiredFl == 'Y' ? true : false);
-    			
+    			/*if(document.getElementById('maxOccField').value == 'Y'){
+    				$('#userInputRequiredFL').attr("checked",true);
+    			}*/
     			$("#AddNewLabelTypeFieldForm").removeClass('was-validated');
     			$('#AddNewLabelTypeFieldModalLabel').text("Edit Label Type Field");
     			$('#AddNewLabelTypeFieldModal').modal('show');

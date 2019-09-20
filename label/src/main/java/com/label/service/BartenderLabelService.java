@@ -108,6 +108,7 @@ public class BartenderLabelService {
 				//
 				for(int i = 0; i < loopQty; i++) {
 					requestXml = getRequestXml((List<LabelRequest>)al, user);
+					labelResponse.setXml(requestXml);
 			//		System.out.println(" | doLoop - requestXml = "+requestXml);
 					responseXml = sendMessage(requestXml);
 			//		System.out.println(" | responseXml = "+responseXml);
@@ -131,6 +132,8 @@ public class BartenderLabelService {
 			} else {
 				dbug = 20;
 				requestXml = getRequestXml(labelRequests, user);
+				labelResponse.setXml(requestXml);
+			//	System.out.println(" | doLoop - requestXmlinelse = "+requestXml);
 				dbug = 21;
 				responseXml = sendMessage(requestXml);
 				dbug = 22;
