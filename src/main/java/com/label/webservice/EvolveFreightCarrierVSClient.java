@@ -12,6 +12,7 @@ public class EvolveFreightCarrierVSClient extends WebServiceGatewaySupport {
 	private static final Log log = LogFactory.getLog(EvolveFreightCarrierVSClient.class);
 	
 	public ZPTPCARRIERFREIGHTResponse call(String deliveryNo) {
+		System.out.println("insisde evolve");
 		try {
 			ZPTPCARRIERFREIGHT request = new ZPTPCARRIERFREIGHT();
 			request.setDELIVERY(deliveryNo);

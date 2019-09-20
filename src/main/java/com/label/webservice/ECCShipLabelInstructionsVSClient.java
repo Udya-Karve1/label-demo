@@ -8,6 +8,7 @@ import getECCShipLabelInstructionsVS.wsdl.ZLOG301ECCTOWBSSHPINSTResponse;
 public class ECCShipLabelInstructionsVSClient extends WebServiceGatewaySupport {
 
 	public ZLOG301ECCTOWBSSHPINSTResponse call(String delivery, String line) {
+		System.out.println("insisde ecc");
 		ZLOG301ECCTOWBSSHPINST request = new ZLOG301ECCTOWBSSHPINST();
 		request.setIVBELN(delivery);
 		request.setIPOSNR(line);
