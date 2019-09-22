@@ -869,7 +869,7 @@ public interface LabelMapper {
 			 @Select("select AVERAGE_COST as averageCost from LABEL_OWN.AVG_COST_XREF where packaging_type_id=#{packagingTypeId} and WAREHOUSE_ID=#{warehouseId}")
 				List<Double> getAvgRate(Integer packagingTypeId,Integer warehouseId); 	
 			 
-			 @Select("select max(jl.job_id) as jobId,max(jl.load_id) as loadId, max(jll.label_id) as labelId,max(acx.packaging_type_id) as packagingTypeId ,max(acx.average_cost) as averageCost,count(jl.load_id) as cnt "
+			 @Select("select max(jl.job_id) as jobId,max(jll.label_qt) as labelQty, max(jl.load_id) as loadId, max(jll.label_id) as labelId,max(acx.packaging_type_id) as packagingTypeId ,max(acx.average_cost) as averageCost,sum(jll.label_qt) as cnt "
 					 +"from LABEL_OWN.job_load jl "
 					 +"inner join label_own.job_load_label jll on jll.job_load_id = jl.job_load_id "
 					 +"inner join label_own.label_packaging_xref lpt on jll.label_id = lpt.label_id "

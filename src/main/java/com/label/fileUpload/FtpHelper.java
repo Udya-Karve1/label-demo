@@ -29,7 +29,7 @@ public class FtpHelper {
 	LabelDao labelDao;
 	 
 
-public void createFile(Map<String,Object> mapData, List<AvgCostPerLoad> avgCostloadperLabel) throws IOException
+public void createFile(Map<String,Object> mapData, Map<String,List<AvgCostPerLoad>> avgCostloadperLabel) throws IOException
 		{
 	System.out.println("get map value -- " + avgCostloadperLabel);
 		try {
@@ -121,20 +121,24 @@ public void createFile(Map<String,Object> mapData, List<AvgCostPerLoad> avgCostl
 		writer = new FileWriter(file);
 		System.out.println("data values - " + data);
 		//StringBuilder dataToFill=new StringBuilder("Hello "); 
-		for(AvgCostPerLoad loadId1 : avgCostloadperLabel)
+		for(Entry<String, List<AvgCostPerLoad>> entryLoad : avgCostloadperLabel.entrySet())
+		//for(AvgCostPerLoad loadId1 : avgCostloadperLabel)
 		{ 
-			System.out.println("loadid1 @@@@@@@ " + loadId1 + avgCostloadperLabel);
-			dataToFill = loadId1.getLoadId()
+		//	avgCostPerLoad = (AvgCostPerLoad) entryLoad.getValue();
+			for(AvgCostPerLoad avgCostPerLoad1 : entryLoad.getValue()) {
+			System.out.println("loadid1 @@@@@@@ " + avgCostPerLoad + avgCostloadperLabel);
+			dataToFill = avgCostPerLoad1.getLoadId()
 					+
 					"|" + "Label"
-				  + "|" + loadId1.getCnt()
-				  + "|" + loadId1.getAverageCost()
+				  + "|" + avgCostPerLoad1.getCnt()
+				  + "|" + avgCostPerLoad1.getAverageCost()
 				  + "|" + empNo
 				  + "|" + empName
 				  + "|" + wmsTypeCd;
 			writer.write(dataToFill);
 			writer.write("\r\n");
 			dataToFill = "";
+			}
 		
 		/* for(Entry val : data.entrySet()) { */
 			

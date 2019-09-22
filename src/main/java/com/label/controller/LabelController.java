@@ -370,12 +370,18 @@ public class LabelController {
 		
 		Job job = labelDao.getOpenJobByUser(user);
 		List<String> loadIds = new ArrayList<String>();
-		List<AvgCostPerLoad> avgCostloadperLabel = new ArrayList<AvgCostPerLoad>();
+		Map<String,List<AvgCostPerLoad>> avgCostloadperLabel = new HashMap<String,List<AvgCostPerLoad>>();
 		if(job.getJobLoadList() != null) {
 			for(JobLoad jl :job.getJobLoadList()) {
+				//if(!avgCostloadperLabel.get(jl.getLoadId()).equals(jl.getLoadId())) {
+				if(!avgCostloadperLabel.containsKey(jl.getLoadId())) {
 				loadIds.add(jl.getLoadId());
-				 avgCostloadperLabel = labelDao.getAvgCostLoadPerLabel(jl.getLoadId(), user.getWarehouse().getId());
+					 avgCostloadperLabel.put(jl.getLoadId(),labelDao.getAvgCostLoadPerLabel(jl.getLoadId(), user.getWarehouse().getId()));
+				}
 			
+				else {
+					System.out.println("load already exists");
+				}
 				
 			}
 		}	
