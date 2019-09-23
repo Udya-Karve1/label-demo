@@ -102,12 +102,12 @@ UpdateWarehouse = function() {
 		
 		var warehouseCd = document.getElementById('searchWarehouseCd').value.trim();
 		
-		if (warehouseCd == '') {
+		/*if (warehouseCd == '') {
 			document.getElementById('errorMessage').innerHTML = document.getElementById('enter.search.value').value;
 			document.getElementById('errorMessageDiv').style.display = '';
 			return;
 		}
-		
+		*/
 		var formData = new FormData();
 		formData.append('warehouseCd', warehouseCd);
 
