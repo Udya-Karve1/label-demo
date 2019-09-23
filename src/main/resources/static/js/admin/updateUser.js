@@ -106,11 +106,11 @@ UpdateUser = function() {
 		var avnetGlobalUserId = document.getElementById('searchAvnetGlobalUserId').value.trim();
 		var lastNm = document.getElementById('searchLastName').value.trim();
 		
-		if (avnetGlobalUserId == '' && lastNm == '') {
+		/*if (avnetGlobalUserId == '' && lastNm == '') {
 			document.getElementById('errorMessage').innerHTML = document.getElementById('enter.search.value').value;
 			document.getElementById('errorMessageDiv').style.display = '';
 			return;
-		}
+		}*/
 		
 		var formData = new FormData();
 		formData.append('avnetGlobalUserId', avnetGlobalUserId);
