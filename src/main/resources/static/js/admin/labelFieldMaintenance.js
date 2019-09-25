@@ -22,7 +22,7 @@
 				language : {
 					url : "/getDatatableLanguage"
 				},
-				order : [ [ 0, "asc" ] ],
+				order : [ [ 1, "desc" ] ],
 				columnDefs : [
 						{
 							targets : 0, className: "text-center",

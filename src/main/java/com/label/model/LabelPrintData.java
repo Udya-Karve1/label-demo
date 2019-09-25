@@ -59,6 +59,7 @@ public class LabelPrintData {
 	private String coo1;
 	private List<DateCode> dateCodeList;
 	private Warehouse warehouse;
+	private Integer dateCodeQty1;
 	//private List<LabelNote> labelList;
 	
 	private List<LabelNote> labelNoteList;

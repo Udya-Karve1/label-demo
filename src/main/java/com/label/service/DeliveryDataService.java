@@ -125,7 +125,6 @@ public class DeliveryDataService {
 		if (StringUtils.isNoneBlank(deliveryBySHC.getEOUTPUT().getSHCTEXT2())) specialHandlingTextList.add(deliveryBySHC.getEOUTPUT().getSHCTEXT2());
 		if (StringUtils.isNoneBlank(deliveryBySHC.getEOUTPUT().getSHCTEXT3())) specialHandlingTextList.add(deliveryBySHC.getEOUTPUT().getSHCTEXT3());
 		labelPrintData.setSpecialHandlingTextList(specialHandlingTextList);
-		System.out.println("get wmscd " + labelPrintData.getWarehouse().getWmsTypeCd());
 		if(labelPrintData.getWarehouse().getWmsTypeCd().equals("RP2012")) {
 		labelPrintData.setDateCodeList(redPrairieService.getPickDetailsByDelivery(deliveryNo, deliveryLineNo));
 		
@@ -133,6 +132,10 @@ public class DeliveryDataService {
 			for (DateCode dateCodeVal : labelPrintData.getDateCodeList()) {
 				if(dateCodeVal.getBatch() != null) {
 					labelPrintData.setBatch(dateCodeVal.getBatch());
+				}
+				if(dateCodeVal.getQuantity() != null)
+				{
+					labelPrintData.setDateCodeQty1(dateCodeVal.getQuantity());
 				}
 				if(dateCodeVal.getCoo() != null) {
 					labelPrintData.setCoo1(dateCodeVal.getCoo());
@@ -232,7 +235,7 @@ public class DeliveryDataService {
 	
 	public void updateWMS(List<String> loadIds, String whName) {
 		for(String loadId : loadIds) {
-			System.out.println("calling updateWMS");
+			
 			redPrairieService.updateWMS(loadId, whName);
 		}
 	}
