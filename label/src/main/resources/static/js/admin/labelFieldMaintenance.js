@@ -22,7 +22,7 @@
 				language : {
 					url : "/getDatatableLanguage"
 				},
-				order : [ [ 1, "desc" ] ],
+				order : [ [ 1, "asc" ] ],
 				columnDefs : [
 						{
 							targets : 0, className: "text-center",
@@ -114,7 +114,7 @@ function fillData(resultnew){
 
 	labelTypeTable.rows.add(dataset);
 	
-	labelTypeTable.order([ 0, "asc" ]);
+	labelTypeTable.order([ 1, "asc" ]);
 	labelTypeTable.draw();
 
 }
