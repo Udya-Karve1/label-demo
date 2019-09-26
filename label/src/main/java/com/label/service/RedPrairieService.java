@@ -43,7 +43,7 @@ public class RedPrairieService {
 	private YAMLConfig yamlConfig;
 
 	public List<DateCode> getPickDetailsByDelivery(String deliveryNo, String deliveryLineNo) {
-		System.out.println("insisde redprairie 12");
+		
 		MocaConnection conn = null;
 		List<DateCode> dateCodeList = new ArrayList<DateCode>();
 		try {
@@ -167,7 +167,7 @@ public class RedPrairieService {
 
 	/* POC method: dont forget to remove */
 	public void getRPdata(String deliveryNo, String deliveryLineNo) {
-		System.out.println("in getRPdata");
+		
 		MocaConnection conn = null;
 		List<DateCode> dateCodeList = new ArrayList<DateCode>();
 		try {
@@ -206,7 +206,7 @@ public class RedPrairieService {
 	}
 
 	public void updateWMS(String loadNum, String whId) {
-		System.out.println("in updateWMS");
+
 		MocaConnection conn = null;
 		List<DateCode> dateCodeList = new ArrayList<DateCode>();
 		try {

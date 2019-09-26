@@ -170,7 +170,7 @@ public class BartenderLabelService {
 		try {
 			for (LabelRequest labelRequest : labelRequests) {
 				dbug = 1;
-				labelRequest.getNamedSubStringMap().put(LabelField.TOTAL_QUANTITY, labelRequest.getTotalQuantityAcrossAllBoxes().toString());
+				labelRequest.getNamedSubStringMap().put(LabelField.TOTAL_QUANTITY, labelRequest.getTotalQuantity());
 				dbug = 2;
 				LabelField multiOccuranceField = null;
 				if(labelRequest.getLabel().getMultiOccurrenceField() != null) {

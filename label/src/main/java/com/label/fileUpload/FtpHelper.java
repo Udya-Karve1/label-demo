@@ -29,9 +29,8 @@ public class FtpHelper {
 	LabelDao labelDao;
 	 
 
-public void createFile(Map<String,Object> mapData, Map<String,List<AvgCostPerLoad>> avgCostloadperLabel) throws IOException
+	public void createFile(Map<String,Object> mapData, Map<String,List<AvgCostPerLoad>> avgCostloadperLabel) throws IOException
 		{
-	System.out.println("get map value -- " + avgCostloadperLabel);
 		try {
 	List<String> data = new ArrayList<>(); 
 	//Map<String,Object> data = new HashMap<>();
@@ -126,7 +125,6 @@ public void createFile(Map<String,Object> mapData, Map<String,List<AvgCostPerLoa
 		{ 
 		//	avgCostPerLoad = (AvgCostPerLoad) entryLoad.getValue();
 			for(AvgCostPerLoad avgCostPerLoad1 : entryLoad.getValue()) {
-			System.out.println("loadid1 @@@@@@@ " + avgCostPerLoad + avgCostloadperLabel);
 			dataToFill = avgCostPerLoad1.getLoadId()
 					+
 					"|" + "Label"
@@ -156,9 +154,9 @@ public void createFile(Map<String,Object> mapData, Map<String,List<AvgCostPerLoa
 		
 	}
 	
-}
+	}
 
-public void ftp_Connect(File file,String sendToLsc) {
+	public void ftp_Connect(File file,String sendToLsc) {
 
 	String server = "lscsupport.avnet.com";
 	int port = 21;
