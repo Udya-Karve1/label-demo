@@ -488,7 +488,7 @@ public class LabelController {
 		jobLoad.setCreateUser(user);
 		jobLoadLabel.setJobLoad(jobLoad);
 		jobLoadLabel.setCreateUser(user);
-		System.out.println("jobload list dataset -- " + dataset);
+		
 		for(JobRequest jobLoadData : dataset)
 		{
 			jobLoad.setPieceIdentifierCd(jobLoadData.getPieceIdentifierCd());
@@ -777,11 +777,11 @@ public class LabelController {
 						labelRequest.setPackageDataList(packageDataList);
 						labelRequest.setPrintQty(printLabelSearch.getLabelsPerPackage());
 						labelRequest.setDateCodeBoxData(dateCodeBoxData);
-
+						labelRequest.setTotalQuantity(labelPrintData.getDeliveryQty());
 						Map<String, String> namedSubStringMap = new HashMap<String, String>();
 						labelRequest.setNamedSubStringMap(namedSubStringMap);
 						namedSubStringMap.put(LabelField.TOTAL_PACKAGES, Integer.toString(packageDataList.size()));
-
+						//namedSubStringMap.put(LabelField.TOTAL_QUANTITY, labelPrintData.getDeliveryQty());
 						for (LabelField labelField : label.getLabelFieldList()) {							
 							 if (userInputStringMap
 										.containsKey(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {

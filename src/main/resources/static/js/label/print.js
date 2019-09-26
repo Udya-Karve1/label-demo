@@ -410,7 +410,9 @@ PrintLabel = function() {
 			'DateCode':	eachitem[0].dateCode ? eachitem[0].dateCode : '',
 			'LotCode':eachitem[0].lotCode ? eachitem[0].lotCode : '',
 			'LoadId':eachitem[0].loadId?eachitem[0].loadId:'',
-			'uid' :eachitem[0].uid
+			'uid' :eachitem[0].uid,
+			'dateCodeQuantity' : eachitem[0].quantity,
+			'batch' : eachitem[0].batch
 		}
 		];
 		if(eachitem[0].loadId == undefined || eachitem[0].loadId == null ) {
@@ -493,12 +495,32 @@ PrintLabel = function() {
 				html += '<td style = "padding: 0 0.75rem;">'+labelPackageTable[i].printLabelByLoadHeader.loadQuantity
 						+ labelPackageTable[i].printLabelByLoadHeader.loadQty
 						+ '<td class="text-center"><i class="far fa-edit click-edit editButton" style="cursor: pointer;"></td></tr>';
-		console.log(printLabel.labelFieldsForSelectedLabel,"@@@");
+		
 				if(printLabel.labelFieldsForSelectedLabel.length != 0){
 			for (var k = 0; k < printLabel.labelFieldsForSelectedLabel.length; k++) {
+					var userInputStartValue = printLabel.labelFieldsForSelectedLabel[k].userInputStartValue;
+					
+					if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm =="COO_CODE1")
+						{
+						userInputStartValue = printLabel.metaData[0].COO;
+						}
+					else if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm =="DATE_CODE1")
+						{
+						userInputStartValue = printLabel.metaData[0].DateCode;
+						}
+					else if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm =="DATE_CODE_QTY1")
+					{
+						userInputStartValue = printLabel.metaData[0].dateCodeQuantity;
+					}
+					else if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm =="LOT_CODE1")
+					{
+						userInputStartValue = printLabel.metaData[0].LotCode;
+					}
+					else if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm =="BATCH")
+					{
+						userInputStartValue = printLabel.metaData[0].batch;
+					}
 
-				
-				var userInputStartValue = printLabel.labelFieldsForSelectedLabel[k].userInputStartValue;
 				onclick = ' onClick = "printLabel.enableUserInput(\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm+'\',\''+userInputStartValue+'\')"';
 				href = ' href="#"';
 				if (userInputStartValue == null

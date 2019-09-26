@@ -15,6 +15,7 @@ public class LabelRequest {
 
 	private String printer;
 	private Label label;
+	private String totalQuantity;
 	private Integer totalPackage;
 	private Map<String, String> namedSubStringMap = new HashMap<String, String>();
 	private Integer printQty;

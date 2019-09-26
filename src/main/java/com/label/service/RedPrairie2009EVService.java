@@ -30,7 +30,6 @@ public class RedPrairie2009EVService {
 	private YAMLConfig yamlConfig;
 	
 	public List<DateCode> getPickDetailsByDelivery(String deliveryNo, String deliveryLineNo) {
-		System.out.println("insisde redprairie 2012");
 		MocaConnection conn = null;
 		List<DateCode> dateCodeList = new ArrayList<DateCode>();
 		try {
