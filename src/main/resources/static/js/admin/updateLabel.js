@@ -374,8 +374,8 @@ UpdateLabel = function() {
 					if (updateLabel.savedLabel.labelFieldList[f].labelTypeField.id == labelTypeFieldList[i].id) {
 						data.selected = 'Y';
 						data.fieldMaximumOccurrenceQt = updateLabel.savedLabel.labelFieldList[f].fieldMaximumOccurrenceQt;
-						data.displayFieldHelpTx = data.displayFieldHelpTx;
-				//		data.displayFieldHelpTx = updateLabel.savedLabel.labelFieldList[f].labelTypeField.displayFieldHelpTx ?updateLabel.savedLabel.labelFieldList[f].labelTypeField.displayFieldHelpTx:'' ;
+				//		data.displayFieldHelpTx = data.displayFieldHelpTx;
+						data.displayFieldHelpTx = updateLabel.savedLabel.labelFieldList[f].labelTypeField.displayFieldHelpTx ?updateLabel.savedLabel.labelFieldList[f].labelTypeField.displayFieldHelpTx:'' ;
 						data.dataRequiredFl = updateLabel.savedLabel.labelFieldList[f].dataRequiredFl;
 						break;
 					}
