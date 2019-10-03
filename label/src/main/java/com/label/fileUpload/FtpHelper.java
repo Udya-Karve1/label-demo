@@ -127,7 +127,7 @@ public class FtpHelper {
 			for(AvgCostPerLoad avgCostPerLoad1 : entryLoad.getValue()) {
 			dataToFill = avgCostPerLoad1.getLoadId()
 					+
-					"|" + "Label"
+							"|" + "Labels"
 				  + "|" + avgCostPerLoad1.getCnt()
 				  + "|" + avgCostPerLoad1.getAverageCost()
 				  + "|" + empNo
