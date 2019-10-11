@@ -616,17 +616,59 @@ public class LabelController {
 		}
 	}
 
-	@RequestMapping(value = "/label/print")
+	
+	/*
+	 * @RequestMapping(value = "/label/print")
+	 * 
+	 * @ResponseBody public Map<String, Object> print(@ModelAttribute
+	 * PrintLabelSearch printLabelSearch, HttpServletRequest request) { User user =
+	 * labelDao.getAuthenticatedlUser();
+	 * 
+	 * Map<String, Object> map = new HashMap<>(); List<String> errorMessages = new
+	 * ArrayList<String>(); List<String> successMessages = new ArrayList<String>();
+	 * 
+	 * if
+	 * (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode()))
+	 * { this.printDeliveryBySHC(user, map, errorMessages, successMessages,
+	 * printLabelSearch, request); } else if
+	 * (LabelType.RECEIVING_WAYBILL.equals(printLabelSearch.getSearchLabelTypeCode()
+	 * )) { this.printReceivingWaybill(user, map, errorMessages, successMessages,
+	 * printLabelSearch, request); } else if
+	 * (LabelType.INBOND_LABEL.equals(printLabelSearch.getSearchLabelTypeCode())) {
+	 * this.printInBondLabel(user, map, errorMessages, successMessages,
+	 * printLabelSearch, request); } else { errorMessages.add("Label type " +
+	 * printLabelSearch.getSearchLabelTypeCode() + " not ready."); }
+	 * 
+	 * if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages); if
+	 * (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+	 * return map; }
+	 */
+	 
+	
+	
+	  @RequestMapping(value = "/label/print")
 	@ResponseBody
 	public Map<String, Object> print(@ModelAttribute PrintLabelSearch printLabelSearch, HttpServletRequest request) {
-		User user = labelDao.getAuthenticatedlUser();
 
+		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> map = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
 
 		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())) {
-			this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request);
+			int printCount = 0;
+			if (printLabelSearch.getLabelsPerPackage() > 1) {
+				int noOfLabel = printLabelSearch.getLabelsPerPackage();
+				printLabelSearch.setLabelsPerPackage(1);
+				for (int i = 0; i < noOfLabel; i++) {
+					this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request,
+							printLabelSearch.getMultiLabelRowQty()[i], printCount);
+					printCount = printCount + 1;
+				}
+			} else {
+				this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request,
+						printLabelSearch.getMultiLabelRowQty()[0], printCount);
+			}
 		} else if (LabelType.RECEIVING_WAYBILL.equals(printLabelSearch.getSearchLabelTypeCode())) {
 			this.printReceivingWaybill(user, map, errorMessages, successMessages, printLabelSearch, request);
 		} else if (LabelType.INBOND_LABEL.equals(printLabelSearch.getSearchLabelTypeCode())) {
@@ -641,9 +683,11 @@ public class LabelController {
 			map.put("successMessages", successMessages);
 		return map;
 	}
+	 
 
 	public void printDeliveryBySHC(User user, Map<String, Object> map, List<String> errorMessages,
-			List<String> successMessages, PrintLabelSearch printLabelSearch, HttpServletRequest request) {
+			List<String> successMessages, PrintLabelSearch printLabelSearch, HttpServletRequest request,String rowWiseQty,int printCount) {
+		
 		LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(),
 				printLabelSearch.getDeliveryLine(), user);
 
@@ -714,6 +758,7 @@ public class LabelController {
 						}
 						dc.setCoo(obj.getString("coo"));
 						dc.setQuantity(obj.getInt("quantity"));
+//						dc.setQuantity(rowWiseQty);;
 						dc.setLoadId(obj.getString("loadId"));
 						if(dc.getLoadId() != null) {
 							loadIds.add(dc.getLoadId());
@@ -757,6 +802,8 @@ public class LabelController {
 					userInputStringMap.put(obj.getString("name"), obj.get("value").toString());
 					
 				}
+//				labelRequest.getNamedSubStringMap().put(LabelField.TOTAL_QUANTITY, labelRequest.getTotalQuantity());
+				userInputStringMap.put("DATE_CODE_QTY1", rowWiseQty);
 			} catch (Exception e) {
 				log.error("Problem parsing JSON string for user input fields", e);
 				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
@@ -839,7 +886,9 @@ public class LabelController {
 						if(user.getWarehouse().getSendToWmsFl() != null && user.getWarehouse().getSendToWmsFl().equals("Y")) {
 							deliveryDataService.updateWMS(loadIds, user.getWarehouse().getName());
 						}*/
-						successMessages.add(labelReponse.getMessage());
+						if(printCount==0) {
+							successMessages.add(labelReponse.getMessage());
+						}
 					} else {
 						errorMessages.add(labelReponse.getMessage());
 					}

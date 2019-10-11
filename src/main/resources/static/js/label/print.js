@@ -472,7 +472,6 @@ PrintLabel = function() {
 		printLabel.createTable();
 		
 		$('#labelPrintDiv').show();
-		//$('#nooflabeltoprintperpackage').val(nooflabeltoprintperpackage);
 		$('#labelname').val(labelNamePrint);
 		$('#fieldhelp').val(countryCode);	
 	}else {
@@ -603,7 +602,76 @@ PrintLabel = function() {
 				}
 			
 		}
+		//code for calculator functionality
+		this.calculateTotalQty = function(){
+			var sum = 0;
+			$('.loadQuantities').each(function(){
+				var value = $(this).val();
+			    if (!isNaN(value)){
+			    		sum += Number(value);
+			    	
+			    }
+			});
 		
+			$('#calcTotal').val(sum);
+			if($('#calcTotal').val() != loadQty)
+				{
+				document.getElementById("calcTotal").style.border="2px solid red";
+				$("#printButton").attr("disabled",true);
+				}
+			else{
+				document.getElementById("calcTotal").style.border="2px solid green";
+				$("#printButton").removeAttr("disabled");
+			}
+		}
+		this.fillMultipleLabel = function(labelPrintPerLoad) {
+			//	var labelPrintPerLoad = $('#nooflabeltoprintperpackage').val();
+				var count = 0;
+				var html = '<form id="multipleLabels" class="mb-2" novalidate>';
+				html += '<div class="card"><div class="card-header p-2" th:text="#{multiple.label}">Multiple Label</div><div class="card-body p-2">';
+				
+					
+				
+				html +=	'<div class="form-group row m-0 mb-1" id="labelToPrintPerPackageDiv">';
+				html +=	'<label for="loadOty" class="font-weight-bold col-md-6 text-right" th:text="#{load.qty}">Load Qty</label>';
+				html +=	'<input type="text" readonly id="loadOty" class="form-control form-control-sm col-md-4" maxlength="7" value="'+loadQty+'" required>';
+			//	html += '<button type="button" class="btn btn-primary" id="RemoveButton" th:text="#{remove}">Remove</button>';
+				html +=	'<div class="invalid-feedback alert alert-danger m-2 ml-3 mr-3" th:text="#{enter.value}">Please enter a value.</div>';
+				html +=	'</div>';
+				var total = 0;
+				if(labelPrintPerLoad == 1)
+				{
+					total = loadQty;
+				}
+				html +=	'<div  class="form-group row m-0 mb-1">';
+				html +=	'<label for="calcTotal" class="font-weight-bold col-md-6 text-right"  th:text="#{calc.total}">Calc Total</label>';
+				html +=	'<input type="text" readonly id="calcTotal" class="form-control form-control-sm col-md-4 user-input" value="'+total+'"  required>';
+				html +=	'<div class="invalid-feedback alert alert-danger m-2 ml-3 mr-3" th:text="#{enter.value}">Please enter a value.</div></div></div></div></form>';
+				
+					html += '<table id="multipleLabel" class="table table-striped table-bordered compact dataTable no-footer" style="width: 100%;" role="grid">';
+					html += '<thead><tr><th style = "padding: 0 0.75rem;width:30%">Label no</th><th style = "padding: 0 0.75rem;width:70%">Qty for Label</th></tr>';
+					var calVal = 0;
+					if(labelPrintPerLoad == 1)
+						{
+							html += '</thead></tbody><tr><td style = "padding: 0 0.75rem;width:30%">1';
+							html += '<td style = "padding: 0 0.75rem;width:70%"><input type="number" style="width:90%" id="totQty" onchange="printLabel.calculateTotalQty()" min="0" max="9999999" class="form-control form-control-sm  user-input loadQuantities" value="'+loadQty+'" maxlength="7" required></td>';
+							calVal = loadQty;
+							
+						}
+					else{
+						var count = 0;
+						for(var m = 0; m < labelPrintPerLoad; m++)
+						{
+							html += '</thead><tr><td style = "padding: 0 0.75rem;width:30%">'+(m+1);
+							html += '<td style = "padding: 0 0.75rem;width:70%"><input type="number" style="width:90%" id="totQty"'+m+' onchange="printLabel.calculateTotalQty()" min="0" max="9999999" class="form-control form-control-sm user-input loadQuantities" maxlength="7" required></td>';
+						}
+					}
+					$('#lbqDivMulti').html(html);
+					document.getElementById("calcTotal").value = calVal;
+					count = 0;
+					printLabel.calculateTotalQty();
+
+			}
 		var labelPrintPerLoad = $('#nooflabeltoprintperpackage').val();
 		printLabel.fillMultipleLabel(labelPrintPerLoad);
 	/*	var html = '<form id="multipleLabels" class="mb-2" novalidate>';
@@ -643,75 +711,23 @@ PrintLabel = function() {
 			
 			$('#lbqDiv').html(html);*/
 
-	}
 	
+	
+	
+	
+	
+			var	html = '<div class="col-md-4 p-1 ml-2">';
+			html += '<label for="fieldHelps" class="font-weight-bold" th:text="#{field.helps}">Field Help</label></div>';
+			html += '<div class="col-md-12" style="height: 150px; overflow-y: auto;"><textarea name="text" rows="5" cols="10" wrap="soft" class="form-control" id="fieldHelps"></textarea></div>';
+			html += '</div>';
+		
+			
+			$('#lbqHelpDiv').html(html);
+
+	}
 	this.changeLabelQty = function() {
 		printLabel.fillMultipleLabel($('#nooflabeltoprintperpackage').val());
 	}
-	this.fillMultipleLabel = function(labelPrintPerLoad) {
-	//	var labelPrintPerLoad = $('#nooflabeltoprintperpackage').val();
-		var count = 0;
-		var html = '<form id="multipleLabels" class="mb-2" novalidate>';
-		html += '<div class="card"><div class="card-header p-2" th:text="#{multiple.label}">Multiple Label</div><div class="card-body p-2">';
-		
-			
-		
-		html +=	'<div class="form-group row m-0 mb-1" id="labelToPrintPerPackageDiv">';
-		html +=	'<label for="loadOty" class="font-weight-bold col-md-4" th:text="#{load.qty}">Load Qty</label>';
-		html +=	'<input type="number" id="loadOty" class="form-control form-control-sm col-md-2" maxlength="20" value="'+loadQty+'" required>';
-	//	html += '<button type="button" class="btn btn-primary" id="RemoveButton" th:text="#{remove}">Remove</button>';
-		html +=	'<div class="invalid-feedback alert alert-danger m-2 ml-3 mr-3" th:text="#{enter.value}">Please enter a value.</div>';
-		html +=	'<div ></div>';
-		var total = 0;
-		if(labelPrintPerLoad == 1)
-		{
-			total = loadQty;
-		}
-		html +=	'<div id="calcTotal" class="form-group row m-0 mb-1">';
-		html +=	'<label for="calcTotal" class="font-weight-bold col-md-6 text-right" id="calcTotal"  th:text="#{calc.total}">Calc Total</label>';
-		html +=	'<input type="number" id="calcTotal" class="form-control form-control-sm col-md-4 user-input" value="'+total+'" maxlength="30" required>';
-		html +=	'<div class="invalid-feedback alert alert-danger m-2 ml-3 mr-3" th:text="#{enter.value}">Please enter a value.</div></div></div></div></form>';
-		
-			html += '<table id="multipleLabel" class="table table-striped table-bordered compact dataTable no-footer" style="width: 100%;" role="grid">';
-			html += '<col width="160"><col width="80"><col width="10"><thead><tr><th style = "padding: 0 0.75rem;">Label no</th><th style = "padding: 0 0.75rem;">Qty for Label</th></tr>';
-			var calVal = 0;
-			if(labelPrintPerLoad == 1)
-				{
-					html += '</thead></tbody><tr><td style = "padding: 0 0.75rem;">1';
-					html += '<td style = "padding: 0 0.75rem;"><input type="number" id="totQty" class="form-control form-control-sm col-md-6 user-input" value="'+loadQty+'" maxlength="7" required></td>';
-					calVal = loadQty;
-					
-				}
-			else{
-				var count = 0;
-				for(var m = 0; m < labelPrintPerLoad; m++)
-				{
-					html += '</thead></tbody><tr><td style = "padding: 0 0.75rem;">'+(m+1);
-					html += '<td style = "padding: 0 0.75rem;"><input type="number" id="totQty"'+m+' class="form-control form-control-sm col-md-6 user-input loadQuantities" maxlength="7" required></td>';
-				}
-			}
-			$('#lbqDiv').html(html);
-			document.getElementById("calcTotal").value = calVal;
-			count = 0;
-
-	}
-	//code for calculator functionality
-	$('input.loadQuantities').change(function () {
-		var sum = 0;
-		$('.loadQuantities').each(function(){
-		    var value = Number($(this).val());
-		    if (!isNaN(value)) sum += value;
-		});
-
-		$('#calcTotal').val(sum);
-		if($('#calcTotal').val() != loadQty)
-			{
-			document.getElementById("calcTotal").style.border="1px solid red";
-			}
-		else{
-			document.getElementById("calcTotal").style.border="1px solid green";
-		}
-});
 	this.fieldLabelInput = function(userData) {
 		$('#fieldHelps').val(userData);
 	}
@@ -1224,6 +1240,7 @@ PrintLabel = function() {
 		
 		var dcPackageList = [];
 		var userInputList = [];
+		var multiLabelRowQty = [];
 		if (searchLabelTypeCode == 'DOSHC') {
 		dcPackageList
 				.push({
@@ -1240,7 +1257,10 @@ PrintLabel = function() {
 		
 		// may need changes based on discussion
 		/*formData.append('labelsPerPackage', nooflabeltoprintperpackage);*/
-		//formData.append('totalPackages', 1);
+		$(".loadQuantities").each(function(){
+			multiLabelRowQty.push($(this).val());
+		})
+		formData.append('multiLabelRowQty', multiLabelRowQty);
 		formData.append('dcPackageListJSON', JSON.stringify(dcPackageList));
 		
 		/*var labelName = $('#labelname').value;
@@ -1248,9 +1268,10 @@ PrintLabel = function() {
 			return (labelName == eachrow.name);
 		});*/
 		var noToPrint = $('#totalPackages').val();
+		var nooflabeltoprintperpackageVal = $("#nooflabeltoprintperpackage").val();
 		var waybill = $('#wayBill').val();
 		if (searchLabelTypeCode == 'DOSHC') {
-			formData.append('labelsPerPackage', nooflabeltoprintperpackage);
+			formData.append('labelsPerPackage', nooflabeltoprintperpackageVal);
 			formData.append('totalPackages', 1);
 			labelIdList.push(printLabel.selectedLabelId);
 		} else if (searchLabelTypeCode == 'RECWY') {
