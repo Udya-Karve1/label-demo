@@ -65,6 +65,68 @@ public class LabelPrintData {
 	private List<LabelNote> labelNoteList;
 	private boolean rpmOrderFl;
 	
+	/**
+	 * Dumps the values contained within this object. Not all of them but most.
+	 * Data get's populated from the DeliveryDataService.getData() method so this is basically what
+	 * comes from SAP.
+	 */
+	public String toString() {
+		StringBuffer sb = new StringBuffer();
+		sb.append("*** Outbound from LabelPrintData object:\n"+
+			"deliveryNumber: "+this.getDeliveryNumber()+"\n"+
+			"deliveryLineNumber: "+this.getDeliveryLineNumber()+"\n"+
+			"commodityCode: "+this.getCommodityCode()+"\n"+
+			"customerNumber: "+this.getCustomerNumber()+"\n"+
+			"customerPartDesc: "+this.getCustomerPartDesc()+"\n"+
+			"customerPartNumber: "+this.getCustomerPartNumber()+"\n"+
+			"poNumber: "+this.getPoNumber()+"\n"+
+			"poLineNumber: "+this.getPoLineNumber()+"\n"+
+			"customerRef1: "+this.getCustomerRef1()+"\n"+
+			"customerRef2: "+this.getCustomerRef2()+"\n"+
+		//	"deliveryCreationDate: "+this.getDeliveryCreationDate().toString()+"\n"+
+			"deliveryQty: "+this.getDeliveryQty()+"\n"+
+			"drawingNumber: "+this.getDrawingNumber()+"\n"+
+			"inventoryPartNumber: "+this.getInventoryPartNumber()+"\n"+
+			"rohs: "+this.getRohs()+"\n"+
+			"green: "+this.getGreen()+"\n"+
+			"pbfree: "+this.getPbfree()+"\n"+
+			"mfgCode: "+this.getMfgCode()+"\n"+
+			"mfgName: "+this.getMfgName()+"\n"+
+			"mfgPartNumber: "+this.getMfgPartNumber()+"\n"+
+			"orderType: "+this.getOrderType()+"\n"+
+			"partDesc: "+this.getPartDesc()+"\n"+
+			"releaseNumber: "+this.getReleaseNumber()+"\n"+
+			"salesOrderNumber: "+this.getSalesOrderNumber()+"\n"+
+			"shipFromCompany: "+this.getShipFromCompany()+"\n"+
+			"shipToAddress1: "+this.getShipToAddress1()+"\n"+
+			"shipToAddress2: "+this.getShipToAddress2()+"\n"+
+			"shipToAddress3: "+this.getShipToAddress3()+"\n"+
+			"shipToAttn: "+this.getShipToAttn()+"\n"+
+			"shipToCity: "+this.getShipToCity()+"\n"+
+			
+			"shipToCountryCode: "+this.getShipToCountryCode()+"\n"+
+			"shipToName: "+this.getShipToName()+"\n"+
+			"shipToState: "+this.getShipToState()+"\n"+
+			"shipToZip: "+this.getShipToZip()+"\n"+
+			"shipVia: "+this.getShipVia()+"\n"+
+			"shipmentLineNumber: "+this.getShipmentLineNumber()+"\n"+
+			"specialHandlingCode: "+this.getSpecialHandlingCode()+"\n"+
+		//	"specialHandlingTextList: "+this.getSpecialHandlingTextList().size()+"\n"+
+			"specialInstructions: "+this.getSpecialInstructions()+"\n"+
+			"waybill: "+this.getWaybill()+"\n"+
+			"batch: "+this.getBatch()+"\n"+
+			"dateCode1: "+this.getDateCode1()+"\n"+
+			"dateCodeQty1: "+this.getDateCodeQty1().intValue()+"\n"+
+			"lotCode1: "+this.getLotCode1()+"\n"+
+			"coo1: "+this.getCoo1()+"\n"+
+			"END ***\n"
+		//	"dateCodeList: "+this.getDateCodeList().size()+"\n"+
+		//	"warehouse: "+this.getShipToCity()+"\n"+
+		//	"labelNoteList: "+this.getLabelNoteList().size()+"\n"
+		);
+		return (String)sb.toString();
+	}
+	
 	public String getDeliveryCreationDate() {
 		if (deliveryCreationDate != null) return BartenderLabelService.BARTENDER_DATE_FROMAT.format(deliveryCreationDate);
 		return "";

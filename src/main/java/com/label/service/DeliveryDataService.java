@@ -218,10 +218,16 @@ public class DeliveryDataService {
 				log.error("Problem processing line item data from Evolve", e);
 			}
 		}
-		}
-		else {
+		
+		} else {
 			System.out.println("no data found");
 		}
+		// ME 10/17/2019 - Outputting object once it populated.  
+		// This can probably be commented out after we go live.
+		if(labelPrintData != null) {
+			System.out.println(labelPrintData.toString());
+		}
+		
 		return labelPrintData;
 	}
 	
