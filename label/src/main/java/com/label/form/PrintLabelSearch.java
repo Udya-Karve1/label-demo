@@ -13,4 +13,8 @@ public class PrintLabelSearch {
 	private Integer labelsPerPackage;
 	private Integer totalPackages;
 	private String[] multiLabelRowQty;
+	private String packageWeight;
+	private String currentPackageNumber;
+	private String quantityPerPackage;
+	 
 }
