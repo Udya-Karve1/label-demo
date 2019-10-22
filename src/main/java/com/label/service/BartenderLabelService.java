@@ -166,6 +166,7 @@ public class BartenderLabelService {
 		command.setName(user.getAvnetGlobalUserId() + PRINT_DATE_FORMAT.format(new Date()));
 		String xmlOutput = "";
 		int dbug = 0;
+		String packageNumberCurrent="";
 	//	System.out.println(" | Inside of getRequestXml() method...");
 		try {
 			for (LabelRequest labelRequest : labelRequests) {
@@ -220,7 +221,7 @@ public class BartenderLabelService {
 						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, packageData.getPackageNumber().toString());
 						labelRequest.getNamedSubStringMap().put(LabelField.QTY_PER_PACKAGE, packageData.getQuantity().toString());
 						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, packageData.getWeight());
-						
+						packageNumberCurrent= packageData.getPackageNumber().toString();
 						command.getFormatSetupOrPrintOrExportPrintPreviewToImage().add(getPrintObject(labelRequest, -1, -1, multiOccuranceField, null));
 					}
 				} else {
@@ -262,7 +263,8 @@ public class BartenderLabelService {
 							NamedSubStringType subType = (NamedSubStringType)subTypeObject;
 							if (LabelField.PACKAGE_NUMBER.equals(subType.getName())) {
 								dbug = 47;
-								if (packageNum.equals(subType.getValue())) {
+//								if (packageNum.equals(subType.getValue())) {
+								if (packageNumberCurrent.equals(subType.getValue())) {
 									dbug = 48;
 									packageFound = true;
 									ordered.add(print);

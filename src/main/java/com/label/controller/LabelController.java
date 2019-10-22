@@ -729,11 +729,15 @@ public class LabelController {
 					for (int i = 0; i < packageQuantityListArray.length(); i++) {
 						JSONObject obj = packageQuantityListArray.getJSONObject(i);
 						PackageData packageData = new PackageData();
-						packageData.setPackageNumber(obj.getInt("packageNumber"));
-						packageData.setQuantity(obj.getInt("packageQuantity"));
-						if (obj.has("packageWeight"))
+//							packageData.setPackageNumber(Integer.parseInt(obj.getString("packageNumber")));
+//							packageData.setQuantity(Integer.parseInt(obj.getString("packageQuantity")));
+						    String packageNumber=printLabelSearch.getCurrentPackageNumber();
+						    String packageQuantity=printLabelSearch.getQuantityPerPackage();
+							packageData.setQuantity(Integer.parseInt(packageQuantity));
+							packageData.setPackageNumber(Integer.parseInt(packageNumber));
 							packageData.setWeight(obj.getString("packageWeight"));
-						packageDataList.add(packageData);
+							
+						packageDataList.add(packageData);	
 					}
 				}
 			} catch (Exception e) {

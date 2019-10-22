@@ -1241,6 +1241,10 @@ PrintLabel = function() {
 		var dcPackageList = [];
 		var userInputList = [];
 		var multiLabelRowQty = [];
+		var packWt=$("#PACKAGE_WEIGHT").val();
+		var curPackNumber=$("#PACKAGE_NUMBER").val();
+		var qtyPerPack=$("#QTY_PER_PACKAGE").val();
+		var pckgQtyList = [];
 		if (searchLabelTypeCode == 'DOSHC') {
 		dcPackageList
 				.push({
@@ -1251,6 +1255,12 @@ PrintLabel = function() {
 					"quantity" : printLabel.labelDetailsPerPackageGrp.printLabelByLoad[0].printLabelByLoadHeader['loadQty'],
 					"loadId": printLabel.metaData[0].LoadId
 				});
+		pckgQtyList
+		.push({
+			"packageNumber" : qtyPerPack,
+			"packageQuantity" : curPackNumber,
+			"packageWeight": packWt
+		});
 		}
 		formData.append('printer',
 				document.getElementById('labelPrinter').value.trim());
@@ -1261,8 +1271,11 @@ PrintLabel = function() {
 			multiLabelRowQty.push($(this).val());
 		})
 		formData.append('multiLabelRowQty', multiLabelRowQty);
+		formData.append('packageWeight', packWt);
+		formData.append('currentPackageNumber', curPackNumber);
+		formData.append('quantityPerPackage', qtyPerPack);
 		formData.append('dcPackageListJSON', JSON.stringify(dcPackageList));
-		
+		formData.append('packageQuantityListJSON', JSON.stringify(pckgQtyList));
 		/*var labelName = $('#labelname').value;
 		var eachitem = labeldataValues.filter(function(eachrow) {
 			return (labelName == eachrow.name);
