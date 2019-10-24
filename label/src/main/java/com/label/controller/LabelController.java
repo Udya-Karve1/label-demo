@@ -733,8 +733,12 @@ public class LabelController {
 //							packageData.setQuantity(Integer.parseInt(obj.getString("packageQuantity")));
 						    String packageNumber=printLabelSearch.getCurrentPackageNumber();
 						    String packageQuantity=printLabelSearch.getQuantityPerPackage();
-							packageData.setQuantity(Integer.parseInt(packageQuantity));
-							packageData.setPackageNumber(Integer.parseInt(packageNumber));
+						    if(packageQuantity!=null && !packageQuantity.equalsIgnoreCase("")) {
+						    	packageData.setQuantity(Integer.parseInt(packageQuantity));
+						    }
+							if(packageNumber!=null && !packageNumber.equalsIgnoreCase("")) {
+								packageData.setPackageNumber(Integer.parseInt(packageNumber));
+							}
 							packageData.setWeight(obj.getString("packageWeight"));
 							
 						packageDataList.add(packageData);	

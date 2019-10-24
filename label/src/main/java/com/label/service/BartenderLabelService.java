@@ -218,10 +218,11 @@ public class BartenderLabelService {
 					dbug = 20;
 					for (PackageData packageData : labelRequest.getPackageDataList()) {
 						dbug = 21;
-						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, packageData.getPackageNumber().toString());
-						labelRequest.getNamedSubStringMap().put(LabelField.QTY_PER_PACKAGE, packageData.getQuantity().toString());
+						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, packageData.getPackageNumber()== null ? "" :packageData.getPackageNumber().toString());
+						labelRequest.getNamedSubStringMap().put(LabelField.QTY_PER_PACKAGE,packageData.getQuantity()== null ? "" : packageData.getQuantity().toString());
 						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, packageData.getWeight());
-						packageNumberCurrent= packageData.getPackageNumber().toString();
+						
+						packageNumberCurrent= packageData.getPackageNumber()== null ? "" :packageData.getPackageNumber().toString();
 						command.getFormatSetupOrPrintOrExportPrintPreviewToImage().add(getPrintObject(labelRequest, -1, -1, multiOccuranceField, null));
 					}
 				} else {
