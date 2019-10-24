@@ -695,6 +695,9 @@ public class LabelController {
 		String shipToCustomer = null;
 		String pieceIdentifier = null;
 		String caseIdentifier = null;
+		// ME: 10/24/2019 Added this so I could figure out where the error was happening.
+		// Leave it, it doesn't hurt anything.
+		int dbug = 0;
 		
 		List<String> loadIds = new ArrayList<String>();
 		if (labelPrintData == null) {
@@ -723,29 +726,68 @@ public class LabelController {
 						shipToCustomer = dateCode.getShipToCustomer();
 					}
 				}
+				dbug = 1;
 				String packageQuantityListJSON = request.getParameter("packageQuantityListJSON");
+				// This told me what was actually being passed.  Commented it out as it's no longer necessary.
+//				System.out.println(" | packageQuantityListJSON:\n"+packageQuantityListJSON+"\n");
+				dbug = 2;
 				if (StringUtils.isNotBlank(packageQuantityListJSON)) {
+					dbug = 3;
 					JSONArray packageQuantityListArray = new JSONArray(packageQuantityListJSON);
+					dbug = 4;
+					Integer pQty = null, pNo = null;
 					for (int i = 0; i < packageQuantityListArray.length(); i++) {
+						dbug = 5;
 						JSONObject obj = packageQuantityListArray.getJSONObject(i);
+						dbug = 6;
 						PackageData packageData = new PackageData();
-//							packageData.setPackageNumber(Integer.parseInt(obj.getString("packageNumber")));
-//							packageData.setQuantity(Integer.parseInt(obj.getString("packageQuantity")));
-						    String packageNumber=printLabelSearch.getCurrentPackageNumber();
-						    String packageQuantity=printLabelSearch.getQuantityPerPackage();
-						    if(packageQuantity!=null && !packageQuantity.equalsIgnoreCase("")) {
-						    	packageData.setQuantity(Integer.parseInt(packageQuantity));
-						    }
-							if(packageNumber!=null && !packageNumber.equalsIgnoreCase("")) {
-								packageData.setPackageNumber(Integer.parseInt(packageNumber));
+//						packageData.setPackageNumber(Integer.parseInt(obj.getString("packageNumber")));
+//						packageData.setQuantity(Integer.parseInt(obj.getString("packageQuantity")));
+						dbug = 7;
+						String packageQuantity = printLabelSearch.getQuantityPerPackage();
+						// ME: 10/24/2019 - New private method added to end of this file for this.
+						// Takes a string and returns an Integer or null.
+						pQty = (Integer)this.returnAsInteger(packageQuantity);
+						dbug = 8;
+						if(pQty != null) {
+					//	if(packageQuantity != null && !"".equalsIgnoreCase(packageQuantity)) {
+							dbug = 9;
+					//	   	packageData.setQuantity(Integer.parseInt(packageQuantity));
+							packageData.setQuantity(pQty);
+						} else {
+							packageData.setQuantity(new Integer(0));
+						}
+						//
+						String packageNumber = printLabelSearch.getCurrentPackageNumber();
+						pNo = (Integer)this.returnAsInteger(packageNumber);
+						dbug = 10;
+						if(pNo != null) {
+					//	if(packageNumber!=null && !packageNumber.equalsIgnoreCase("")) {
+							dbug = 11;
+					//		packageData.setPackageNumber(Integer.parseInt(packageNumber));
+							packageData.setPackageNumber(pNo);
+						} else {
+							packageData.setPackageNumber(new Integer(0));
+						}
+						dbug = 12;
+						// ME: 10/24/2019 - Wrapped this in try to account for the value not in the object
+						// If not in the object just set the weight to blank.
+						try {
+							String packageWeight = (String)obj.getString("packageWeight");
+							if(packageWeight != null && !"".equalsIgnoreCase(packageWeight.trim())) {
+								packageData.setWeight(obj.getString("packageWeight"));
+							} else {
+								packageData.setWeight("");	
 							}
-							packageData.setWeight(obj.getString("packageWeight"));
-							
+						} catch(Exception pw1) {
+							packageData.setWeight("");
+						}
+						dbug = 13;
 						packageDataList.add(packageData);	
 					}
 				}
 			} catch (Exception e) {
-				log.error("Problem parsing JSON string for label IDs", e);
+				log.error("Problem parsing JSON string for label IDs - dbug: "+dbug+"", e);
 				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
 				errorMessages.add(e.toString());
 			}
@@ -1082,4 +1124,21 @@ public class LabelController {
 
 		labelDao.insertJob(job);
 	}
+	
+	
+	/**
+	 * Pass in a String and get back either an Integer object or null.
+	 * @param fieldVal
+	 * @return Integer or null if it can't be converted.
+	 */
+	private Integer returnAsInteger(String fieldVal) {
+		if(fieldVal == null || fieldVal.trim().length() == 0)
+			return null;
+		try {
+			return Integer.valueOf(fieldVal);
+		} catch(Exception ex) {
+			return null;
+		}
+	}
+	
 }
