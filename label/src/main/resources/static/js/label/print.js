@@ -233,6 +233,8 @@ $(document)
 						]
 
 					});
+			
+			
 
 		});
 
@@ -594,6 +596,12 @@ PrintLabel = function() {
 			html += '</tbody></table>';
 			html += '</div>';
 			$('#lbDiv').html(html);
+			
+			// Hiding the fields.
+			$("#PACKAGE_NUMBER").parent().parent().hide();
+			$("#TOTAL_PACKAGES").parent().parent().hide();
+			$("#DATE_CODE_QTY1").parent().parent().hide();
+			$("#TOTAL_QUANTITY").parent().parent().hide();
 				}
 				else{
 					$('#LabelErrorDiv').show();
@@ -605,23 +613,33 @@ PrintLabel = function() {
 		//code for calculator functionality
 		this.calculateTotalQty = function(){
 			var sum = 0;
+			
+			var cnt = 0;
 			$('.loadQuantities').each(function(){
+				var RowObj = $(this).parent().parent();
 				var value = $(this).val();
-			    if (!isNaN(value)){
-			    		sum += Number(value);
-			    	
+				var numberLabel = RowObj.find(".numberLabel").val();
+			    if (!isNaN(value) && !isNaN(numberLabel)){
+			    		/*sum += cnt == 0 ? (lablelCnt* Number(value)) : Number(value);
+			    	if(cnt == 0){
+			    		$(".loadTotalQuantities:first").val(sum)
+			    	}*/
+			    	var rowsum = value * numberLabel
+			    	sum += rowsum;
+			    	RowObj.find(".loadTotalQuantities").text(rowsum)
 			    }
+			    cnt++;
 			});
 		
 			$('#calcTotal').val(sum);
 			if($('#calcTotal').val() != loadQty)
 				{
 				document.getElementById("calcTotal").style.border="2px solid red";
-				$("#printButton").attr("disabled",true);
-				}
-			else{
+				//$("#printButton").attr("disabled",true);
+				
+				}else{
 				document.getElementById("calcTotal").style.border="2px solid green";
-				$("#printButton").removeAttr("disabled");
+				///$("#printButton").removeAttr("disabled");
 			}
 		}
 		this.fillMultipleLabel = function(labelPrintPerLoad) {
@@ -649,26 +667,47 @@ PrintLabel = function() {
 				html +=	'<div class="invalid-feedback alert alert-danger m-2 ml-3 mr-3" th:text="#{enter.value}">Please enter a value.</div></div></div></div></form>';
 				
 					html += '<table id="multipleLabel" class="table table-striped table-bordered compact dataTable no-footer" style="width: 100%;" role="grid">';
-					html += '<thead><tr><th style = "padding: 0 0.75rem;width:30%">Label no</th><th style = "padding: 0 0.75rem;width:70%">Qty for Label</th></tr>';
+					html += '<thead><tr><th style = "padding: 6px 0px;font-size: 13px;text-align: center;width:20%"># Of Labels</th><th style = "padding: 6px 0px;font-size: 13px;text-align: center;width:4%"></th><th style = "padding: 6px 0px;font-size: 13px;text-align: center;width:30%">Total Qty for Label</th><th style = "padding: 0 0.75rem;width:4%"></th><th style = "padding: 6px 0px;font-size: 13px;text-align: center;width:25%">Total Qty</th><th style = "padding: 0 0.75rem;width:17%"></th></tr>';
 					var calVal = 0;
 					if(labelPrintPerLoad == 1)
 						{
-							html += '</thead></tbody><tr><td style = "padding: 0 0.75rem;width:30%">1';
-							html += '<td style = "padding: 0 0.75rem;width:70%"><input type="number" style="width:90%" id="totQty" onchange="printLabel.calculateTotalQty()" min="0" max="9999999" class="form-control form-control-sm  user-input loadQuantities" value="'+loadQty+'" maxlength="7" required></td>';
+							html += '</thead></tbody><tr><td style = "padding: 0 0.75rem;width:20%"><input type="number" style="width:90%"  onchange="printLabel.calculateTotalQty()" min="0" max="9999999" value="1"  class="form-control form-control-sm user-input numberLabel" maxlength="7" required></td>';
+							html += '<td style = "padding: 0 0.75rem;width:5%">@</td><td style = "padding: 0 0.75rem;width:30%"><input type="number" style="width:90%"  onchange="printLabel.calculateTotalQty()" min="0" max="9999999" class="form-control form-control-sm  user-input loadQuantities" value="'+loadQty+'" maxlength="7" required></td><td style = "padding: 0 0.75rem;width:4%">=</td><td  class="loadTotalQuantities" style ="padding: 0 0.75rem;width:25%">'+loadQty+'</td>';
+							html += '<td class="actionTd" style = "padding: 0 0.75rem;width:17%"><i class="fas fa-plus-square addIcon" onclick="printLabel.addRow()" style="cursor:pointer;padding:4px"></i><i class="far fa-trash-alt deleteIcon" onclick="printLabel.deleteRow(this)" style="cursor:pointer;padding:4px;float:right"></i></td>';
 							calVal = loadQty;
 							
 						}
 					else{
-						var count = 0;
-						for(var m = 0; m < labelPrintPerLoad; m++)
-						{
-							html += '</thead><tr><td style = "padding: 0 0.75rem;width:30%">'+(m+1);
-							html += '<td style = "padding: 0 0.75rem;width:70%"><input type="number" style="width:90%" id="totQty"'+m+' onchange="printLabel.calculateTotalQty()" min="0" max="9999999" class="form-control form-control-sm user-input loadQuantities" maxlength="7" required></td>';
+						if(labelPrintPerLoad == 0){
+							alert("No of labels to print per package cannot be Zero");
+							$("#nooflabeltoprintperpackage").val("").focus();
 						}
+						
+					//	alert("calVal == " + calVal + "  labelPrintPerLoad == " +labelPrintPerLoad)
+						var reminderval = labelPrintPerLoad == 0 ? 0 :  (loadQty % labelPrintPerLoad);
+						var qtyforlabel = labelPrintPerLoad == 0 ? 0 :  (loadQty - reminderval) / labelPrintPerLoad ;
+						//alert("reminderval == " + reminderval + "  qtyforlabel == " +qtyforlabel)
+						
+						
+						/*var count = 0;
+						for(var m = 0; m < labelPrintPerLoad; m++)
+						{*/
+							html += '</thead><tr><td style = "padding: 0 0.75rem;width:20%"><input type="number" style="width:90%"  onchange="printLabel.calculateTotalQty()" min="0" max="9999999" value="'+labelPrintPerLoad+'"  class="form-control form-control-sm user-input numberLabel" maxlength="7" required></td><td style = "padding: 0 0.75rem;width:4%">@</td>';
+							html += '<td style = "padding: 0 0.75rem;width:30%"><input type="number" style="width:90%"  onchange="printLabel.calculateTotalQty()" min="0" max="9999999" value="'+qtyforlabel+'"  class="form-control form-control-sm user-input loadQuantities" maxlength="7" required></td><td style = "padding: 0 0.75rem;width:4%">=</td><td  class="loadTotalQuantities" style ="padding: 0 0.75rem;width:25%">'+(qtyforlabel*labelPrintPerLoad)+'</td>';
+							html += '<td class="actionTd" style = "padding: 0 0.75rem;width:17%"><i class="fas fa-plus-square addIcon" onclick="printLabel.addRow()" style="cursor:pointer;padding:4px"></i><i class="far fa-trash-alt deleteIcon" onclick="printLabel.deleteRow(this)" style="cursor:pointer;padding:4px;float:right"></i></td>';
+							//}
+							
+							if(reminderval > 0){
+								html += '<tr id="reminderRow"><td style = "padding: 0 0.75rem;width:20%">1<input type="hidden" value="1" class="numberLabel"></td><td style = "padding: 0 0.75rem;width:4%">@</td>';
+								html += '<td style = "padding: 0 0.75rem;width:30%"><input type="text" style="width:90%"  onchange="printLabel.calculateTotalQty()" min="0" max="9999999" class="form-control form-control-sm user-input loadQuantities" maxlength="7" value="'+reminderval+'" required></td><td style = "padding: 0 0.75rem;width:4%">=</td><td id="loadTotalQuantities2" class="loadTotalQuantities" style ="padding: 0 0.75rem;width:25%">'+reminderval+'</td>';
+								html += '<td style = "padding: 0 0.75rem;width:17%"></td>';
+							}
+							
 					}
 					$('#lbqDivMulti').html(html);
 					document.getElementById("calcTotal").value = calVal;
 					count = 0;
+					
 					printLabel.calculateTotalQty();
 
 			}
@@ -724,6 +763,7 @@ PrintLabel = function() {
 			
 			$('#lbqHelpDiv').html(html);
 
+
 	}
 	this.changeLabelQty = function() {
 		printLabel.fillMultipleLabel($('#nooflabeltoprintperpackage').val());
@@ -755,6 +795,7 @@ PrintLabel = function() {
 
 		
 	}
+	
 	this.search = function() {
 		document.getElementById('printSuccessMessageDiv').style.display = 'none';
 		document.getElementById('printErrorMessageDiv').style.display = 'none';
@@ -1208,10 +1249,18 @@ PrintLabel = function() {
 
 		}
 	}
-
+	this.checkprint = function(){
+		
+	}
 	this.print = function() {
-		
-		
+		var cnt = 0;
+		if($('#calcTotal').val() != $("#loadOty").val()){
+			if(confirm("Total Quantity don't match. Do you want to print the labels anyway?")){
+			}else{
+				cnt++;
+			}
+		}
+		if(cnt ==0){
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
 		// document.getElementById('dcErrorMessageDiv').style.display = 'none';
@@ -1240,10 +1289,11 @@ PrintLabel = function() {
 		
 		var dcPackageList = [];
 		var userInputList = [];
-		var multiLabelRowQty = [];
-		var packWt=$("#PACKAGE_WEIGHT").val();
-		var curPackNumber=$("#PACKAGE_NUMBER").val();
-		var qtyPerPack=$("#QTY_PER_PACKAGE").val();
+		var multiLabelRowQty = [],
+			multiNoLabel = [];
+		var packWt=$("#PACKAGE_WEIGHT").length==0 ? 0 : $("#PACKAGE_WEIGHT").val();
+		var curPackNumber=$("#PACKAGE_NUMBER").length==0 ? 0 :$("#PACKAGE_NUMBER").val();
+		var qtyPerPack=	  $("#QTY_PER_PACKAGE").length==0 ? 0 : $("#QTY_PER_PACKAGE").val();
 		var pckgQtyList = [];
 		if (searchLabelTypeCode == 'DOSHC') {
 		dcPackageList
@@ -1269,8 +1319,10 @@ PrintLabel = function() {
 		/*formData.append('labelsPerPackage', nooflabeltoprintperpackage);*/
 		$(".loadQuantities").each(function(){
 			multiLabelRowQty.push($(this).val());
+			multiNoLabel.push($(this).parent().parent().find(".numberLabel").val());
 		})
 		formData.append('multiLabelRowQty', multiLabelRowQty);
+		formData.append('multiNoLabel', multiNoLabel);
 		formData.append('packageWeight', packWt);
 		formData.append('currentPackageNumber', curPackNumber);
 		formData.append('quantityPerPackage', qtyPerPack);
@@ -1386,6 +1438,7 @@ PrintLabel = function() {
 		return false;
 
 	}
+}
 	this.printedValue = function(firstData) {
 		for(var i = 0 ; i < printLabelResult.length ; i++)
 		{
@@ -1452,5 +1505,63 @@ PrintLabel = function() {
 		}
 		
 	}
+	
+	this.autoCalculateQty = function(){
+		var totalQty = $("#loadOty").val();
+		var totalLabelCnt = 0,reminderval=0,totalRemainder=0,flag=true;
+		$(".numberLabel").not("input[type=hidden]").each(function(){
+			if($(this).val() == ""){
+				if(flag){
+					alert("Number of Labels cann't be blank");
+					$(this).focus();
+					flag=false;
+				}
+				
+			}else{
+				totalLabelCnt =$(this).val();
+				reminderval = totalLabelCnt == 0 ? 0 :  (loadQty % totalLabelCnt);
+				var qtyforlabel = totalLabelCnt == 0 ? 0 :  (loadQty - reminderval) / totalLabelCnt ;
+				$(this).parent().parent().find(".loadQuantities").val(qtyforlabel);
+				totalRemainder += parseInt(reminderval);
+			}
+		});
+			$("#reminderRow").remove();
+			if(totalRemainder != 0){
+				var html = '<tr id="reminderRow"><td style = "padding: 0 0.75rem;width:20%">1<input type="hidden" value="1" class="numberLabel"></td><td style = "padding: 0 0.75rem;width:4%">@</td>';
+				html += '<td style = "padding: 0 0.75rem;width:30%"><input type="text" style="width:90%"  onchange="printLabel.calculateTotalQty()" min="0" max="9999999" class="form-control form-control-sm user-input loadQuantities" maxlength="7" value="'+totalRemainder+'" required></td><td style = "padding: 0 0.75rem;width:4%">=</td><td id="loadTotalQuantities2" class="loadTotalQuantities" style ="padding: 0 0.75rem;width:25%">'+reminderval+'</td>';
+				html += '<td style = "padding: 0 0.75rem;width:17%"></td>';
+				
+				$("#multipleLabel tbody").append(html);
+				
+			}
+			printLabel.calculateTotalQty();
+		
+		
+		
+	}
+
+	this.addRow = function(){
+		$(".addIcon").remove();
+		var html = '<tr ><td style = "padding: 0 0.75rem;width:20%"><input type="number" style="width:90%"  onchange="printLabel.calculateTotalQty()" min="1" max="9999999" value=""  class="form-control form-control-sm user-input numberLabel" maxlength="7" required></td><td style = "padding: 0 0.75rem;width:4%">@</td>';
+		html += '<td style = "padding: 0 0.75rem;width:30%"><input type="number" style="width:90%"  onchange="printLabel.calculateTotalQty()" min="0" max="9999999" value=""  class="form-control form-control-sm user-input loadQuantities" maxlength="7" required></td><td style = "padding: 0 0.75rem;width:4%">=</td><td  class="loadTotalQuantities" style ="padding: 0 0.75rem;width:25%"></td>';
+		html += '<td class="actionTd" style = "padding: 0 0.75rem;width:17%"><i class="fas fa-plus-square addIcon" onclick="printLabel.addRow()" style="cursor:pointer;padding:4px"></i><i class="far fa-trash-alt deleteIcon" onclick="printLabel.deleteRow(this)" style="cursor:pointer;padding:4px;float:right"></i></td></tr>';
+		
+		if($("#reminderRow").length == 0){
+			$("#multipleLabel tbody").append(html);
+			
+		}else{
+			$("#reminderRow").before(html);
+		}
+	}
+	
+	this.deleteRow = function(obj){
+		if ($(".actionTd").length > 1) {
+		   $(obj).parent().parent().remove();
+		   $(".actionTd:last").html('<i class="fas fa-plus-square addIcon" onclick="printLabel.addRow()" style="cursor:pointer;padding:4px"></i><i class="far fa-trash-alt deleteIcon" onclick="printLabel.deleteRow(this)" style="cursor:pointer;padding:4px;float:right"></i>');
+		   printLabel.calculateTotalQty();
+		} 
+	}
+	
 }
 var printLabel = new PrintLabel();
+
