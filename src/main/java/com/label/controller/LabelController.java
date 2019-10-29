@@ -654,21 +654,20 @@ public class LabelController {
 		Map<String, Object> map = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
-
 		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())) {
 			int printCount = 0;
-			if (printLabelSearch.getLabelsPerPackage() > 1) {
-				int noOfLabel = printLabelSearch.getLabelsPerPackage();
+			int pagesToPrint=printLabelSearch.getMultiNoLabel().length;
 				printLabelSearch.setLabelsPerPackage(1);
-				for (int i = 0; i < noOfLabel; i++) {
-					this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request,
-							printLabelSearch.getMultiLabelRowQty()[i], printCount);
-					printCount = printCount + 1;
+				for (int i = 0; i < pagesToPrint; i++) {
+					String totalPackages= printLabelSearch.getMultiNoLabel()[i];
+					int totalLabel = this.returnAsInteger(totalPackages)==null ? 0 : this.returnAsInteger(totalPackages);
+					for(int j=1;j<=totalLabel;j++) {
+						String packageNumber=String.valueOf(j);
+						this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request,
+								printLabelSearch.getMultiLabelRowQty()[i], printCount,totalPackages,packageNumber);
+						printCount = printCount + 1;
+					}
 				}
-			} else {
-				this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request,
-						printLabelSearch.getMultiLabelRowQty()[0], printCount);
-			}
 		} else if (LabelType.RECEIVING_WAYBILL.equals(printLabelSearch.getSearchLabelTypeCode())) {
 			this.printReceivingWaybill(user, map, errorMessages, successMessages, printLabelSearch, request);
 		} else if (LabelType.INBOND_LABEL.equals(printLabelSearch.getSearchLabelTypeCode())) {
@@ -685,8 +684,15 @@ public class LabelController {
 	}
 	 
 
+	/*
+	 * private int getTotalPrintPage(String[] multiNoLabel) { Integer sum=null; int
+	 * totalSum=0; for(int i=0;i<multiNoLabel.length;i++) { sum=(Integer)
+	 * this.returnAsInteger(multiNoLabel[i]); if(sum!=null) { totalSum=totalSum+sum;
+	 * }else { totalSum=totalSum; } } return totalSum; }
+	 */
+
 	public void printDeliveryBySHC(User user, Map<String, Object> map, List<String> errorMessages,
-			List<String> successMessages, PrintLabelSearch printLabelSearch, HttpServletRequest request,String rowWiseQty,int printCount) {
+			List<String> successMessages, PrintLabelSearch printLabelSearch, HttpServletRequest request,String rowWiseQty,int printCount, String totalPackages, String packageNumberPerPack) {
 		
 		LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(),
 				printLabelSearch.getDeliveryLine(), user);
@@ -758,7 +764,7 @@ public class LabelController {
 							packageData.setQuantity(new Integer(0));
 						}
 						//
-						String packageNumber = printLabelSearch.getCurrentPackageNumber();
+						String packageNumber = packageNumberPerPack;
 						pNo = (Integer)this.returnAsInteger(packageNumber);
 						dbug = 10;
 						if(pNo != null) {
@@ -854,6 +860,7 @@ public class LabelController {
 				}
 //				labelRequest.getNamedSubStringMap().put(LabelField.TOTAL_QUANTITY, labelRequest.getTotalQuantity());
 				userInputStringMap.put("DATE_CODE_QTY1", rowWiseQty);
+				userInputStringMap.put("TOTAL_PACKAGES", totalPackages);
 			} catch (Exception e) {
 				log.error("Problem parsing JSON string for user input fields", e);
 				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
@@ -861,7 +868,7 @@ public class LabelController {
 			}
 
 			try {
-				Class<?> labelPrintDataClass = Class.forName("com.label.model.LabelPrintData");
+//				Class<?> labelPrintDataClass = Class.forName("com.label.model.LabelPrintData");
 
 				String labelIdListJSON = request.getParameter("labelIdListJSON");
 				JSONArray labelIdListArray = new JSONArray(labelIdListJSON);

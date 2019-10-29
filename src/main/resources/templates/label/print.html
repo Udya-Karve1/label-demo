@@ -211,7 +211,7 @@
 				 	<input type="text"
 					class="form-control" id="labelname" maxlength="12" style="height: 30px;">
 					</div>
-					<div class="col-md-7 p-1">
+					<div class="col-md-6 p-1">
 					<label for="nooflabeltoprintperpackage" class="font-weight-bold col-md-12 text-right"
 					th:text="#{no.of.label.to.print.per.package}">No of label to print per package</label>
 					</div>
@@ -219,6 +219,10 @@
 					<input type="text" class="form-control"
 					id="nooflabeltoprintperpackage" maxlength="4" style="height: 30px;">
 					</div>
+					<div class="col-md-1">
+					<input type="button" value="Auto Calc" class="btn btn-primary ml-2" style="height:30px;line-height:0px;padding:0 6px" onclick="printLabel.autoCalculateQty()">
+					</div>
+					
 				</div>
 			<!-- 	<div class="form-row mb-2" id="flhpDiv">
 					<div class="col-md-2 p-1">
