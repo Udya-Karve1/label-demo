@@ -116,7 +116,7 @@ public class LabelPrintData {
 			"waybill: "+this.getWaybill()+"\n"+
 			"batch: "+this.getBatch()+"\n"+
 			"dateCode1: "+this.getDateCode1()+"\n"+
-			"dateCodeQty1: "+this.getDateCodeQty1().intValue()+"\n"+
+			"dateCodeQty1: "+(this.getDateCodeQty1() != null ? this.getDateCodeQty1().intValue() : "null")+"\n"+
 			"lotCode1: "+this.getLotCode1()+"\n"+
 			"coo1: "+this.getCoo1()+"\n"+
 			"END ***\n"
