@@ -128,7 +128,7 @@ public class DeliveryDataService {
 		if(labelPrintData.getWarehouse().getWmsTypeCd().equals("RP2012")) {
 		labelPrintData.setDateCodeList(redPrairieService.getPickDetailsByDelivery(deliveryNo, deliveryLineNo));
 		
-		if(labelPrintData.getDateCodeList() != null) {
+		if(labelPrintData.getDateCodeList() != null && labelPrintData.getDateCodeList().size() > 0) {
 			for (DateCode dateCodeVal : labelPrintData.getDateCodeList()) {
 				if(dateCodeVal.getBatch() != null) {
 					labelPrintData.setBatch(dateCodeVal.getBatch());
@@ -147,7 +147,19 @@ public class DeliveryDataService {
 					labelPrintData.setDateCode1(dateCodeVal.getDateCode());
 				}
 			}
+		} else {
+            // ME: 10/30/2019 - Not sure this will work but should, in theory, build a list that can be displayed on the print page
+            // if data is not returned by the RP12 Moca call.
+            DateCode dc = new DateCode();
+            dc.setLoadId("No Data");
+            dc.setDateCode("No Data");
+            Integer i = this.returnAsInteger(labelPrintData.getDeliveryQty());
+            dc.setQuantity((i != null ? i : new Integer(0)));
+            List<DateCode> l = new ArrayList<DateCode>();
+            l.add(dc);
+            labelPrintData.setDateCodeList(l);
 		}
+		//
 		labelPrintData.setLabelNoteList(redPrairieService.getLabelNotesByDelivery(deliveryNo, deliveryLineNo));
 	//	labelPrintData.setLabelList(labelPrintData.getLabelList());
 		labelPrintData.setRpmOrderFl(true);
@@ -247,6 +259,21 @@ public class DeliveryDataService {
 		for(String loadId : loadIds) {
 			
 			redPrairieService.updateWMS(loadId, whName);
+		}
+	}
+	
+	/**
+	 * Pass in a String and get back either an Integer object or null.
+	 * @param fieldVal
+	 * @return Integer or null if it can't be converted.
+	 */
+	private Integer returnAsInteger(String fieldVal) {
+		if(fieldVal == null || fieldVal.trim().length() == 0)
+			return null;
+		try {
+			return Integer.valueOf(fieldVal);
+		} catch(Exception ex) {
+			return null;
 		}
 	}
 }
