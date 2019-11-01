@@ -2,6 +2,7 @@ var printLabelResult = [];
 var labelData = [];
 var selectedLabelDataId = '';
 var labeldataValues = [];
+//var lastfiveSearchVal = [];
 $(document)
 		.ready(
 		function() {
@@ -15,6 +16,19 @@ $(document)
 				disable : true
 			});
 			
+			//enable auto complete
+			/*$( "#delivery" ).autocomplete({
+			      source: lastfiveSearchVal,
+			      minLength: 0,
+					scroll: true,
+					select: function(event, ui) {   
+						//console.log(ui.item.value);
+						
+					}
+			    }).focus(function() {
+					$(this).autocomplete("search", "");
+				});*/
+
 			document.getElementById('searchLabelTypeCode').addEventListener("change", printLabel.searchLabelTypeCodeChange);
 
 			
@@ -220,12 +234,14 @@ $(document)
 										var onclick = '';
 										var style = 'style="pointer-events: none;"';
 										var href = '';
+										var style='';
 										
 										if(eachitem[0].printed) {
 											onclick = ' onClick = "printLabel.printPage(\''+data+'\')"';
-											href = ' href="#"';
+											href = '';
+											style='style="color: #2FA4E7;text-decoration: none;background-color: transparent;cursor:pointer"';
 										}
-										return '<a ' + href + ' class="customLink"><i class="far fa-edit click-edit" id = "'+idEdit+'" ' + onclick + '/></a>';
+										return '<i '+style+' class="far fa-edit click-edit" id = "'+idEdit+'" ' + onclick + '/>';
 
 									}								
 									}
@@ -306,7 +322,19 @@ PrintLabel = function() {
 			}*/
 		$('.chckbody').prop("checked", false);
 		
+		printLabel.ShowHideCompleteCancel();
 
+	}
+	
+	this.ShowHideCompleteCancel = function(){
+//		alert($("#labelFieldDiv").is(":visible") +" && "+$("#dateCodeListDiv").is(":visible"))
+		if($("#labelFieldDiv").is(":visible") && $("#dateCodeListDiv").is(":visible")){
+			$('.CompleteCancelbutton').show();
+//			alert("Un-Hide")
+		}else{
+//			alert("Hide "+$('.CompleteCancelbutton').length)
+			$('.CompleteCancelbutton').hide();
+		}
 	}
 
 	this.clear = function() {
@@ -318,6 +346,7 @@ PrintLabel = function() {
 		document.getElementById('labelFieldDiv').style.display = 'none';
 		document.getElementById('labelsCheckedErrorDiv').style.display = 'none';
 		document.getElementById('dateCodeListDiv').style.display = 'none';
+		printLabel.ShowHideCompleteCancel();
 
 	}
 
@@ -476,6 +505,7 @@ PrintLabel = function() {
 		$('#labelPrintDiv').show();
 		$('#labelname').val(labelNamePrint);
 		$('#fieldhelp').val(countryCode);	
+		printLabel.ShowHideCompleteCancel();
 	}else {
 		$('#labelsCheckedErrorDiv').show();
 	}
@@ -499,7 +529,7 @@ PrintLabel = function() {
 						+ '</td>';
 				html += '<td style = "padding: 0 0.75rem;">'+labelPackageTable[i].printLabelByLoadHeader.loadQuantity
 						+ labelPackageTable[i].printLabelByLoadHeader.loadQty
-						+ '<td class="text-center"><i class="far fa-edit click-edit editButton" style="cursor: pointer;"></td></tr>';
+						+ '<td class="text-center"><i class="far fa-edit click-edit editButton" ></td></tr>';
 		
 				if(printLabel.labelFieldsForSelectedLabel.length != 0){
 			for (var k = 0; k < printLabel.labelFieldsForSelectedLabel.length; k++) {
@@ -556,14 +586,14 @@ PrintLabel = function() {
 							html += '<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" style="height: 23px;" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="control-label form-control form-control-sm user-input" id="'
 							+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
 							+ '" value="' + userInputStartValue + '"/ onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].displayFieldHelpTx+'\')" required></div></div></td>'									
-							+ '<td class="text-center"><a ' + href + ' class="customLink"><i class="far fa-edit click-edit editButton" ' + onclick + '"></td>'
+							+ '<td class="text-center"><i style="color: #2FA4E7;text-decoration: none;background-color: transparent;cursor:pointer" class="far fa-edit click-edit editButton" ' + onclick + '"></td>'
 							+ '</tr>';
 							}
 							else {
 								html +=	'<input type="text" data-toggle="tooltip" data-placement="top" style="height: 23px;" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="form-control form-control-sm user-input" id="'
 									+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
 									+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].displayFieldHelpTx+'\')"/></td>'
-									+ '<td class="text-center"><i class="far fa-edit click-edit editButton" style="cursor: pointer;"></td>'
+									+ '<td class="text-center"><i class="far fa-edit click-edit editButton" ></td>'
 									+ '</tr>';
 							}
 						}
@@ -578,14 +608,14 @@ PrintLabel = function() {
 							html +=	'<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" style="height: 23px;" onBlur="printLabel.newTextboVal(\''+printLabel.labelFieldsForSelectedLabel[k].id+'\',\''+userInputStartValue+'\',\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm+'\')" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="control-label form-control form-control-sm user-input" id="'
 							+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
 							+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].displayFieldHelpTx+'\')"/></td>'									
-							+ '<td class="text-center"><a ' + href + ' class="customLink"><i class="far fa-edit click-edit" ' + onclick + '/></a></td>'
+							+ '<td class="text-center"><i style="color: #2FA4E7;text-decoration: none;background-color: transparent;cursor:pointer" class="far fa-edit click-edit" ' + onclick + '/></td>'
 							+ '</tr>';
 							}
 							else {
 								html +=	'<input type="text" data-toggle="tooltip" data-placement="top" style="height: 23px;" onBlur="printLabel.newTextboVal(\''+printLabel.labelFieldsForSelectedLabel[k].id+'\',\''+userInputStartValue+'\',\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm+'\')" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="form-control form-control-sm user-input" id="'
 									+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
 									+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].displayFieldHelpTx+'\')"/></td>'
-									+ '<td class="text-center"><i class="far fa-edit click-edit"/></a></td>'
+									+ '<td class="text-center"><i  class="far fa-edit click-edit"/></td>'
 									+ '</tr>';
 							}
 						}
@@ -602,6 +632,7 @@ PrintLabel = function() {
 			$("#TOTAL_PACKAGES").parent().parent().hide();
 			$("#DATE_CODE_QTY1").parent().parent().hide();
 			$("#TOTAL_QUANTITY").parent().parent().hide();
+			$(".fa-question-circle").remove();
 				}
 				else{
 					$('#LabelErrorDiv').show();
@@ -698,9 +729,9 @@ PrintLabel = function() {
 							//}
 							
 							if(reminderval > 0){
-								html += '<tr id="reminderRow"><td style = "padding: 0 0.75rem;width:20%">1<input type="hidden" value="1" class="numberLabel"></td><td style = "padding: 0 0.75rem;width:4%">@</td>';
+								html += '<tr id="reminderRow"><td style = "padding: 0 0.75rem;width:20%"><input type="text" value="1"  min="1" max="9999999"  class="form-control form-control-sm user-input numberLabel" maxlength="7" required onchange="printLabel.calculateTotalQty()" style="width:90%" /></td><td style = "padding: 0 0.75rem;width:4%">@</td>';
 								html += '<td style = "padding: 0 0.75rem;width:30%"><input type="text" style="width:90%"  onchange="printLabel.calculateTotalQty()" min="0" max="9999999" class="form-control form-control-sm user-input loadQuantities" maxlength="7" value="'+reminderval+'" required></td><td style = "padding: 0 0.75rem;width:4%">=</td><td id="loadTotalQuantities2" class="loadTotalQuantities" style ="padding: 0 0.75rem;width:25%">'+reminderval+'</td>';
-								html += '<td style = "padding: 0 0.75rem;width:17%"></td>';
+								html += '<td style = "padding: 0 0.75rem;width:17%" class="actionTd"><i class="far fa-trash-alt deleteIcon" onclick="printLabel.deleteRow(this)" style="cursor:pointer;padding:4px;float:right"></i></td>';
 							}
 							
 					}
@@ -759,7 +790,9 @@ PrintLabel = function() {
 			html += '<label for="fieldHelps" class="font-weight-bold" th:text="#{field.helps}">Field Help</label></div>';
 			html += '<div class="col-md-12" style="height: 150px; overflow-y: auto;"><textarea name="text" rows="5" cols="10" wrap="soft" class="form-control" id="fieldHelps"></textarea></div>';
 			html += '</div>';
-		
+			
+			
+			
 			
 			$('#lbqHelpDiv').html(html);
 
@@ -888,6 +921,9 @@ PrintLabel = function() {
 				}
 				
 				
+					
+				
+				
 			} else {
 
 				var searchLabelTypeCode = document
@@ -902,6 +938,19 @@ PrintLabel = function() {
 					printLabel.searchResultINBND(result);
 				}
 			}
+			
+			//console.log('1: '+lastfiveSearchVal.toString());
+			/*if(lastfiveSearchVal.length >= 5) {
+				lastfiveSearchVal.shift();
+				//console.log('2: '+lastfiveSearchVal.toString());
+				lastfiveSearchVal.push(delivery);
+				//console.log('3: '+lastfiveSearchVal.toString());
+			}
+			else {
+				//console.log('4: '+lastfiveSearchVal.toString());
+				lastfiveSearchVal.push(delivery);
+				//console.log('5: '+lastfiveSearchVal.toString());
+			}*/
 		};
 		xhr.send(formData);
 		return false;
@@ -915,9 +964,10 @@ PrintLabel = function() {
 		
 	}
 	this.searchResultDOSHC = function(result) {
-		document.getElementById('shcUrl').href = result.shcUrl + result.shc;
-		document.getElementById('shcUrl').innerHTML = result.shc;
+//		document.getElementById('shcUrl').href = result.shcUrl + result.shc;
+//		document.getElementById('shcUrl').innerHTML = result.shc;
 		document.getElementById('shcText').innerHTML = '';
+		document.getElementById('shcnumber').innerHTML = ' '+result.shc;
 		var shcText = '';
 		openJob = result.openJob;
 	//	printLabel.selectedLabelDataId = "";
@@ -1050,6 +1100,7 @@ PrintLabel = function() {
 			printLabel.dateCodeListTable.draw();
 			
 			document.getElementById('dateCodeListDiv').style.display = '';
+			$(".CompleteCancelbutton").show();
 			$("#dateCodeListTable tbody tr").css('cursor', 'pointer');
 			if (!result.rpmOrderFl) {
 				$('#SearchLoadIdText').hide();
@@ -1079,6 +1130,7 @@ PrintLabel = function() {
 
 		document.getElementById('labelFieldDiv').style.display = '';
 		$("#printForm").removeClass('was-validated');
+		printLabel.ShowHideCompleteCancel();
 	}
 	
 	this.getSelectedId = function(id) {
@@ -1154,6 +1206,7 @@ PrintLabel = function() {
 		$('#labelPrintDiv').hide();
 		$('#inbndLabel').show();
 		$('#waybilldiv').show();
+		printLabel.ShowHideCompleteCancel();
 	//	printLabel.labelList = result.labelList;
 		printLabel.labelListWaybill = '';
 		// loop over the labels and added them to the screen
@@ -1402,6 +1455,7 @@ PrintLabel = function() {
 				if (searchLabelTypeCode == 'RECWY' || searchLabelTypeCode == 'INBND') {
 					document.getElementById('totalPackages').value = 1;
 					$('#labelFieldDiv').hide();
+					printLabel.ShowHideCompleteCancel();
 					// clear input fields
 					var elements = document.querySelectorAll('.user-input');
 					Array.prototype.forEach.call(elements, function(el, i) {
@@ -1421,13 +1475,15 @@ PrintLabel = function() {
 					$('.chckbody').prop("checked", false);
 					
 		printLabel.printedValue(printLabel.metaData[0].uid);
-		$('#dateCodeListDiv').show();
+		
+		$('#dateCodeListDiv,.CompleteCancelbutton').show();
 		printLabel.dateCodeListTable.clear();
 		printLabel.dateCodeListTable.rows.add(printLabelResult);
 		printLabel.dateCodeListTable.draw();
 		printLabel.dataset[0].labelPrintAuditList = printLabel.printLoadList;
 		printLabel.fillJobLoad(printLabel.dataset);
 		printLabel.printLoadList = [];
+		printLabel.ShowHideCompleteCancel();
 				}
 			}
 		};
@@ -1473,6 +1529,7 @@ PrintLabel = function() {
 				$('#shcDiv').hide();
 				$('#labelPrintDiv').hide();
 				$('#labelFieldDiv').hide();
+				printLabel.ShowHideCompleteCancel();
 				document.getElementById('printSuccessMessageDiv').style.display = 'none';
 				document.getElementById('printErrorMessageDiv').style.display = 'none';
 				if (options[i].value == 'DOSHC') {
@@ -1509,7 +1566,7 @@ PrintLabel = function() {
 	this.autoCalculateQty = function(){
 		var totalQty = $("#loadOty").val();
 		var totalLabelCnt = 0,reminderval=0,totalRemainder=0,flag=true;
-		$(".numberLabel").not("input[type=hidden]").each(function(){
+		$(".numberLabel").each(function(){
 			if($(this).val() == ""){
 				if(flag){
 					alert("Number of Labels cann't be blank");
@@ -1527,9 +1584,9 @@ PrintLabel = function() {
 		});
 			$("#reminderRow").remove();
 			if(totalRemainder != 0){
-				var html = '<tr id="reminderRow"><td style = "padding: 0 0.75rem;width:20%">1<input type="hidden" value="1" class="numberLabel"></td><td style = "padding: 0 0.75rem;width:4%">@</td>';
+				var html = '<tr id="reminderRow"><td style = "padding: 0 0.75rem;width:20%"><input type="text" value="1"  min="1" max="9999999"  class="form-control form-control-sm user-input numberLabel" maxlength="7" required onchange="printLabel.calculateTotalQty()" style="width:90%" /></td><td style = "padding: 0 0.75rem;width:4%">@</td>';
 				html += '<td style = "padding: 0 0.75rem;width:30%"><input type="text" style="width:90%"  onchange="printLabel.calculateTotalQty()" min="0" max="9999999" class="form-control form-control-sm user-input loadQuantities" maxlength="7" value="'+totalRemainder+'" required></td><td style = "padding: 0 0.75rem;width:4%">=</td><td id="loadTotalQuantities2" class="loadTotalQuantities" style ="padding: 0 0.75rem;width:25%">'+reminderval+'</td>';
-				html += '<td style = "padding: 0 0.75rem;width:17%"></td>';
+				html += '<td style = "padding: 0 0.75rem;width:17%" class="actionTd"><i class="far fa-trash-alt deleteIcon" onclick="printLabel.deleteRow(this)" style="cursor:pointer;padding:4px;float:right"></i></td>';
 				
 				$("#multipleLabel tbody").append(html);
 				

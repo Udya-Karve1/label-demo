@@ -149,8 +149,7 @@ public class LabelController {
 			
 			if(openJob != null && !openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())) {
 				errorMessages.add(messageSource.getMessage("error.open.job.found",
-						new Object[] {openJob.getDeliveryNo(), openJob.getDeliveryLineNo() },
-						user.getLocale()));
+						new Object[] {openJob.getDeliveryNo(), openJob.getDeliveryLineNo() }, user.getLocale()));
 			} else {
 				if(openJob != null && openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())) {
 					existingJob = true;
@@ -274,19 +273,20 @@ public class LabelController {
 					if (labelPrintData.getSpecialHandlingTextList() != null) {
 						dbug = 11;
 						int idx = -1;
-						for (String text : labelPrintData.getSpecialHandlingTextList()) {
+						String text=labelPrintData.getSpecialHandlingTextList().get(0);
+//						for (String text : labelPrintData.getSpecialHandlingTextList().get(0)) {
 							dbug = 12;
-							idx = StringUtils.indexOf(text, "CII=");
+							idx = StringUtils.indexOf(text, "CII-");
 							while (idx > -1) {
 								dbug = 13;
 								try {
-									ciiList.add(text.substring(idx + 4, idx + 9));
-									idx = StringUtils.indexOf(text, "CII=", idx + 9);
+									ciiList.add(text.substring(idx + 4, idx + 8));
+									idx = StringUtils.indexOf(text, "CII-", idx + 8);
 								} catch (Exception e) {
 									idx = -1;
 								}
 							}
-						}
+//						}
 					}
 					map.put("ciiList", ciiList);
 					dbug = 14;
@@ -884,8 +884,9 @@ public class LabelController {
 						labelRequest.setTotalQuantity(labelPrintData.getDeliveryQty());
 						Map<String, String> namedSubStringMap = new HashMap<String, String>();
 						labelRequest.setNamedSubStringMap(namedSubStringMap);
-						namedSubStringMap.put(LabelField.TOTAL_PACKAGES, Integer.toString(packageDataList.size()));
-						//namedSubStringMap.put(LabelField.TOTAL_QUANTITY, labelPrintData.getDeliveryQty());
+//						namedSubStringMap.put(LabelField.TOTAL_PACKAGES, Integer.toString(packageDataList.size()));
+						namedSubStringMap.put(LabelField.TOTAL_PACKAGES, totalPackages);
+//						namedSubStringMap.put(LabelField.TOTAL_QUANTITY, labelPrintData.getDeliveryQty());
 						for (LabelField labelField : label.getLabelFieldList()) {							
 							 if (userInputStringMap
 										.containsKey(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {

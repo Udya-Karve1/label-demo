@@ -67,30 +67,40 @@
 				<div class="col-md-1.5">
 				 <input type="text"
 				class="form-control" id="delivery" maxlength="12"
-				th:value="${delivery}">
-				</div>
+			th:value="${delivery}">
+			</div>
 			<div class="col-md-1.5 p-1">
 				<label for="deliveryLine" class="font-weight-bold"
 				th:text="#{line.item}">Line Item</label>
 			</div>
-			<div class="col-md-0.2">
+			<div class="col-md-2">
 				<input type="text" class="form-control"
 				id="deliveryLine" maxlength="4" th:value="${deliveryLine}">
 			</div>
-
+			<div class="col-md-1.5">
 				<button type="button" class="btn btn-primary"
 				id="DOSHCSearchButton" th:text="#{search}">Search</button>
 				<button type="button" class="btn btn-success ml-2"
 				id="DOSHCClearButton" th:text="#{clear}">Clear</button>
 			</div>
+			<div class="col-md-1"></div>
+			<div  class="col-md-2" style="text-align: right; padding-right: 0;">
+				<button style="display:none" type="button" class="btn btn-primary CompleteCancelbutton" id="completeButton" th:text="#{complete}">complete</button>
+				<button style="display:none" type="button" class="btn btn-primary CompleteCancelbutton" id="cancelButton" th:text="#{cancel}">cancel</button>
+			</div>
+			<div class="col-md-1"></div>
+			</div>
 	
 			<div id="shcDiv" class="col-md-10 p-0 mt-2 ml-3" style="display: none">
 			<div class="card">
 				<div class="card-header p-1">
-					<label th:text="#{special.handling.instructions}"
-						style="padding-left: 5px;">Special Handling Instructions</label> <a
-						id="shcUrl" style="padding-left: 5px;" href="#" target="_blank"></a>
-					<label id="ciiUrlLabel">CII:</label><span id="ciiUrlSpan"></span>
+					<!-- <label th:text="#{special.handling.instructions}" style="padding-left: 5px;">CII Link:</label>
+					<a id="shcUrl" style="padding-left: 5px;" href="#" target="_blank"></a> -->
+					
+					<label th:text="#{special.handling.instructions}" style="padding-left: 5px;">CII Link:</label>
+					
+					<label id="ciiUrlLabel">CII Link:</label><span id="ciiUrlSpan"></span>
+					<label style="float: right; padding-right: 10px;'">SHC :<span id="shcnumber"></span></label>
 				</div>
 				<div class="card-body p-1 pl-2">
 					<div id="shcText" style="line-height: 1;"></div>
@@ -123,8 +133,7 @@
 				
 				
 
-		<div id="labelFieldDiv" class="col-md-12 p-0 mt-2 ml-3"
-			style="display: none">
+		<div id="labelFieldDiv" class="col-md-12 p-0 mt-2 ml-3" style="display: none">
 			<div class="col-md-7 m-0 float-left p-0 pr-1 pb-4">
 			<form id="printForm" class="mb-2" novalidate>
 				<div class="card">
@@ -187,13 +196,13 @@
 								</thead>
 							</table>
 						</div>
-							<div class="card-footer">
+				<!-- <div class="card-footer">
 							
-							<button type="button" class="btn btn-primary" id="completeButton" th:text="#{complete}">complete</button>
-							<button type="button" class="btn btn-primary" id="cancelButton" th:text="#{cancel}">cancel</button>
+				<button  type="button" class="btn btn-primary" id="completeButton" th:text="#{complete}">complete</button>
+				<button  type="button" class="btn btn-primary" id="cancelButton" th:text="#{cancel}">cancel</button>
 							
 							
-</div>
+</div> -->
 </div>
 </div>
 </div>
@@ -261,7 +270,7 @@
 				<button type="button" class="btn btn-primary" id="cancelprintButton" th:text="#{cancel}">cancel</button> -->
 			</div>
 			</div>
-		<div class="card-footer">
+		<div class="card-footer" align="right">
 			<button type="button" class="btn btn-primary" id="printButton" onClick = "printLabel.print()" th:text="#{print}">print</button>
 		<!-- <button type="button" class="btn btn-primary ml-2" id="cancelprintButton" th:text="#{cancel}">cancel</button> -->			
 			<button type="button" class="btn btn-primary ml-2" id="cancelprintButton" th:text="#{goback}">goback</button>

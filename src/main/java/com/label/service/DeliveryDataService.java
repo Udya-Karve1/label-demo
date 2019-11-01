@@ -180,6 +180,10 @@ public class DeliveryDataService {
 								labelPrintData.setCoo1(dateCode.getCoo());
 								labelPrintData.setLotCode1(dateCode.getLotCode());
 								labelPrintData.setDateCode1(dateCode.getDateCode());
+								if(dateCode.getQuantity() != null)
+								{
+									labelPrintData.setDateCodeQty1(dateCode.getQuantity());
+								}
 								dateCodeList.add(dateCode);
 							}
 						}
