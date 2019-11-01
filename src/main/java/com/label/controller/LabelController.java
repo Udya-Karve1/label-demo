@@ -270,7 +270,9 @@ public class LabelController {
 					// Search through the SHC test for CII=. The next 5 digits will be the CII.
 					// There can be multiple CII= on each line.
 					dbug = 10;
-					if (labelPrintData.getSpecialHandlingTextList() != null) {
+					// ME: 11/01/2019 - Modified to account for a list that is not null but has NO records.  Was failing at .get(0)!
+					if (labelPrintData.getSpecialHandlingTextList() != null && labelPrintData.getSpecialHandlingTextList().size() > 0) {
+			//		if (labelPrintData.getSpecialHandlingTextList() != null) {
 						dbug = 11;
 						int idx = -1;
 						String text=labelPrintData.getSpecialHandlingTextList().get(0);
