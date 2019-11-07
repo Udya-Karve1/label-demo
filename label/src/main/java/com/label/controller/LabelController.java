@@ -275,20 +275,20 @@ public class LabelController {
 			//		if (labelPrintData.getSpecialHandlingTextList() != null) {
 						dbug = 11;
 						int idx = -1;
-						String text=labelPrintData.getSpecialHandlingTextList().get(0);
-//						for (String text : labelPrintData.getSpecialHandlingTextList().get(0)) {
+//						String text=labelPrintData.getSpecialHandlingTextList().get(0);
+						for (String text : labelPrintData.getSpecialHandlingTextList()) {
 							dbug = 12;
 							idx = StringUtils.indexOf(text, "CII-");
 							while (idx > -1) {
 								dbug = 13;
 								try {
-									ciiList.add(text.substring(idx + 4, idx + 8));
-									idx = StringUtils.indexOf(text, "CII-", idx + 8);
+									ciiList.add(text.substring(idx + 4, idx + 9));
+									idx = StringUtils.indexOf(text, "CII-", idx + 9);
 								} catch (Exception e) {
 									idx = -1;
 								}
 							}
-//						}
+						}
 					}
 					map.put("ciiList", ciiList);
 					dbug = 14;
