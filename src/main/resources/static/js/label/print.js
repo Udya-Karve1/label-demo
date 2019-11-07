@@ -2,7 +2,8 @@ var printLabelResult = [];
 var labelData = [];
 var selectedLabelDataId = '';
 var labeldataValues = [];
-//var lastfiveSearchVal = [];
+var lastfiveSearchVal = [];
+var lastfiveDeliveryLinechVal = [];
 $(document)
 		.ready(
 		function() {
@@ -16,18 +17,13 @@ $(document)
 				disable : true
 			});
 			
-			//enable auto complete
-			/*$( "#delivery" ).autocomplete({
-			      source: lastfiveSearchVal,
-			      minLength: 0,
-					scroll: true,
-					select: function(event, ui) {   
-						//console.log(ui.item.value);
-						
-					}
-			    }).focus(function() {
-					$(this).autocomplete("search", "");
-				});*/
+			if(localStorage.getItem("searchitem") != null){
+				lastfiveSearchVal = localStorage.getItem("searchitem").split(",");
+			}
+			if(localStorage.getItem("deliverLineitem") != null){
+				lastfiveDeliveryLinechVal = localStorage.getItem("deliverLineitem").split(",");
+			}
+			
 
 			document.getElementById('searchLabelTypeCode').addEventListener("change", printLabel.searchLabelTypeCodeChange);
 
@@ -64,8 +60,28 @@ $(document)
 			});
 
 			document.getElementById('delivery').focus();
-
-
+			//enable auto complete
+			$( "#delivery" ).autocomplete({
+			      source: lastfiveSearchVal,
+			      minLength: 0,
+				  scroll: true,
+				  select: function(event, ui) {   
+						
+					}
+			    }).focus(function() {
+					$(this).autocomplete("search", "");
+				});
+			$( "#deliveryLine" ).autocomplete({
+				  source: lastfiveDeliveryLinechVal,
+			      minLength: 0,
+				  scroll: true,
+				  select: function(event, ui) {   
+						//console.log(ui.item.value);
+						
+					}
+			    }).focus(function() {
+					$(this).autocomplete("search", "");
+				});
 			
 			printLabel.labelListTable = $('#labelListTable').DataTable(
 					{
@@ -938,19 +954,75 @@ PrintLabel = function() {
 					printLabel.searchResultINBND(result);
 				}
 			}
+//			alert("getSearchItem "+localStorage.getItem("searchitem"))
+			if(localStorage.getItem("searchitem") != null){
+				lastfiveSearchVal = localStorage.getItem("searchitem").split(",");
+			}
+			if(localStorage.getItem("deliverLineitem") != null){
+				lastfiveDeliveryLinechVal = localStorage.getItem("deliverLineitem").split(",");
+			}
 			
-			//console.log('1: '+lastfiveSearchVal.toString());
-			/*if(lastfiveSearchVal.length >= 5) {
+			if(lastfiveSearchVal.indexOf(delivery) >=0){
+				
+			}
+			else if(lastfiveSearchVal.length >= 5) {
 				lastfiveSearchVal.shift();
-				//console.log('2: '+lastfiveSearchVal.toString());
 				lastfiveSearchVal.push(delivery);
-				//console.log('3: '+lastfiveSearchVal.toString());
 			}
 			else {
-				//console.log('4: '+lastfiveSearchVal.toString());
 				lastfiveSearchVal.push(delivery);
-				//console.log('5: '+lastfiveSearchVal.toString());
-			}*/
+			}
+			var stringArry = '';
+			for(var i=0; i<lastfiveSearchVal.length ; i++){
+				if(stringArry == ""){
+					stringArry = lastfiveSearchVal[i];
+					}else {
+						stringArry += "," + lastfiveSearchVal[i];
+				}
+			}
+			localStorage.setItem("searchitem" , stringArry);
+			if(lastfiveDeliveryLinechVal.indexOf(deliveryLine) >=0){
+				
+			}
+			else if(lastfiveDeliveryLinechVal.length >= 5) {
+				lastfiveDeliveryLinechVal.shift();
+				lastfiveDeliveryLinechVal.push(deliveryLine);
+			}
+			else {
+				lastfiveDeliveryLinechVal.push(deliveryLine);
+			}
+			var dlineArry = '';
+			for(var i=0; i<lastfiveDeliveryLinechVal.length ; i++){
+				if(dlineArry == ""){
+					dlineArry = lastfiveDeliveryLinechVal[i];
+					}else {
+						dlineArry += "," + lastfiveDeliveryLinechVal[i];
+				}
+			}
+			localStorage.setItem("deliverLineitem" , dlineArry);
+			$( "#delivery" ).autocomplete("destroy").autocomplete({
+				  source: lastfiveSearchVal,
+			      minLength: 0,
+				  scroll: true,
+				  select: function(event, ui) {   
+						//console.log(ui.item.value);
+						
+					}
+			    }).focus(function() {
+					$(this).autocomplete("search", "");
+				});
+			$( "#deliveryLine" ).autocomplete("destroy").autocomplete({
+				  source: lastfiveDeliveryLinechVal,
+			      minLength: 0,
+				  scroll: true,
+				  select: function(event, ui) {   
+						//console.log(ui.item.value);
+						
+					}
+			    }).focus(function() {
+					$(this).autocomplete("search", "");
+				});
+
 		};
 		xhr.send(formData);
 		return false;
@@ -1000,14 +1072,14 @@ PrintLabel = function() {
 		document.getElementById('ciiUrlSpan').innerHTML = '';
 		document.getElementById('ciiUrlLabel').style.display = 'none';
 		if (result.ciiList && result.ciiList.length > 0) {
-			for (var c = 0; c < result.ciiList.length; c++) {
+//			for (var c = 0; c < result.ciiList.length; c++) {
 				var link = document.createElement("a");
-				link.setAttribute("href", result.shcUrl + result.ciiList[c]);
+				link.setAttribute("href", result.shcUrl + result.ciiList[0]);
 				link.setAttribute("target", "_blank");
 				link.setAttribute("style", "padding-left: 5px;");
-				link.innerHTML = result.ciiList[c];
+				link.innerHTML = result.ciiList[0];
 				document.getElementById('ciiUrlSpan').appendChild(link);
-			}
+//			}
 			document.getElementById('ciiUrlLabel').display = '';
 		}
 
