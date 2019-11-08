@@ -304,7 +304,7 @@ public class LabelController {
 						for (LabelNote ln : labelPrintData.getLabelNoteList()) {
 							dbug = 12;
 							noteText = ln.getNoteText();
-							System.out.println(" | noteText: "+noteText);
+					//		System.out.println(" | noteText: "+noteText);
 							if(noteText != null && !"".equalsIgnoreCase(noteText.trim())) {
 								lenTxt = noteText.length();
 								//
@@ -315,10 +315,10 @@ public class LabelController {
 									cii = "";
 									try {
 										if((idx + 9) > lenTxt) {
-											System.out.println(" | LabelController - note text cii value: lenTxt: "+lenTxt+" | cii value: "+noteText.substring(idx + 4, lenTxt));
+					//						System.out.println(" | LabelController - note text cii value: lenTxt: "+lenTxt+" | cii value: "+noteText.substring(idx + 4, lenTxt));
 											cii = noteText.substring(idx + 4, lenTxt);
 										} else {
-											System.out.println(" | LabelController - note text cii value: idx+9: "+(idx + 9)+" | cii value: "+noteText.substring(idx + 4, idx + 9));
+					//						System.out.println(" | LabelController - note text cii value: idx+9: "+(idx + 9)+" | cii value: "+noteText.substring(idx + 4, idx + 9));
 											cii = noteText.substring(idx + 4, idx + 9);
 											lenTxt = (idx+9);
 										}
