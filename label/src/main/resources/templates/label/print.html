@@ -4,6 +4,15 @@
 <head>
 <title th:text="#{print.label}">Print Label</title>
 <!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
+<style type="text/css">
+.hidden {
+ dispay: none;
+}
+.table-striped tbody tr.hidden ~ .table-striped tbody tr:nth-of-type(odd) {
+  background: rgba(0,0,0,0.05);
+}
+
+</style>
 </head>
 <body>
 	<header th:replace="fragments/general.html :: header"></header>
@@ -49,7 +58,7 @@
 			<div id="printSuccessMessage"></div>
 		</div>		
 		<div class="form-row mb-2 ml-3" id="DOSHCDiv">
-			<div class="col-md-1.5 p-1">
+			<div class="col-md-1.5 p-1">	
 				<label for="delivery" class="font-weight-bold" th:text="#{delivery.line}">Delivery Line</label>
 			</div>
 			<div class="col-md-1.5">

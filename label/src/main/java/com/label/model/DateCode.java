@@ -18,4 +18,6 @@ public class DateCode {
 	// ME: 08/07/2019 - Added for these 2 new attributes
 	private String caseIdentifier;
 	private String pieceIdentifier;
+	// DC: QC-41072
+	private String dateCodeFlag;
 }

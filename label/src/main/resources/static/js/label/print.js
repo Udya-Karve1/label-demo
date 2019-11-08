@@ -527,52 +527,87 @@ PrintLabel = function() {
 	}
 	
 	}
-
+	this.sortFieldsLogic = function(nameDisp,valDisp,fieldValueArr){
+		var sortedArray=[];
+		for(var i =0;i<nameDisp.length;i++){
+	        for(var j= i+1;j<nameDisp.length;j++){
+	            if(nameDisp[i]>nameDisp[j]){
+	                var swap = nameDisp[i];
+	                nameDisp[i] = nameDisp[j];
+	                nameDisp[j] = swap;
+	                var swap1=valDisp[i];
+	                valDisp[i] = valDisp[j];
+	                valDisp[j] = swap1;
+	                var swap2=fieldValueArr[i];
+	                fieldValueArr[i] = fieldValueArr[j];
+	                fieldValueArr[j] = swap2;
+	            }
+	        }
+	    }
+		sortedArray.push(nameDisp);
+		sortedArray.push(valDisp);
+		sortedArray.push(fieldValueArr);
+	 return sortedArray;
+	}
 	this.createTable = function() {
 		printLabel.printLoadList = [];
-		
+		var fieldToDisp=[];
+		var fieldNameToDisp=[];
+		var fieldValueArr=[];
+		var sortedArray=[];
 		var onclick = '';
 		var style = 'style="pointer-events: none;"';
 		var href = '';
 			
 		var labelPackageTable = printLabel.labelDetailsPerPackageGrp.printLabelByLoad;
 		for (var i = 0; i < labelPackageTable.length; i++) {
-		
 				var html = '<table id="labelprintlistTable" class="table table-striped table-bordered compact dataTable no-footer" style="width: 100%;" role="grid">';
-				html += '<col width="160"><col width="80"><col width="10"><thead><tr><th style = "padding: 0 0.75rem;">Label Field Name</th><th style = "padding: 0 0.75rem;">Data to send to label</th><th class="text-center" style = "padding: 0 0.75rem;">Edit</th></tr>';
+				html += '<col width="150"><col width="120"><col width="10"><thead><tr><th style = "padding: 0 0.75rem;">Label Field Name</th><th style = "padding: 0 0.75rem;">Data to send to label</th><th class="text-center" style = "padding: 0 0.75rem;">Edit</th></tr>';
 				html += '</thead></tbody><tr><td style = "padding: 0 0.75rem;">'+labelPackageTable[i].printLabelByLoadHeader.loadLabel
 						+ labelPackageTable[i].printLabelByLoadHeader.loadId
 						+ '</td>';
 				html += '<td style = "padding: 0 0.75rem;">'+labelPackageTable[i].printLabelByLoadHeader.loadQuantity
 						+ labelPackageTable[i].printLabelByLoadHeader.loadQty
 						+ '<td class="text-center"><i class="far fa-edit click-edit editButton" ></td></tr>';
-		
-				if(printLabel.labelFieldsForSelectedLabel.length != 0){
-			for (var k = 0; k < printLabel.labelFieldsForSelectedLabel.length; k++) {
-					var userInputStartValue = printLabel.labelFieldsForSelectedLabel[k].userInputStartValue;
-					
-					if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm =="COO_CODE1")
+			
+			if(printLabel.labelFieldsForSelectedLabel.length != 0){
+			 for (var k = 0; k < printLabel.labelFieldsForSelectedLabel.length; k++) {
+				 	fieldToDisp.push(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm);
+				 	fieldNameToDisp.push(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm);
+				 	fieldValueArr.push(printLabel.labelFieldsForSelectedLabel[k].userInputStartValue);
+			 }
+			}
+			sortedArray=printLabel.sortFieldsLogic(fieldNameToDisp,fieldToDisp,fieldValueArr);
+			fieldNameToDisp=sortedArray[0];
+			fieldToDisp=sortedArray[1];
+			fieldValueArr=sortedArray[2];
+			if(printLabel.labelFieldsForSelectedLabel.length != 0){
+			 for (var k = 0; k < printLabel.labelFieldsForSelectedLabel.length; k++) {
+					//var userInputStartValue = printLabel.labelFieldsForSelectedLabel[k].userInputStartValue;
+				    var userInputStartValue=fieldValueArr[k];
+					//if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm =="COO_CODE1")
+					if(fieldToDisp[k] =="COO_CODE1")
 						{
 						userInputStartValue = printLabel.metaData[0].COO;
 						}
-					else if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm =="DATE_CODE1")
+					else if(fieldToDisp[k] =="DATE_CODE1")
 						{
 						userInputStartValue = printLabel.metaData[0].DateCode;
 						}
-					else if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm =="DATE_CODE_QTY1")
+					else if(fieldToDisp[k] =="DATE_CODE_QTY1")
 					{
 						userInputStartValue = printLabel.metaData[0].dateCodeQuantity;
 					}
-					else if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm =="LOT_CODE1")
+					else if(fieldToDisp[k] =="LOT_CODE1")
 					{
 						userInputStartValue = printLabel.metaData[0].LotCode;
 					}
-					else if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm =="BATCH")
+					else if(fieldToDisp[k] =="BATCH")
 					{
 						userInputStartValue = printLabel.metaData[0].batch;
 					}
 
-				onclick = ' onClick = "printLabel.enableUserInput(\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm+'\',\''+userInputStartValue+'\')"';
+				onclick = ' onClick = "printLabel.enableUserInput(\''+fieldToDisp[k]+'\',\''+userInputStartValue+'\')"';
 				href = ' href="#"';
 				if (userInputStartValue == null
 						|| userInputStartValue == "NODATA"
@@ -581,18 +616,19 @@ PrintLabel = function() {
 				}
 				'<tr>'
 				+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-9">'
-				+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm
+				//+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm
+				+fieldNameToDisp[k]
 				+ '</div><div class="col-md-2">'
 				+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'"></i></td></div>'
 				+ ' <td style = "padding: 0 0.75rem;"><input type="text" class="form-control form-control-sm user-input" id="'
-				+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
+				+ fieldToDisp[k]
 				+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].displayFieldHelpTx+'\')"  style="height: 23px;" /></td>'
 				+ '</tr>';
 				
 						if(printLabel.labelFieldsForSelectedLabel[k].dataRequiredFl == "Y") {
 							html += '<tr>'
-								+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-7">'
-								+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm
+								+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-10">'
+								+ fieldNameToDisp[k]
 								+ '<strong><span style="color:red;">*</span></strong></div><div class="col-md-2">'
 								+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'"></i></td></div>';
 							html	+= '<td style = "padding: 0 0.75rem;">';
@@ -600,14 +636,14 @@ PrintLabel = function() {
 							if(userInputStartValue != "") {
 								
 							html += '<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" style="height: 23px;" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="control-label form-control form-control-sm user-input" id="'
-							+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
+							+ fieldToDisp[k]
 							+ '" value="' + userInputStartValue + '"/ onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].displayFieldHelpTx+'\')" required></div></div></td>'									
 							+ '<td class="text-center"><i style="color: #2FA4E7;text-decoration: none;background-color: transparent;cursor:pointer" class="far fa-edit click-edit editButton" ' + onclick + '"></td>'
 							+ '</tr>';
 							}
 							else {
 								html +=	'<input type="text" data-toggle="tooltip" data-placement="top" style="height: 23px;" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="form-control form-control-sm user-input" id="'
-									+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
+									+ fieldToDisp[k]
 									+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].displayFieldHelpTx+'\')"/></td>'
 									+ '<td class="text-center"><i class="far fa-edit click-edit editButton" ></td>'
 									+ '</tr>';
@@ -615,21 +651,21 @@ PrintLabel = function() {
 						}
 						else {
 							html += '<tr>'
-								+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-7">'
-								+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm
+								+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-10">'
+								+ fieldNameToDisp[k]
 								+ '</div><div class="col-md-2">'
 								+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'"></i></td></div>';
 							html	+= '<td style = "padding: 0 0.75rem;">';
 							if(userInputStartValue != "") {
-							html +=	'<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" style="height: 23px;" onBlur="printLabel.newTextboVal(\''+printLabel.labelFieldsForSelectedLabel[k].id+'\',\''+userInputStartValue+'\',\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm+'\')" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="control-label form-control form-control-sm user-input" id="'
-							+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
+							html +=	'<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" style="height: 23px;" onBlur="printLabel.newTextboVal(\''+printLabel.labelFieldsForSelectedLabel[k].id+'\',\''+userInputStartValue+'\',\''+fieldToDisp[k]+'\')" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="control-label form-control form-control-sm user-input" id="'
+							+ fieldToDisp[k]
 							+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].displayFieldHelpTx+'\')"/></td>'									
 							+ '<td class="text-center"><i style="color: #2FA4E7;text-decoration: none;background-color: transparent;cursor:pointer" class="far fa-edit click-edit" ' + onclick + '/></td>'
 							+ '</tr>';
 							}
 							else {
-								html +=	'<input type="text" data-toggle="tooltip" data-placement="top" style="height: 23px;" onBlur="printLabel.newTextboVal(\''+printLabel.labelFieldsForSelectedLabel[k].id+'\',\''+userInputStartValue+'\',\''+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm+'\')" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="form-control form-control-sm user-input" id="'
-									+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm
+								html +=	'<input type="text" data-toggle="tooltip" data-placement="top" style="height: 23px;" onBlur="printLabel.newTextboVal(\''+printLabel.labelFieldsForSelectedLabel[k].id+'\',\''+userInputStartValue+'\',\''+fieldToDisp[k]+'\')" title="'+printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx +'" class="form-control form-control-sm user-input" id="'
+									+ fieldToDisp[k]
 									+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+printLabel.labelFieldsForSelectedLabel[k].displayFieldHelpTx+'\')"/></td>'
 									+ '<td class="text-center"><i  class="far fa-edit click-edit"/></td>'
 									+ '</tr>';
@@ -644,10 +680,10 @@ PrintLabel = function() {
 			$('#lbDiv').html(html);
 			
 			// Hiding the fields.
-			$("#PACKAGE_NUMBER").parent().parent().hide();
-			$("#TOTAL_PACKAGES").parent().parent().hide();
-			$("#DATE_CODE_QTY1").parent().parent().hide();
-			$("#TOTAL_QUANTITY").parent().parent().hide();
+			$("#PACKAGE_NUMBER").parent().parent().addClass('hidden');
+			$("#TOTAL_PACKAGES").parent().parent().addClass('hidden');
+			$("#DATE_CODE_QTY1").parent().parent().addClass('hidden');
+			$("#TOTAL_QUANTITY").parent().parent().addClass('hidden');
 			$(".fa-question-circle").remove();
 				}
 				else{
@@ -657,6 +693,7 @@ PrintLabel = function() {
 				}
 			
 		}
+		
 		//code for calculator functionality
 		this.calculateTotalQty = function(){
 			var sum = 0;
@@ -946,7 +983,6 @@ PrintLabel = function() {
 						.getElementById('searchLabelTypeCode').options[document
 						.getElementById('searchLabelTypeCode').selectedIndex].value;
 				if (searchLabelTypeCode == 'DOSHC') {
-
 					printLabel.searchResultDOSHC(result);
 				} else if (searchLabelTypeCode == 'RECWY') {
 					printLabel.searchResultRECWY(result);
@@ -1030,10 +1066,6 @@ PrintLabel = function() {
 
 	this.drawDCListTable = function(printLabelResult) {
 		printLabel.dateCodeListTable.clear();
-		
-		
-		
-		
 	}
 	this.searchResultDOSHC = function(result) {
 //		document.getElementById('shcUrl').href = result.shcUrl + result.shc;
