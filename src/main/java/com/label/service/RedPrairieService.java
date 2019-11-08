@@ -38,7 +38,8 @@ public class RedPrairieService {
 	// ME: 08/07/2019 - Added for these 2 new attributes
 	private static final String CASE_IDENTIFIER = "subnum";
 	private static final String PIECE_IDENTIFITER = "dtlnum";
-
+	// DC: QC-41072
+	private static final String MULTIPLE_DC_FLAG="multipleDCFlag";
 	@Autowired
 	private YAMLConfig yamlConfig;
 
@@ -67,6 +68,8 @@ public class RedPrairieService {
 				dateCode.setCaseIdentifier(cleanNonAsciiAndTrim(results.getString(RedPrairieService.CASE_IDENTIFIER)));
 				dateCode.setPieceIdentifier(
 						cleanNonAsciiAndTrim(results.getString(RedPrairieService.PIECE_IDENTIFITER)));
+				// DC: QC-41072
+				dateCode.setDateCodeFlag(new Integer(results.getInt(RedPrairieService.MULTIPLE_DC_FLAG))==0?"N":"Y");
 				dateCodeList.add(dateCode);
 			}
 		} catch (com.redprairie.moca.NotFoundException nfe) {
@@ -232,7 +235,7 @@ public class RedPrairieService {
 	 * for that. Also added additional data in case we need it!
 	 */
 	private static final String MOCA_GET_PICK_DETAILS_BY_DELIVERY = "[select p.ordnum, p.ordlin, p.wrkref, p.wrkref_dtl, p.wh_id, p.client_id, p.appqty"
-			+ ", d.inv_attr_str1, d.lotnum, d.dtlnum, d.subnum, d.orgcod, d.untqty, d.inv_attr_str13 as batchNo" + ", s.lodnum, o.btcust, o.stcust "
+			+ ", d.inv_attr_str1, d.lotnum, d.dtlnum, d.subnum, d.orgcod, d.untqty, d.inv_attr_str13 as batchNo" + ", s.lodnum, o.btcust, o.stcust , d.inv_attr_int1 as multipleDCFlag "
 			+ "from pckwrk_dtl p, invdtl d, invsub s, ord o " + "where p.ordnum = '@ordnum' and p.ordlin = '@ordlin' "
 			+ "and p.wrkref = d.wrkref " + "and d.subnum = s.subnum " + "and o.ordnum = p.ordnum "
 			+ "order by s.lodnum, d.dtlnum]";
