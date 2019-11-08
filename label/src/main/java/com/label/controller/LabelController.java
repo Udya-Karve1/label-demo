@@ -32,6 +32,7 @@ import com.label.domain.CodeName;
 import com.label.domain.Country;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
+import com.label.domain.LabelNote;
 import com.label.domain.LabelPackagingType;
 import com.label.domain.LabelPrintAudit;
 import com.label.domain.LabelPrintHistDelivery;
@@ -273,6 +274,7 @@ public class LabelController {
 					// ME: 11/01/2019 - Modified to account for a list that is not null but has NO records.  Was failing at .get(0)!
 					if (labelPrintData.getSpecialHandlingTextList() != null && labelPrintData.getSpecialHandlingTextList().size() > 0) {
 			//		if (labelPrintData.getSpecialHandlingTextList() != null) {
+			//			System.out.println(" | Here1 size of labelPrintData.getSpecialHandlingTextList().size(): "+labelPrintData.getSpecialHandlingTextList().size());
 						dbug = 11;
 						int idx = -1;
 //						String text=labelPrintData.getSpecialHandlingTextList().get(0);
@@ -282,6 +284,7 @@ public class LabelController {
 							while (idx > -1) {
 								dbug = 13;
 								try {
+			//						System.out.println(" | LabelController - cii value???: "+text.substring(idx + 4, idx + 9));
 									ciiList.add(text.substring(idx + 4, idx + 9));
 									idx = StringUtils.indexOf(text, "CII-", idx + 9);
 								} catch (Exception e) {
@@ -290,6 +293,45 @@ public class LabelController {
 							}
 						}
 					}
+					//
+					// ME: 11/08/2019 - code to handle getting the CII out of the data coming from RP12
+					if (labelPrintData.getLabelNoteList() != null && labelPrintData.getLabelNoteList().size() > 0) {
+					//	System.out.println(" | Here1 size of labelPrintData.getLabelNoteList().size(): "+labelPrintData.getLabelNoteList().size());
+						dbug = 11;
+						int idx = -1;
+						int lenTxt = 0;
+						String noteText = "", cii = "";
+						for (LabelNote ln : labelPrintData.getLabelNoteList()) {
+							dbug = 12;
+							noteText = ln.getNoteText();
+							System.out.println(" | noteText: "+noteText);
+							if(noteText != null && !"".equalsIgnoreCase(noteText.trim())) {
+								lenTxt = noteText.length();
+								//
+								idx = StringUtils.indexOf(noteText, "CII-");
+					//			System.out.println(" | idx: "+idx);
+								while (idx > -1) {
+									dbug = 13;
+									cii = "";
+									try {
+										if((idx + 9) > lenTxt) {
+											System.out.println(" | LabelController - note text cii value: lenTxt: "+lenTxt+" | cii value: "+noteText.substring(idx + 4, lenTxt));
+											cii = noteText.substring(idx + 4, lenTxt);
+										} else {
+											System.out.println(" | LabelController - note text cii value: idx+9: "+(idx + 9)+" | cii value: "+noteText.substring(idx + 4, idx + 9));
+											cii = noteText.substring(idx + 4, idx + 9);
+											lenTxt = (idx+9);
+										}
+										ciiList.add(cii);
+										idx = StringUtils.indexOf(noteText, "CII-", lenTxt);
+									} catch (Exception e) {
+										idx = -1;
+									}
+								}	
+							}
+						}
+					}
+					//
 					map.put("ciiList", ciiList);
 					dbug = 14;
 					boolean packageWeightRequired = false;
@@ -304,8 +346,7 @@ public class LabelController {
 						// List<LabelPackagingType> labelPackagingTypeList =
 						// labelDao.getPackagingTypesbyLabelId(label.getId());
 						label.setPackagingTypeList(labelDao.getPackagingTypesbyLabelId(label.getId()));
-						List<LabelField> labelFieldList = labelDao.getLabelFieldListByLabelId(label.getId(),
-								user.getLanguage().getId());
+						List<LabelField> labelFieldList = labelDao.getLabelFieldListByLabelId(label.getId(), user.getLanguage().getId());
 						if (labelFieldList != null) {
 							dbug = 21;
 							for (LabelField labelField : labelFieldList) {
