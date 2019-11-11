@@ -64,6 +64,7 @@ public class LabelPrintData {
 	
 	private List<LabelNote> labelNoteList;
 	private boolean rpmOrderFl;
+	private String multiDateCodeFl;
 	
 	/**
 	 * Dumps the values contained within this object. Not all of them but most.
