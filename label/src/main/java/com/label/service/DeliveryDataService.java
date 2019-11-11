@@ -146,6 +146,9 @@ public class DeliveryDataService {
 				if(dateCodeVal.getDateCode() != null) {
 					labelPrintData.setDateCode1(dateCodeVal.getDateCode());
 				}
+				if(dateCodeVal.getDateCodeFlag() != null && !"".equalsIgnoreCase(dateCodeVal.getDateCodeFlag().trim())) {
+					labelPrintData.setMultiDateCodeFl(dateCodeVal.getDateCodeFlag());
+				}
 			}
 		} else {
             // ME: 10/30/2019 - Not sure this will work but should, in theory, build a list that can be displayed on the print page
