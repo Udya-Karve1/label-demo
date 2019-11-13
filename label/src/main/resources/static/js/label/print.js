@@ -1433,7 +1433,7 @@ PrintLabel = function() {
 	this.print = function() {
 		var cnt = 0;
 		if($('#calcTotal').val() != $("#loadOty").val()){
-			if(confirm("Total Quantity don't match. Do you want to print the labels anyway?")){
+			if(confirm("Calculated Quantity does not match the Total Quantity. Do you want to print the labels anyway?")){
 			}else{
 				cnt++;
 			}
