@@ -367,29 +367,31 @@ PrintLabel = function() {
 	}
 
 	this.cancel = function() {
-		document.getElementById('printSuccessMessageDiv').style.display = 'none';
-		document.getElementById('printErrorMessageDiv').style.display = 'none';
-		var formData = new FormData();
-		var delivery = document.getElementById('delivery').value.trim();
-		var deliveryLine = document.getElementById('deliveryLine').value.trim();
-		
-		if (delivery == '' || deliveryLine == '') {
-			valid = false;
-		} else {
-			formData.append('deliveryNo', delivery);
-			formData.append('deliveryLineNo', deliveryLine);
-			var xhr = new XMLHttpRequest();
-			xhr.open('POST', '/label/deleteJob', true);
-			xhr.onload = function () {
-				$('#processingModal').modal('hide');
-				var result = JSON.parse(xhr.response);
+		if (confirm("Are you sure you want to Cancel the Job?")) {
+			document.getElementById('printSuccessMessageDiv').style.display = 'none';
+			document.getElementById('printErrorMessageDiv').style.display = 'none';
+			var formData = new FormData();
+			var delivery = document.getElementById('delivery').value.trim();
+			var deliveryLine = document.getElementById('deliveryLine').value
+					.trim();
+
+			if (delivery == '' || deliveryLine == '') {
+				valid = false;
+			} else {
+				formData.append('deliveryNo', delivery);
+				formData.append('deliveryLineNo', deliveryLine);
+				var xhr = new XMLHttpRequest();
+				xhr.open('POST', '/label/deleteJob', true);
+				xhr.onload = function() {
+					$('#processingModal').modal('hide');
+					var result = JSON.parse(xhr.response);
+				}
+				xhr.send(formData);
+				printLabel.clearAll();
+				return false;
+
 			}
-			xhr.send(formData);
-			printLabel.clearAll();
-			return false;
-
 		}
-
 	}
 	
 	this.printPage = function(uid) {
