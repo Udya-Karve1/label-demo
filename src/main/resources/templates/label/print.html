@@ -5,13 +5,9 @@
 <title th:text="#{print.label}">Print Label</title>
 <!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
 <style type="text/css">
-.hidden {
- dispay: none;
-}
-.table-striped tbody tr.hidden ~ .table-striped tbody tr:nth-of-type(odd) {
+ .table-striped tbody tr:visible:nth-of-type(odd) {
   background: rgba(0,0,0,0.05);
 }
-
 </style>
 </head>
 <body>
