@@ -524,6 +524,8 @@ PrintLabel = function() {
 		$('#labelname').val(labelNamePrint);
 		$('#fieldhelp').val(countryCode);	
 		printLabel.ShowHideCompleteCancel();
+		$(".table-striped tbody tr:visible:even").css("background", "#fff");
+		$(".table-striped tbody tr:visible:odd").css("background", "rgba(0,0,0,0.05)");
 	}else {
 		$('#labelsCheckedErrorDiv').show();
 	}
@@ -703,10 +705,8 @@ PrintLabel = function() {
 			$('#lbDiv').html(html);
 			
 			// Hiding the fields.
-			$("#PACKAGE_NUMBER").parent().parent().addClass('hidden');
-			$("#TOTAL_PACKAGES").parent().parent().addClass('hidden');
-			$("#DATE_CODE_QTY1").parent().parent().addClass('hidden');
-			$("#TOTAL_QUANTITY").parent().parent().addClass('hidden');
+			$("#PACKAGE_NUMBER,#TOTAL_PACKAGES,#DATE_CODE_QTY1,#TOTAL_QUANTITY").parent().parent().hide();
+			
 			$(".fa-question-circle").remove();
 				}
 				else{
@@ -871,8 +871,7 @@ PrintLabel = function() {
 			
 			
 			$('#lbqHelpDiv').html(html);
-
-
+			
 	}
 	this.changeLabelQty = function() {
 		printLabel.fillMultipleLabel($('#nooflabeltoprintperpackage').val());
