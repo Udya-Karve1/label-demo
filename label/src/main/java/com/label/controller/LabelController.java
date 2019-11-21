@@ -162,7 +162,7 @@ public class LabelController {
 				} else {
 					this.printSearchDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch);
 					if(!existingJob && map.size() > 0) {
-						savePrintJob(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user);
+						savePrintJob(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user,map);
 					}
 				}
 			}
@@ -1167,12 +1167,18 @@ public class LabelController {
 		return returnValue;
 	}
 	
-	private void savePrintJob(String deliveryNo,String deliveryLineNo, User user) {
+	private void savePrintJob(String deliveryNo,String deliveryLineNo, User user,Map<String, Object> map) {
 		Job job = new Job();
 		job.setCreateUser(user);
 		job.setDeliveryLineNo(deliveryLineNo);
 		job.setDeliveryNo(deliveryNo);
-
+		String shc_cd=null;
+		if(map!=null && map.size()>0) {
+			shc_cd=(String)map.get("shc");
+		}
+		if(shc_cd!=null && !shc_cd.equalsIgnoreCase("")) {
+			job.setShcCode(shc_cd);
+		}
 		labelDao.insertJob(job);
 	}
 	

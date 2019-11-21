@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 public class Job extends CodeName {
 	private String deliveryNo;
 	private String deliveryLineNo;
+	private String shcCode;
 	private String billToAcctNo;
 	private String shipToAcctNo;
 	private String sentToLscFl;
