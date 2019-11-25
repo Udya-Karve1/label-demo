@@ -14,4 +14,5 @@ public class JobLoad extends CodeName{
 	private JobRequest jobRequest;
 	private JobLoad jobLoad;
 	private List<JobLoadLabel> jobLoadLabelList;
+	private String caseIdentifierCd;
 }

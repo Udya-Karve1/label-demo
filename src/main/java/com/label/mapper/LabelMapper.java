@@ -663,11 +663,11 @@ public interface LabelMapper {
 		 
 	/**insert data in jobLoad table*****/
 		 @Insert("insert into label_own.JOB_LOAD " +
-				  "(JOB_ID, LOAD_ID,PIECE_IDENTIFIER_CD, create_dt, create_user_id ) "
+				  "(JOB_ID, LOAD_ID,PIECE_IDENTIFIER_CD, create_dt, create_user_id,CASE_IDENTIFIER ) "
 				  + "values " +
 				  "(#{job.id,jdbcType=INTEGER}, #{loadId},#{pieceIdentifierCd,jdbcType=VARCHAR}, "
 				  +
-				  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id,jdbcType=INTEGER})"
+				  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id,jdbcType=INTEGER},#{caseIdentifierCd,jdbcType=VARCHAR})"
 				  )
 				  @SelectKey(statement="select MAX(JOB_LOAD_ID) from LABEL_OWN.JOB_LOAD",
 				  keyProperty="id", before=true, resultType=int.class) 
@@ -718,8 +718,9 @@ public interface LabelMapper {
 					@Result(property = "loadId", column = "LOAD_ID"),
 					@Result(property = "pieceIdentifierCd", column = "PIECE_IDENTIFIER_CD"),
 					@Result(property = "createUser.id", column = "CREATE_USER_ID"),
-					@Result(property = "createDt", column = "CREATE_DT") })
-			@Select("select JOB_LOAD_ID, LOAD_ID,PIECE_IDENTIFIER_CD, CREATE_USER_ID, CREATE_DT from LABEL_OWN.JOB_LOAD where JOB_ID = #{id,jdbcType=NUMERIC}")
+					@Result(property = "createDt", column = "CREATE_DT"),
+					@Result(property = "caseIdentifierCd", column = "CASE_IDENTIFIER")})
+			@Select("select JOB_LOAD_ID, LOAD_ID,PIECE_IDENTIFIER_CD, CREATE_USER_ID, CREATE_DT,CASE_IDENTIFIER from LABEL_OWN.JOB_LOAD where JOB_ID = #{id,jdbcType=NUMERIC}")
 
 		List<JobLoad> getjobLoadByJob(Job job);
 		 
