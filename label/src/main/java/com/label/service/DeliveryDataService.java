@@ -258,10 +258,10 @@ public class DeliveryDataService {
 		return returnDate;
 	}
 	
-	public void updateWMS(List<String> loadIds, String whName) {
-		for(String loadId : loadIds) {
+	public void updateWMS(List<String> caseIdentifiers, String whName) {
+		for(String caseId : caseIdentifiers) {
 			
-			redPrairieService.updateWMS(loadId, whName);
+			redPrairieService.updateWMS(caseId, whName);
 		}
 	}
 	
