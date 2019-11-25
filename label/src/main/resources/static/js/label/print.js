@@ -98,20 +98,20 @@ $(document)
 									data : "name"
 								},
 								
-								{
+								/*{
 									targets : 1,className: "text-center",
 									data : "id",
 									orderable : false,
 											render : function(data,
 													type, row, meta) {
 												return "<input type='number' id='quantVal-" + data + "' value='1' class = 'text-center' min=1 />";
-												/*+ data
-												+ '" class = "" min=1 />';*/
+												+ data
+												+ '" class = "" min=1 />';
 									}
 
-										},
+										},*/
 										{
-											targets : 2,className: "text-center",
+											targets : 1,className: "text-center",
 											data : "packagingTypeName",
 											orderable : false
 										}
@@ -139,29 +139,10 @@ $(document)
 					    },
 						columnDefs : [
 							{
-									targets : 0,className: "text-center",
-									data : "uid",
-									render : function(data,
-											type, row, meta) {
-										var eachitem = printLabelResult
-										.filter(function(eachrow) {
-												return (data == eachrow.uid);
-										});
-										
-										
-										var idLoad = "gotoLoad"+data;
-										
-										var onclick = '';
-										var href = '';
-										
-										if(!eachitem[0].printed) {
-											onclick = ' onClick = "printLabel.printPage(\''+data+'\')"';
-											href = ' href="#"';
-										}
-										return '<a ' + href + ' id = "'+idLoad+'" class="customLink" ' + onclick + '>'+eachitem[0].loadId+'</a>';
-
-									}
-							},
+								targets : 0,className: "text-center",
+								data : "caseIdentifier",
+								orderable : false
+											},
 							{
 									targets : 1,
 									//data : "dateCode",
@@ -224,11 +205,30 @@ $(document)
 									visible : false,
 									orderable : false
 												},
-												{
-									targets : 8,className: "text-center",
-									data : "caseIdentifier",
-									orderable : false
-												},
+									{
+										targets : 8,className: "text-center",
+										data : "uid",
+										render : function(data,
+												type, row, meta) {
+											var eachitem = printLabelResult
+											.filter(function(eachrow) {
+													return (data == eachrow.uid);
+											});
+											
+											
+											var idLoad = "gotoLoad"+data;
+											
+											var onclick = '';
+											var href = '';
+											
+											if(!eachitem[0].printed) {
+												onclick = ' onClick = "printLabel.printPage(\''+data+'\')"';
+												href = ' href="#"';
+											}
+											return '<a ' + href + ' id = "'+idLoad+'" class="customLink" ' + onclick + '>'+eachitem[0].loadId+'</a>';
+
+										}
+								},
 									{
 									targets: 9,
 									className: "text-center",
@@ -413,13 +413,15 @@ PrintLabel = function() {
 				'loadId' : [],
 				'labelId' : '',
 				'labelQt' : '',
-				'pieceIdentifierCd' : ''
+				'pieceIdentifierCd' : '',
+				'caseIdentifierCd' : ''
 			}
 		var localDataset = [];
 		var countryCode = "";
 		var printLabelByLoadHeader = {};
 			var loadIdData = [];
 			 var pieceIdentifierCd ='';
+			 var caseIdentifierCd ='';
 		printLabel.labelDetailsPerPackageGrp = {
 			"labelName" : '',
 			"noOfLabel" : '',
@@ -436,8 +438,8 @@ PrintLabel = function() {
 				.filter(function(eachrow) {
 							return (idVal == eachrow.id);
 						});
-				var quantVal = $('#quantVal-' + eachitem[0].id).val();
-				
+				//var quantVal = $('#quantVal-' + eachitem[0].id).val();
+				var quantVal = 1;
 				eachitem[0].quantity = quantVal;
 				
 				printLabel.labelDetailsPerPackageGrp.labelName = labelNamePrint;
@@ -472,6 +474,7 @@ PrintLabel = function() {
 		}
 	printLabel.loadId = eachitem[0].loadId;
 	pieceIdentifierCd = eachitem[0].pieceIdentifier;
+	caseIdentifierCd = eachitem[0].caseIdentifier;
 	if(eachitem[0].loadId != "") {
 		printLabelByLoadHeader['loadLabel'] = "Load: ";
 		printLabelByLoadHeader['loadQuantity'] = "Load Quantity: "; 
@@ -502,7 +505,8 @@ PrintLabel = function() {
 		'loadId' : loadIdData,
 		'labelId' : printLabel.selectedLabelId,
 		'labelQt' : printLabel.labelDetailsPerPackageGrp.noOfLabel,
-		'pieceIdentifierCd' : pieceIdentifierCd
+		'pieceIdentifierCd' : pieceIdentifierCd,
+		'caseIdentifierCd' : caseIdentifierCd
 	});
 	
 	printLabel.labelDetailsPerPackageGrp.printLabelByLoad.push(localDataset);
@@ -635,7 +639,7 @@ PrintLabel = function() {
 				onclick = ' onClick = "printLabel.enableUserInput(\''+fieldToDisp[k]+'\',\''+userInputStartValue+'\')"';
 				href = ' href="#"';
 				if (userInputStartValue == null
-						|| userInputStartValue == "NODATA"
+						//|| userInputStartValue == "NODATA"
 						|| userInputStartValue == "NULL") {
 					userInputStartValue = "";
 				}
@@ -645,7 +649,7 @@ PrintLabel = function() {
 				+fieldNameToDisp[k]
 				+ '</div><div class="col-md-2">'
 				+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+helpFieldArr[k] +'"></i></td></div>'
-				+ ' <td style = "padding: 0 0.75rem;"><input type="text" class="form-control form-control-sm user-input" id="'
+				+ ' <td style = "padding: 0 0.75rem;"><input type="text" class="form-control form-control-sm user-input tab_map" id="'
 				+ fieldToDisp[k]
 				+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"  style="height: 23px;" /></td>'
 				+ '</tr>';
@@ -660,14 +664,14 @@ PrintLabel = function() {
 					
 					if(userInputStartValue != "") {
 						
-					html += '<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" style="height: 23px;" title="'+helpFieldArr[k] +'" class="control-label form-control form-control-sm user-input" id="'
+					html += '<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" style="height: 23px;" title="'+helpFieldArr[k] +'" class="control-label form-control form-control-sm user-input tab_map" id="'
 					+ fieldToDisp[k]
 					+ '" value="' + userInputStartValue + '"/ onClick = "printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')" required></div></div></td>'									
 					+ '<td class="text-center"><i style="color: #2FA4E7;text-decoration: none;background-color: transparent;cursor:pointer" class="far fa-edit click-edit editButton" ' + onclick + '"></td>'
 					+ '</tr>';
 					}
 					else {
-						html +=	'<input type="text" data-toggle="tooltip" data-placement="top" style="height: 23px;" title="'+helpFieldArr[k] +'" class="form-control form-control-sm user-input" id="'
+						html +=	'<input type="text" data-toggle="tooltip" data-placement="top" style="height: 23px;" title="'+helpFieldArr[k] +'" class="tab_map form-control form-control-sm user-input" id="'
 							+ fieldToDisp[k]
 							+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"/></td>'
 							+ '<td class="text-center"><i class="far fa-edit click-edit editButton" ></td>'
@@ -682,14 +686,14 @@ PrintLabel = function() {
 						+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+helpFieldArr[k] +'"></i></td></div>';
 					html	+= '<td style = "padding: 0 0.75rem;">';
 					if(userInputStartValue != "") {
-					html +=	'<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" style="height: 23px;" onBlur="printLabel.newTextboVal(\''+idArr[k]+'\',\''+userInputStartValue+'\',\''+fieldToDisp[k]+'\')" title="'+helpFieldArr[k] +'" class="control-label form-control form-control-sm user-input" id="'
+					html +=	'<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" style="height: 23px;" onBlur="printLabel.newTextboVal(\''+idArr[k]+'\',\''+userInputStartValue+'\',\''+fieldToDisp[k]+'\')" title="'+helpFieldArr[k] +'" class="control-label form-control form-control-sm user-input tab_map" id="'
 					+ fieldToDisp[k]
 					+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldValueArr[k]+'\')"/></td>'									
 					+ '<td class="text-center"><i style="color: #2FA4E7;text-decoration: none;background-color: transparent;cursor:pointer" class="far fa-edit click-edit" ' + onclick + '/></td>'
 					+ '</tr>';
 					}
 					else {
-						html +=	'<input type="text" data-toggle="tooltip" data-placement="top" style="height: 23px;" onBlur="printLabel.newTextboVal(\''+idArr[k]+'\',\''+userInputStartValue+'\',\''+fieldToDisp[k]+'\')" title="'+helpFieldArr[k] +'" class="form-control form-control-sm user-input" id="'
+						html +=	'<input type="text" data-toggle="tooltip" data-placement="top" style="height: 23px;" onBlur="printLabel.newTextboVal(\''+idArr[k]+'\',\''+userInputStartValue+'\',\''+fieldToDisp[k]+'\')" title="'+helpFieldArr[k] +'" class="tab_map form-control form-control-sm user-input" id="'
 							+ fieldToDisp[k]
 							+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldValueArr[k]+'\')"/></td>'
 							+ '<td class="text-center"><i  class="far fa-edit click-edit"/></td>'
@@ -818,7 +822,7 @@ PrintLabel = function() {
 					printLabel.calculateTotalQty();
 
 			}
-		var labelPrintPerLoad = $('#nooflabeltoprintperpackage').val();
+		var labelPrintPerLoad = $('#nooflabeltoprintperpackage').val()==0 ? 1 :$('#nooflabeltoprintperpackage').val();
 		printLabel.fillMultipleLabel(labelPrintPerLoad);
 	/*	var html = '<form id="multipleLabels" class="mb-2" novalidate>';
 		html += '<div class="card"><div class="card-header p-2" th:text="#{multiple.label}">Multiple Label</div><div class="card-body p-2">';
@@ -878,6 +882,7 @@ PrintLabel = function() {
 	}
 	this.fieldLabelInput = function(userData) {
 		$('#fieldHelps').val(userData);
+		alert("calling")
 	}
 	this.enableUserInput = function(dataFor,oldVal) {
 
@@ -1099,7 +1104,8 @@ PrintLabel = function() {
 	//	printLabel.selectedLabelDataId = "";
 		if (result.labelNoteList) {
 			for (var s = 0; s < result.labelNoteList.length; s++) {
-				document.getElementById('rpm.label.note').value = "RPM " +result.labelNoteList[s].shortDesc+" NOTE";
+				//alert(result.labelNoteList[s].shortDesc)
+				document.getElementById('rpm.label.note').value = result.labelNoteList[s].shortDesc =='LABELS' ? 'LABEL NOTE': result.labelNoteList[s].shortDesc+" NOTE";
 				if (shcText != '')
 					shcText += '<br>';
 				shcText += "<label style='font-weight:bold;padding-right:5px;'>"

@@ -131,7 +131,7 @@
 							<thead>
 								<tr>
 									<th th:text="#{label}">Label</th>										
-									<th th:text="#{qty.to.print}">Qty to Print</th>
+									<!-- <th th:text="#{qty.to.print}">Qty to Print</th> -->
 									<th th:text="#{type}" >Type</th>
 								</tr>
 							</thead>
@@ -160,7 +160,7 @@
 									<tr>
 										<!--<th th:text="#{load.id}"><b>Load ID</b> <i class="fa fa-fw fa-sort" onClick="printLabel.sortTableLabel()"></i></th>-->
 										<!-- <th><input type="checkbox" id="chckHead" /></th> -->
-										<th th:text="#{load.id}">Load ID</th>
+										<th th:text="#{case.Identifier}">UCL Load #</th>
 										<th th:text="#{date.code}">Date Code</th>
 										<th th:text="#{lot.code}">Lot Code</th>
 										<th th:text="#{country.of.origin}">Country Of Origin</th>
@@ -169,7 +169,7 @@
 												
 										<th th:text="#{ship.to.customer}">Ship To Customer</th>
 										<th th:text="#{piece.Identifier}">piece Identifier</th>
-										<th th:text="#{case.Identifier}">case Identifier</th>
+										<th th:text="#{load.id}">Load ID</th>
 										<th></th>
 									</tr>
 								</thead>
@@ -200,12 +200,12 @@
 					class="form-control" id="labelname" maxlength="12" style="height: 30px;">
 					</div>
 					<div class="col-md-6 p-1">
-					<label for="nooflabeltoprintperpackage" class="font-weight-bold col-md-12 text-right"
+					<label for="nooflabeltoprintperpackage" style="display:none" class="font-weight-bold col-md-12 text-right"
 					th:text="#{no.of.label.to.print.per.package}">No of label to print per package</label>
 					</div>
 					<div class="col-md-1">
 					<input type="text" class="form-control"
-					id="nooflabeltoprintperpackage" maxlength="4" style="height: 30px;">
+					id="nooflabeltoprintperpackage" maxlength="4" style="height: 30px;display:none">
 					</div>
 					<div class="col-md-1">
 					<input type="button" value="Auto Calc" class="btn btn-primary ml-2" style="height:30px;line-height:0px;padding:0 6px" onclick="printLabel.autoCalculateQty()">

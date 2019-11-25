@@ -414,12 +414,7 @@ public class LabelController {
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
 		User user = labelDao.getAuthenticatedlUser();
-		LabelPrintData labelPrintData = new LabelPrintData();
-		labelPrintData.setDateCodeList(redPrairieService.getPickDetailsByDelivery(jobReq.getDeliveryNo(), jobReq.getDeliveryLineNo()));
 		List<String> caseIdentifiers = new ArrayList<String>();
-		for(DateCode code : labelPrintData.getDateCodeList()) {
-			caseIdentifiers.add(code.getCaseIdentifier());
-		}
 		Job job = labelDao.getOpenJobByUser(user);
 		List<String> loadIds = new ArrayList<String>();
 		Map<String,List<AvgCostPerLoad>> avgCostloadperLabel = new HashMap<String,List<AvgCostPerLoad>>();
@@ -428,6 +423,7 @@ public class LabelController {
 				//if(!avgCostloadperLabel.get(jl.getLoadId()).equals(jl.getLoadId())) {
 				if(!avgCostloadperLabel.containsKey(jl.getLoadId())) {
 					 loadIds.add(jl.getLoadId());
+					 caseIdentifiers.add(jl.getCaseIdentifierCd());
 					 avgCostloadperLabel.put(jl.getLoadId(),labelDao.getAvgCostLoadPerLabel(jl.getLoadId(), user.getWarehouse().getId()));
 				}
 			
@@ -545,6 +541,7 @@ public class LabelController {
 		for(JobRequest jobLoadData : dataset)
 		{
 			jobLoad.setPieceIdentifierCd(jobLoadData.getPieceIdentifierCd());
+			jobLoad.setCaseIdentifierCd(jobLoadData.getCaseIdentifierCd());
 			jobLoadLabel.setLabelId(jobLoadData.getLabelId());
 			jobLoadLabel.setLabelQt(jobLoadData.getLabelQt());
 			String load = null;
