@@ -139,10 +139,27 @@ $(document)
 					    },
 						columnDefs : [
 							{
-								targets : 0,className: "text-center",
-								data : "caseIdentifier",
-								orderable : false
-											},
+								targets : 0,
+								className: "text-center",
+								data : "uid",
+								orderable : false,
+								render : function(data,
+										type, row, meta) {
+									var eachitem = printLabelResult
+									.filter(function(eachrow) {
+											return (data == eachrow.uid);
+									});
+									var idCaseIden = "caseIdetifier"+data;
+									var onclick = '';
+									var href = '';
+									if(!eachitem[0].printed) {
+										onclick = ' onClick = "printLabel.printPage(\''+data+'\')"';
+										href = ' href="#"';
+									}
+									return '<a ' + href + ' id = "'+idCaseIden+'" class="customLink" ' + onclick + '>'+eachitem[0].caseIdentifier+'</a>';
+
+								}
+							},
 							{
 									targets : 1,
 									//data : "dateCode",
@@ -207,8 +224,9 @@ $(document)
 												},
 									{
 										targets : 8,className: "text-center",
-										data : "uid",
-										render : function(data,
+										data : "loadId",
+										orderable : false
+										/*render : function(data,
 												type, row, meta) {
 											var eachitem = printLabelResult
 											.filter(function(eachrow) {
@@ -227,7 +245,7 @@ $(document)
 											}
 											return '<a ' + href + ' id = "'+idLoad+'" class="customLink" ' + onclick + '>'+eachitem[0].loadId+'</a>';
 
-										}
+										}*/
 								},
 									{
 									targets: 9,
@@ -882,7 +900,7 @@ PrintLabel = function() {
 	}
 	this.fieldLabelInput = function(userData) {
 		$('#fieldHelps').val(userData);
-		alert("calling")
+		//alert("calling")
 	}
 	this.enableUserInput = function(dataFor,oldVal) {
 
