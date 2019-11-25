@@ -452,15 +452,13 @@ public class LabelController {
 			e.printStackTrace();
 			}
 		labelDao.insertJobHist(job);
-		if(job.getJobLoadList() != null)
-		{
-			labelDao.deleteJobLoad(job.getId());
-		for(JobLoad val:job.getJobLoadList())
-		{
-			labelDao.deleteJobLoadLabel(val.getId());
-		}
-			
-		}
+		/*
+		 * if(job.getJobLoadList() != null) { labelDao.deleteJobLoad(job.getId());
+		 * for(JobLoad val:job.getJobLoadList()) {
+		 * labelDao.deleteJobLoadLabel(val.getId()); }
+		 * 
+		 * }
+		 */
 		
 	//	labelDao.deleteJobLoadLabel(job.getJobLoadList().get);
 		deletePrintJob(job);
