@@ -11,4 +11,5 @@ public class AvgCostPerLoad extends CodeName {
 	private Integer packagingTypeId;
 	private Double averageCost;
 	private Integer cnt;
+	private String caseIdentifier;
 }

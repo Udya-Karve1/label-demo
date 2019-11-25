@@ -125,17 +125,18 @@ public class FtpHelper {
 		{ 
 		//	avgCostPerLoad = (AvgCostPerLoad) entryLoad.getValue();
 			for(AvgCostPerLoad avgCostPerLoad1 : entryLoad.getValue()) {
-			dataToFill = avgCostPerLoad1.getLoadId()
-					+
-							"|" + "Labels"
-				  + "|" + avgCostPerLoad1.getCnt()
-				  + "|" + avgCostPerLoad1.getAverageCost()
-				  + "|" + empNo
-				  + "|" + empName
-				  + "|" + wmsTypeCd;
-			writer.write(dataToFill);
-			writer.write("\r\n");
-			dataToFill = "";
+				//dataToFill = avgCostPerLoad1.getLoadId()
+				dataToFill = avgCostPerLoad1.getCaseIdentifier()
+					  + "|" + "Labels"
+					  + "|" + avgCostPerLoad1.getCnt()
+					  + "|" + avgCostPerLoad1.getAverageCost()
+					  + "|" + empNo
+					  + "|" + empName
+					  + "|" + wmsTypeCd;
+				
+				writer.write(dataToFill);
+				writer.write("\r\n");
+				dataToFill = "";
 			}
 		
 		/* for(Entry val : data.entrySet()) { */
