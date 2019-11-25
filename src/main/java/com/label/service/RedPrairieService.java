@@ -208,16 +208,16 @@ public class RedPrairieService {
 
 	}
 
-	public void updateWMS(String loadNum, String whId) {
+	public void updateWMS(String caseIdentifier, String whId) {
 
 		MocaConnection conn = null;
 		List<DateCode> dateCodeList = new ArrayList<DateCode>();
 		try {
 			conn = this.getNewRedPrairieConnection();
 			System.out.println("executing::"
-					+ MOCA_UPDATE_WMS_COMMAND.replaceAll("@LOADNUM", loadNum).replaceAll("@WHNAME", whId));
+					+ MOCA_UPDATE_WMS_COMMAND.replaceAll("@LOADNUM", caseIdentifier).replaceAll("@WHNAME", whId));
 			MocaResults results = conn.executeCommandWithArgs(
-					MOCA_UPDATE_WMS_COMMAND.replaceAll("@LOADNUM", loadNum).replaceAll("@WHNAME", whId));
+					MOCA_UPDATE_WMS_COMMAND.replaceAll("@LOADNUM", caseIdentifier).replaceAll("@WHNAME", whId));
 
 		} catch (com.redprairie.moca.NotFoundException nfe) {
 			// remove

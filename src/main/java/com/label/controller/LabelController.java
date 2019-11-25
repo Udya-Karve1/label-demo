@@ -53,6 +53,7 @@ import com.label.model.LabelResponse;
 import com.label.model.PackageData;
 import com.label.service.BartenderLabelService;
 import com.label.service.DeliveryDataService;
+import com.label.service.RedPrairieService;
 import com.label.springconfig.YAMLConfig;
 
 @Controller
@@ -77,6 +78,9 @@ public class LabelController {
 
 	@Autowired
 	private YAMLConfig yamlConfig;
+	
+	@Autowired
+	RedPrairieService redPrairieService;
 
 	@RequestMapping(value = "/")
 	public ModelAndView defaultLanding(Model model) {
@@ -410,7 +414,12 @@ public class LabelController {
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
 		User user = labelDao.getAuthenticatedlUser();
-		
+		LabelPrintData labelPrintData = new LabelPrintData();
+		labelPrintData.setDateCodeList(redPrairieService.getPickDetailsByDelivery(jobReq.getDeliveryNo(), jobReq.getDeliveryLineNo()));
+		List<String> caseIdentifiers = new ArrayList<String>();
+		for(DateCode code : labelPrintData.getDateCodeList()) {
+			caseIdentifiers.add(code.getCaseIdentifier());
+		}
 		Job job = labelDao.getOpenJobByUser(user);
 		List<String> loadIds = new ArrayList<String>();
 		Map<String,List<AvgCostPerLoad>> avgCostloadperLabel = new HashMap<String,List<AvgCostPerLoad>>();
@@ -418,7 +427,7 @@ public class LabelController {
 			for(JobLoad jl :job.getJobLoadList()) {
 				//if(!avgCostloadperLabel.get(jl.getLoadId()).equals(jl.getLoadId())) {
 				if(!avgCostloadperLabel.containsKey(jl.getLoadId())) {
-				loadIds.add(jl.getLoadId());
+					 loadIds.add(jl.getLoadId());
 					 avgCostloadperLabel.put(jl.getLoadId(),labelDao.getAvgCostLoadPerLabel(jl.getLoadId(), user.getWarehouse().getId()));
 				}
 			
@@ -436,10 +445,11 @@ public class LabelController {
 		{ 
 			
 			if(user.getWarehouse().getSendToLscFl() != null && user.getWarehouse().getSendToLscFl().equals("Y") && user.getWarehouse().getWmsTypeCd().equals("RP2012")) {
-			FtpHelper.createFile(mapData,avgCostloadperLabel); 
+				FtpHelper.createFile(mapData,avgCostloadperLabel); 
 			}
 			if(user.getWarehouse().getSendToWmsFl() != null && user.getWarehouse().getSendToWmsFl().equals("Y") && user.getWarehouse().getWmsTypeCd().equals("RP2012")) {
-				deliveryDataService.updateWMS(loadIds, user.getWarehouse().getName());
+				//deliveryDataService.updateWMS(loadIds, user.getWarehouse().getName());
+				  deliveryDataService.updateWMS(caseIdentifiers, "USMC");
 			}
 		} 
 		catch (IOException e) { // TODO
