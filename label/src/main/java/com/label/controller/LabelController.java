@@ -445,7 +445,8 @@ public class LabelController {
 			}
 			if(user.getWarehouse().getSendToWmsFl() != null && user.getWarehouse().getSendToWmsFl().equals("Y") && user.getWarehouse().getWmsTypeCd().equals("RP2012")) {
 				//deliveryDataService.updateWMS(loadIds, user.getWarehouse().getName());
-				  deliveryDataService.updateWMS(caseIdentifiers, "USMC");
+				//  deliveryDataService.updateWMS(caseIdentifiers, "USMC");
+				  deliveryDataService.updateWMS(loadIds, "USMC");
 			}
 		} 
 		catch (IOException e) { // TODO
