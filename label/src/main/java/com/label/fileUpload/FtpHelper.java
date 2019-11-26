@@ -133,7 +133,7 @@ public class FtpHelper {
 					  + "|" + empNo
 					  + "|" + empName
 					  + "|" + wmsTypeCd;
-				
+				System.out.println(" | "+this.getClass().getName()+".createFile() - dataToFill: "+dataToFill);
 				writer.write(dataToFill);
 				writer.write("\r\n");
 				dataToFill = "";

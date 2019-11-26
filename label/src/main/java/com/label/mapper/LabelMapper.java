@@ -689,7 +689,7 @@ public interface LabelMapper {
 
 		 
 		 @Select("select jl.JOB_LOAD_ID as jobLoadId "
-				  + "from label_own.JOB_LOAD jl  where jl.JOB_ID = #{jobLoad.job.id}  and jl.CREATE_USER_ID = #{jobLoad.createUser.id,jdbcType=INTEGER} and jl.LOAD_ID=#{jobLoad.loadId,jdbcType=VARCHAR} and jl.PIECE_IDENTIFIER_CD = #{jobLoad.pieceIdentifierCd,jdbcType=VARCHAR} and not exists(select * from label_own.job_load_label jll where jll.JOB_LOAD_ID = jl.JOB_LOAD_ID)")
+				  + "from label_own.JOB_LOAD jl  where jl.JOB_ID = #{jobLoad.job.id}  and jl.CREATE_USER_ID = #{jobLoad.createUser.id,jdbcType=INTEGER} and jl.LOAD_ID=#{jobLoad.loadId,jdbcType=VARCHAR} and jl.PIECE_IDENTIFIER_CD = #{jobLoad.pieceIdentifierCd,jdbcType=VARCHAR}")
 				  Integer getJobLoadId(JobLoad jobLoad, Integer labelId);
 		 
 		 @Select("select LOAD_ID as loadId, JOB_LOAD_ID as jobLoadId "
@@ -767,7 +767,8 @@ public interface LabelMapper {
 					@Result(property = "createUser.id", column = "CREATE_USER_ID"),
 					@Result(property = "createDt", column = "CREATE_DT"),
 					@Result(property = "pieceIdentifierCd", column = "PIECE_IDENTIFIER_CD")})
-		@Select("select jl.JOB_ID, jl.LOAD_ID,jl.CREATE_USER_ID,jl.CREATE_DT,jl.PIECE_IDENTIFIER_CD from LABEL_OWN.JOB_LOAD jl INNER JOIN LABEL_OWN.JOB_LOAD_LABEL jll on jl.JOB_LOAD_ID = jll.JOB_LOAD_ID   WHERE JOB_ID = #{jobLoad.job.id}  and jl.CREATE_USER_ID = #{jobLoad.createUser.id,jdbcType=INTEGER} and jl.LOAD_ID=#{jobLoad.loadId,jdbcType=VARCHAR} and jl.PIECE_IDENTIFIER_CD = #{jobLoad.pieceIdentifierCd,jdbcType=VARCHAR} and jll.label_id = #{labelId,jdbcType=INTEGER}")
+		//@Select("select jl.JOB_ID, jl.LOAD_ID,jl.CREATE_USER_ID,jl.CREATE_DT,jl.PIECE_IDENTIFIER_CD from LABEL_OWN.JOB_LOAD jl INNER JOIN LABEL_OWN.JOB_LOAD_LABEL jll on jl.JOB_LOAD_ID = jll.JOB_LOAD_ID   WHERE JOB_ID = #{jobLoad.job.id}  and jl.CREATE_USER_ID = #{jobLoad.createUser.id,jdbcType=INTEGER} and jl.LOAD_ID=#{jobLoad.loadId,jdbcType=VARCHAR} and jl.PIECE_IDENTIFIER_CD = #{jobLoad.pieceIdentifierCd,jdbcType=VARCHAR} and jll.label_id = #{labelId,jdbcType=INTEGER}")
+		 @Select("select jl.JOB_ID, jl.LOAD_ID,jl.CREATE_USER_ID,jl.CREATE_DT,jl.PIECE_IDENTIFIER_CD from LABEL_OWN.JOB_LOAD jl WHERE JOB_ID = #{jobLoad.job.id}  and jl.CREATE_USER_ID = #{jobLoad.createUser.id,jdbcType=INTEGER} and jl.LOAD_ID=#{jobLoad.loadId,jdbcType=VARCHAR} and jl.PIECE_IDENTIFIER_CD = #{jobLoad.pieceIdentifierCd,jdbcType=VARCHAR}")
 		List<JobLoad> getDublicateJobLoads(JobLoad jobLoad,Integer labelId);
 		 
 		 @Results(id = "getLabelTypeFields", value = { @Result(property = "id", column = "label_type_field_id", id = true),
