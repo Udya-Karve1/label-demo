@@ -214,10 +214,13 @@ public class RedPrairieService {
 		List<DateCode> dateCodeList = new ArrayList<DateCode>();
 		try {
 			conn = this.getNewRedPrairieConnection();
-			System.out.println("executing::"
-					+ MOCA_UPDATE_WMS_COMMAND.replaceAll("@LOADNUM", caseIdentifier).replaceAll("@WHNAME", whId));
-			MocaResults results = conn.executeCommandWithArgs(
-					MOCA_UPDATE_WMS_COMMAND.replaceAll("@LOADNUM", caseIdentifier).replaceAll("@WHNAME", whId));
+		//	System.out.println("executing::"
+		//			+ MOCA_UPDATE_WMS_COMMAND.replaceAll("@LOADNUM", caseIdentifier).replaceAll("@WHNAME", whId));
+		//	MocaResults results = conn.executeCommandWithArgs(
+		//			MOCA_UPDATE_WMS_COMMAND.replaceAll("@LOADNUM", caseIdentifier).replaceAll("@WHNAME", whId));
+			
+			System.out.println("executing:"+MOCA_UPDATE_WMS_COMMAND_2.replaceAll("@LOADNUM", caseIdentifier).replaceAll("@WHNAME", whId));
+			MocaResults results = conn.executeCommandWithArgs(MOCA_UPDATE_WMS_COMMAND_2.replaceAll("@LOADNUM", caseIdentifier).replaceAll("@WHNAME", whId));
 
 		} catch (com.redprairie.moca.NotFoundException nfe) {
 			// remove
@@ -265,4 +268,6 @@ public class RedPrairieService {
 			+ "and nottyp in ('A','I') minus select notlin, nottyp, nottxt, decode(nottyp, 'I', 'LABELS', 'A', 'PACKING', 'OTHER') as short_desc "
 			+ "from ord_note " + "where ordnum = '@ordnum' " + "and nottyp in ('A','I') order by notlin]";
 	private static final String MOCA_UPDATE_WMS_COMMAND = "complete usr special handling where lodnum = '@LOADNUM' and wh_id = '@WHNAME'";
+	
+	private static final String MOCA_UPDATE_WMS_COMMAND_2 = "publish data where lodnum = '@LOADNUM' and wh_id = '@WHNAME' | complete usr special handling";
 }
