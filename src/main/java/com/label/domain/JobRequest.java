@@ -18,4 +18,5 @@ public class JobRequest {
 	private List<String> loadId;
 	private List<LabelPrintAudit> labelPrintAuditList;
 	private String caseIdentifierCd;
+	private String totalLabelCnt;
 }

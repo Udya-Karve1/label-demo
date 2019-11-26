@@ -542,7 +542,8 @@ public class LabelController {
 			jobLoad.setPieceIdentifierCd(jobLoadData.getPieceIdentifierCd());
 			jobLoad.setCaseIdentifierCd(jobLoadData.getCaseIdentifierCd());
 			jobLoadLabel.setLabelId(jobLoadData.getLabelId());
-			jobLoadLabel.setLabelQt(jobLoadData.getLabelQt());
+			//jobLoadLabel.setLabelQt(jobLoadData.getLabelQt());
+			jobLoadLabel.setLabelQt(returnAsInteger(jobLoadData.getTotalLabelCnt()));
 			String load = null;
 			for(String loadId : jobLoadData.getLoadId())
 			{	
@@ -552,10 +553,15 @@ public class LabelController {
 					if(labelDao.getDublicateJobLoads(jobLoad,jobLoadData.getLabelId()).size() == 0)
 					{
 						int jlId = labelDao.insertJobLoad(jobLoad);
-						int jobLoadId = labelDao.getJobLoadId(jobLoad,jobLoadData.getLabelId());
-						jobLoadLabel.setJobLoadId(jobLoadId);
-						labelDao.insertJobLoadLabel(jobLoadLabel);
+						
+//						  int jobLoadId = labelDao.getJobLoadId(jobLoad,jobLoadData.getLabelId());
+//						  jobLoadLabel.setJobLoadId(jobLoadId);
+//						  labelDao.insertJobLoadLabel(jobLoadLabel);
+						 
 					}
+					int jobLoadId = labelDao.getJobLoadId(jobLoad,jobLoadData.getLabelId());
+					jobLoadLabel.setJobLoadId(jobLoadId);
+					labelDao.insertJobLoadLabel(jobLoadLabel);
 				}
 				else {
 					System.out.println("Load Id is not present");

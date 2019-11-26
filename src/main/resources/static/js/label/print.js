@@ -654,70 +654,70 @@ PrintLabel = function() {
 						userInputStartValue = printLabel.metaData[0].batch;
 					}
 
-				onclick = ' onClick = "printLabel.enableUserInput(\''+fieldToDisp[k]+'\',\''+userInputStartValue+'\')"';
-				href = ' href="#"';
-				if (userInputStartValue == null
-						//|| userInputStartValue == "NODATA"
-						|| userInputStartValue == "NULL") {
-					userInputStartValue = "";
-				}
-				'<tr>'
-				+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-9">'
-				//+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm
-				+fieldNameToDisp[k]
-				+ '</div><div class="col-md-2">'
-				+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+helpFieldArr[k] +'"></i></td></div>'
-				+ ' <td style = "padding: 0 0.75rem;"><input type="text" class="form-control form-control-sm user-input tab_map" id="'
+	onclick = ' onClick = "printLabel.enableUserInput(\''+fieldToDisp[k]+'\',\''+userInputStartValue+'\')"';
+	href = ' href="#"';
+	if (userInputStartValue == null
+			//|| userInputStartValue == "NODATA"
+			|| userInputStartValue == "NULL") {
+		userInputStartValue = "";
+	}
+	'<tr>'
+	+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-9">'
+	//+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm
+	+fieldNameToDisp[k]
+	+ '</div><div class="col-md-2">'
+	+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+helpFieldArr[k] +'"></i></td></div>'
+	+ ' <td style = "padding: 0 0.75rem;"><input type="text" class="form-control form-control-sm user-input" id="'
+	+ fieldToDisp[k]
+	+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"  style="height: 23px;" onfocus="printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"/></td>'
+	+ '</tr>';
+	
+	if(printLabel.labelFieldsForSelectedLabel[k].dataRequiredFl == "Y") {
+		html += '<tr>'
+			+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-10">'
+			+ fieldNameToDisp[k]
+			+ '<strong><span style="color:red;">*</span></strong></div><div class="col-md-2">'
+			+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+helpFieldArr[k] +'"></i></td></div>';
+		html	+= '<td style = "padding: 0 0.75rem;">';
+		
+		if(userInputStartValue != "") {
+			
+		html += '<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" style="height: 23px;" title="'+helpFieldArr[k] +'" class="control-label form-control form-control-sm user-input" id="'
+		+ fieldToDisp[k]
+		+ '" value="' + userInputStartValue + '"/ onClick = "printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')" required onfocus="printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"></div></div></td>'									
+		+ '<td class="text-center"><i style="color: #2FA4E7;text-decoration: none;background-color: transparent;cursor:pointer" class="far fa-edit click-edit editButton" ' + onclick + '"></td>'
+		+ '</tr>';
+		}
+		else {
+			html +=	'<input type="text" data-toggle="tooltip" data-placement="top" style="height: 23px;" title="'+helpFieldArr[k] +'" class="form-control form-control-sm user-input" id="'
 				+ fieldToDisp[k]
-				+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"  style="height: 23px;" /></td>'
+				+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')" onfocus="printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"/></td>'
+				+ '<td class="text-center"><i class="far fa-edit click-edit editButton" ></td>'
 				+ '</tr>';
-				
-				if(printLabel.labelFieldsForSelectedLabel[k].dataRequiredFl == "Y") {
-					html += '<tr>'
-						+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-10">'
-						+ fieldNameToDisp[k]
-						+ '<strong><span style="color:red;">*</span></strong></div><div class="col-md-2">'
-						+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+helpFieldArr[k] +'"></i></td></div>';
-					html	+= '<td style = "padding: 0 0.75rem;">';
-					
-					if(userInputStartValue != "") {
-						
-					html += '<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" style="height: 23px;" title="'+helpFieldArr[k] +'" class="control-label form-control form-control-sm user-input tab_map" id="'
-					+ fieldToDisp[k]
-					+ '" value="' + userInputStartValue + '"/ onClick = "printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')" required></div></div></td>'									
-					+ '<td class="text-center"><i style="color: #2FA4E7;text-decoration: none;background-color: transparent;cursor:pointer" class="far fa-edit click-edit editButton" ' + onclick + '"></td>'
-					+ '</tr>';
-					}
-					else {
-						html +=	'<input type="text" data-toggle="tooltip" data-placement="top" style="height: 23px;" title="'+helpFieldArr[k] +'" class="tab_map form-control form-control-sm user-input" id="'
-							+ fieldToDisp[k]
-							+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"/></td>'
-							+ '<td class="text-center"><i class="far fa-edit click-edit editButton" ></td>'
-							+ '</tr>';
-					}
-				}
-				else {
-					html += '<tr>'
-						+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-10">'
-						+ fieldNameToDisp[k]
-						+ '</div><div class="col-md-2">'
-						+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+helpFieldArr[k] +'"></i></td></div>';
-					html	+= '<td style = "padding: 0 0.75rem;">';
-					if(userInputStartValue != "") {
-					html +=	'<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" style="height: 23px;" onBlur="printLabel.newTextboVal(\''+idArr[k]+'\',\''+userInputStartValue+'\',\''+fieldToDisp[k]+'\')" title="'+helpFieldArr[k] +'" class="control-label form-control form-control-sm user-input tab_map" id="'
-					+ fieldToDisp[k]
-					+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldValueArr[k]+'\')"/></td>'									
-					+ '<td class="text-center"><i style="color: #2FA4E7;text-decoration: none;background-color: transparent;cursor:pointer" class="far fa-edit click-edit" ' + onclick + '/></td>'
-					+ '</tr>';
-					}
-					else {
-						html +=	'<input type="text" data-toggle="tooltip" data-placement="top" style="height: 23px;" onBlur="printLabel.newTextboVal(\''+idArr[k]+'\',\''+userInputStartValue+'\',\''+fieldToDisp[k]+'\')" title="'+helpFieldArr[k] +'" class="tab_map form-control form-control-sm user-input" id="'
-							+ fieldToDisp[k]
-							+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldValueArr[k]+'\')"/></td>'
-							+ '<td class="text-center"><i  class="far fa-edit click-edit"/></td>'
-							+ '</tr>';
-					}
-				}
+		}
+	}
+	else {
+		html += '<tr>'
+			+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-10">'
+			+ fieldNameToDisp[k]
+			+ '</div><div class="col-md-2">'
+			+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+helpFieldArr[k] +'"></i></td></div>';
+		html	+= '<td style = "padding: 0 0.75rem;">';
+		if(userInputStartValue != "") {
+		html +=	'<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" style="height: 23px;" onfocus="printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')" onBlur="printLabel.newTextboVal(\''+idArr[k]+'\',\''+userInputStartValue+'\',\''+fieldToDisp[k]+'\')" title="'+helpFieldArr[k] +'" class="control-label form-control form-control-sm user-input" id="'
+		+ fieldToDisp[k]
+		+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldValueArr[k]+'\')"/></td>'									
+		+ '<td class="text-center"><i style="color: #2FA4E7;text-decoration: none;background-color: transparent;cursor:pointer" class="far fa-edit click-edit" ' + onclick + '/></td>'
+		+ '</tr>';
+		}
+		else {
+			html +=	'<input type="text" data-toggle="tooltip" data-placement="top" style="height: 23px;" onfocus="printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')" onBlur="printLabel.newTextboVal(\''+idArr[k]+'\',\''+userInputStartValue+'\',\''+fieldToDisp[k]+'\')" title="'+helpFieldArr[k] +'" class="form-control form-control-sm user-input" id="'
+				+ fieldToDisp[k]
+				+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldValueArr[k]+'\')"/></td>'
+				+ '<td class="text-center"><i  class="far fa-edit click-edit"/></td>'
+				+ '</tr>';
+		}
+	}
 				
 
 				
@@ -1520,10 +1520,22 @@ PrintLabel = function() {
 		
 		// may need changes based on discussion
 		/*formData.append('labelsPerPackage', nooflabeltoprintperpackage);*/
+		var totalLabelCnt=0;
 		$(".loadQuantities").each(function(){
 			multiLabelRowQty.push($(this).val());
 			multiNoLabel.push($(this).parent().parent().find(".numberLabel").val());
+			var number=$(this).parent().parent().find(".numberLabel").val();
+			
+			if(number==''){
+				number=0;
+			}
+			if(totalLabelCnt==0){
+				totalLabelCnt=parseInt(number,10);
+			}else{
+				totalLabelCnt+= parseInt(number,10);
+			}
 		})
+		//alert(totalLabelCnt);
 		formData.append('multiLabelRowQty', multiLabelRowQty);
 		formData.append('multiNoLabel', multiNoLabel);
 		formData.append('packageWeight', packWt);
@@ -1631,6 +1643,7 @@ PrintLabel = function() {
 		printLabel.dateCodeListTable.rows.add(printLabelResult);
 		printLabel.dateCodeListTable.draw();
 		printLabel.dataset[0].labelPrintAuditList = printLabel.printLoadList;
+		printLabel.dataset[0].totalLabelCnt=totalLabelCnt;
 		printLabel.fillJobLoad(printLabel.dataset);
 		printLabel.printLoadList = [];
 		printLabel.ShowHideCompleteCancel();
