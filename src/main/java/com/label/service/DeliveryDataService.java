@@ -46,7 +46,7 @@ public class DeliveryDataService {
 	private static Map<String, String> greenMap = new HashMap<String, String>();
 	private static Map<String, String> pbfreeMap = new HashMap<String, String>();
 	
-	static {
+	static { 
 		rohsMap.put("", "NODATA");
 		rohsMap.put("+", "NODATA");
 		rohsMap.put("-", "NODATA");
