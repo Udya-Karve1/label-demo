@@ -424,7 +424,7 @@ public class LabelController {
 				if(!avgCostloadperLabel.containsKey(jl.getLoadId())) {
 					 loadIds.add(jl.getLoadId());
 					 caseIdentifiers.add(jl.getCaseIdentifierCd());
-					 avgCostloadperLabel.put(jl.getLoadId(),labelDao.getAvgCostLoadPerLabel(jl.getLoadId(), user.getWarehouse().getId()));
+					 avgCostloadperLabel.put(jl.getLoadId(),labelDao.getAvgCostLoadPerLabel(jl.getLoadId(), user.getWarehouse().getId(),job.getId()));
 				}
 			
 				else {
