@@ -882,8 +882,9 @@ public interface LabelMapper {
 					 +"inner join label_own.label_packaging_xref lpt on jll.label_id = lpt.label_id "
 					 +"inner join label_own.avg_cost_xref acx on acx.packaging_type_id = lpt.packaging_type_id "
 					 +"where jl.load_ID = #{loadId,jdbcType=VARCHAR} and acx.warehouse_id = #{warehouseId,javaType=int,jdbcType=NUMERIC} "
+					 + " and jl.job_id = #{jobId,jdbcType=INTEGER} "
 					 +"group by jl.load_id, acx.packaging_type_id")
-			 List<AvgCostPerLoad> getAvgCostLoadPerLabel(String loadId,Integer warehouseId);
+			 List<AvgCostPerLoad> getAvgCostLoadPerLabel(String loadId,Integer warehouseId,Integer jobId);
 	/*
 	 * // DC : 41084
 	 * 
