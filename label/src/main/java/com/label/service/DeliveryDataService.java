@@ -48,23 +48,32 @@ public class DeliveryDataService {
 	
 	static {
 		rohsMap.put("", "NODATA");
-		rohsMap.put("R", "NODATA");
+		rohsMap.put("+", "NODATA");
+		rohsMap.put("-", "NODATA");
+		rohsMap.put("R", "NODATA"); 	// This is not currently in RP12
 		rohsMap.put("U", "NODATA");
 		rohsMap.put("1", "YES1");
 		rohsMap.put("2", "YES2");
+		rohsMap.put("3", "YES3");
+		rohsMap.put("4", "YES4");
 		rohsMap.put("N", "NO");
 		rohsMap.put("X", "EXEMPT");
-		rohsMap.put("Y", "YES");
+		rohsMap.put("Y", "YES");		// This is not currently in RP12
 		
 		greenMap.put("", "NODATA");
-		greenMap.put("G", "NODATA");
+		greenMap.put("+", "NODATA");
+		greenMap.put("-", "NODATA");
+		greenMap.put("G", "NODATA");	// This is not currently in RP12
 		greenMap.put("U", "NODATA");
 		greenMap.put("Y", "YES");
 		greenMap.put("N", "NO");
+		greenMap.put("X", "EXEMPT");
 		
 		pbfreeMap.put("", "NODATA");
-		pbfreeMap.put("L", "NODATA");
-		pbfreeMap.put("U", "NODATA");
+		pbfreeMap.put("+", "NODATA");
+		pbfreeMap.put("-", "NODATA");
+		pbfreeMap.put("L", "NODATA");	// This is not currently in RP12
+		pbfreeMap.put("U", "NODATA");	// This is not currently in RP12
 		pbfreeMap.put("Y", "YES");
 		pbfreeMap.put("N", "NO");
 		pbfreeMap.put("X", "EXEMPT");
