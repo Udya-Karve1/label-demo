@@ -553,7 +553,7 @@ PrintLabel = function() {
 	}
 	
 	}
-	this.sortFieldsLogic = function(nameDisp,valDisp,fieldValueArr,helpFieldArr,helpFieldValueArr,idArr){
+	this.sortFieldsLogic = function(nameDisp,valDisp,fieldValueArr,helpFieldArr,helpFieldValueArr,idArr,datarequirefield){
 		var sortedArray=[];
 		for(var i =0;i<nameDisp.length;i++){
 	        for(var j= i+1;j<nameDisp.length;j++){
@@ -576,6 +576,9 @@ PrintLabel = function() {
 	                var swap5=idArr[i];
 	                idArr[i] = idArr[j];
 	                idArr[j] = swap5;
+	                var swap6=datarequirefield[i];
+	                datarequirefield[i] = datarequirefield[j];
+	                datarequirefield[j] = swap6;
 	            }
 	        }
 	    }
@@ -585,6 +588,7 @@ PrintLabel = function() {
 		sortedArray.push(helpFieldArr);
 		sortedArray.push(helpFieldValueArr);
 		sortedArray.push(idArr);
+		sortedArray.push(datarequirefield);
 	 return sortedArray;
 	}
 	this.createTable = function() {
@@ -595,6 +599,7 @@ PrintLabel = function() {
 		var helpFieldArr=[];
 		var helpFieldValueArr=[];
 		var idArr=[];
+		var datarequirefield=[];
 		var sortedArray=[];
 		var onclick = '';
 		var style = 'style="pointer-events: none;"';
@@ -619,15 +624,17 @@ PrintLabel = function() {
 				 	helpFieldArr.push(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx);
 				 	helpFieldValueArr.push(printLabel.labelFieldsForSelectedLabel[k].displayFieldHelpTx);
 				 	idArr.push(printLabel.labelFieldsForSelectedLabel[k].id);
+				 	datarequirefield.push(printLabel.labelFieldsForSelectedLabel[k].dataRequiredFl);
 			 }
 			}
-			sortedArray=printLabel.sortFieldsLogic(fieldNameToDisp,fieldToDisp,fieldValueArr,helpFieldArr,helpFieldValueArr,idArr);
+			sortedArray=printLabel.sortFieldsLogic(fieldNameToDisp,fieldToDisp,fieldValueArr,helpFieldArr,helpFieldValueArr,idArr,datarequirefield);
 			fieldNameToDisp=sortedArray[0];
 			fieldToDisp=sortedArray[1];
 			fieldValueArr=sortedArray[2];
 			helpFieldArr=sortedArray[3];
 			helpFieldValueArr=sortedArray[4];
 			idArr=sortedArray[5];
+			datarequirefield=sortedArray[6];
 			if(printLabel.labelFieldsForSelectedLabel.length != 0){
 			 for (var k = 0; k < printLabel.labelFieldsForSelectedLabel.length; k++) {
 					//var userInputStartValue = printLabel.labelFieldsForSelectedLabel[k].userInputStartValue;
@@ -656,6 +663,7 @@ PrintLabel = function() {
 
 	onclick = ' onClick = "printLabel.enableUserInput(\''+fieldToDisp[k]+'\',\''+userInputStartValue+'\')"';
 	href = ' href="#"';
+	//alert("before if"+userInputStartValue);
 	if (userInputStartValue == null
 			//|| userInputStartValue == "NODATA"
 			|| userInputStartValue == "NULL") {
@@ -671,8 +679,9 @@ PrintLabel = function() {
 	+ fieldToDisp[k]
 	+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"  style="height: 23px;" onfocus="printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"/></td>'
 	+ '</tr>';
-	
-	if(printLabel.labelFieldsForSelectedLabel[k].dataRequiredFl == "Y") {
+	//if(printLabel.labelFieldsForSelectedLabel[k].dataRequiredFl == "Y") {
+	if(datarequirefield[k] == "Y") {
+		//alert("after if"+userInputStartValue);
 		html += '<tr>'
 			+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-10">'
 			+ fieldNameToDisp[k]
@@ -680,18 +689,18 @@ PrintLabel = function() {
 			+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+helpFieldArr[k] +'"></i></td></div>';
 		html	+= '<td style = "padding: 0 0.75rem;">';
 		
-		if(userInputStartValue != "") {
+		if(userInputStartValue !="") {
 			
 		html += '<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" style="height: 23px;" title="'+helpFieldArr[k] +'" class="control-label form-control form-control-sm user-input" id="'
 		+ fieldToDisp[k]
-		+ '" value="' + userInputStartValue + '"/ onClick = "printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')" required onfocus="printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"></div></div></td>'									
+		+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"  required onfocus="printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"></div></div></td>'									
 		+ '<td class="text-center"><i style="color: #2FA4E7;text-decoration: none;background-color: transparent;cursor:pointer" class="far fa-edit click-edit editButton" ' + onclick + '"></td>'
 		+ '</tr>';
 		}
 		else {
 			html +=	'<input type="text" data-toggle="tooltip" data-placement="top" style="height: 23px;" title="'+helpFieldArr[k] +'" class="form-control form-control-sm user-input" id="'
 				+ fieldToDisp[k]
-				+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')" onfocus="printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"/></td>'
+				+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')" required onfocus="printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"/></td>'
 				+ '<td class="text-center"><i class="far fa-edit click-edit editButton" ></td>'
 				+ '</tr>';
 		}
@@ -730,8 +739,7 @@ PrintLabel = function() {
 			$("#PACKAGE_NUMBER,#TOTAL_PACKAGES,#DATE_CODE_QTY1,#TOTAL_QUANTITY").parent().parent().hide();
 			
 			$(".fa-question-circle").remove();
-				}
-				else{
+			}else{
 					$('#LabelErrorDiv').show();
 					$('#lbDiv').hide();
 					$('#lbqDiv').hide();
@@ -749,10 +757,6 @@ PrintLabel = function() {
 				var value = $(this).val();
 				var numberLabel = RowObj.find(".numberLabel").val();
 			    if (!isNaN(value) && !isNaN(numberLabel)){
-			    		/*sum += cnt == 0 ? (lablelCnt* Number(value)) : Number(value);
-			    	if(cnt == 0){
-			    		$(".loadTotalQuantities:first").val(sum)
-			    	}*/
 			    	var rowsum = value * numberLabel
 			    	sum += rowsum;
 			    	RowObj.find(".loadTotalQuantities").text(rowsum)
@@ -764,11 +768,9 @@ PrintLabel = function() {
 			if($('#calcTotal').val() != loadQty)
 				{
 				document.getElementById("calcTotal").style.border="2px solid red";
-				//$("#printButton").attr("disabled",true);
 				
 				}else{
 				document.getElementById("calcTotal").style.border="2px solid green";
-				///$("#printButton").removeAttr("disabled");
 			}
 		}
 		this.fillMultipleLabel = function(labelPrintPerLoad) {
@@ -776,8 +778,6 @@ PrintLabel = function() {
 				var count = 0;
 				var html = '<form id="multipleLabels" class="mb-2" novalidate>';
 				html += '<div class="card"><div class="card-header p-2" th:text="#{multiple.label}">Multiple Label</div><div class="card-body p-2">';
-				
-					
 				
 				html +=	'<div class="form-group row m-0 mb-1" id="labelToPrintPerPackageDiv">';
 				html +=	'<label for="loadOty" class="font-weight-bold col-md-6 text-right" th:text="#{load.qty}">Load Qty</label>';
@@ -812,19 +812,13 @@ PrintLabel = function() {
 							$("#nooflabeltoprintperpackage").val("").focus();
 						}
 						
-					//	alert("calVal == " + calVal + "  labelPrintPerLoad == " +labelPrintPerLoad)
 						var reminderval = labelPrintPerLoad == 0 ? 0 :  (loadQty % labelPrintPerLoad);
 						var qtyforlabel = labelPrintPerLoad == 0 ? 0 :  (loadQty - reminderval) / labelPrintPerLoad ;
-						//alert("reminderval == " + reminderval + "  qtyforlabel == " +qtyforlabel)
 						
 						
-						/*var count = 0;
-						for(var m = 0; m < labelPrintPerLoad; m++)
-						{*/
 							html += '</thead><tr><td style = "padding: 0 0.75rem;width:20%"><input type="number" style="width:90%"  onchange="printLabel.calculateTotalQty()" min="0" max="9999999" value="'+labelPrintPerLoad+'"  class="form-control form-control-sm user-input numberLabel" maxlength="7" required></td><td style = "padding: 0 0.75rem;width:4%">@</td>';
 							html += '<td style = "padding: 0 0.75rem;width:30%"><input type="number" style="width:90%"  onchange="printLabel.calculateTotalQty()" min="0" max="9999999" value="'+qtyforlabel+'"  class="form-control form-control-sm user-input loadQuantities" maxlength="7" required></td><td style = "padding: 0 0.75rem;width:4%">=</td><td  class="loadTotalQuantities" style ="padding: 0 0.75rem;width:25%">'+(qtyforlabel*labelPrintPerLoad)+'</td>';
 							html += '<td class="actionTd" style = "padding: 0 0.75rem;width:17%"><i class="fas fa-plus-square addIcon" onclick="printLabel.addRow()" style="cursor:pointer;padding:4px"></i><i class="far fa-trash-alt deleteIcon" onclick="printLabel.deleteRow(this)" style="cursor:pointer;padding:4px;float:right"></i></td>';
-							//}
 							
 							if(reminderval > 0){
 								html += '<tr id="reminderRow"><td style = "padding: 0 0.75rem;width:20%"><input type="text" value="1"  min="1" max="9999999"  class="form-control form-control-sm user-input numberLabel" maxlength="7" required onchange="printLabel.calculateTotalQty()" style="width:90%" /></td><td style = "padding: 0 0.75rem;width:4%">@</td>';
@@ -842,57 +836,12 @@ PrintLabel = function() {
 			}
 		var labelPrintPerLoad = $('#nooflabeltoprintperpackage').val()==0 ? 1 :$('#nooflabeltoprintperpackage').val();
 		printLabel.fillMultipleLabel(labelPrintPerLoad);
-	/*	var html = '<form id="multipleLabels" class="mb-2" novalidate>';
-		html += '<div class="card"><div class="card-header p-2" th:text="#{multiple.label}">Multiple Label</div><div class="card-body p-2">';
-		
-			
-		
-		html +=	'<div class="form-group row m-0 mb-1" id="labelToPrintPerPackageDiv">';
-		html +=	'<label for="loadOty" class="font-weight-bold col-md-4" th:text="#{load.qty}">Load Qty</label>';
-		html +=	'<input type="number" id="loadOty" class="form-control form-control-sm col-md-2" maxlength="20" value="'+loadQty+'" required>';
-		html += '<button type="button" class="btn btn-primary" id="RemoveButton" th:text="#{remove}">Remove</button>';
-		html +=	'<div class="invalid-feedback alert alert-danger m-2 ml-3 mr-3" th:text="#{enter.value}">Please enter a value.</div>';
-		html +=	'<div ></div>';
-		html +=	'<div id="calcTotal" class="form-group row m-0 mb-1">';
-		html +=	'<label for="calcTotal" class="font-weight-bold col-md-6 text-right" id="calcTotal" th:text="#{calc.total}">Calc Total</label>';
-		html +=	'<input type="text" id="calcTotal" class="form-control form-control-sm col-md-4 user-input" maxlength="30" required>';
-		html +=	'<div class="invalid-feedback alert alert-danger m-2 ml-3 mr-3" th:text="#{enter.value}">Please enter a value.</div></div></div></div></form>';
-		
-		
-			html += '<table id="multipleLabel" class="table table-striped table-bordered compact dataTable no-footer" style="width: 100%;" role="grid">';
-			html += '<col width="160"><col width="80"><col width="10"><thead><tr><th style = "padding: 0 0.75rem;">Label no</th><th style = "padding: 0 0.75rem;">Qty for Label</th></tr>';
-			
-			if(labelPrintPerLoad == 1)
-		{
-					html += '</thead></tbody><tr><td style = "padding: 0 0.75rem;">1';
-					html += '<td style = "padding: 0 0.75rem;"><input type="text" id="totQty" class="form-control form-control-sm col-md-4 user-input" value="'+loadQty+'" maxlength="30" required></td>';
-		}
-			else{
-				printLabel.fillMultipleLabel(labelPrintPerLoad);
-				for(var m = 0; m < labelPrintPerLoad; m++)
-				{
-					html += '</thead></tbody><tr><td style = "padding: 0 0.75rem;">'+(m+1);
-					html += '<td style = "padding: 0 0.75rem;"><input type="text" id="totQty" class="form-control form-control-sm col-md-4 user-input" maxlength="30" required></td>';
-		}
-		}
-			
-			
-			$('#lbqDiv').html(html);*/
-
 	
-	
-	
-	
-	
-			var	html = '<div class="col-md-4 p-1 ml-2">';
-			html += '<label for="fieldHelps" class="font-weight-bold" th:text="#{field.helps}">Field Help</label></div>';
-			html += '<div class="col-md-12" style="height: 150px; overflow-y: auto;"><textarea name="text" rows="5" cols="10" wrap="soft" class="form-control" id="fieldHelps"></textarea></div>';
-			html += '</div>';
-			
-			
-			
-			
-			$('#lbqHelpDiv').html(html);
+		var	html = '<div class="col-md-4 p-1 ml-2">';
+		html += '<label for="fieldHelps" class="font-weight-bold" th:text="#{field.helps}">Field Help</label></div>';
+		html += '<div class="col-md-12" style="height: 150px; overflow-y: auto;"><textarea name="text" rows="5" cols="10" wrap="soft" class="form-control" id="fieldHelps"></textarea></div>';
+		html += '</div>';
+		$('#lbqHelpDiv').html(html);
 			
 	}
 	this.changeLabelQty = function() {
@@ -1456,6 +1405,17 @@ PrintLabel = function() {
 		
 	}
 	this.print = function() {
+		var fields=document.getElementById("lbDiv").querySelectorAll("[required]");
+		for (var i = 0; i < fields.length; i++) {
+		    var e = fields[i];
+		    if(e.value.length==0)
+	        {
+		    	alert("Please fill the mandatory fields");
+		    	document.getElementById(e.id).focus();
+		    	return false;
+	        }
+		  }
+		
 		var cnt = 0;
 		if($('#calcTotal').val() != $("#loadOty").val()){
 			if(confirm("Calculated Quantity does not match the Total Quantity. Do you want to print the labels anyway?")){
