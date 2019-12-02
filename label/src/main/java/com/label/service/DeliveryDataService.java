@@ -72,15 +72,16 @@ public class DeliveryDataService {
 		pbfreeMap.put("", "NODATA");
 		pbfreeMap.put("+", "NODATA");
 		pbfreeMap.put("-", "NODATA");
-		pbfreeMap.put("L", "NODATA");	// This is not currently in RP12
-		pbfreeMap.put("U", "NODATA");	// This is not currently in RP12
-		pbfreeMap.put("Y", "YES");
-		pbfreeMap.put("N", "NO");
-		pbfreeMap.put("X", "EXEMPT");
+		pbfreeMap.put("L", "NODATA");	// This is not currently in RP12 - in WBS
+		pbfreeMap.put("U", "NODATA");	// This is not currently in RP12 - in WBS
+		pbfreeMap.put("Y", "YES");		// in WBS
+		pbfreeMap.put("N", "NO");		// in WBS
+		pbfreeMap.put("X", "EXEMPT");	// in WBS
 	}
 	
 	public LabelPrintData getData(String deliveryNo, String deliveryLineNo, User user) {
 		LabelPrintData labelPrintData = new LabelPrintData();
+		String pbFree = "";
 		//redPrairieService.getRPdata(deliveryNo, deliveryLineNo);
 		ZLOG301ECCTOWBSSHPINSTResponse deliveryBySHC = shipLabelClient.call(deliveryNo, deliveryLineNo);
 		if (deliveryBySHC == null || StringUtils.isBlank(deliveryBySHC.getEOUTPUT().getVBELN())) {
@@ -106,6 +107,8 @@ public class DeliveryDataService {
 		labelPrintData.setMfgPartNumber(deliveryBySHC.getEOUTPUT().getMFRPN());
 		labelPrintData.setOrderType(deliveryBySHC.getEOUTPUT().getAUART());
 		labelPrintData.setPartDesc(deliveryBySHC.getEOUTPUT().getCSTD1());
+		pbFree = (String)deliveryBySHC.getEOUTPUT().getMATPBFREE();
+		System.out.println("SAP Values - pbFree: "+(pbFree != null ? pbFree : "null from SAP")+" | green: "+(deliveryBySHC.getEOUTPUT().getMATGREEN() != null ? deliveryBySHC.getEOUTPUT().getMATGREEN() : "null from SAP")+" | rohs: "+(deliveryBySHC.getEOUTPUT().getMATROHS() != null ? deliveryBySHC.getEOUTPUT().getMATROHS() : "null from SAP"));
 		labelPrintData.setPbfree(pbfreeMap.get(deliveryBySHC.getEOUTPUT().getMATPBFREE()));
 		labelPrintData.setPoLineNumber(deliveryBySHC.getEOUTPUT().getPOSEX());
 		labelPrintData.setReleaseNumber(deliveryBySHC.getEOUTPUT().getIHREZE());
