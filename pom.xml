@@ -123,6 +123,17 @@
 			<artifactId>spring-boot-configuration-processor</artifactId>
 			<optional>true</optional>
 		</dependency>
+		<!-- DC : 41084 -->
+		<dependency>
+			  <groupId>com.opencsv</groupId>
+			  <artifactId>opencsv</artifactId>
+			  <version>4.0</version>
+		</dependency> 
+ 		<dependency>
+	        <groupId>com.fasterxml.jackson.dataformat</groupId>
+	        <artifactId>jackson-dataformat-csv</artifactId>
+    	</dependency>
+		<!-- DC : 41084 -->
 	</dependencies>
 
 	<build>

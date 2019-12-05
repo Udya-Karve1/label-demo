@@ -1,0 +1,30 @@
+package com.label.domain;
+
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
+
+@Data @NoArgsConstructor @EqualsAndHashCode(callSuper=false) @ToString(callSuper=true)
+public class ReportData {
+	private String labelName;
+	private String lastPrintDate;
+	private String totalPrintCount;
+	private Integer packageTypeId;
+	private String packageName;
+	private String jobDate;
+	private String userName;
+	private String packageType;
+	private String totalJobCompleted;
+	private String totalLabelPrinted;
+	private String totalTimeInminutes;
+	private String shcCode;
+	private String deliveryNo;
+	private String deliveryLineNo;
+	private String billToAccNo;
+	private String shipToAccNo;
+	private String jobId;
+	private String jobStartDate;
+	private String jobCompleteDate;
+	private String totalJobMinute;
+}

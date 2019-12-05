@@ -1,6 +1,6 @@
 package com.label.mapper;
 
-//import java.util.Date;
+import java.util.Date;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Delete;
@@ -27,7 +27,7 @@ import com.label.domain.LabelPrinter;
 import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
-//import com.label.domain.ReportData;
+import com.label.domain.ReportData;
 import com.label.domain.User;
 import com.label.domain.Job;
 import com.label.domain.JobLoad;
@@ -35,7 +35,7 @@ import com.label.domain.JobLoadLabel;
 import com.label.domain.Warehouse;
 import com.label.domain.WmsType;
 import com.label.form.LabelPrintHistorySearch;
-//import com.label.form.LabelReportSearchFilter;
+import com.label.form.LabelReportSearchFilter;
 import com.label.form.UpdateLabelSearch;
 import com.label.form.UpdateUserSearch;
 import com.label.form.UpdateWarehouseSearch;
@@ -885,52 +885,59 @@ public interface LabelMapper {
 					 + " and jl.job_id = #{jobId,jdbcType=INTEGER} "
 					 +"group by jl.load_id, acx.packaging_type_id")
 			 List<AvgCostPerLoad> getAvgCostLoadPerLabel(String loadId,Integer warehouseId,Integer jobId);
-	/*
-	 * // DC : 41084
-	 * 
-	 * @Results(id = "searchReport1", value = {
-	 * 
-	 * @Result(property = "jobDate", column = "job_date"),
-	 * 
-	 * @Result(property = "userName", column = "user_name"),
-	 * 
-	 * @Result(property = "packageType", column = "package_type"),
-	 * 
-	 * @Result(property = "totalJobCompleted", column = "total_jobs_completed"),
-	 * 
-	 * @Result(property = "totalLabelPrinted", column = "total_labels_printed"),
-	 * 
-	 * @Result(property = "totalTimeInminutes", column = "total_time_minutes")})
-	 * 
-	 * @SelectProvider(type = UserSqlBuilder.class, method = "buildreportOneSearch")
-	 * List<ReportData> getReportOne(LabelReportSearchFilter searchFilter); // DC :
-	 * 41084
-	 * 
-	 * @Results(id = "searchReport4", value = {
-	 * 
-	 * @Result(property = "labelName", column = "label_name"),
-	 * 
-	 * @Result(property = "lastPrintDate", column = "date_last_printed"),
-	 * 
-	 * @Result(property = "totalPrintCount", column = "total_times_printed")})
-	 * 
-	 * @Select("select l.label_nm as label_name"
-	 * +" , max(to_char(phd.create_dt,'MM/DD/YYYY')) as date_last_printed"
-	 * +" , count(phd.label_id) as total_times_printed"
-	 * +" from label_own.label_print_hist_delivery phd, label_own.label l"
-	 * +" where phd.label_id = l.label_id"
-	 * +" and phd.create_dt between #{fromdate} AND #{todate}"
-	 * +" group by l.label_nm order by 1") List<ReportData> getReportFour(Date
-	 * fromdate,Date todate); // DC : 41084
-	 * 
-	 * @Results(id = "getPackageName", value = {
-	 * 
-	 * @Result(property = "packageTypeId", column = "PACKAGING_TYPE_ID"),
-	 * 
-	 * @Result(property = "packageName", column = "NAME_TX")})
-	 * 
-	 * @Select("select PACKAGING_TYPE_ID,NAME_TX from label_own.label_packaging_type"
-	 * ) List<ReportData> getLabelPackage();
-	 */
+	
+			  // DC : 41084
+			  @Results(id = "searchReport1", value = {
+			  @Result(property = "jobDate", column = "job_date"),
+			  @Result(property = "userName", column = "user_name"),
+			  @Result(property = "packageType", column = "package_type"),
+			  @Result(property = "totalJobCompleted", column = "total_jobs_completed"),
+			  @Result(property = "totalLabelPrinted", column = "total_labels_printed"),
+			  @Result(property = "totalTimeInminutes", column = "total_time_minutes")})
+			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportOneSearch")
+			  List<ReportData> getReportOne(LabelReportSearchFilter searchFilter); 
+			  // DC : 41084
+			  @Results(id = "searchReport2", value = {
+			  @Result(property = "jobDate", column = "job_date"),
+			  @Result(property = "shcCode", column = "shc_cd"),
+			  @Result(property = "packageType", column = "package_type"),
+			  @Result(property = "totalLabelPrinted", column = "total_labels_printed")})
+			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportTwoSearch")
+			  List<ReportData> getReportTwo(LabelReportSearchFilter searchFilter);
+			// DC : 41084
+			  @Results(id = "searchReport3", value = {
+			  @Result(property = "labelName", column = "label_nm"),
+			  @Result(property = "shcCode", column = "shc_cd"),
+			  @Result(property = "packageType", column = "package_type"),
+			  @Result(property = "deliveryNo", column = "delivery_no"),
+			  @Result(property = "deliveryLineNo", column = "delivery_line_no"),
+			  @Result(property = "billToAccNo", column = "bill_to_acct_no"),
+			  @Result(property = "shipToAccNo", column = "ship_to_acct_no"),
+			  @Result(property = "jobId", column = "job_id"),
+			  @Result(property = "jobStartDate", column = "job_start_dt"),
+			  @Result(property = "jobCompleteDate", column = "job_completion_dt"),
+			  @Result(property = "totalJobMinute", column = "job_total_time_minutes")})
+			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportThreeSearch")
+			  List<ReportData> getReportThree(LabelReportSearchFilter searchFilter);
+			  // DC : 41084
+			  @Results(id = "searchReport4", value = {
+			  @Result(property = "labelName", column = "label_name"),
+			  @Result(property = "lastPrintDate", column = "date_last_printed"),
+			  @Result(property = "totalPrintCount", column = "total_times_printed")})
+			  @Select("select l.label_nm as label_name"
+			  +" , max(to_char(phd.create_dt,'MM/DD/YYYY')) as date_last_printed"
+			  +" , count(phd.label_id) as total_times_printed"
+			  +" from label_own.label_print_hist_delivery phd, label_own.label l"
+			  +" where phd.label_id = l.label_id"
+			  +" and phd.create_dt between #{fromdate} AND #{todate}"
+			  +" group by l.label_nm order by 1") 
+			  List<ReportData> getReportFour(Date fromdate,Date todate); 
+			  // DC : 41084
+			  @Results(id = "getPackageName", value = {
+			  @Result(property = "packageTypeId", column = "PACKAGING_TYPE_ID"),
+			  @Result(property = "packageName", column = "NAME_TX")})
+			  @Select("select PACKAGING_TYPE_ID,NAME_TX from label_own.label_packaging_type" ) 
+			  List<ReportData> getLabelPackage();
+	 
 			 
 }
