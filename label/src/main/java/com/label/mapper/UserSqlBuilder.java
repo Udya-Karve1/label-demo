@@ -1,9 +1,13 @@
 package com.label.mapper;
 
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.jdbc.SQL;
 
 import com.label.form.LabelPrintHistorySearch;
+import com.label.form.LabelReportSearchFilter;
 import com.label.form.UpdateLabelSearch;
 import com.label.form.UpdateUserSearch;
 import com.label.form.UpdateWarehouseSearch;
@@ -93,6 +97,108 @@ public class UserSqlBuilder {
 						WHERE("upper(warehouse_cd) like '%" + updateWarehouseSearch.getWarehouseCd().toUpperCase() + "%'");
 					}
 				}
+			}
+		}.toString();
+	}
+	// DC : 41084
+	public static String buildreportOneSearch(final LabelReportSearchFilter searchFilter) {
+		return new SQL() {
+			{
+				SELECT("to_char(jh.completed_dt,'MM/DD/YYYY') as job_date, u.first_nm||' '||u.last_nm as user_name,"
+						+ " pt.name_tx as package_type, count( distinct jh.job_id) as total_jobs_completed, "
+						+ "count(phd.label_id) as total_labels_printed, round(sum((jh.completed_dt - jh.create_dt)*24*60),0) as total_time_minutes ");
+				
+				FROM("label_own.job_hist jh, label_own.users u, label_own.label_print_hist_delivery phd, "
+						+ "label_own.label_packaging_xref px,label_own.label_packaging_type pt");
+				
+				WHERE("jh.completed_user_id = u.user_id");
+				WHERE("jh.job_id = phd.job_id");
+				WHERE("phd.label_id = px.label_id");
+				WHERE("px.packaging_type_id = pt.packaging_type_id");
+				
+				if (searchFilter != null) {
+					if(searchFilter.getSearchPackageTypeId()!=null && !searchFilter.getSearchPackageTypeId().equalsIgnoreCase("ALL")) {
+						WHERE("pt.PACKAGING_TYPE_ID="+searchFilter.getSearchPackageTypeId());
+					}
+					if(searchFilter.getFromdatepicker() != null && searchFilter.getTodatepicker()!=null) {
+						DateFormat dateFormat = new SimpleDateFormat("MM/dd/yyyy"); 
+						String fromDate=dateFormat.format(searchFilter.getFromdatepicker());
+						String toDate=dateFormat.format(searchFilter.getTodatepicker());
+						WHERE("phd.create_dt between TO_DATE('"+fromDate+" 00:00:01','MM/DD/YYYY HH24:MI:SS') AND TO_DATE('"+toDate+" 23:59:59','MM/DD/YYYY HH24:MI:SS') ");
+					}
+				}
+				GROUP_BY("to_char(jh.completed_dt,'MM/DD/YYYY'), u.first_nm||' '||u.last_nm, pt.name_tx");
+				ORDER_BY("1, 2, 3");
+			}
+		}.toString();
+	}
+	// DC : 41084
+	public static String buildreportTwoSearch(final LabelReportSearchFilter searchFilter) {
+		return new SQL() {
+			{
+				SELECT("TO_CHAR(jh.completed_dt, 'MM/DD/YYYY') AS job_date, jh.shc_cd,pt.name_tx AS package_type,"
+						+ "COUNT(phd.label_id) AS total_labels_printed ");
+				
+				FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label_packaging_xref px,"
+						+ "label_own.label_packaging_type pt ");
+				
+				WHERE("jh.job_id = phd.job_id");
+				WHERE("phd.label_id = px.label_id");
+				WHERE("px.packaging_type_id = pt.packaging_type_id");
+				
+				if (searchFilter != null) {
+					if(searchFilter.getSearchPackageTypeId()!=null && !searchFilter.getSearchPackageTypeId().equalsIgnoreCase("ALL")) {
+						WHERE("pt.PACKAGING_TYPE_ID="+searchFilter.getSearchPackageTypeId());
+					}
+					if(searchFilter.getFromdatepicker() != null && searchFilter.getTodatepicker()!=null) {
+						DateFormat dateFormat = new SimpleDateFormat("MM/dd/yyyy"); 
+						String fromDate=dateFormat.format(searchFilter.getFromdatepicker());
+						String toDate=dateFormat.format(searchFilter.getTodatepicker());
+						WHERE("jh.completed_dt between TO_DATE('"+fromDate+" 00:00:01','MM/DD/YYYY HH24:MI:SS') AND TO_DATE('"+toDate+" 23:59:59','MM/DD/YYYY HH24:MI:SS') ");
+					}
+					if(searchFilter.getShccode()!=null && !searchFilter.getShccode().equalsIgnoreCase("")) {
+						WHERE("jh.shc_cd="+searchFilter.getShccode());
+					}
+				}
+				GROUP_BY("TO_CHAR(jh.completed_dt, 'MM/DD/YYYY'),jh.shc_cd,pt.name_tx ");
+				ORDER_BY("1, 2, 3");
+			}
+		}.toString();
+	}
+	// DC : 41084
+	public static String buildreportThreeSearch(final LabelReportSearchFilter searchFilter) {
+		return new SQL() {
+			{
+				SELECT("l.label_nm,pt.name_tx as package_type,jh.shc_cd,jh.delivery_no,jh.delivery_line_no,phd.bill_to_acct_no,"
+						+ "phd.ship_to_acct_no,jh.job_id,to_char(jh.create_dt,'MM/DD/YYYY') AS job_start_dt,"
+						+"to_char(jh.completed_dt,'MM/DD/YYYY')   AS job_completion_dt,round(((jh.completed_dt - jh.create_dt) *24 * 60), 2) AS job_total_time_minutes");
+				
+				FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label l,label_own.label_packaging_xref px,"
+						+ "label_own.label_packaging_type pt ");
+				
+				WHERE("jh.job_id = phd.job_id");
+				WHERE("phd.label_id = l.label_id");
+				WHERE("l.label_id = px.label_id");
+				WHERE("px.packaging_type_id = pt.packaging_type_id");
+				
+				if (searchFilter != null) {
+					if(searchFilter.getFromdatepicker() != null && searchFilter.getTodatepicker()!=null) {
+						DateFormat dateFormat = new SimpleDateFormat("MM/dd/yyyy"); 
+						String fromDate=dateFormat.format(searchFilter.getFromdatepicker());
+						String toDate=dateFormat.format(searchFilter.getTodatepicker());
+						WHERE("jh.completed_dt between TO_DATE('"+fromDate+" 00:00:01','MM/DD/YYYY HH24:MI:SS') AND TO_DATE('"+toDate+" 23:59:59','MM/DD/YYYY HH24:MI:SS') ");
+					}
+					if(searchFilter.getShccode()!=null && !searchFilter.getShccode().equalsIgnoreCase("")) {
+						WHERE("jh.shc_cd="+searchFilter.getShccode());
+					}
+					if(searchFilter.getDeliveryNo()!=null && !searchFilter.getDeliveryNo().equalsIgnoreCase("")) {
+						WHERE("jh.delivery_no="+searchFilter.getDeliveryNo());
+					}
+					if(searchFilter.getLblname()!=null && !searchFilter.getLblname().equalsIgnoreCase("")) {
+						WHERE("l.label_nm like '%"+searchFilter.getLblname().toUpperCase()+"%'");
+					}
+				}
+				ORDER_BY("jh.job_id");
 			}
 		}.toString();
 	}

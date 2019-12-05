@@ -1,6 +1,6 @@
 package com.label.mapper;
 
-//import java.util.Date;
+import java.util.Date;
 import java.util.List;
 
 import org.apache.commons.logging.Log;
@@ -26,12 +26,12 @@ import com.label.domain.LabelPrinter;
 import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
-//import com.label.domain.ReportData;
+import com.label.domain.ReportData;
 import com.label.domain.User;
 import com.label.domain.Warehouse;
 import com.label.domain.WmsType;
 import com.label.form.LabelPrintHistorySearch;
-//import com.label.form.LabelReportSearchFilter;
+import com.label.form.LabelReportSearchFilter;
 import com.label.form.UpdateLabelSearch;
 import com.label.form.UpdateUserSearch;
 import com.label.form.UpdateWarehouseSearch;
@@ -517,11 +517,25 @@ public class LabelDao {
 	 public List<AvgCostPerLoad> getAvgCostLoadPerLabel(String loadId, Integer warehouseId,Integer jobId) {
 		 return labelMapper.getAvgCostLoadPerLabel(loadId, warehouseId,jobId);
 	 }
-	/*
-	 * // DC : 41084 public List<ReportData> getReportOne(LabelReportSearchFilter
-	 * searchFilter) { return labelMapper.getReportOne(searchFilter); } // DC :
-	 * 41084 public List<ReportData> getReportFour(Date fromdate,Date todate) {
-	 * return labelMapper.getReportFour(fromdate,todate); } // DC : 41084 public
-	 * List<ReportData> getLabelPackage() { return labelMapper.getLabelPackage(); }
-	 */
+	
+	// DC : 41084 
+	public List<ReportData> getReportOne(LabelReportSearchFilter searchFilter) {
+		return labelMapper.getReportOne(searchFilter); 
+	}
+	// DC : 41084 
+	public List<ReportData> getReportTwo(LabelReportSearchFilter searchFilter) {
+		return labelMapper.getReportTwo(searchFilter); 
+	}
+	// DC : 41084 
+	public List<ReportData> getReportThree(LabelReportSearchFilter searchFilter) {
+		return labelMapper.getReportThree(searchFilter); 
+	} 
+	// DC :41084 
+	public List<ReportData> getReportFour(Date fromdate,Date todate) {
+	  return labelMapper.getReportFour(fromdate,todate); } 
+	// DC : 41084 
+	public List<ReportData> getLabelPackage() {
+		return labelMapper.getLabelPackage(); 
+	}
+	 
 }
