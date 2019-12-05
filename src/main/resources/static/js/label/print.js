@@ -490,13 +490,17 @@ PrintLabel = function() {
 		if(eachitem[0].loadId == undefined || eachitem[0].loadId == null ) {
 			eachitem[0].loadId = '';
 		}
+		if(eachitem[0].caseIdentifier == undefined || eachitem[0].caseIdentifier == null ) {
+			eachitem[0].caseIdentifier = '';
+		}
 	printLabel.loadId = eachitem[0].loadId;
 	pieceIdentifierCd = eachitem[0].pieceIdentifier;
 	caseIdentifierCd = eachitem[0].caseIdentifier;
 	if(eachitem[0].loadId != "") {
-		printLabelByLoadHeader['loadLabel'] = "Load: ";
+		//QC 41341
+		printLabelByLoadHeader['loadLabel'] = "UCL Load# "; //previous value was "Load: "
 		printLabelByLoadHeader['loadQuantity'] = "Load Quantity: "; 
-		printLabelByLoadHeader['loadId'] = eachitem[0].loadId;
+		printLabelByLoadHeader['loadId'] = eachitem[0].caseIdentifier; //previous value was eachitem[0].loadId;
 		printLabelByLoadHeader['loadQty'] = eachitem[0].quantity;
 		localDataset['printLabelByLoadHeader'] = printLabelByLoadHeader;
 	}
