@@ -11,6 +11,8 @@ public class JobLoadLabel extends CodeName{
 	private Integer jobLoadId;
 	private Integer labelId;
 	private Integer labelQt;
-	
+	// QC 41341
+	private String caseIdentifierCd;
+	private String pieceIdentifierCd;
 		
 }

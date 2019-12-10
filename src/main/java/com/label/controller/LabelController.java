@@ -146,10 +146,35 @@ public class LabelController {
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
 		boolean existingJob = false;
+		List<JobLoadLabel> printedLabels=null;
+		List<JobLoadLabel> printedLabels1=null;
+		List<JobLoadLabel> printedLabels2=new ArrayList<>();
 		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())) {
 			Job openJob = labelDao.getOpenJobByUser(user);
 			if(openJob != null) {
 				map.put("openJob",openJob);
+				 // QC 41341
+				 printedLabels=labelDao.getPrintedLabelInfoByJob(printLabelSearch.getDelivery());
+				 printedLabels1=labelDao.getPrintedLabelInfo(printLabelSearch.getDelivery());
+				 if(printedLabels1!=null && printedLabels1.size()>0) {
+					 printedLabels2.addAll(printedLabels1);
+				 }
+				if(printedLabels != null && printedLabels.size()>0) {
+					printedLabels2.addAll(printedLabels);
+					map.put("printedLabels",printedLabels2);
+				}else {
+					printedLabels=labelDao.getPrintedLabelInfo(printLabelSearch.getDelivery());
+					if(printedLabels != null && printedLabels.size()>0) {
+						map.put("printedLabels",printedLabels);
+					}
+				}
+				
+			}else {
+				// QC 41341
+				printedLabels=labelDao.getPrintedLabelInfo(printLabelSearch.getDelivery());
+				if(printedLabels != null) {
+					map.put("printedLabels",printedLabels);
+				}
 			}
 			
 			if(openJob != null && !openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())) {
@@ -1208,6 +1233,44 @@ public class LabelController {
 		} catch(Exception ex) {
 			return null;
 		}
+	}
+	 // QC 41341
+	@RequestMapping(value = "/label/getLatestLabel")
+	@ResponseBody
+	public Map<String, Object> getLatestLabel(@ModelAttribute PrintLabelSearch printLabelSearch) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<String,Object>();
+		List<JobLoadLabel> printedLabels=null;
+		List<JobLoadLabel> printedLabels1=null;
+		List<JobLoadLabel> printedLabels2=new ArrayList<>();
+		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())) {
+			Job openJob = labelDao.getOpenJobByUser(user);
+			if(openJob != null) {
+				 printedLabels=labelDao.getPrintedLabelInfoByJob(printLabelSearch.getDelivery());
+				 printedLabels1=labelDao.getPrintedLabelInfo(printLabelSearch.getDelivery());
+				 if(printedLabels1!=null && printedLabels1.size()>0) {
+					 printedLabels2.addAll(printedLabels1);
+				 }
+				if(printedLabels != null && printedLabels.size()>0) {
+					printedLabels2.addAll(printedLabels);
+					map.put("printedLabels",printedLabels2);
+				}else {
+					printedLabels=labelDao.getPrintedLabelInfo(printLabelSearch.getDelivery());
+					if(printedLabels != null && printedLabels.size()>0) {
+						map.put("printedLabels",printedLabels);
+					}
+				}
+				
+			}else {
+				printedLabels=labelDao.getPrintedLabelInfo(printLabelSearch.getDelivery());
+				if(printedLabels != null) {
+					map.put("printedLabels",printedLabels);
+				}
+			}
+			
+		}
+		
+		return map;
 	}
 	
 }

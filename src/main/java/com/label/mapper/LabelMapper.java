@@ -558,7 +558,7 @@ public interface LabelMapper {
 	  "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, seconds_diff, "
 	  + "create_dt, create_user_id, completed_dt, completed_user_id,shc_cd) "
 	  + "select" +
-	 " job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, (SYSDATE - create_dt)*24*60*60 AS DIFF,"
+	 " job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, (cast(sys_extract_utc(systimestamp) as DATE) - create_dt)*24*60*60 AS DIFF,"
 	 + " create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{createUserId,jdbcType=INTEGER}, shc_cd "
 	  +" from label_own.job where job_id = #{jobId,jdbcType=INTEGER}" )
 	  @SelectKey(statement="select max(job_id) from label_own.job_hist",
@@ -938,6 +938,22 @@ public interface LabelMapper {
 			  @Result(property = "packageName", column = "NAME_TX")})
 			  @Select("select PACKAGING_TYPE_ID,NAME_TX from label_own.label_packaging_type" ) 
 			  List<ReportData> getLabelPackage();
+			  // DC : 41341
+			  @Results(id = "printedLabelInfo", value = {
+						@Result(property = "labelId", column = "LABEL_ID"),
+						@Result(property = "caseIdentifierCd", column = "CASE_IDENTIFIER"),
+						@Result(property = "pieceIdentifierCd", column = "PIECE_IDENTIFIER_CD")})
+			  @Select("SELECT DISTINCT ( jl.case_identifier ),jll.label_id,jl.piece_identifier_cd from label_own.job_hist jh,label_own.job_load jl,label_own.job_load_label jll "
+						+ "WHERE jh.job_id = jl.job_id AND jl.job_load_id =jll.job_load_id AND jh.delivery_no =#{deliveryNo}")
+			  List<JobLoadLabel> getPrintedLabelInfo(String deliveryNo);
+			// DC : 41341
+			  @Results(id = "printedLabelInfoByJob", value = {
+						@Result(property = "labelId", column = "LABEL_ID"),
+						@Result(property = "caseIdentifierCd", column = "CASE_IDENTIFIER"),
+						@Result(property = "pieceIdentifierCd", column = "PIECE_IDENTIFIER_CD")})
+			  @Select("SELECT DISTINCT ( jl.case_identifier ),jll.label_id,jl.piece_identifier_cd from label_own.job j,label_own.job_load jl,label_own.job_load_label jll "
+						+ "WHERE j.job_id = jl.job_id AND jl.job_load_id =jll.job_load_id AND j.delivery_no =#{deliveryNo}")
+			  List<JobLoadLabel> getPrintedLabelInfoByJob(String deliveryNo);
 	 
 			 
 }

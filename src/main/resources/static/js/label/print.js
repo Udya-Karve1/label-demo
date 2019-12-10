@@ -31,21 +31,16 @@ $(document)
 			document.getElementById('nooflabeltoprintperpackage').addEventListener("change", printLabel.changeLabelQty);
 			document.getElementById('DOSHCinbndSearchButton').addEventListener("click", printLabel.search);
 			document.getElementById('errorMessage').addEventListener("click", printLabel.autoFillDeliveryData);
-					document.getElementById('DOSHCClearButton')
-							.addEventListener('click', printLabel.clearAll);
-					/*document.getElementById('printButton').addEventListener(
-							'click', printLabel.print);*/
-					document.getElementById('printWayBillButton').addEventListener(
-							'click', printLabel.print);
-					document.getElementById('cancelButton').addEventListener(
-							'click', printLabel.cancel);
-					general.setInputFilter(document
-							.getElementById("deliveryLine"), function(value) {
-						return /^\d*$/.test(value);
-					});
-					/*document.getElementById('submitButton').addEventListener(
-							'click', printLabel.submit);*/
-					//$('#submitButton').onClick();
+			document.getElementById('DOSHCClearButton')
+					.addEventListener('click', printLabel.clearAll);
+			document.getElementById('printWayBillButton').addEventListener(
+					'click', printLabel.print);
+			document.getElementById('cancelButton').addEventListener(
+					'click', printLabel.cancel);
+			general.setInputFilter(document
+					.getElementById("deliveryLine"), function(value) {
+				return /^\d*$/.test(value);
+			});
 			general.addEnterEvent('labelPrinter', printLabel.search);
 			general.addEnterEvent('delivery', printLabel.search);
 			general.addEnterEvent('deliveryLine', printLabel.search);
@@ -299,6 +294,7 @@ PrintLabel = function() {
 	var labelDetailsPerPackageGrp;
 	var metadata;
 	var openJob;
+	var printedLabels;
 	var labelFieldsByLabel;
 	var labelFieldsForSelectedLabel;
 	var selectedLabelId;
@@ -999,11 +995,11 @@ PrintLabel = function() {
 			if(lastfiveSearchVal.indexOf(delivery) >=0){
 				
 			}
-			else if(lastfiveSearchVal.length >= 5) {
+			else if(lastfiveSearchVal.length >= 5 && delivery!= undefined) {
 				lastfiveSearchVal.shift();
 				lastfiveSearchVal.push(delivery);
 			}
-			else {
+			else if(delivery!= undefined){
 				lastfiveSearchVal.push(delivery);
 			}
 			var stringArry = '';
@@ -1018,11 +1014,11 @@ PrintLabel = function() {
 			if(lastfiveDeliveryLinechVal.indexOf(deliveryLine) >=0){
 				
 			}
-			else if(lastfiveDeliveryLinechVal.length >= 5) {
+			else if(lastfiveDeliveryLinechVal.length >= 5 && deliveryLine!=undefined) {
 				lastfiveDeliveryLinechVal.shift();
 				lastfiveDeliveryLinechVal.push(deliveryLine);
 			}
-			else {
+			else if(deliveryLine!=undefined){
 				lastfiveDeliveryLinechVal.push(deliveryLine);
 			}
 			var dlineArry = '';
@@ -1072,6 +1068,7 @@ PrintLabel = function() {
 		document.getElementById('shcnumber').innerHTML = ' '+result.shc;
 		var shcText = '';
 		openJob = result.openJob;
+		printedLabels=result.printedLabels;
 	//	printLabel.selectedLabelDataId = "";
 		if (result.labelNoteList) {
 			for (var s = 0; s < result.labelNoteList.length; s++) {
@@ -1177,26 +1174,25 @@ PrintLabel = function() {
 		if (result.dateCodeList) {
 			
 			printLabel.dateCodeListTable.clear();
-			for(var i = 0 ; i < printLabelResult.length ; i++)
-			{
-				if(openJob != null && openJob.jobLoadList != null){
-					for(var j = 0; j < openJob.jobLoadList.length; j++ ) {
-						if(openJob.jobLoadList[j].loadId == printLabelResult[i].loadId && openJob.jobLoadList[j].pieceIdentifierCd == printLabelResult[i].pieceIdentifier) {
-							if(openJob.jobLoadList[j].jobLoadLabelList != null) {
-							for(var k = 0; k < openJob.jobLoadList[j].jobLoadLabelList.length; k++) {
-								if(selectedLabelDataId != null && openJob.jobLoadList[j].jobLoadLabelList[k].labelId == selectedLabelDataId) {
-									printLabelResult[i].printed = true;
-								}
+	
+	
+			var printedLoads = [];
+	for(var i = 0 ; i < printLabelResult.length ; i++)
+		{
+			if(printedLabels != null){
+				for(var j = 0; j < printedLabels.length; j++ ) {
+					
+					if(printedLabels[j].caseIdentifierCd == printLabelResult[i].caseIdentifier && printedLabels[j].pieceIdentifierCd == printLabelResult[i].pieceIdentifier){
+							if(selectedLabelDataId != null && printedLabels[j].labelId == selectedLabelDataId) {
+								printLabelResult[i].printed = true;
 							}
-							}
-						}
 					}
-				}else {
-					console.log("JOB LOAD IS EMPTY");
 				}
-			/*if(openJob.loadId == printLabelResult[i].loadId && openJob.*/
-			
+			}else {
+				console.log("JOB LOAD IS EMPTY");
 			}
+		
+		}
 			printLabel.dateCodeListTable.rows.add(printLabelResult);
 
 			printLabel.dateCodeListTable.order([ 0, "asc" ]);
@@ -1237,32 +1233,53 @@ PrintLabel = function() {
 	}
 	
 	this.getSelectedId = function(id) {
-		document.getElementById('printSuccessMessageDiv').style.display = 'none';
-		document.getElementById('printErrorMessageDiv').style.display = 'none';
-		selectedLabelDataId = id;
 		var printedLoads = [];
-		for(var i = 0 ; i < printLabelResult.length ; i++)
-		{
-			if(openJob != null && openJob.jobLoadList != null){
-				for(var j = 0; j < openJob.jobLoadList.length; j++ ) {
-					if(openJob.jobLoadList[j].loadId == printLabelResult[i].loadId && openJob.jobLoadList[j].pieceIdentifierCd == printLabelResult[i].pieceIdentifier) {
-						if(openJob.jobLoadList[j].jobLoadLabelList != null) {
-						for(var k = 0; k < openJob.jobLoadList[j].jobLoadLabelList.length; k++) {
-							if(selectedLabelDataId != null && openJob.jobLoadList[j].jobLoadLabelList[k].labelId == selectedLabelDataId) {
-								//printLabelResult[i].printed = true;
-								printedLoads.push(i);
-								
-							}
-							
-						}
+		var printedLabels1 = [];
+		var formData = new FormData();
+		var searchLabelTypeCode = document
+		.getElementById('searchLabelTypeCode').options[document
+		.getElementById('searchLabelTypeCode').selectedIndex].value;
+		formData.append('searchLabelTypeCode', searchLabelTypeCode);
+		if (searchLabelTypeCode == 'DOSHC') {
+			var delivery = document.getElementById('delivery').value.trim();
+			var deliveryLine = document.getElementById('deliveryLine').value
+					.trim();
+			if (delivery != '' || deliveryLine != '') {
+				formData.append('delivery', delivery);
+				formData.append('deliveryLine', deliveryLine);
+			} 
+
+		}
+		$('#processingModal').modal('show');
+		var xhr = new XMLHttpRequest();
+		xhr.open('POST', '/label/getLatestLabel', true);
+		xhr.onload = function() {
+			$('#processingModal').modal('hide');
+			var result = JSON.parse(xhr.response);
+			if(result.printedLabels) {
+				for (i=0; i<result.printedLabels.length; i++) {
+					var eachRowRslt = result.printedLabels[i];
+					printedLabels1.push(eachRowRslt);
+					
+				}
+
+			}
+		selectedLabelDataId = id;
+			for(var i = 0 ; i < printLabelResult.length ; i++)
+			{
+				if(printedLabels1.length != null){
+					for(var j = 0; j < printedLabels1.length; j++ ) {
+						if(printedLabels1[j].caseIdentifierCd == printLabelResult[i].caseIdentifier && printedLabels1[j].pieceIdentifierCd == printLabelResult[i].pieceIdentifier) {
+									if(selectedLabelDataId != null && printedLabels1[j].labelId == selectedLabelDataId) {
+										printedLoads.push(i);
+									}
+									
 						}
 					}
+				}else {
+					printLabelResult[i].printed = false;
 				}
-			}else {
-				printLabelResult[i].printed = false;
 			}
-		}
-		
 			for(var index = 0; index < printLabelResult.length; index++){
 				if(printedLoads.indexOf(index) != -1){
 					printLabelResult[index].printed = true;
@@ -1270,13 +1287,13 @@ PrintLabel = function() {
 					printLabelResult[index].printed = false;
 				}
 			}
-			
-		
-		
 		printLabel.dateCodeListTable.clear();
 		printLabel.dateCodeListTable.rows.add(printLabelResult);
 		printLabel.dateCodeListTable.order([ 0, "asc" ]);
-			printLabel.dateCodeListTable.draw();
+		printLabel.dateCodeListTable.draw();
+		};
+		xhr.send(formData);
+		return false;
 		
 	}	
 	this.SearchLoadId = function() {
@@ -1408,18 +1425,19 @@ PrintLabel = function() {
 	this.checkprint = function(){
 		
 	}
-	this.print = function() {
-		var fields=document.getElementById("lbDiv").querySelectorAll("[required]");
-		for (var i = 0; i < fields.length; i++) {
-		    var e = fields[i];
-		    if(e.value.length==0)
-	        {
-		    	alert("Please fill the mandatory fields");
-		    	document.getElementById(e.id).focus();
-		    	return false;
-	        }
-		  }
-		
+	this.print = function(val) {
+		if(val=='true'){
+			var fields=document.getElementById("lbDiv").querySelectorAll("[required]");
+			for (var i = 0; i < fields.length; i++) {
+			    var e = fields[i];
+			    if(e.value.length==0)
+		        {
+			    	alert("Please fill the mandatory fields");
+			    	document.getElementById(e.id).focus();
+			    	return false;
+		        }
+			  }
+		 }
 		var cnt = 0;
 		if($('#calcTotal').val() != $("#loadOty").val()){
 			if(confirm("Calculated Quantity does not match the Total Quantity. Do you want to print the labels anyway?")){
@@ -1617,7 +1635,7 @@ PrintLabel = function() {
 		$('#processingModal').modal('show');
 		xhr.send(formData);
 
-		
+		//printLabel.search;
 		return false;
 
 	}
