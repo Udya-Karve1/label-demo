@@ -278,6 +278,19 @@ UpdateLabel = function() {
 	    var formData = new FormData();
 	    if (updateLabel.savedLabel != null) formData.append('id', updateLabel.savedLabel.id);
 	    formData.append('labelType.id', document.getElementById('updateLabelTypeId').options[document.getElementById('updateLabelTypeId').selectedIndex].value);
+	    // QC 41372
+	    var labelName=document.getElementById('updateLabelName').value.trim();
+	    if(labelName.length>4){
+	    	var lastFour = labelName.substr(labelName.length - 4);
+	    	if(lastFour!='.btw'){
+	    		alert("The label name must end with .btw");
+		    	return false;
+	    	}
+	    }else{
+	    	alert("The label name must end with .btw");
+	    	return false;
+	    }
+	    // End QC 41372
 	    formData.append('name', document.getElementById('updateLabelName').value.trim());
 	    formData.append('defaultLabelFl', document.getElementById('defaultLabelFl').checked ? 'Y' : 'N');
 
@@ -303,6 +316,12 @@ UpdateLabel = function() {
 				packagingTypeList.push({"id":updateLabel.activePackagingTypes[i].id});
 			}
 		}
+		// QC 41372
+		if(packagingTypeList.length==0){
+			alert("Please Select Label Packaging Type");
+	    	return false;
+		}
+		// End QC 41372
 		formData.append('packagingTypeListJSON', JSON.stringify(packagingTypeList));
 		$('#processingModal').modal('show');
 		var xhr = new XMLHttpRequest();
