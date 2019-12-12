@@ -39,7 +39,10 @@ public class RedPrairie2009EVService {
 					conn.executeCommandWithArgs(MOCA_GET_PICK_DETAILS_BY_DELIVERY.replaceAll("@ordnum", deliveryNo).replaceAll("@ordlin", deliveryLineNo));
 			while (results.next()) {
 				DateCode dateCode = new DateCode();
-				//dateCode.setDateCode(cleanNonAsciiAndTrim(results.getString(RedPrairieService.INV_ATTR_STR1)));
+			//	dateCode.setDateCode(cleanNonAsciiAndTrim(results.getString(RedPrairieService.INV_ATTR_STR1)));
+				// ME: 12/12/2019 - Setting the Date Code to No Data so "null" will not show in view.
+				// Modified js so that No Data will be replaces with a blank on the print label side.
+				dateCode.setDateCode("No Data");
 				dateCode.setQuantity(new Integer(results.getInt(RedPrairie2009EVService.QTY)));
 				dateCode.setCoo(cleanNonAsciiAndTrim(results.getString(RedPrairie2009EVService.ORGCOD)));
 				dateCode.setLoadId(cleanNonAsciiAndTrim(results.getString(RedPrairie2009EVService.LODNUM)));
