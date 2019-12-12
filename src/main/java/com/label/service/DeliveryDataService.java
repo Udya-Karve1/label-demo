@@ -193,14 +193,12 @@ public class DeliveryDataService {
 				List<DateCode> dateCodeList = new ArrayList<DateCode>();
 				ZPTPCARRIERFREIGHTResponse freightResponse = evolveFreightCarrierVSClient.call(deliveryNo);
 				if (freightResponse != null) {
-		//			System.out.println(" 1");
+					System.out.println(" 1 - START feightResponse from SAP processing...");
 					for (ZSPTPFRECARRIERITM feightItem : freightResponse.getFREIGHTOUTITM().getItem()) {
 						System.out.println(" 2 - deliveryLineNo: "+deliveryLineNo+" | feightItem.getDELIVERYITEM(): "+StringUtils.stripStart(feightItem.getDELIVERYITEM(), "0"));
 						// The delivery line number from Evolve comes with leading zeros
 						if (StringUtils.equals(deliveryLineNo, StringUtils.stripStart(feightItem.getDELIVERYITEM(), "0"))) {
-		//					System.out.println(" 3");
 							if (feightItem.getPICKQTY().intValue() > 0) {
-		//						System.out.println(" 4");
 								DateCode dateCode = new DateCode();
 								// ME: 12/11/2019 - If date code coming from this interface is blank, show an n/a so user can click on it!
 								dateCode.setDateCode((feightItem.getDATECODE() == null || "".equals(feightItem.getDATECODE().trim()) ? "N/A" : feightItem.getDATECODE()));
@@ -212,22 +210,36 @@ public class DeliveryDataService {
 								labelPrintData.setCoo1(dateCode.getCoo());
 								labelPrintData.setLotCode1(dateCode.getLotCode());
 								labelPrintData.setDateCode1(dateCode.getDateCode());
-								if(dateCode.getQuantity() != null)
-								{
+								if(dateCode.getQuantity() != null) {
 									labelPrintData.setDateCodeQty1(dateCode.getQuantity());
 								}
 								dateCodeList.add(dateCode);
-								System.out.println(" | DateCode: "+dateCode.getDateCode());
+								System.out.println(" 2a - dc: "+dateCode.getDateCode()+"	| lc: "+dateCode.getLotCode()+"	| coo: "+dateCode.getCoo()+"	| qty: "+dateCode.getQuantity().toString());
 							}
 						}
-		//				System.out.println(" 5");
 					}
-		//			System.out.println(" 6");
 					// No date codes were found using the delivery line number because there were multiple picks.  We need to match on MATNR.
 					if (dateCodeList.size() == 0) {
 						System.out.println(" 7 - START processing of freightResponse now...");
-						// My attempt
-						
+						List<ZSPTPFRECARRIERITM> l = (List<ZSPTPFRECARRIERITM>)freightResponse.getFREIGHTOUTITM().getItem();
+						// ME: 12/12/2019 - After talking to Tom we decided it would be best to just dump what the service calls here.
+						if(l != null && l.size() > 0) {
+							ZSPTPFRECARRIERITM fi = null;
+							DateCode dc = new DateCode();
+							Integer dq = this.returnAsInteger(labelPrintData.getDeliveryQty());
+							for(int i = 0; i < l.size(); i++) {
+								fi = (ZSPTPFRECARRIERITM)l.get(i);
+								dc = new DateCode();
+								dc.setDateCode((fi.getDATECODE() == null || "".equals(fi.getDATECODE().trim()) ? "N/A" : fi.getDATECODE()));
+								dc.setLotCode(fi.getLOTCODE());
+								dc.setCoo(fi.getCOO());
+								dc.setQuantity((fi.getPICKQTY() != null ? fi.getPICKQTY().intValue() : (dq != null ? dq : new Integer(0))));
+								dateCodeList.add(dc);
+								System.out.println(" 7b - dc: "+dc.getDateCode()+"	| lc: "+dc.getLotCode()+"	| coo: "+dc.getCoo()+"	| qty: "+dc.getQuantity().toString());
+							}
+						}
+						/*
+						// ME: 12/12/2019 - My attempt at doing the consolidation that dans code was trying to do but was not correct
 						List<ZSPTPFRECARRIERITM> l = (List<ZSPTPFRECARRIERITM>)freightResponse.getFREIGHTOUTITM().getItem();
 						if(l != null && l.size() > 0) {
 							ZSPTPFRECARRIERITM fi = null;
@@ -278,6 +290,7 @@ public class DeliveryDataService {
 								System.out.println(" 7b - dc: "+cd.getDateCode()+" | lc: "+cd.getLotCode()+" | coo: "+cd.getCoo()+" | qty: "+cd.getQuantity().toString());
 							}
 						}
+						*/
 						/*
 						//
 						boolean dateCodeMatch = false;
@@ -314,7 +327,6 @@ public class DeliveryDataService {
 						}
 						*/
 					}
-					System.out.println(" 11");
 					// ME - 12/11/2019 - So if dateCodeList is still null at this point, go ahead and create a bogus record
 					// in the list that gets sent back to view.  QTY will default to what comes from SAP
 					if (dateCodeList.size() == 0) {
