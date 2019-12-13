@@ -180,10 +180,23 @@ public class DeliveryDataService {
 		labelPrintData.setRpmOrderFl(true);
 		}
 		else if(labelPrintData.getWarehouse().getWmsTypeCd().equals("RP2009")) {
-		if (labelPrintData.getDateCodeList() == null || labelPrintData.getDateCodeList().size() == 0) {
-			// Check RP2009
-			labelPrintData.setDateCodeList(redPrairie2009EVService.getPickDetailsByDelivery(deliveryNo, deliveryLineNo));
-		}
+			System.out.println(" here");
+			if (labelPrintData.getDateCodeList() == null || labelPrintData.getDateCodeList().size() == 0) {
+				// Check RP2009
+				labelPrintData.setDateCodeList(redPrairie2009EVService.getPickDetailsByDelivery(deliveryNo, deliveryLineNo));
+			}
+			// ME: 12/12/2019 - Handle when you have NO data found in RP2009
+			if (labelPrintData.getDateCodeList() == null || labelPrintData.getDateCodeList().size() == 0) {
+				DateCode dateCode = new DateCode();
+				dateCode.setDateCode("No Data");
+				dateCode.setLotCode("");
+				dateCode.setCoo("");
+				Integer i = this.returnAsInteger(labelPrintData.getDeliveryQty());
+	            dateCode.setQuantity((i != null ? i : new Integer(0)));
+	            List<DateCode> l = new ArrayList<DateCode>();
+	            l.add(dateCode);
+	            labelPrintData.setDateCodeList(l);
+			}
 		}
 		else if(labelPrintData.getWarehouse().getWmsTypeCd().equals("ASRS")) {
 		// If there are no date codes from RedPrairie check Evolve
@@ -201,7 +214,7 @@ public class DeliveryDataService {
 							if (feightItem.getPICKQTY().intValue() > 0) {
 								DateCode dateCode = new DateCode();
 								// ME: 12/11/2019 - If date code coming from this interface is blank, show an n/a so user can click on it!
-								dateCode.setDateCode((feightItem.getDATECODE() == null || "".equals(feightItem.getDATECODE().trim()) ? "N/A" : feightItem.getDATECODE()));
+								dateCode.setDateCode((feightItem.getDATECODE() == null || "".equals(feightItem.getDATECODE().trim()) ? "No Data" : feightItem.getDATECODE()));
 								dateCode.setLotCode(feightItem.getLOTCODE());
 								dateCode.setCoo(feightItem.getCOO());
 								dateCode.setQuantity(feightItem.getPICKQTY().intValue());
@@ -230,7 +243,7 @@ public class DeliveryDataService {
 							for(int i = 0; i < l.size(); i++) {
 								fi = (ZSPTPFRECARRIERITM)l.get(i);
 								dc = new DateCode();
-								dc.setDateCode((fi.getDATECODE() == null || "".equals(fi.getDATECODE().trim()) ? "N/A" : fi.getDATECODE()));
+								dc.setDateCode((fi.getDATECODE() == null || "".equals(fi.getDATECODE().trim()) ? "No Data" : fi.getDATECODE()));
 								dc.setLotCode(fi.getLOTCODE());
 								dc.setCoo(fi.getCOO());
 								dc.setQuantity((fi.getPICKQTY() != null ? fi.getPICKQTY().intValue() : (dq != null ? dq : new Integer(0))));
