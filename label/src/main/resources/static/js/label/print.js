@@ -666,6 +666,7 @@ PrintLabel = function() {
 	//alert("before if"+userInputStartValue);
 	if (userInputStartValue == null
 			//|| userInputStartValue == "NODATA"
+			|| userInputStartValue == "No Data"
 			|| userInputStartValue == "NULL") {
 		userInputStartValue = "";
 	}
