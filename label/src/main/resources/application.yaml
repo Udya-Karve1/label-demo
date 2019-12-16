@@ -22,7 +22,14 @@ redprairie2009EVUrl: rpiqapp1:5500
 redprairie2009EVUser: GLOBAL_SHOP_FLOOR
 redprairie2009EVPassword: Rpgsf001
 ###
-### Below is the production user and password I think
+datasources:
+  label:
+    jdbcUrl: jdbc:oracle:thin:@(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST=redding-scan.avnet.com)(PORT=1521)))(CONNECT_DATA=(SERVICE_NAME=avt68db.avnet.com)))
+    username: label_man
+    password: labeltest2018
+    jndiName: 
+####################################################################
+### PROD - Below is the production user and password I think
 #redprairie2012Url: http://rplschdpusr:6500/service
 #redprairie2012User: GLOBAL_SHOP_FLOOR
 #redprairie2012Password: rpgsf1
@@ -43,12 +50,12 @@ redprairie2009EVPassword: Rpgsf001
 #LdapPersonVSUser: gsf
 #LdapPersonVSPassword: webship01
 ###
-datasources:
-  label:
-    jdbcUrl: jdbc:oracle:thin:@(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST=redding-scan.avnet.com)(PORT=1521)))(CONNECT_DATA=(SERVICE_NAME=avt68db.avnet.com)))
-    username: label_man
-    password: labeltest2018
-    jndiName: 
+#datasources:
+#  label:
+#    jdbcUrl: jdbc:oracle:thin:@(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST=ranchero-scan.avnet.com)(PORT=1521)))(CONNECT_DATA=(SERVICE_NAME=avp68db.avnet.com)))
+#    username: label_man
+#    password: labelprod018
+#    jndiName: 
 ---
 spring:
     profiles: dev
