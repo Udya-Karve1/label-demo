@@ -198,7 +198,9 @@ public class DeliveryDataService {
 	            labelPrintData.setDateCodeList(l);
 			}
 		}
-		else if(labelPrintData.getWarehouse().getWmsTypeCd().equals("ASRS")) {
+		// ME: 12/16/2019 - Don't limit this only to ASRS.  If not RP12 and RP09 - this is the SAP call.
+		else {
+	//	else if(labelPrintData.getWarehouse().getWmsTypeCd().equals("ASRS")) {
 		// If there are no date codes from RedPrairie check Evolve
 		if (labelPrintData.getDateCodeList() == null || labelPrintData.getDateCodeList().size() == 0) {
 			labelPrintData.setRpmOrderFl(false);
@@ -360,9 +362,10 @@ public class DeliveryDataService {
 			}
 		}
 		
-		} else {
-			System.out.println("no data found");
-		}
+		} 
+	//	else {
+	//		System.out.println("no data found");
+	//	}
 		// ME 10/17/2019 - Outputting object once it populated.  
 		// This can probably be commented out after we go live.
 		if(labelPrintData != null) {
