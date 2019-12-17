@@ -83,6 +83,7 @@ public class DeliveryDataService {
 		LabelPrintData labelPrintData = new LabelPrintData();
 		String pbFree = "";
 		//redPrairieService.getRPdata(deliveryNo, deliveryLineNo);
+		System.out.println(" 1 - START RP12 processing...");
 		ZLOG301ECCTOWBSSHPINSTResponse deliveryBySHC = shipLabelClient.call(deliveryNo, deliveryLineNo);
 		if (deliveryBySHC == null || StringUtils.isBlank(deliveryBySHC.getEOUTPUT().getVBELN())) {
 			return null;
@@ -138,49 +139,49 @@ public class DeliveryDataService {
 		if (StringUtils.isNoneBlank(deliveryBySHC.getEOUTPUT().getSHCTEXT3())) specialHandlingTextList.add(deliveryBySHC.getEOUTPUT().getSHCTEXT3());
 		labelPrintData.setSpecialHandlingTextList(specialHandlingTextList);
 		if(labelPrintData.getWarehouse().getWmsTypeCd().equals("RP2012")) {
-		labelPrintData.setDateCodeList(redPrairieService.getPickDetailsByDelivery(deliveryNo, deliveryLineNo));
-		
-		if(labelPrintData.getDateCodeList() != null && labelPrintData.getDateCodeList().size() > 0) {
-			for (DateCode dateCodeVal : labelPrintData.getDateCodeList()) {
-				if(dateCodeVal.getBatch() != null) {
-					labelPrintData.setBatch(dateCodeVal.getBatch());
+			labelPrintData.setDateCodeList(redPrairieService.getPickDetailsByDelivery(deliveryNo, deliveryLineNo));
+			if(labelPrintData.getDateCodeList() != null && labelPrintData.getDateCodeList().size() > 0) {
+				for (DateCode dateCodeVal : labelPrintData.getDateCodeList()) {
+					if(dateCodeVal.getBatch() != null) {
+						labelPrintData.setBatch(dateCodeVal.getBatch());
+					}
+					if(dateCodeVal.getQuantity() != null)
+					{
+						labelPrintData.setDateCodeQty1(dateCodeVal.getQuantity());
+					}
+					if(dateCodeVal.getCoo() != null) {
+						labelPrintData.setCoo1(dateCodeVal.getCoo());
+					}
+					if(dateCodeVal.getLotCode() != null) {
+						labelPrintData.setLotCode1(dateCodeVal.getLotCode());
+					}
+					if(dateCodeVal.getDateCode() != null) {
+						labelPrintData.setDateCode1(dateCodeVal.getDateCode());
+					}
+					if(dateCodeVal.getDateCodeFlag() != null && !"".equalsIgnoreCase(dateCodeVal.getDateCodeFlag().trim())) {
+						labelPrintData.setMultiDateCodeFl(dateCodeVal.getDateCodeFlag());
+					}
 				}
-				if(dateCodeVal.getQuantity() != null)
-				{
-					labelPrintData.setDateCodeQty1(dateCodeVal.getQuantity());
-				}
-				if(dateCodeVal.getCoo() != null) {
-					labelPrintData.setCoo1(dateCodeVal.getCoo());
-				}
-				if(dateCodeVal.getLotCode() != null) {
-					labelPrintData.setLotCode1(dateCodeVal.getLotCode());
-				}
-				if(dateCodeVal.getDateCode() != null) {
-					labelPrintData.setDateCode1(dateCodeVal.getDateCode());
-				}
-				if(dateCodeVal.getDateCodeFlag() != null && !"".equalsIgnoreCase(dateCodeVal.getDateCodeFlag().trim())) {
-					labelPrintData.setMultiDateCodeFl(dateCodeVal.getDateCodeFlag());
-				}
+			} else {
+	            // ME: 10/30/2019 - Not sure this will work but should, in theory, build a list that can be displayed on the print page
+	            // if data is not returned by the RP12 Moca call.
+	            DateCode dc = new DateCode();
+	            dc.setLoadId("No Data");
+	            dc.setDateCode("No Data");
+	            dc.setCaseIdentifier("No Data");
+	            Integer i = this.returnAsInteger(labelPrintData.getDeliveryQty());
+	            dc.setQuantity((i != null ? i : new Integer(0)));
+	            List<DateCode> l = new ArrayList<DateCode>();
+	            l.add(dc);
+	            labelPrintData.setDateCodeList(l);
 			}
-		} else {
-            // ME: 10/30/2019 - Not sure this will work but should, in theory, build a list that can be displayed on the print page
-            // if data is not returned by the RP12 Moca call.
-            DateCode dc = new DateCode();
-            dc.setLoadId("No Data");
-            dc.setDateCode("No Data");
-            Integer i = this.returnAsInteger(labelPrintData.getDeliveryQty());
-            dc.setQuantity((i != null ? i : new Integer(0)));
-            List<DateCode> l = new ArrayList<DateCode>();
-            l.add(dc);
-            labelPrintData.setDateCodeList(l);
-		}
-		//
-		labelPrintData.setLabelNoteList(redPrairieService.getLabelNotesByDelivery(deliveryNo, deliveryLineNo));
-	//	labelPrintData.setLabelList(labelPrintData.getLabelList());
-		labelPrintData.setRpmOrderFl(true);
-		}
-		else if(labelPrintData.getWarehouse().getWmsTypeCd().equals("RP2009")) {
-			System.out.println(" here");
+			//
+			labelPrintData.setLabelNoteList(redPrairieService.getLabelNotesByDelivery(deliveryNo, deliveryLineNo));
+		//	labelPrintData.setLabelList(labelPrintData.getLabelList());
+			labelPrintData.setRpmOrderFl(true);
+			
+		} else if(labelPrintData.getWarehouse().getWmsTypeCd().equals("RP2009")) {
+			System.out.println(" 1 - START RP09 processing...");
 			if (labelPrintData.getDateCodeList() == null || labelPrintData.getDateCodeList().size() == 0) {
 				// Check RP2009
 				labelPrintData.setDateCodeList(redPrairie2009EVService.getPickDetailsByDelivery(deliveryNo, deliveryLineNo));
@@ -201,166 +202,166 @@ public class DeliveryDataService {
 		// ME: 12/16/2019 - Don't limit this only to ASRS.  If not RP12 and RP09 - this is the SAP call.
 		else {
 	//	else if(labelPrintData.getWarehouse().getWmsTypeCd().equals("ASRS")) {
-		// If there are no date codes from RedPrairie check Evolve
-		if (labelPrintData.getDateCodeList() == null || labelPrintData.getDateCodeList().size() == 0) {
-			labelPrintData.setRpmOrderFl(false);
-			try {
-				List<DateCode> dateCodeList = new ArrayList<DateCode>();
-				ZPTPCARRIERFREIGHTResponse freightResponse = evolveFreightCarrierVSClient.call(deliveryNo);
-				if (freightResponse != null) {
-					System.out.println(" 1 - START feightResponse from SAP processing...");
-					for (ZSPTPFRECARRIERITM feightItem : freightResponse.getFREIGHTOUTITM().getItem()) {
-						System.out.println(" 2 - deliveryLineNo: "+deliveryLineNo+" | feightItem.getDELIVERYITEM(): "+StringUtils.stripStart(feightItem.getDELIVERYITEM(), "0"));
-						// The delivery line number from Evolve comes with leading zeros
-						if (StringUtils.equals(deliveryLineNo, StringUtils.stripStart(feightItem.getDELIVERYITEM(), "0"))) {
-							if (feightItem.getPICKQTY().intValue() > 0) {
-								DateCode dateCode = new DateCode();
-								// ME: 12/11/2019 - If date code coming from this interface is blank, show an n/a so user can click on it!
-								dateCode.setDateCode((feightItem.getDATECODE() == null || "".equals(feightItem.getDATECODE().trim()) ? "No Data" : feightItem.getDATECODE()));
-								dateCode.setLotCode(feightItem.getLOTCODE());
-								dateCode.setCoo(feightItem.getCOO());
-								dateCode.setQuantity(feightItem.getPICKQTY().intValue());
-								dateCode.setBatch(feightItem.getBATCH());
-								labelPrintData.setBatch(dateCode.getBatch());
-								labelPrintData.setCoo1(dateCode.getCoo());
-								labelPrintData.setLotCode1(dateCode.getLotCode());
-								labelPrintData.setDateCode1(dateCode.getDateCode());
-								if(dateCode.getQuantity() != null) {
-									labelPrintData.setDateCodeQty1(dateCode.getQuantity());
-								}
-								dateCodeList.add(dateCode);
-								System.out.println(" 2a - dc: "+dateCode.getDateCode()+"	| lc: "+dateCode.getLotCode()+"	| coo: "+dateCode.getCoo()+"	| qty: "+dateCode.getQuantity().toString());
-							}
-						}
-					}
-					// No date codes were found using the delivery line number because there were multiple picks.  We need to match on MATNR.
-					if (dateCodeList.size() == 0) {
-						System.out.println(" 7 - START processing of freightResponse now...");
-						List<ZSPTPFRECARRIERITM> l = (List<ZSPTPFRECARRIERITM>)freightResponse.getFREIGHTOUTITM().getItem();
-						// ME: 12/12/2019 - After talking to Tom we decided it would be best to just dump what the service calls here.
-						if(l != null && l.size() > 0) {
-							ZSPTPFRECARRIERITM fi = null;
-							DateCode dc = new DateCode();
-							Integer dq = this.returnAsInteger(labelPrintData.getDeliveryQty());
-							for(int i = 0; i < l.size(); i++) {
-								fi = (ZSPTPFRECARRIERITM)l.get(i);
-								dc = new DateCode();
-								dc.setDateCode((fi.getDATECODE() == null || "".equals(fi.getDATECODE().trim()) ? "No Data" : fi.getDATECODE()));
-								dc.setLotCode(fi.getLOTCODE());
-								dc.setCoo(fi.getCOO());
-								dc.setQuantity((fi.getPICKQTY() != null ? fi.getPICKQTY().intValue() : (dq != null ? dq : new Integer(0))));
-								dateCodeList.add(dc);
-								System.out.println(" 7b - dc: "+dc.getDateCode()+"	| lc: "+dc.getLotCode()+"	| coo: "+dc.getCoo()+"	| qty: "+dc.getQuantity().toString());
-							}
-						}
-						/*
-						// ME: 12/12/2019 - My attempt at doing the consolidation that dans code was trying to do but was not correct
-						List<ZSPTPFRECARRIERITM> l = (List<ZSPTPFRECARRIERITM>)freightResponse.getFREIGHTOUTITM().getItem();
-						if(l != null && l.size() > 0) {
-							ZSPTPFRECARRIERITM fi = null;
-							String tmp_dc = "", tmp_lc = "";
-							int qty = 0;
-							for(int i = 0; i < l.size(); i++) {
-								fi = (ZSPTPFRECARRIERITM)l.get(i);
-								// Initialize on first record
-								if(i == 0) {
-									tmp_dc = fi.getDATECODE();
-									tmp_lc = fi.getLOTCODE();
-								}
-								System.out.println(" 7a - DC: "+fi.getDATECODE()+" | LC: "+fi.getLOTCODE()+" | COO: "+fi.getCOO()+" | QTY: "+fi.getPICKQTY().intValue()+" | BATCH: "+fi.getBATCH()+" | F_matnr: "+fi.getMATERIAL()+" | LP_matnr: "+labelPrintData.getInventoryPartNumber());
-								if(tmp_dc.equalsIgnoreCase(fi.getDATECODE())) {
-									qty = fi.getPICKQTY().intValue();
-			//						System.out.println(" | dc is same ");
-								} else if("".equals(StringUtils.stripToEmpty(fi.getDATECODE()))) {
-									qty += fi.getPICKQTY().intValue();
-			//						System.out.println(" | fi.dc is blank - use last known dc now");
-								} else {
-			//						System.out.println(" | they are different, not sure I will ever get here?  If so then store out the new dc into tmp_dc and persist the previsous record");
-									DateCode dateCode = new DateCode();
-									dateCode.setDateCode(tmp_dc);
-									dateCode.setLotCode(tmp_lc);
-									dateCode.setCoo(fi.getCOO());
-									dateCode.setQuantity(new Integer(qty));
-									dateCodeList.add(dateCode);
-			//						System.out.println(" | reset values");
-									tmp_dc = fi.getDATECODE();
-									tmp_lc = fi.getLOTCODE();
-									qty = fi.getPICKQTY().intValue();
-								}
-			//					System.out.println(" | tmp_dc = "+tmp_dc+" | qty: "+qty);
-								if(i == (l.size()-1)) {
-			//						System.out.println(" | persist the last record now...");
-									DateCode dateCode = new DateCode();
-									dateCode.setDateCode(tmp_dc);
-									dateCode.setLotCode(tmp_lc);
-									dateCode.setCoo(fi.getCOO());
-									dateCode.setQuantity(new Integer(qty));
-									dateCodeList.add(dateCode);
-								}
-							}
-						}
-						if(dateCodeList.size() > 0) {
-							System.out.println(" 7b - DUMP dateCodeList now (this is what should go to the view)...");
-							for (DateCode cd : dateCodeList) {
-								System.out.println(" 7b - dc: "+cd.getDateCode()+" | lc: "+cd.getLotCode()+" | coo: "+cd.getCoo()+" | qty: "+cd.getQuantity().toString());
-							}
-						}
-						*/
-						/*
-						//
-						boolean dateCodeMatch = false;
+			// If there are no date codes from RedPrairie check Evolve
+			if (labelPrintData.getDateCodeList() == null || labelPrintData.getDateCodeList().size() == 0) {
+				labelPrintData.setRpmOrderFl(false);
+				try {
+					List<DateCode> dateCodeList = new ArrayList<DateCode>();
+					ZPTPCARRIERFREIGHTResponse freightResponse = evolveFreightCarrierVSClient.call(deliveryNo);
+					if (freightResponse != null) {
+						System.out.println(" 1 - START feightResponse from SAP processing...");
 						for (ZSPTPFRECARRIERITM feightItem : freightResponse.getFREIGHTOUTITM().getItem()) {
-							System.out.println(" 8 - DC: "+feightItem.getDATECODE()+" | LC: "+feightItem.getLOTCODE()+" | COO: "+feightItem.getCOO()+" | QTY: "+feightItem.getPICKQTY().intValue()+" | BATCH: "+feightItem.getBATCH()+" | F_matnr: "+feightItem.getMATERIAL()+" | LP_matnr: "+labelPrintData.getInventoryPartNumber());
-							if (StringUtils.equals(labelPrintData.getInventoryPartNumber(), feightItem.getMATERIAL())) {
-								System.out.println(" 9");
+							System.out.println(" 2 - deliveryLineNo: "+deliveryLineNo+" | feightItem.getDELIVERYITEM(): "+StringUtils.stripStart(feightItem.getDELIVERYITEM(), "0"));
+							// The delivery line number from Evolve comes with leading zeros
+							if (StringUtils.equals(deliveryLineNo, StringUtils.stripStart(feightItem.getDELIVERYITEM(), "0"))) {
 								if (feightItem.getPICKQTY().intValue() > 0) {
-									System.out.println(" 10");
-									// Multiple picks are based on batch number.  Different batches might have the same date/lot/coo combination.  Add them together.
-									dateCodeMatch = false;
-									for (DateCode curDateCode : dateCodeList) {
-										System.out.println(" 10a - DC: "+curDateCode.getDateCode());
-										if (StringUtils.equals(curDateCode.getDateCode(), feightItem.getDATECODE()) &&
-											StringUtils.equals(curDateCode.getLotCode(), feightItem.getLOTCODE()) &&
-											StringUtils.equals(curDateCode.getCoo(), feightItem.getCOO())) {
-											curDateCode.setQuantity(curDateCode.getQuantity() + feightItem.getPICKQTY().intValue());
-											dateCodeMatch = true;
-											System.out.println(" 10b - DC: "+curDateCode.getDateCode());
+									DateCode dateCode = new DateCode();
+									// ME: 12/11/2019 - If date code coming from this interface is blank, show an n/a so user can click on it!
+									dateCode.setDateCode((feightItem.getDATECODE() == null || "".equals(feightItem.getDATECODE().trim()) ? "No Data" : feightItem.getDATECODE()));
+									dateCode.setLotCode(feightItem.getLOTCODE());
+									dateCode.setCoo(feightItem.getCOO());
+									dateCode.setQuantity(feightItem.getPICKQTY().intValue());
+									dateCode.setBatch(feightItem.getBATCH());
+									labelPrintData.setBatch(dateCode.getBatch());
+									labelPrintData.setCoo1(dateCode.getCoo());
+									labelPrintData.setLotCode1(dateCode.getLotCode());
+									labelPrintData.setDateCode1(dateCode.getDateCode());
+									if(dateCode.getQuantity() != null) {
+										labelPrintData.setDateCodeQty1(dateCode.getQuantity());
+									}
+									dateCodeList.add(dateCode);
+									System.out.println(" 2a - dc: "+dateCode.getDateCode()+"	| lc: "+dateCode.getLotCode()+"	| coo: "+dateCode.getCoo()+"	| qty: "+dateCode.getQuantity().toString());
+								}
+							}
+						}
+						// No date codes were found using the delivery line number because there were multiple picks.  We need to match on MATNR.
+						if (dateCodeList.size() == 0) {
+							System.out.println(" 7 - START processing of freightResponse now...");
+							List<ZSPTPFRECARRIERITM> l = (List<ZSPTPFRECARRIERITM>)freightResponse.getFREIGHTOUTITM().getItem();
+							// ME: 12/12/2019 - After talking to Tom we decided it would be best to just dump what the service calls here.
+							if(l != null && l.size() > 0) {
+								ZSPTPFRECARRIERITM fi = null;
+								DateCode dc = new DateCode();
+								Integer dq = this.returnAsInteger(labelPrintData.getDeliveryQty());
+								for(int i = 0; i < l.size(); i++) {
+									fi = (ZSPTPFRECARRIERITM)l.get(i);
+									dc = new DateCode();
+									dc.setDateCode((fi.getDATECODE() == null || "".equals(fi.getDATECODE().trim()) ? "No Data" : fi.getDATECODE()));
+									dc.setLotCode(fi.getLOTCODE());
+									dc.setCoo(fi.getCOO());
+									dc.setQuantity((fi.getPICKQTY() != null ? fi.getPICKQTY().intValue() : (dq != null ? dq : new Integer(0))));
+									dateCodeList.add(dc);
+									System.out.println(" 7b - dc: "+dc.getDateCode()+"	| lc: "+dc.getLotCode()+"	| coo: "+dc.getCoo()+"	| qty: "+dc.getQuantity().toString());
+								}
+							}
+							/*
+							// ME: 12/12/2019 - My attempt at doing the consolidation that dans code was trying to do but was not correct
+							List<ZSPTPFRECARRIERITM> l = (List<ZSPTPFRECARRIERITM>)freightResponse.getFREIGHTOUTITM().getItem();
+							if(l != null && l.size() > 0) {
+								ZSPTPFRECARRIERITM fi = null;
+								String tmp_dc = "", tmp_lc = "";
+								int qty = 0;
+								for(int i = 0; i < l.size(); i++) {
+									fi = (ZSPTPFRECARRIERITM)l.get(i);
+									// Initialize on first record
+									if(i == 0) {
+										tmp_dc = fi.getDATECODE();
+										tmp_lc = fi.getLOTCODE();
+									}
+									System.out.println(" 7a - DC: "+fi.getDATECODE()+" | LC: "+fi.getLOTCODE()+" | COO: "+fi.getCOO()+" | QTY: "+fi.getPICKQTY().intValue()+" | BATCH: "+fi.getBATCH()+" | F_matnr: "+fi.getMATERIAL()+" | LP_matnr: "+labelPrintData.getInventoryPartNumber());
+									if(tmp_dc.equalsIgnoreCase(fi.getDATECODE())) {
+										qty = fi.getPICKQTY().intValue();
+				//						System.out.println(" | dc is same ");
+									} else if("".equals(StringUtils.stripToEmpty(fi.getDATECODE()))) {
+										qty += fi.getPICKQTY().intValue();
+				//						System.out.println(" | fi.dc is blank - use last known dc now");
+									} else {
+				//						System.out.println(" | they are different, not sure I will ever get here?  If so then store out the new dc into tmp_dc and persist the previsous record");
+										DateCode dateCode = new DateCode();
+										dateCode.setDateCode(tmp_dc);
+										dateCode.setLotCode(tmp_lc);
+										dateCode.setCoo(fi.getCOO());
+										dateCode.setQuantity(new Integer(qty));
+										dateCodeList.add(dateCode);
+				//						System.out.println(" | reset values");
+										tmp_dc = fi.getDATECODE();
+										tmp_lc = fi.getLOTCODE();
+										qty = fi.getPICKQTY().intValue();
+									}
+				//					System.out.println(" | tmp_dc = "+tmp_dc+" | qty: "+qty);
+									if(i == (l.size()-1)) {
+				//						System.out.println(" | persist the last record now...");
+										DateCode dateCode = new DateCode();
+										dateCode.setDateCode(tmp_dc);
+										dateCode.setLotCode(tmp_lc);
+										dateCode.setCoo(fi.getCOO());
+										dateCode.setQuantity(new Integer(qty));
+										dateCodeList.add(dateCode);
+									}
+								}
+							}
+							if(dateCodeList.size() > 0) {
+								System.out.println(" 7b - DUMP dateCodeList now (this is what should go to the view)...");
+								for (DateCode cd : dateCodeList) {
+									System.out.println(" 7b - dc: "+cd.getDateCode()+" | lc: "+cd.getLotCode()+" | coo: "+cd.getCoo()+" | qty: "+cd.getQuantity().toString());
+								}
+							}
+							*/
+							/*
+							//
+							boolean dateCodeMatch = false;
+							for (ZSPTPFRECARRIERITM feightItem : freightResponse.getFREIGHTOUTITM().getItem()) {
+								System.out.println(" 8 - DC: "+feightItem.getDATECODE()+" | LC: "+feightItem.getLOTCODE()+" | COO: "+feightItem.getCOO()+" | QTY: "+feightItem.getPICKQTY().intValue()+" | BATCH: "+feightItem.getBATCH()+" | F_matnr: "+feightItem.getMATERIAL()+" | LP_matnr: "+labelPrintData.getInventoryPartNumber());
+								if (StringUtils.equals(labelPrintData.getInventoryPartNumber(), feightItem.getMATERIAL())) {
+									System.out.println(" 9");
+									if (feightItem.getPICKQTY().intValue() > 0) {
+										System.out.println(" 10");
+										// Multiple picks are based on batch number.  Different batches might have the same date/lot/coo combination.  Add them together.
+										dateCodeMatch = false;
+										for (DateCode curDateCode : dateCodeList) {
+											System.out.println(" 10a - DC: "+curDateCode.getDateCode());
+											if (StringUtils.equals(curDateCode.getDateCode(), feightItem.getDATECODE()) &&
+												StringUtils.equals(curDateCode.getLotCode(), feightItem.getLOTCODE()) &&
+												StringUtils.equals(curDateCode.getCoo(), feightItem.getCOO())) {
+												curDateCode.setQuantity(curDateCode.getQuantity() + feightItem.getPICKQTY().intValue());
+												dateCodeMatch = true;
+												System.out.println(" 10b - DC: "+curDateCode.getDateCode());
+											}
+										}
+										if (!dateCodeMatch) {
+											DateCode dateCode = new DateCode();
+											dateCode.setDateCode(feightItem.getDATECODE());
+										//	dateCode.setDateCode((feightItem.getDATECODE() == null || "".equals(feightItem.getDATECODE().trim()) ? "N/A" : feightItem.getDATECODE()));
+											dateCode.setLotCode(feightItem.getLOTCODE());
+											dateCode.setCoo(feightItem.getCOO());
+											dateCode.setQuantity(feightItem.getPICKQTY().intValue());
+											dateCodeList.add(dateCode);
+											System.out.println(" 10c - DC: "+dateCode.getDateCode());
 										}
 									}
-									if (!dateCodeMatch) {
-										DateCode dateCode = new DateCode();
-										dateCode.setDateCode(feightItem.getDATECODE());
-									//	dateCode.setDateCode((feightItem.getDATECODE() == null || "".equals(feightItem.getDATECODE().trim()) ? "N/A" : feightItem.getDATECODE()));
-										dateCode.setLotCode(feightItem.getLOTCODE());
-										dateCode.setCoo(feightItem.getCOO());
-										dateCode.setQuantity(feightItem.getPICKQTY().intValue());
-										dateCodeList.add(dateCode);
-										System.out.println(" 10c - DC: "+dateCode.getDateCode());
-									}
 								}
 							}
+							*/
 						}
-						*/
+						// ME - 12/11/2019 - So if dateCodeList is still null at this point, go ahead and create a bogus record
+						// in the list that gets sent back to view.  QTY will default to what comes from SAP
+						if (dateCodeList.size() == 0) {
+							DateCode dateCode = new DateCode();
+							dateCode.setDateCode("No Data");
+							dateCode.setLotCode("");
+							dateCode.setCoo("");
+							Integer i = this.returnAsInteger(labelPrintData.getDeliveryQty());
+				            dateCode.setQuantity((i != null ? i : new Integer(0)));
+							dateCodeList.add(dateCode);
+						}
+					} else {
+						System.out.println(" | Nogales service returned NO data");
 					}
-					// ME - 12/11/2019 - So if dateCodeList is still null at this point, go ahead and create a bogus record
-					// in the list that gets sent back to view.  QTY will default to what comes from SAP
-					if (dateCodeList.size() == 0) {
-						DateCode dateCode = new DateCode();
-						dateCode.setDateCode("No Data");
-						dateCode.setLotCode("");
-						dateCode.setCoo("");
-						Integer i = this.returnAsInteger(labelPrintData.getDeliveryQty());
-			            dateCode.setQuantity((i != null ? i : new Integer(0)));
-						dateCodeList.add(dateCode);
-					}
-				} else {
-					System.out.println(" | Nogales service returned NO data");
+					labelPrintData.setDateCodeList(dateCodeList);
+				} catch (Exception e) {
+					log.error("Problem processing line item data from Evolve", e);
 				}
-				labelPrintData.setDateCodeList(dateCodeList);
-			} catch (Exception e) {
-				log.error("Problem processing line item data from Evolve", e);
 			}
-		}
 		
 		} 
 	//	else {
