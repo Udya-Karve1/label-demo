@@ -124,7 +124,8 @@ public class UserSqlBuilder {
 						DateFormat dateFormat = new SimpleDateFormat("MM/dd/yyyy"); 
 						String fromDate=dateFormat.format(searchFilter.getFromdatepicker());
 						String toDate=dateFormat.format(searchFilter.getTodatepicker());
-						WHERE("phd.create_dt between TO_DATE('"+fromDate+" 00:00:01','MM/DD/YYYY HH24:MI:SS') AND TO_DATE('"+toDate+" 23:59:59','MM/DD/YYYY HH24:MI:SS') ");
+					//	WHERE("phd.create_dt between TO_DATE('"+fromDate+" 00:00:01','MM/DD/YYYY HH24:MI:SS') AND TO_DATE('"+toDate+" 23:59:59','MM/DD/YYYY HH24:MI:SS') ");
+						WHERE("jh.completed_dt between TO_DATE('"+fromDate+" 00:00:01','MM/DD/YYYY HH24:MI:SS') AND TO_DATE('"+toDate+" 23:59:59','MM/DD/YYYY HH24:MI:SS') ");
 					}
 				}
 				GROUP_BY("to_char(jh.completed_dt,'MM/DD/YYYY'), u.first_nm||' '||u.last_nm, pt.name_tx");
