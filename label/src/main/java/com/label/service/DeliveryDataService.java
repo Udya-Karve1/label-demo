@@ -180,7 +180,7 @@ public class DeliveryDataService {
 		//	labelPrintData.setLabelList(labelPrintData.getLabelList());
 			labelPrintData.setRpmOrderFl(true);
 		// ME: 12/17/2019 - Per Leslie - We should NOT be calling RP09 at all!
-	/*
+	/* 
 		} else if(labelPrintData.getWarehouse().getWmsTypeCd().equals("RP2009")) {
 	//		System.out.println(" 1 - START RP09 processing...");
 			if (labelPrintData.getDateCodeList() == null || labelPrintData.getDateCodeList().size() == 0) {
