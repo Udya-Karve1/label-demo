@@ -179,9 +179,10 @@ public class DeliveryDataService {
 			labelPrintData.setLabelNoteList(redPrairieService.getLabelNotesByDelivery(deliveryNo, deliveryLineNo));
 		//	labelPrintData.setLabelList(labelPrintData.getLabelList());
 			labelPrintData.setRpmOrderFl(true);
-			
+		// ME: 12/17/2019 - Per Leslie - We should NOT be calling RP09 at all!
+	/*
 		} else if(labelPrintData.getWarehouse().getWmsTypeCd().equals("RP2009")) {
-			System.out.println(" 1 - START RP09 processing...");
+	//		System.out.println(" 1 - START RP09 processing...");
 			if (labelPrintData.getDateCodeList() == null || labelPrintData.getDateCodeList().size() == 0) {
 				// Check RP2009
 				labelPrintData.setDateCodeList(redPrairie2009EVService.getPickDetailsByDelivery(deliveryNo, deliveryLineNo));
@@ -198,10 +199,11 @@ public class DeliveryDataService {
 	            l.add(dateCode);
 	            labelPrintData.setDateCodeList(l);
 			}
-		}
+	*/	
 		// ME: 12/16/2019 - Don't limit this only to ASRS.  If not RP12 and RP09 - this is the SAP call.
-		else {
-	//	else if(labelPrintData.getWarehouse().getWmsTypeCd().equals("ASRS")) {
+		// ME: 12/17/2019 - Per leslie, we should only be calling RP12 or SAP.
+		} else {
+		//	else if(labelPrintData.getWarehouse().getWmsTypeCd().equals("ASRS")) {
 			// If there are no date codes from RedPrairie check Evolve
 			if (labelPrintData.getDateCodeList() == null || labelPrintData.getDateCodeList().size() == 0) {
 				labelPrintData.setRpmOrderFl(false);
