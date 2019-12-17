@@ -548,7 +548,8 @@ public class LabelDao {
 	} 
 	// DC :41084 
 	public List<ReportData> getReportFour(Date fromdate,Date todate) {
-	  return labelMapper.getReportFour(fromdate,todate); } 
+	  return labelMapper.getReportFour(fromdate,todate); 
+	} 
 	// DC : 41084 
 	public List<ReportData> getLabelPackage() {
 		return labelMapper.getLabelPackage(); 
