@@ -6,7 +6,7 @@
 	<groupId>com.label</groupId>
 	<artifactId>label</artifactId>
 	<version>1</version>
-	<packaging>jar</packaging>
+	<packaging>war</packaging>
 
 	<name>label</name>
 	<description>Avnet Label Printing System</description>
