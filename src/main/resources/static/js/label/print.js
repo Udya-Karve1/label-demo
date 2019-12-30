@@ -217,8 +217,15 @@ $(document)
 									visible : false,
 									orderable : false
 												},
+									// QC 41477
 									{
-										targets : 8,className: "text-center",
+									targets : 8,className: "text-center",
+									data : "shipLineId",
+									visible : false,
+									orderable : false
+									},
+									{
+										targets : 9,className: "text-center",
 										data : "loadId",
 										orderable : false
 										/*render : function(data,
@@ -243,7 +250,7 @@ $(document)
 										}*/
 								},
 									{
-									targets: 9,
+									targets: 10,
 									className: "text-center",
 									orderable: false,
 									
@@ -428,6 +435,8 @@ PrintLabel = function() {
 				'labelId' : '',
 				'labelQt' : '',
 				'pieceIdentifierCd' : '',
+				// Qc 41477
+				'shipLineIdCd' : '',
 				'caseIdentifierCd' : ''
 			}
 		var localDataset = [];
@@ -435,6 +444,8 @@ PrintLabel = function() {
 		var printLabelByLoadHeader = {};
 			var loadIdData = [];
 			 var pieceIdentifierCd ='';
+			 // QC 41477
+			 var shipLineIdCd ='';
 			 var caseIdentifierCd ='';
 		printLabel.labelDetailsPerPackageGrp = {
 			"labelName" : '',
@@ -491,6 +502,8 @@ PrintLabel = function() {
 		}
 	printLabel.loadId = eachitem[0].loadId;
 	pieceIdentifierCd = eachitem[0].pieceIdentifier;
+	// QC 41477
+	shipLineIdCd = eachitem[0].shipLineId;
 	caseIdentifierCd = eachitem[0].caseIdentifier;
 	if(eachitem[0].loadId != "") {
 		//QC 41341
@@ -524,6 +537,8 @@ PrintLabel = function() {
 		'labelId' : printLabel.selectedLabelId,
 		'labelQt' : printLabel.labelDetailsPerPackageGrp.noOfLabel,
 		'pieceIdentifierCd' : pieceIdentifierCd,
+		// QC 41477
+		'shipLineIdCd' : shipLineIdCd,
 		'caseIdentifierCd' : caseIdentifierCd
 	});
 	

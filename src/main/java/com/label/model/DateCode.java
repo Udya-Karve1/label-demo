@@ -20,4 +20,6 @@ public class DateCode {
 	private String pieceIdentifier;
 	// DC: QC-41072
 	private String dateCodeFlag;
+	//QC 41477
+	private String shipLineId;
 }

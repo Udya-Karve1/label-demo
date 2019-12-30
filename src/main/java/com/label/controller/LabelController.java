@@ -546,8 +546,8 @@ public class LabelController {
 	public Map<String, Object> saveJobLoad(@RequestBody List<JobRequest> dataset, HttpServletRequest request) {
 		
 		Map<String, Object> map = new HashMap<>();
-		List<String> errorMessages = new ArrayList<String>();
-		List<String> successMessages = new ArrayList<String>();
+		//List<String> errorMessages = new ArrayList<String>();
+		//List<String> successMessages = new ArrayList<String>();
 		JobLoad jobLoad = new JobLoad();
 		JobLoadLabel jobLoadLabel = new JobLoadLabel();
 		User user = labelDao.getAuthenticatedlUser();
@@ -565,6 +565,8 @@ public class LabelController {
 		for(JobRequest jobLoadData : dataset)
 		{
 			jobLoad.setPieceIdentifierCd(jobLoadData.getPieceIdentifierCd());
+			//QC 41477
+			jobLoad.setShipLineIdCd(jobLoadData.getShipLineIdCd());
 			jobLoad.setCaseIdentifierCd(jobLoadData.getCaseIdentifierCd());
 			jobLoadLabel.setLabelId(jobLoadData.getLabelId());
 			//jobLoadLabel.setLabelQt(jobLoadData.getLabelQt());
