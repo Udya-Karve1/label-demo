@@ -19,4 +19,6 @@ public class JobRequest {
 	private List<LabelPrintAudit> labelPrintAuditList;
 	private String caseIdentifierCd;
 	private String totalLabelCnt;
+	// QC 41477
+	private String shipLineIdCd;
 }

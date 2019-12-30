@@ -663,11 +663,11 @@ public interface LabelMapper {
 		 
 	/**insert data in jobLoad table*****/
 		 @Insert("insert into label_own.JOB_LOAD " +
-				  "(JOB_ID, LOAD_ID,PIECE_IDENTIFIER_CD, create_dt, create_user_id,CASE_IDENTIFIER ) "
+				  "(JOB_ID, LOAD_ID,PIECE_IDENTIFIER_CD, create_dt, create_user_id,CASE_IDENTIFIER,SHIP_LINE_ID ) "
 				  + "values " +
 				  "(#{job.id,jdbcType=INTEGER}, #{loadId},#{pieceIdentifierCd,jdbcType=VARCHAR}, "
 				  +
-				  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id,jdbcType=INTEGER},#{caseIdentifierCd,jdbcType=VARCHAR})"
+				  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id,jdbcType=INTEGER},#{caseIdentifierCd,jdbcType=VARCHAR},#{shipLineIdCd,jdbcType=VARCHAR})"
 				  )
 				  @SelectKey(statement="select MAX(JOB_LOAD_ID) from LABEL_OWN.JOB_LOAD",
 				  keyProperty="id", before=true, resultType=int.class) 
@@ -876,8 +876,8 @@ public interface LabelMapper {
 			 @Select("select AVERAGE_COST as averageCost from LABEL_OWN.AVG_COST_XREF where packaging_type_id=#{packagingTypeId} and WAREHOUSE_ID=#{warehouseId}")
 				List<Double> getAvgRate(Integer packagingTypeId,Integer warehouseId); 	
 			 
-			 @Select("select max(jl.job_id) as jobId,max(jll.label_qt) as labelQty, max(jl.load_id) as loadId, max(jll.label_id) as labelId,max(acx.packaging_type_id) as packagingTypeId ,max(acx.average_cost) as averageCost,sum(jll.label_qt) as cnt, max(jl.CASE_IDENTIFIER) as caseIdentifier "
-					 +"from LABEL_OWN.job_load jl "
+			 @Select("select max(jl.job_id) as jobId,max(jll.label_qt) as labelQty, max(jl.load_id) as loadId, max(jll.label_id) as labelId,max(acx.packaging_type_id) as packagingTypeId ,max(acx.average_cost) as averageCost,sum(jll.label_qt) as cnt, max(jl.CASE_IDENTIFIER) as caseIdentifier , max(jl.ship_line_id) as shipLineId"
+					 +" from LABEL_OWN.job_load jl "
 					 +"inner join label_own.job_load_label jll on jll.job_load_id = jl.job_load_id "
 					 +"inner join label_own.label_packaging_xref lpt on jll.label_id = lpt.label_id "
 					 +"inner join label_own.avg_cost_xref acx on acx.packaging_type_id = lpt.packaging_type_id "

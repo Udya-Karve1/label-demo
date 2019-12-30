@@ -132,7 +132,9 @@ public class FtpHelper {
 					  + "|" + avgCostPerLoad1.getAverageCost()
 					  + "|" + empNo
 					  + "|" + empName
-					  + "|" + wmsTypeCd;
+					  + "|" + wmsTypeCd
+					  //QC 41477
+					  + "|" + avgCostPerLoad1.getShipLineId();
 				System.out.println(" | "+this.getClass().getName()+".createFile() - dataToFill: "+dataToFill);
 				writer.write(dataToFill);
 				writer.write("\r\n");

@@ -15,4 +15,6 @@ public class JobLoad extends CodeName{
 	private JobLoad jobLoad;
 	private List<JobLoadLabel> jobLoadLabelList;
 	private String caseIdentifierCd;
+	// QC 41477
+	private String shipLineIdCd;
 }

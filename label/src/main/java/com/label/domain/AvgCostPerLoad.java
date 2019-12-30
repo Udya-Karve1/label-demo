@@ -12,4 +12,5 @@ public class AvgCostPerLoad extends CodeName {
 	private Double averageCost;
 	private Integer cnt;
 	private String caseIdentifier;
+	private String shipLineId;
 }
