@@ -350,7 +350,8 @@ public class BartenderLabelService {
 			//File 
 			// Do not log label requests in prod
 			if (!"prod".equalsIgnoreCase(yamlConfig.getEnvironment())) { System.out.println("START "+this.getClass().getName()+".getRequestXml() - logging Info now..."); log.info(xmlOutput); System.out.println("END logging Info now."); }
-			return xmlOutput;
+
+			return (String) dataMap.get("SUCCESS");
 		} catch(Exception e) {
 			throw new Exception(" | "+this.getClass().getName()+".getRequestXml() - dbug: "+dbug+" | Error: "+e.toString()+" ");
 		}
