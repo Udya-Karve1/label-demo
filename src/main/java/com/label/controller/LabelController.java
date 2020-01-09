@@ -983,7 +983,7 @@ public class LabelController {
 				}
 				int jobId = getJobId(printLabelSearch.getDelivery(),printLabelSearch.getDeliveryLine(),user.getId());
 				if (errorMessages.size() == 0) {
-					LabelResponse labelReponse = bartenderLabelService.print(labelRequestList, user, printLabelSearch.getDelivery());
+					LabelResponse labelReponse = bartenderLabelService.print(labelRequestList, user);
 					if (labelReponse.isSuccess()) {
 						try {
 							for (LabelRequest labelRequest : labelRequestList) {
@@ -1103,7 +1103,7 @@ public class LabelController {
 			}
 
 			if (errorMessages.size() == 0) {
-				LabelResponse labelReponse = bartenderLabelService.print(labelRequestList, user, printLabelSearch.getDelivery());
+				LabelResponse labelReponse = bartenderLabelService.print(labelRequestList, user);
 				if (labelReponse.isSuccess()) {
 					successMessages.add(labelReponse.getMessage());
 				} else {
@@ -1172,7 +1172,7 @@ public class LabelController {
 			}
 
 			if (errorMessages.size() == 0) {
-				LabelResponse labelReponse = bartenderLabelService.print(labelRequestList, user, printLabelSearch.getDelivery());
+				LabelResponse labelReponse = bartenderLabelService.print(labelRequestList, user);
 				if (labelReponse.isSuccess()) {
 					successMessages.add(labelReponse.getMessage());
 				} else {
