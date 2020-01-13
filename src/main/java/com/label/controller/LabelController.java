@@ -189,9 +189,12 @@ public class LabelController {
 							new Object[] { printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine() },
 							user.getLocale()));
 				} else {
-					this.printSearchDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch);
+					// ME: 01/13/2020 - method now returns a boolean so if DO is NOT found it will not save the job.
+					boolean saveJob = this.printSearchDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch);
 					if(!existingJob && map.size() > 0) {
-						savePrintJob(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user,map);
+						if(saveJob) {
+							savePrintJob(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user,map);
+						}
 					}
 				}
 			}
@@ -212,8 +215,11 @@ public class LabelController {
 		return map;
 	}
 
-	private void printSearchDeliveryBySHC(User user, Map<String, Object> map, List<String> errorMessages, List<String> successMessages, PrintLabelSearch printLabelSearch) {
+	// ME: 01/13/2020 - Method will now return a boolean.  boolean will be false if DO is not found.
+//	private void printSearchDeliveryBySHC(User user, Map<String, Object> map, List<String> errorMessages, List<String> successMessages, PrintLabelSearch printLabelSearch) {
+	private boolean printSearchDeliveryBySHC(User user, Map<String, Object> map, List<String> errorMessages, List<String> successMessages, PrintLabelSearch printLabelSearch) {
 		int dbug = 0;
+		boolean retval = true;
 		try {
 			LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user);
 			if (labelPrintData == null) {
@@ -221,7 +227,7 @@ public class LabelController {
 				errorMessages.add(messageSource.getMessage("error.delivery.line.not.found",
 						new Object[] { printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine() },
 						user.getLocale()));
-				return;
+				retval = false;
 			} else {
 				dbug = 2;
 				
@@ -426,7 +432,7 @@ public class LabelController {
 		} catch(Exception e) {
 			System.out.println(" | "+this.getClass().getName()+".printSearchDeliveryBySHC() - dbug: "+dbug+" | Error: "+e.toString());
 		}
-		
+		return retval;
 	}
 
  
