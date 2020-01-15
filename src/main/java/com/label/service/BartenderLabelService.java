@@ -605,7 +605,7 @@ private void parseResponse(String responseXml, LabelResponse labelResponse) {
 	       Session session = Session.getDefaultInstance(props);
 		   Message msg = new MimeMessage(session);
 		   msg.setFrom(new InternetAddress("do-not-reply@avnet.info", false));
-		   msg.setRecipients(Message.RecipientType.TO, InternetAddress.parse("pragya.richa@avnet.com"));
+		   msg.setRecipients(Message.RecipientType.TO, InternetAddress.parse(SUPPORT_EMAIL));
 		   msg.setSubject("LPS – ERROR – Problem Sending XML to Bartender - <"+environment+">");
 		   msg.setContent("test", "text/html");
 		   msg.setSentDate(new Date());
