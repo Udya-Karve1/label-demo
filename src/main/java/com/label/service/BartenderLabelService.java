@@ -101,7 +101,6 @@ public class BartenderLabelService {
 		String error = "";
 		int dbug = 0;
 		try {
-			
 			if(labelRequests != null && labelRequests.size() > 0) {
 				LabelRequest lr = null;
 				for(int i = 0; i < labelRequests.size(); i++) {
@@ -157,7 +156,7 @@ public class BartenderLabelService {
 							status = false;
 							counter++;
 						}
-						TimeUnit.SECONDS.sleep(5);
+						TimeUnit.SECONDS.sleep(1);
 					}
 					if(!status) {
 						sendmail(labelName , user.getAvnetGlobalUserId(),requestXml,delivery,yamlConfig.getEnvironment(),error);
@@ -191,7 +190,7 @@ public class BartenderLabelService {
 				
 				boolean status = false;
 				int counter = 0;
-				System.out.println("value of before loop success : "+ labelResponse.isSuccess());
+				System.out.println(" | This Runs all the time! - value of before loop success : "+ labelResponse.isSuccess());
 				while(!status) {
 					try {
 						if(counter>2) {
@@ -218,7 +217,8 @@ public class BartenderLabelService {
 						status = false;
 						counter++;
 					}
-					TimeUnit.SECONDS.sleep(5);
+				//	TimeUnit.SECONDS.sleep(1);
+				//	TimeUnit.SECONDS.sleep(5);
 				}
 				if(!status) {
 					sendmail(labelName , user.getAvnetGlobalUserId(),requestXml,delivery,yamlConfig.getEnvironment(),error);
@@ -606,7 +606,7 @@ private void parseResponse(String responseXml, LabelResponse labelResponse) {
 		   Message msg = new MimeMessage(session);
 		   msg.setFrom(new InternetAddress("do-not-reply@avnet.info", false));
 		   msg.setRecipients(Message.RecipientType.TO, InternetAddress.parse(SUPPORT_EMAIL));
-		   msg.setSubject("LPS – ERROR – Problem Sending XML to Bartender - <"+environment+">");
+		   msg.setSubject("LPS ï¿½ ERROR ï¿½ Problem Sending XML to Bartender - <"+environment+">");
 		   msg.setContent("test", "text/html");
 		   msg.setSentDate(new Date());
 		   MimeBodyPart messageBodyPart = new MimeBodyPart();
