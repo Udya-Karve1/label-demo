@@ -101,38 +101,90 @@ public class UserSqlBuilder {
 		}.toString();
 	}
 	// DC : 41084
-	public static String buildreportOneSearch(final LabelReportSearchFilter searchFilter) {
-		return new SQL() {
-			{
-				SELECT("to_char(jh.completed_dt,'MM/DD/YYYY') as job_date, u.first_nm||' '||u.last_nm as user_name,"
-						+ " pt.name_tx as package_type, count( distinct jh.job_id) as total_jobs_completed, "
-						+ "count(phd.label_id) as total_labels_printed, round(sum((jh.completed_dt - jh.create_dt)*24*60),0) as total_time_minutes ");
-				
-				FROM("label_own.job_hist jh, label_own.users u, label_own.label_print_hist_delivery phd, "
-						+ "label_own.label_packaging_xref px,label_own.label_packaging_type pt");
-				
-				WHERE("jh.completed_user_id = u.user_id");
-				WHERE("jh.job_id = phd.job_id");
-				WHERE("phd.label_id = px.label_id");
-				WHERE("px.packaging_type_id = pt.packaging_type_id");
-				
-				if (searchFilter != null) {
-					if(searchFilter.getSearchPackageTypeId()!=null && !searchFilter.getSearchPackageTypeId().equalsIgnoreCase("ALL")) {
-						WHERE("pt.PACKAGING_TYPE_ID="+searchFilter.getSearchPackageTypeId());
+//	public static String buildreportOneSearch(final LabelReportSearchFilter searchFilter) {
+//		return new SQL() {
+//			{
+//				SELECT("to_char(jh.completed_dt,'MM/DD/YYYY') as job_date, u.first_nm||' '||u.last_nm as user_name,"
+//						+ " pt.name_tx as package_type, count( distinct jh.job_id) as total_jobs_completed, "
+//						+ "count(phd.label_id) as total_labels_printed, round(sum((jh.completed_dt - jh.create_dt)*24*60),0) as total_time_minutes ");
+//				
+//				FROM("label_own.job_hist jh, label_own.users u, label_own.label_print_hist_delivery phd, "
+//						+ "label_own.label_packaging_xref px,label_own.label_packaging_type pt");
+//				
+//				WHERE("jh.completed_user_id = u.user_id");
+//				WHERE("jh.job_id = phd.job_id");
+//				WHERE("phd.label_id = px.label_id");
+//				WHERE("px.packaging_type_id = pt.packaging_type_id");
+//				
+//				if (searchFilter != null) {
+//					if(searchFilter.getSearchPackageTypeId()!=null && !searchFilter.getSearchPackageTypeId().equalsIgnoreCase("ALL")) {
+//						WHERE("pt.PACKAGING_TYPE_ID="+searchFilter.getSearchPackageTypeId());
+//					}
+//					if(searchFilter.getFromdatepicker() != null && searchFilter.getTodatepicker()!=null) {
+//						DateFormat dateFormat = new SimpleDateFormat("MM/dd/yyyy"); 
+//						String fromDate=dateFormat.format(searchFilter.getFromdatepicker());
+//						String toDate=dateFormat.format(searchFilter.getTodatepicker());
+//					//	WHERE("phd.create_dt between TO_DATE('"+fromDate+" 00:00:01','MM/DD/YYYY HH24:MI:SS') AND TO_DATE('"+toDate+" 23:59:59','MM/DD/YYYY HH24:MI:SS') ");
+//						WHERE("jh.completed_dt between TO_DATE('"+fromDate+" 00:00:01','MM/DD/YYYY HH24:MI:SS') AND TO_DATE('"+toDate+" 23:59:59','MM/DD/YYYY HH24:MI:SS') ");
+//					}
+//				}
+//				GROUP_BY("to_char(jh.completed_dt,'MM/DD/YYYY'), u.first_nm||' '||u.last_nm, pt.name_tx");
+//				ORDER_BY("1, 2, 3");
+//			}
+//		}.toString();
+//	}
+	// DC : 41084
+		public static String buildreportOneSearch(final LabelReportSearchFilter searchFilter) {
+			return new SQL() {
+				{
+					SELECT("to_char(jh.completed_dt,'MM/DD/YYYY') as job_date, u.first_nm||' '||u.last_nm as user_name,"
+							//+ " pt.name_tx as package_type, count( distinct jh.job_id) as total_jobs_completed, "
+							+ "sum(nvl((select count(label_id) from label_own.label_print_hist_delivery where job_id = jh.job_id),0)) as total_labels_printed,"
+							+ "sum(round(((jh.completed_dt - jh.create_dt)*24*60),2)) as total_time_minutes, "
+							//Adding new columns
+							+"sum(nvl((select count(phd.label_id) from label_own.label_print_hist_delivery phd, label_own.label_packaging_xref px "
+							+"where job_id = jh.job_id and phd.label_id = px.label_id and px.packaging_type_id = 1),0)) as total_Inner_Labels,"
+							+"sum(nvl((select count(phd.label_id) from label_own.label_print_hist_delivery phd, label_own.label_packaging_xref px "
+							+"where job_id = jh.job_id and phd.label_id = px.label_id and px.packaging_type_id = 2),0)) as total_Outer_Labels,"
+							+"sum(nvl((select count(phd.label_id) from label_own.label_print_hist_delivery phd, label_own.label_packaging_xref px "
+							+"where job_id = jh.job_id and phd.label_id = px.label_id and px.packaging_type_id = 3),0)) as total_Device_Labels,"
+							+"sum(nvl(round(((round(((jh.completed_dt - jh.create_dt)*24*60),2))*nvl(((nvl((select count(phd.label_id) "
+							+"from label_own.label_print_hist_delivery phd, label_own.label_packaging_xref px "
+							+"where job_id = jh.job_id and phd.label_id = px.label_id and px.packaging_type_id = 1),0)) "
+							+"/(nvl((select count(label_id) from label_own.label_print_hist_delivery where job_id = jh.job_id),0))),0)),4),0)) as inner_time,"
+							+"sum(nvl(round(((round(((jh.completed_dt - jh.create_dt)*24*60),2))*nvl(("
+							+"(nvl((select count(phd.label_id) from label_own.label_print_hist_delivery phd, label_own.label_packaging_xref px "
+							+"where job_id = jh.job_id and phd.label_id = px.label_id and px.packaging_type_id = 2),0)) "
+							+"/(nvl((select count(label_id) from label_own.label_print_hist_delivery where job_id = jh.job_id),0))),0)),4),0)) as outer_time,"
+							+"sum(nvl(round(((round(((jh.completed_dt - jh.create_dt)*24*60),2))*nvl(("
+							+"(nvl((select count(phd.label_id) from label_own.label_print_hist_delivery phd, label_own.label_packaging_xref px "
+							+"where job_id = jh.job_id and phd.label_id = px.label_id and px.packaging_type_id = 3),0))"
+							+"/(nvl((select count(label_id) from label_own.label_print_hist_delivery where job_id = jh.job_id),0))),0)),4),0)) as device_time");
+					
+					FROM("label_own.job_hist jh, label_own.users u");
+					
+					WHERE("jh.completed_user_id = u.user_id");
+					WHERE("jh.job_id in (select job_id from label_own.label_print_hist_delivery where job_id = jh.job_id)");
+//					WHERE("phd.label_id = px.label_id");
+//					WHERE("px.packaging_type_id = pt.packaging_type_id");
+					
+					if (searchFilter != null) {
+//						if(searchFilter.getSearchPackageTypeId()!=null && !searchFilter.getSearchPackageTypeId().equalsIgnoreCase("ALL")) {
+//							WHERE("pt.PACKAGING_TYPE_ID="+searchFilter.getSearchPackageTypeId());
+//						}
+						if(searchFilter.getFromdatepicker() != null && searchFilter.getTodatepicker()!=null) {
+							DateFormat dateFormat = new SimpleDateFormat("MM/dd/yyyy"); 
+							String fromDate=dateFormat.format(searchFilter.getFromdatepicker());
+							String toDate=dateFormat.format(searchFilter.getTodatepicker());
+						//	WHERE("phd.create_dt between TO_DATE('"+fromDate+" 00:00:01','MM/DD/YYYY HH24:MI:SS') AND TO_DATE('"+toDate+" 23:59:59','MM/DD/YYYY HH24:MI:SS') ");
+							WHERE("jh.completed_dt between TO_DATE('"+fromDate+" 00:00:01','MM/DD/YYYY HH24:MI:SS') AND TO_DATE('"+toDate+" 23:59:59','MM/DD/YYYY HH24:MI:SS') ");
+						}
 					}
-					if(searchFilter.getFromdatepicker() != null && searchFilter.getTodatepicker()!=null) {
-						DateFormat dateFormat = new SimpleDateFormat("MM/dd/yyyy"); 
-						String fromDate=dateFormat.format(searchFilter.getFromdatepicker());
-						String toDate=dateFormat.format(searchFilter.getTodatepicker());
-					//	WHERE("phd.create_dt between TO_DATE('"+fromDate+" 00:00:01','MM/DD/YYYY HH24:MI:SS') AND TO_DATE('"+toDate+" 23:59:59','MM/DD/YYYY HH24:MI:SS') ");
-						WHERE("jh.completed_dt between TO_DATE('"+fromDate+" 00:00:01','MM/DD/YYYY HH24:MI:SS') AND TO_DATE('"+toDate+" 23:59:59','MM/DD/YYYY HH24:MI:SS') ");
-					}
+					GROUP_BY("to_char(jh.completed_dt,'MM/DD/YYYY'), u.first_nm||' '||u.last_nm");
+					ORDER_BY("1, 2");
 				}
-				GROUP_BY("to_char(jh.completed_dt,'MM/DD/YYYY'), u.first_nm||' '||u.last_nm, pt.name_tx");
-				ORDER_BY("1, 2, 3");
-			}
-		}.toString();
-	}
+			}.toString();
+		}
 	// DC : 41084
 	public static String buildreportTwoSearch(final LabelReportSearchFilter searchFilter) {
 		return new SQL() {
@@ -172,7 +224,8 @@ public class UserSqlBuilder {
 			{
 				SELECT("l.label_nm,pt.name_tx as package_type,jh.shc_cd,jh.delivery_no,jh.delivery_line_no,phd.bill_to_acct_no,"
 						+ "phd.ship_to_acct_no,jh.job_id,to_char(jh.create_dt,'MM/DD/YYYY') AS job_start_dt,"
-						+"to_char(jh.completed_dt,'MM/DD/YYYY')   AS job_completion_dt,round(((jh.completed_dt - jh.create_dt) *24 * 60), 2) AS job_total_time_minutes");
+						+"to_char(jh.completed_dt,'MM/DD/YYYY')   AS job_completion_dt,round(((jh.completed_dt - jh.create_dt) *24 * 60), 2) AS job_total_time_minutes"
+						+", count(l.label_nm) as qty_printed");
 				
 				FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label l,label_own.label_packaging_xref px,"
 						+ "label_own.label_packaging_type pt ");
@@ -199,6 +252,10 @@ public class UserSqlBuilder {
 						WHERE("l.label_nm like '%"+searchFilter.getLblname().toUpperCase()+"%'");
 					}
 				}
+				GROUP_BY("jh.job_id, jh.delivery_no, jh.delivery_line_no, jh.shc_cd,"
+						 +"phd.bill_to_acct_no, phd.ship_to_acct_no, jh.create_dt, jh.completed_dt"
+						 +", round(((jh.completed_dt - jh.create_dt)*24*60),2), l.label_nm, pt.name_tx");
+				
 				ORDER_BY("jh.job_id");
 			}
 		}.toString();

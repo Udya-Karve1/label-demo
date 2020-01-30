@@ -34,23 +34,63 @@ $(document).ready(function(){
 						data : "userName",
 						orderable : false								
 					},
+//					{
+//						targets : 2, className: "text-center",
+//						data : "packageType",
+//						orderable : false								
+//					},
+//					{
+//						targets : 3, className: "text-center",
+//						data : "totalJobCompleted",
+//						orderable : false								
+//					},
+//					{
+//						targets : 4, className: "text-center",
+//						data : "totalLabelPrinted",
+//						orderable : false								
+//					},
+//					{
+//						targets : 5, className: "text-center",
+//						data : "totalTimeInminutes",
+//						orderable : false								
+//					}
 					{
 						targets : 2, className: "text-center",
-						data : "packageType",
+						data : "totalInnerLabels",
 						orderable : false								
 					},
 					{
 						targets : 3, className: "text-center",
-						data : "totalJobCompleted",
+						data : "totalOuterLabels",
 						orderable : false								
 					},
 					{
 						targets : 4, className: "text-center",
-						data : "totalLabelPrinted",
+						data : "totalDeviceLabel",
 						orderable : false								
 					},
 					{
 						targets : 5, className: "text-center",
+						data : "totalLabelPrinted",
+						orderable : false								
+					},
+					{
+						targets : 6, className: "text-center",
+						data : "innerTime",
+						orderable : false								
+					},
+					{
+						targets : 7, className: "text-center",
+						data : "outterTime",
+						orderable : false								
+					},
+					{
+						targets : 8, className: "text-center",
+						data : "deviceTime",
+						orderable : false								
+					},
+					{
+						targets : 9, className: "text-center",
 						data : "totalTimeInminutes",
 						orderable : false								
 					}
@@ -111,41 +151,41 @@ $(document).ready(function(){
 			columnDefs : [
 					{
 						targets : 0, className: "text-center",
-						data : "labelName"
+						data : "jobId"
 					},
 					{
 						targets : 1, className: "text-center",
-						data : "packageType",
-						orderable : false								
-					},
-					{
-						targets : 2, className: "text-center",
-						data : "shcCode",
-						orderable : false								
-					},
-					{
-						targets : 3, className: "text-center",
-						data : "jobId",
-						orderable : false								
-					},
-					{
-						targets : 4, className: "text-center",
-						data : "jobStartDate",
-						orderable : false								
-					},
-					{
-						targets : 5, className: "text-center",
-						data : "jobCompleteDate",
-						orderable : false								
-					},
-					{
-						targets : 6, className: "text-center",
 						data : "deliveryNo",
 						orderable : false								
 					},
 					{
+						targets : 2, className: "text-center",
+						data : "deliveryLineNo", 
+						orderable : false								
+					},
+					{
+						targets : 3, className: "text-center",
+						data : "shcCode",
+						orderable : false								
+					},
+					{
+						targets : 4, className: "text-center",
+						data : "billToAccNo",
+						orderable : false								
+					},
+					{
+						targets : 5, className: "text-center",
+						data : "shipToAccNo",
+						orderable : false								
+					},
+					{
+						targets : 6, className: "text-center",
+						data : "jobStartDate",
+						orderable : false								
+					},
+					{
 						targets : 7, className: "text-center",
-						data : "deliveryLineNo",
+						data : "jobCompleteDate",
 						orderable : false								
 					},
 					{
@@ -155,12 +195,17 @@ $(document).ready(function(){
 					},
 					{
 						targets : 9, className: "text-center",
-						data : "billToAccNo",
+						data : "labelName",
 						orderable : false								
 					},
 					{
 						targets : 10, className: "text-center",
-						data : "shipToAccNo",
+						data : "packageType",
+						orderable : false								
+					},
+					{
+						targets : 11, className: "text-center",
+						data : "qtyPrinted",
 						orderable : false								
 					}
 			      ]
@@ -211,9 +256,9 @@ function changeSearchFilter(){
 	if (searchLabelReportName == 'usractivity') {
 		html +='<div class="card col-md-10 p-1"><div class="card-body p-1">';
 		// Package Type
-		html +='<div class="form-row mb-1"> <div class="form-group col-md-4 mb-1"> <label for="searchLabelTypeCode" class="font-weight-bold" th:text="#{label.type}">Label Package Type</label> ';
-		html +='<select class="form-control" id="searchLabelTypeCode" style="width:90%"> '+searchLabelTypeIdHtml;
-		html +='</select> </div> </div>';
+//		html +='<div class="form-row mb-1"> <div class="form-group col-md-4 mb-1"> <label for="searchLabelTypeCode" class="font-weight-bold" th:text="#{label.type}">Label Package Type</label> ';
+//		html +='<select class="form-control" id="searchLabelTypeCode" style="width:90%"> '+searchLabelTypeIdHtml;
+//		html +='</select> </div> </div>';
 		// Job Start and End Date
 		html +='<div class="form-row mb-2">';
 		html +='<div class="col-md-4 col-sm-4 col-xs-12"><label for="fromdatepicker" class="font-weight-bold">Job Start Date</label>';
@@ -465,7 +510,7 @@ LabelReports = function() {
 		validateDate();
 		var  action=$('input[name="datatoshow"]:checked').val();
 		var formData = new FormData();
-		formData.append('searchPackageTypeId', document.getElementById('searchLabelTypeCode').options[document.getElementById('searchLabelTypeCode').selectedIndex].value);
+//		formData.append('searchPackageTypeId', document.getElementById('searchLabelTypeCode').options[document.getElementById('searchLabelTypeCode').selectedIndex].value);
 		formData.append('fromdatepicker', document.getElementById('fromdatepicker').value.trim());
 		formData.append('todatepicker', document.getElementById('todatepicker').value.trim());
 		formData.append('datatoshow', action);
