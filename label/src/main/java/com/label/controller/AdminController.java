@@ -456,7 +456,8 @@ public class AdminController {
 					labelDao.insertUser(saveUser);
 					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
 				} else {
-					errorMessages.add(messageSource.getMessage("error.user.already.exists", new Object []{user.getAvnetGlobalUserId()}, user.getLocale()));
+					// QC 41648
+					errorMessages.add(messageSource.getMessage("error.user.already.exists", new Object []{saveUser.getAvnetGlobalUserId()}, user.getLocale()));
 				}
 			} else {
 				saveUser.setUpdateUser(user);

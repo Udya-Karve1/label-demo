@@ -890,10 +890,16 @@ public interface LabelMapper {
 			  @Results(id = "searchReport1", value = {
 			  @Result(property = "jobDate", column = "job_date"),
 			  @Result(property = "userName", column = "user_name"),
-			  @Result(property = "packageType", column = "package_type"),
-			  @Result(property = "totalJobCompleted", column = "total_jobs_completed"),
+			  //@Result(property = "packageType", column = "package_type"),
+			  //@Result(property = "totalJobCompleted", column = "total_jobs_completed"),
 			  @Result(property = "totalLabelPrinted", column = "total_labels_printed"),
-			  @Result(property = "totalTimeInminutes", column = "total_time_minutes")})
+			  @Result(property = "totalTimeInminutes", column = "total_time_minutes"),
+			  @Result(property = "totalInnerLabels", column = "total_Inner_Labels"),
+			  @Result(property = "totalOuterLabels", column = "total_Outer_Labels"),
+			  @Result(property = "totalDeviceLabel", column = "total_Device_Labels"),
+			  @Result(property = "innerTime", column = "inner_time"),
+			  @Result(property = "outterTime", column = "outer_time"),
+			  @Result(property = "deviceTime", column = "device_time")})
 			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportOneSearch")
 			  List<ReportData> getReportOne(LabelReportSearchFilter searchFilter); 
 			  // DC : 41084
@@ -916,6 +922,7 @@ public interface LabelMapper {
 			  @Result(property = "jobId", column = "job_id"),
 			  @Result(property = "jobStartDate", column = "job_start_dt"),
 			  @Result(property = "jobCompleteDate", column = "job_completion_dt"),
+			  @Result(property = "qtyPrinted", column = "qty_printed"),
 			  @Result(property = "totalJobMinute", column = "job_total_time_minutes")})
 			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportThreeSearch")
 			  List<ReportData> getReportThree(LabelReportSearchFilter searchFilter);

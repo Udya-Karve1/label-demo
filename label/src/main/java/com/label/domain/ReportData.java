@@ -27,4 +27,11 @@ public class ReportData {
 	private String jobStartDate;
 	private String jobCompleteDate;
 	private String totalJobMinute;
+	private String qtyPrinted;
+	private String totalInnerLabels;
+	private String totalOuterLabels;
+	private String totalDeviceLabel;
+	private String innerTime;
+	private String outterTime;
+	private String deviceTime;
 }
