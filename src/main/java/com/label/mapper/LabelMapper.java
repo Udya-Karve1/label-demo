@@ -932,7 +932,8 @@ public interface LabelMapper {
 			  @Result(property = "lastPrintDate", column = "date_last_printed"),
 			  @Result(property = "totalPrintCount", column = "total_times_printed")})
 			  @Select("select l.label_nm as label_name"
-			  +" , max(to_char(phd.create_dt,'MM/DD/YYYY')) as date_last_printed"
+			 // +" , max(to_char(phd.create_dt,'MM/DD/YYYY')) as date_last_printed"
+			  +" , max(to_char(FROM_TZ((CAST(phd.create_dt AS TIMESTAMP)), 'UTC') AT TIME ZONE 'America/Phoenix','MM/DD/YYYY HH:MI:SS AM')) as date_last_printed"
 			  +" , count(phd.label_id) as total_times_printed"
 			  +" from label_own.label_print_hist_delivery phd, label_own.label l"
 			  +" where phd.label_id = l.label_id"
