@@ -222,10 +222,19 @@ public class UserSqlBuilder {
 	public static String buildreportThreeSearch(final LabelReportSearchFilter searchFilter) {
 		return new SQL() {
 			{
+				/*
 				SELECT("l.label_nm,pt.name_tx as package_type,jh.shc_cd,jh.delivery_no,jh.delivery_line_no,phd.bill_to_acct_no,"
 						+ "phd.ship_to_acct_no,jh.job_id,to_char(jh.create_dt,'MM/DD/YYYY') AS job_start_dt,"
 						+"to_char(jh.completed_dt,'MM/DD/YYYY')   AS job_completion_dt,round(((jh.completed_dt - jh.create_dt) *24 * 60), 2) AS job_total_time_minutes"
 						+", count(l.label_nm) as qty_printed");
+				*/
+				SELECT("l.label_nm,pt.name_tx as package_type,jh.shc_cd,jh.delivery_no,jh.delivery_line_no,phd.bill_to_acct_no"
+						+", phd.ship_to_acct_no,jh.job_id"
+						+", to_char(FROM_TZ((CAST(jh.create_dt AS TIMESTAMP)), 'UTC') AT TIME ZONE 'America/Phoenix','MM/DD/YYYY HH:MI AM') AS job_start_dt"
+						+", to_char(FROM_TZ((CAST(jh.completed_dt AS TIMESTAMP)), 'UTC') AT TIME ZONE 'America/Phoenix','MM/DD/YYYY HH:MI AM') AS job_completion_dt"
+						+", round(((jh.completed_dt - jh.create_dt) *24 * 60), 2) AS job_total_time_minutes"
+						+", count(l.label_nm) as qty_printed");
+				
 				
 				FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label l,label_own.label_packaging_xref px,"
 						+ "label_own.label_packaging_type pt ");
