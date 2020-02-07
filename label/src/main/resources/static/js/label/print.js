@@ -1081,6 +1081,9 @@ PrintLabel = function() {
 //		document.getElementById('shcUrl').href = result.shcUrl + result.shc;
 //		document.getElementById('shcUrl').innerHTML = result.shc;
 		document.getElementById('shcText').innerHTML = '';
+		if('00000'==result.shc){
+			alert("Special Handling Code Missing on Host --- Defaulting to: 00000... Processing Will Continue!");
+		}
 		document.getElementById('shcnumber').innerHTML = ' '+result.shc;
 		var shcText = '';
 		openJob = result.openJob;
@@ -1442,6 +1445,7 @@ PrintLabel = function() {
 		
 	}
 	this.print = function(val) {
+		
 		if(val=='true'){
 			var fields=document.getElementById("lbDiv").querySelectorAll("[required]");
 			for (var i = 0; i < fields.length; i++) {
@@ -1462,6 +1466,7 @@ PrintLabel = function() {
 			}
 		}
 		if(cnt ==0){
+		$("#printButton").attr("disabled","disabled");	
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
 		// document.getElementById('dcErrorMessageDiv').style.display = 'none';
@@ -1650,11 +1655,14 @@ PrintLabel = function() {
 		};
 		$('#processingModal').modal('show');
 		xhr.send(formData);
+		$("#printButton").removeAttr("disabled");
 
 		//printLabel.search;
 		return false;
 
 	}
+		$("#printButton").removeAttr("disabled");
+		
 }
 	this.printedValue = function(firstData) {
 		for(var i = 0 ; i < printLabelResult.length ; i++)
