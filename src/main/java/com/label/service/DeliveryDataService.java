@@ -128,6 +128,9 @@ public class DeliveryDataService {
 		labelPrintData.setShipToZip(deliveryBySHC.getEOUTPUT().getSHP2ZIP());
 		labelPrintData.setShipVia(deliveryBySHC.getEOUTPUT().getZCARID());
 		labelPrintData.setSpecialHandlingCode(deliveryBySHC.getEOUTPUT().getSHCCODE());
+		if(null==labelPrintData.getSpecialHandlingCode() || "".equalsIgnoreCase(labelPrintData.getSpecialHandlingCode())) {
+			labelPrintData.setSpecialHandlingCode("00000");
+		}
 		labelPrintData.setSpecialInstructions(deliveryBySHC.getEOUTPUT().getSPINSTTXT());
 		labelPrintData.setWaybill(deliveryBySHC.getEOUTPUT().getZWAYBILL());
 		labelPrintData.setWarehouse(user.getWarehouse());
