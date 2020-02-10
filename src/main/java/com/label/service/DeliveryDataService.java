@@ -283,6 +283,18 @@ public class DeliveryDataService {
 	}
 	
 	/**
+	 * ME: 02/07/2020 - New method to pass employee number to RP - Testing with Mike D
+	 * @param caseIdentifiers (String)
+	 * @param whName (String)
+	 * @param user (User)
+	 */
+	public void updateWMS3(List<String> caseIdentifiers, String whName, User user) {
+		for(String caseId : caseIdentifiers) {
+			redPrairieService.updateWMS3(caseId, whName, user);
+		}
+	}
+	
+	/**
 	 * Pass in a String and get back either an Integer object or null.
 	 * @param fieldVal
 	 * @return Integer or null if it can't be converted.

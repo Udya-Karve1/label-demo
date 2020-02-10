@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 
 import com.label.domain.LabelNote;
 import com.label.domain.LabelType;
+import com.label.domain.User;
 import com.label.model.DateCode;
 import com.label.springconfig.YAMLConfig;
 import com.redprairie.moca.MocaResults;
@@ -239,6 +240,30 @@ public class RedPrairieService {
 	}
 
 	/**
+	 * ME: 02/07/2020 - New method to pass employee id to RP - Testing with Mike D.
+	 * @param caseIdentifier (String)
+	 * @param whId (String)
+	 * @param user (User)
+	 */
+	public void updateWMS3(String caseIdentifier, String whId, User user) {
+		MocaConnection conn = null;
+		try {
+			conn = this.getNewRedPrairieConnection();
+			
+			System.out.println(" | Executing:"+MOCA_UPDATE_WMS_COMMAND_3.replaceAll("@LOADNUM", caseIdentifier).replaceAll("@WHNAME", whId).replaceAll("@USR_ID",user.getAvnetGlobalUserId()));
+			MocaResults results = conn.executeCommandWithArgs(MOCA_UPDATE_WMS_COMMAND_3.replaceAll("@LOADNUM", caseIdentifier).replaceAll("@WHNAME", whId).replaceAll("@USR_ID", user.getAvnetGlobalUserId()));
+
+		} catch (com.redprairie.moca.NotFoundException nfe) {
+			nfe.printStackTrace();
+		} catch (Exception e) {
+			log.error(e.getMessage());
+		} finally {
+			this.closeRedPrairieConnection(conn);
+			System.out.println(" | Execution Completed");
+		}
+	}
+
+	/**
 	 * ME: 08/07/2019 - Added to correct issue with using inventory_view. No need
 	 * for that. Also added additional data in case we need it!
 	 */
@@ -276,4 +301,6 @@ public class RedPrairieService {
 	private static final String MOCA_UPDATE_WMS_COMMAND = "complete usr special handling where lodnum = '@LOADNUM' and wh_id = '@WHNAME'";
 	
 	private static final String MOCA_UPDATE_WMS_COMMAND_2 = "publish data where lodnum = '@LOADNUM' and wh_id = '@WHNAME' | complete usr special handling";
+	
+	private static final String MOCA_UPDATE_WMS_COMMAND_3 = "publish data where lodnum = '@LOADNUM' and wh_id = '@WHNAME' and usr_id = '@USR_ID' | complete usr special handling";
 }
