@@ -133,12 +133,9 @@ public class BartenderLabelService {
 				for(int i = 0; i < loopQty; i++) {
 					
 					boolean status = false;
-					int counter = 0;
-					while(!status) {
+					
 						try {
-							if(counter>2) {
-								break;
-							}
+							
 							requestXml = getRequestXml((List<LabelRequest>)al, user);
 							labelResponse.setXml(requestXml);
 							responseXml = sendMessage(requestXml);
@@ -149,17 +146,14 @@ public class BartenderLabelService {
 							else {
 								status = false;
 								error = labelResponse.getMessage();
-								counter ++;
 							}
 						} catch(Exception e) {
 							error = e.toString() ;
 							status = false;
-							counter++;
 						}
-						TimeUnit.SECONDS.sleep(1);
-					}
+					
 					if(!status) {
-						sendmail(labelName , user.getAvnetGlobalUserId(),requestXml,delivery,yamlConfig.getEnvironment(),error);
+						sendmail(labelName , user.getAvnetGlobalUserId(),requestXml,responseXml,delivery,yamlConfig.getEnvironment(),error);
 						throw new UnmarshalException("There was a problem printing your label, please try again or contact support.");
 					}
 					
@@ -189,13 +183,9 @@ public class BartenderLabelService {
 				dbug = 20;
 				
 				boolean status = false;
-				int counter = 0;
 				System.out.println(" | This Runs all the time! - value of before loop success : "+ labelResponse.isSuccess());
-				while(!status) {
 					try {
-						if(counter>2) {
-							break;
-						}
+						
 						requestXml = getRequestXml(labelRequests, user);
 						labelResponse.setXml(requestXml);
 						dbug = 21;
@@ -209,19 +199,17 @@ public class BartenderLabelService {
 						else {
 							status = false;
 							error = labelResponse.getMessage();
-							counter ++;
 						}
 						
 					} catch(Exception e) {
 						error = e.toString();
 						status = false;
-						counter++;
 					}
 				//	TimeUnit.SECONDS.sleep(1);
 				//	TimeUnit.SECONDS.sleep(5);
-				}
+				
 				if(!status) {
-					sendmail(labelName , user.getAvnetGlobalUserId(),requestXml,delivery,yamlConfig.getEnvironment(),error);
+					sendmail(labelName , user.getAvnetGlobalUserId(),requestXml,responseXml,delivery,yamlConfig.getEnvironment(),error);
 					throw new UnmarshalException("There was a problem printing your label, please try again or contact support.");
 				}
 				//
@@ -567,7 +555,7 @@ private void parseResponse(String responseXml, LabelResponse labelResponse) {
 		}
 		return sbInput.toString();
 	}
-	private void sendmail(String labelName , String user,String xmlOutput, String delivery, String environment, String error) throws AddressException, MessagingException, IOException {
+	private void sendmail(String labelName , String user,String xmlOutput,String responseXml, String delivery, String environment, String error) throws AddressException, MessagingException, IOException {
 		System.out.println("inside mail");
 		   Properties props = new Properties();
 		   props.put("mail.smtp.host", "smtprelay.avnet.com");
@@ -599,9 +587,14 @@ private void parseResponse(String responseXml, LabelResponse labelResponse) {
 			                + "<td>"+error+"</td>"
 			                + "</tr>"
 			                + "<tr>"
-			                + "<td><b>XML:  <b></td>"
+			                + "<td><b>Request XML to Bartender:  <b></td>"
 			                + "<td>"+StringEscapeUtils.escapeHtml4(xmlOutput)+"</td>"
-			                + "</tr></table>";
+			                + "</tr>"
+			                + "<tr>"
+			                + "<td><b>Response XML from Bartender:  <b></td>"
+			                + "<td>"+StringEscapeUtils.escapeHtml4(responseXml)+"</td>"
+			                + "</tr>"
+			                + "</table>";
 	       Session session = Session.getDefaultInstance(props);
 		   Message msg = new MimeMessage(session);
 		   msg.setFrom(new InternetAddress("do-not-reply@avnet.info", false));
