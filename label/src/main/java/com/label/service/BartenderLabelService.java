@@ -81,6 +81,8 @@ public class BartenderLabelService {
 	private static final byte EOT = 0x04;
 	private static final int SOCKET_TIMEOUT = 30000; // 30 seconds
 	
+//	private static final int SOCKET_TIMEOUT = 60000; // 60 seconds
+	
 	private static final int WAYBILL_LABEL_TYPE_ID = 21;
 	private static final int INBOND_LABEL_TYPE_ID = 41;
 	public static final String SUPPORT_EMAIL = "SCA-WEB-SERVICES@Avnet.com";
@@ -181,25 +183,32 @@ public class BartenderLabelService {
 				}
 			} else {
 				dbug = 20;
-				
-				boolean status = false;
+				// ME: 02/14/2020 - Setting status to true now!  Will get set to false IF sendMessage throws 
+				//		a java exception now, but only then.
+			//	boolean status = false;
+				boolean status = true;
 				System.out.println(" | This Runs all the time! - value of before loop success : "+ labelResponse.isSuccess());
 					try {
 						
 						requestXml = getRequestXml(labelRequests, user);
 						labelResponse.setXml(requestXml);
 						dbug = 21;
+						
+						System.out.println(" | labelResponse.getMessage: "+labelResponse.getMessage()+" | isSucess: "+labelResponse.isSuccess());
+						
 						responseXml = sendMessage(requestXml);
 						dbug = 22;
+						/*
 						parseResponse(responseXml, labelResponse);
 						if(labelResponse.isSuccess()) {
 							dbug = 23;
 							status = true;
-						}
-						else {
+						} else {
+							System.out.println(" | responseXml: "+responseXml);
 							status = false;
 							error = labelResponse.getMessage();
 						}
+						*/
 						
 					} catch(Exception e) {
 						error = e.toString();
@@ -537,19 +546,25 @@ private void parseResponse(String responseXml, LabelResponse labelResponse) {
 		Socket s = null;
 		try {
 			s = new Socket(yamlConfig.getBartenderServer(), yamlConfig.getBartenderServerPort());
+			
 			PrintWriter out = new PrintWriter(s.getOutputStream(), true);
 			out.println(requestXml);
 			out.write(EOT);
 			out.flush();
-
-			s.setSoTimeout(SOCKET_TIMEOUT);
-
+			// ME: 02/14/2019 - removed this wait and message read in order to speed up print time
+			//		and to reduce the socket connection time out issue.
+		//	s.setSoTimeout(SOCKET_TIMEOUT);
+		//	System.out.println(" | Here b4");
+			/*
 		    byte[] buff = new byte[1024];
 		    int bufLen = -1;
 		    while((bufLen = s.getInputStream().read(buff, 0, buff.length)) > -1) {
 		        sbInput.append(new String(Arrays.copyOf(buff, bufLen)));
 		        if (sbInput.indexOf("</Response>") > 0) break;
 		    }
+		    */
+		 //   System.out.println(" | Here After - B4 out.close()");
+		    out.close();
 		} finally {
 			if (s != null) s.close();
 		}
