@@ -134,13 +134,14 @@ public class BartenderLabelService {
 				//
 				for(int i = 0; i < loopQty; i++) {
 					
-					boolean status = false;
+					boolean status = true;
 					
 						try {
 							
 							requestXml = getRequestXml((List<LabelRequest>)al, user);
 							labelResponse.setXml(requestXml);
 							responseXml = sendMessage(requestXml);
+							/*
 							parseResponse(responseXml, labelResponse);
 							if(labelResponse.isSuccess()) {
 								status = true;
@@ -149,6 +150,7 @@ public class BartenderLabelService {
 								status = false;
 								error = labelResponse.getMessage();
 							}
+							*/
 						} catch(Exception e) {
 							error = e.toString() ;
 							status = false;
