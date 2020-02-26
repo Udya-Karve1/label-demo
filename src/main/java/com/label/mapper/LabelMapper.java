@@ -68,12 +68,12 @@ public interface LabelMapper {
 	List<CodeName> getManufacturerList();
 
 	@Select("select warehouse_id as id, warehouse_cd as code, warehouse_nm as name, "
-			+ "address_tx_01 as addressTx01, address_tx_02 as addressTx02, address_tx_03 as addressTx03, address_tx_04 as addressTx04, shc_url_tx as shcUrl, send_to_lsc_fl as sendToLscFl, send_to_wms_fl as sendToWmsFl, wms_type_cd as wmsTypeCd, average_label_rate as averageLabelRate "
+			+ "address_tx_01 as addressTx01, address_tx_02 as addressTx02, address_tx_03 as addressTx03, address_tx_04 as addressTx04, shc_url_tx as shcUrl, send_to_lsc_fl as sendToLscFl, send_to_wms_fl as sendToWmsFl, wms_type_cd as wmsTypeCd, average_label_rate as averageLabelRate,DISPLAY_FC_INFO_FL as freightCarrierInfo "
 			+ "from label_own.warehouse where warehouse_cd = #{code}")
 	Warehouse getWarehouseByCode(String code);
 
 	@Select("select warehouse_id as id, warehouse_cd as code, warehouse_nm as name, "
-			+ "address_tx_01 as addressTx01, address_tx_02 as addressTx02, address_tx_03 as addressTx03, address_tx_04 as addressTx04, shc_url_tx as shcUrl, send_to_lsc_fl as sendToLscFl, send_to_wms_fl as sendToWmsFl, wms_type_cd as wmsTypeCd, average_label_rate as averageLabelRate "
+			+ "address_tx_01 as addressTx01, address_tx_02 as addressTx02, address_tx_03 as addressTx03, address_tx_04 as addressTx04, shc_url_tx as shcUrl, send_to_lsc_fl as sendToLscFl, send_to_wms_fl as sendToWmsFl, wms_type_cd as wmsTypeCd, average_label_rate as averageLabelRate,DISPLAY_FC_INFO_FL as freightCarrierInfo "
 			+ "from label_own.warehouse order by warehouse_cd")
 	List<Warehouse> getWarehouseList();
 
@@ -168,6 +168,7 @@ public interface LabelMapper {
 			@Result(property = "warehouse.sendToWmsFl", column = "send_to_wms_fl"),
 			@Result(property = "warehouse.wmsTypeCd", column = "wms_type_cd"),
 			@Result(property = "warehouse.averageLabelRate", column = "average_label_rate"),
+			@Result(property = "warehouse.freightCarrierInfo", column = "DISPLAY_FC_INFO_FL"),
 			@Result(property = "labelPrinter.labelPrinterId", column = "label_printer_id"),
 			@Result(property = "labelPrinter.printerNm", column = "printer_nm"),
 			@Result(property = "labelPrinter.networkNm", column = "network_nm"),
@@ -178,7 +179,7 @@ public interface LabelMapper {
 			+ "nvl(url.user_role_nm, ur.user_role_nm) as user_role_nm, " + "l.language_id, " + "l.language_cd, "
 			+ "l.language_nm, " + "w.warehouse_id, " + "w.warehouse_cd, " + "w.warehouse_nm, " + "w.address_tx_01, "
 			+ "w.address_tx_02, " + "w.address_tx_03, " + "w.address_tx_04, " + "w.shc_url_tx, " + "w.send_to_lsc_fl, "
-			+ "w.send_to_wms_fl, " + "w.wms_type_cd, " + "w.average_label_rate, " 
+			+ "w.send_to_wms_fl, " + "w.wms_type_cd, " + "w.average_label_rate,w.DISPLAY_FC_INFO_FL, " 
 			+"lp.label_printer_id, "+"lp.printer_nm, "+"lp.network_nm, "+"lp.network_ip_addr, "+"lp.notes_tx "
 			+ "from label_own.users u "
 			+ "inner join label_own.user_role ur on ur.user_role_id = u.user_role_id "
@@ -379,16 +380,16 @@ public interface LabelMapper {
 	List<Warehouse> searchWarehouse(UpdateWarehouseSearch updateWarehouseSearch);
 
 	@Insert("insert into label_own.warehouse "
-			+ "(warehouse_id, warehouse_cd, warehouse_nm, address_tx_01, address_tx_02, address_tx_03, address_tx_04, shc_url_tx, send_to_lsc_fl, send_to_wms_fl, wms_type_cd, average_label_rate, create_user_id, create_dt, update_user_id, update_dt) "
+			+ "(warehouse_id, warehouse_cd, warehouse_nm, address_tx_01, address_tx_02, address_tx_03, address_tx_04, shc_url_tx, send_to_lsc_fl, send_to_wms_fl, wms_type_cd, average_label_rate, create_user_id, create_dt, update_user_id, update_dt, DISPLAY_FC_INFO_FL) "
 			+ "values "
 			+ "(#{id}, #{code}, #{name}, #{addressTx01}, #{addressTx02}, #{addressTx03}, #{addressTx04}, #{shcUrl}, #{sendToLscFl}, #{sendToWmsFl}, #{wmsTypeCd}, #{averageLabelRate,jdbcType=DOUBLE}, #{createUser.id}, "
-			+ "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE))")
+			+ "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{freightCarrierInfo})")
 	@SelectKey(statement = "select label_own.warehouse_id.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
 	int insertWarehouse(Warehouse warehouse);
 
 	@Update("update label_own.warehouse "
 			+ "set warehouse_cd = #{code}, warehouse_nm = #{name}, address_tx_01 = #{addressTx01}, address_tx_02 = #{addressTx02}, address_tx_03 = #{addressTx03}, address_tx_04 = #{addressTx04}, "
-			+ "shc_url_tx = #{shcUrl}, send_to_lsc_fl = #{sendToLscFl}, send_to_wms_fl = #{sendToWmsFl}, wms_type_cd = #{wmsTypeCd}, update_user_id = #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE) "
+			+ "shc_url_tx = #{shcUrl}, send_to_lsc_fl = #{sendToLscFl}, send_to_wms_fl = #{sendToWmsFl}, wms_type_cd = #{wmsTypeCd}, update_user_id = #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE),DISPLAY_FC_INFO_FL = #{freightCarrierInfo} "
 			+ "where warehouse_id = #{id}")
 	void updateWarehouse(Warehouse warehouse);
 

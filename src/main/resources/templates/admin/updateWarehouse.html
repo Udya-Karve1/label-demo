@@ -180,13 +180,26 @@
     							<label for="wmsTypeCd" class="font-weight-bold"
 								th:text="#{wms.type.cd}">WMS Type Cd</label> 
 								</div>
-    							<div class="col-md-4">
+    							<div class="col-md-3">
 								<select
 								class="form-group mb-1" id="searchWmsTypeCode">
 								<option th:text="'--Select WMS Type--'" disabled selected=true></option>
 								<option th:each="wms: ${wmsType}"
 								th:value="${wms.wmsTypeCd}" th:text="${wms.wmsTypeCd}"></option>
 								</select>
+								</div>
+								<div class="col-md-5" id="freightCarrierInfo">
+									<div class="col-md-3">
+									<label for="displayFreightCarrierInfo" class="font-weight-bold" th:text="#{display.Freight.Carrier.Info}">Display Freight Carrier Info</label>
+									</div>
+							
+   									<div class="col-md-2">
+    							
+									<div class="custom-control custom-checkbox">
+									<input type="checkbox" class="custom-control-input"
+										id="displayFreightCarrierInfo"> <label class="custom-control-label font-weight-bold" for="displayFreightCarrierInfo"></label>
+									</div>
+									</div>
 								</div>
 							</div>
 							</div>

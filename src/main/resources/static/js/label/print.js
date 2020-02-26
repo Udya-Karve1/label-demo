@@ -4,35 +4,36 @@ var selectedLabelDataId = '';
 var labeldataValues = [];
 var lastfiveSearchVal = [];
 var lastfiveDeliveryLinechVal = [];
+var totalQuatity = '';
 $(document)
-		.ready(
+.ready(
 		function() {
 
-					document.getElementById('DOSHCSearchButton')
-							.addEventListener('click', printLabel.search);
-					document.getElementById('cancelprintButton')
-					.addEventListener('click', printLabel.cancelPrint);
+			document.getElementById('DOSHCSearchButton')
+			.addEventListener('click', printLabel.search);
+			document.getElementById('cancelprintButton')
+			.addEventListener('click', printLabel.cancelPrint);
 			$('[data-toggle="tooltip"]').tooltip({
 				placement : 'top',
 				disable : true
 			});
-			
+
 			if(localStorage.getItem("searchitem") != null){
 				lastfiveSearchVal = localStorage.getItem("searchitem").split(",");
 			}
 			if(localStorage.getItem("deliverLineitem") != null){
 				lastfiveDeliveryLinechVal = localStorage.getItem("deliverLineitem").split(",");
 			}
-			
+
 
 			document.getElementById('searchLabelTypeCode').addEventListener("change", printLabel.searchLabelTypeCodeChange);
 
-			
+
 			document.getElementById('nooflabeltoprintperpackage').addEventListener("change", printLabel.changeLabelQty);
 			document.getElementById('DOSHCinbndSearchButton').addEventListener("click", printLabel.search);
 			document.getElementById('errorMessage').addEventListener("click", printLabel.autoFillDeliveryData);
 			document.getElementById('DOSHCClearButton')
-					.addEventListener('click', printLabel.clearAll);
+			.addEventListener('click', printLabel.clearAll);
 			document.getElementById('printWayBillButton').addEventListener(
 					'click', printLabel.print);
 			document.getElementById('cancelButton').addEventListener(
@@ -44,40 +45,40 @@ $(document)
 			general.addEnterEvent('labelPrinter', printLabel.search);
 			general.addEnterEvent('delivery', printLabel.search);
 			general.addEnterEvent('deliveryLine', printLabel.search);
-					document.getElementById('completeButton').addEventListener(
-							'click', printLabel.completePrint);
+			document.getElementById('completeButton').addEventListener(
+					'click', printLabel.completePrint);
 
 			$('#processingModal').modal({
 				keyboard : false, // block escape from hiding modal
 				show : false, // do not show modal in this call
 				backdrop : 'static' // do not hide modal when user
-			// clicks screen
+					// clicks screen
 			});
 
 			document.getElementById('delivery').focus();
 			//enable auto complete
 			$( "#delivery" ).autocomplete({
-			      source: lastfiveSearchVal,
-			      minLength: 0,
-				  scroll: true,
-				  select: function(event, ui) {   
-						
-					}
-			    }).focus(function() {
-					$(this).autocomplete("search", "");
-				});
+				source: lastfiveSearchVal,
+				minLength: 0,
+				scroll: true,
+				select: function(event, ui) {   
+
+				}
+			}).focus(function() {
+				$(this).autocomplete("search", "");
+			});
 			$( "#deliveryLine" ).autocomplete({
-				  source: lastfiveDeliveryLinechVal,
-			      minLength: 0,
-				  scroll: true,
-				  select: function(event, ui) {   
-						//console.log(ui.item.value);
-						
-					}
-			    }).focus(function() {
-					$(this).autocomplete("search", "");
-				});
-			
+				source: lastfiveDeliveryLinechVal,
+				minLength: 0,
+				scroll: true,
+				select: function(event, ui) {   
+					//console.log(ui.item.value);
+
+				}
+			}).focus(function() {
+				$(this).autocomplete("search", "");
+			});
+
 			printLabel.labelListTable = $('#labelListTable').DataTable(
 					{
 						paging : false,
@@ -88,12 +89,12 @@ $(document)
 						},
 						order : [ [ 0, "asc" ] ],
 						columnDefs : [
-								{
-									targets : 0,
-									data : "name"
-								},
-								
-								/*{
+							{
+								targets : 0,
+								data : "name"
+							},
+
+							/*{
 									targets : 1,className: "text-center",
 									data : "id",
 									orderable : false,
@@ -105,12 +106,12 @@ $(document)
 									}
 
 										},*/
-										{
-											targets : 1,className: "text-center",
-											data : "packagingTypeName",
-											orderable : false
-										}
-										]
+							{
+								targets : 1,className: "text-center",
+								data : "packagingTypeName",
+								orderable : false
+							}
+							]
 
 					});
 			// packageQuantityTable - START
@@ -118,20 +119,20 @@ $(document)
 					{
 						paging : false,
 
-										scrollCollapse: true,
+						scrollCollapse: true,
 						ordering : false,
 						info : false,
 						searching : false,
-										//orderable : false										
+						//orderable : false										
 						language : {
 							url : "/getDatatableLanguage"
 						},
 						order : [ [ 0, "asc" ] ],
 						rowCallback: function (row, data) {
 							if ( data.printed) {
-					            $(row).addClass('background-light-yellow');
-					        }
-					    },
+								$(row).addClass('background-light-yellow');
+							}
+						},
 						columnDefs : [
 							{
 								targets : 0,
@@ -142,7 +143,7 @@ $(document)
 										type, row, meta) {
 									var eachitem = printLabelResult
 									.filter(function(eachrow) {
-											return (data == eachrow.uid);
+										return (data == eachrow.uid);
 									});
 									var idCaseIden = "caseIdetifier"+data;
 									var onclick = '';
@@ -156,91 +157,91 @@ $(document)
 								}
 							},
 							{
-									targets : 1,
-									//data : "dateCode",
-									className: "text-center",
-									orderable : false,
-									data : "uid",
-									render : function(data,
-											type, row, meta) {
-										var eachitem = printLabelResult
-										.filter(function(eachrow) {
-												return (data == eachrow.uid);
-										});
-										
-										
-										var idDC = "gotoDateCode"+data;
-										
-										var onclick = '';
-										var href = '';
-										if(eachitem[0].dcVisible) {
+								targets : 1,
+								//data : "dateCode",
+								className: "text-center",
+								orderable : false,
+								data : "uid",
+								render : function(data,
+										type, row, meta) {
+									var eachitem = printLabelResult
+									.filter(function(eachrow) {
+										return (data == eachrow.uid);
+									});
+
+
+									var idDC = "gotoDateCode"+data;
+
+									var onclick = '';
+									var href = '';
+									if(eachitem[0].dcVisible) {
 										if(!eachitem[0].printed) {
 											onclick = ' onClick = "printLabel.printPage(\''+data+'\')"';
 											href = ' href="#"';
 										}
-										}
-										return '<a ' + href + ' id = "'+idDC+'" class="customLink" ' + onclick + '>'+eachitem[0].dateCode+'</a>';
-										
 									}
-												},
-												{
-									targets : 2,
-									data : "lotCode",className: "text-center",
-									orderable : false
+									return '<a ' + href + ' id = "'+idDC+'" class="customLink" ' + onclick + '>'+eachitem[0].dateCode+'</a>';
 
-												},
-												{
-									targets : 3,
-									data : "coo",className: "text-center",
-									orderable : false
-												},
-												{
-									targets : 4,className: "text-center",
-									data : "quantity",
-									orderable : false
-												},
-												{
-									targets : 5,className: "text-center",
-									data : "billToCustomer",
-									visible : false,
-									orderable : false
-												},
-												{
-									targets : 6,className: "text-center",
-									data : "shipToCustomer",
-									visible : false,
-									orderable : false
-												},
-												{
-									targets : 7,className: "text-center",
-									data : "pieceIdentifier",
-									visible : false,
-									orderable : false
-												},
-									// QC 41477
-									{
-									targets : 8,className: "text-center",
-									data : "shipLineId",
-									visible : false,
-									orderable : false
-									},
-									{
-										targets : 9,className: "text-center",
-										data : "loadId",
-										orderable : false
-										/*render : function(data,
+								}
+							},
+							{
+								targets : 2,
+								data : "lotCode",className: "text-center",
+								orderable : false
+
+							},
+							{
+								targets : 3,
+								data : "coo",className: "text-center",
+								orderable : false
+							},
+							{
+								targets : 4,className: "text-center",
+								data : "quantity",
+								orderable : false
+							},
+							{
+								targets : 5,className: "text-center",
+								data : "billToCustomer",
+								visible : false,
+								orderable : false
+							},
+							{
+								targets : 6,className: "text-center",
+								data : "shipToCustomer",
+								visible : false,
+								orderable : false
+							},
+							{
+								targets : 7,className: "text-center",
+								data : "pieceIdentifier",
+								visible : false,
+								orderable : false
+							},
+							// QC 41477
+							{
+								targets : 8,className: "text-center",
+								data : "shipLineId",
+								visible : false,
+								orderable : false
+							},
+							{
+								targets : 9,className: "text-center",
+								data : "loadId",
+								orderable : false
+								/*render : function(data,
 												type, row, meta) {
 											var eachitem = printLabelResult
 											.filter(function(eachrow) {
 													return (data == eachrow.uid);
 											});
-											
-											
+
+
 											var idLoad = "gotoLoad"+data;
-											
+
 											var onclick = '';
 											var href = '';
-											
+
 											if(!eachitem[0].printed) {
 												onclick = ' onClick = "printLabel.printPage(\''+data+'\')"';
 												href = ' href="#"';
@@ -248,45 +249,45 @@ $(document)
 											return '<a ' + href + ' id = "'+idLoad+'" class="customLink" ' + onclick + '>'+eachitem[0].loadId+'</a>';
 
 										}*/
-								},
-									{
-									targets: 10,
-									className: "text-center",
-									orderable: false,
-									
-									data: "uid", 
-									render : function(data,
-											type, row, meta) {
-										var eachitem = printLabelResult
-										.filter(function(eachrow) {
-											
+							},
+							{
+								targets: 10,
+								className: "text-center",
+								orderable: false,
+
+								data: "uid", 
+								render : function(data,
+										type, row, meta) {
+									var eachitem = printLabelResult
+									.filter(function(eachrow) {
+
 										return (data == eachrow.uid);
 									});
-										
-										//var uidId = $.trim(eachitem[0].uid);
-										var uidId = (eachitem[0].uid).toString();
-										
-										var idEdit = "editLoad"+data;
-										var onclick = '';
-										var style = 'style="pointer-events: none;"';
-										var href = '';
-										var style='';
-										
-										if(eachitem[0].printed) {
-											onclick = ' onClick = "printLabel.printPage(\''+data+'\')"';
-											href = '';
-											style='style="color: #2FA4E7;text-decoration: none;background-color: transparent;cursor:pointer"';
-										}
-										return '<i '+style+' class="far fa-edit click-edit" id = "'+idEdit+'" ' + onclick + '/>';
 
-									}								
+									//var uidId = $.trim(eachitem[0].uid);
+									var uidId = (eachitem[0].uid).toString();
+
+									var idEdit = "editLoad"+data;
+									var onclick = '';
+									var style = 'style="pointer-events: none;"';
+									var href = '';
+									var style='';
+
+									if(eachitem[0].printed) {
+										onclick = ' onClick = "printLabel.printPage(\''+data+'\')"';
+										href = '';
+										style='style="color: #2FA4E7;text-decoration: none;background-color: transparent;cursor:pointer"';
 									}
+									return '<i '+style+' class="far fa-edit click-edit" id = "'+idEdit+'" ' + onclick + '/>';
 
-						]
+								}								
+							}
+
+							]
 
 					});
-			
-			
+
+
 
 		});
 
@@ -322,12 +323,12 @@ PrintLabel = function() {
 		document.getElementById('deliveryLine').value = '';
 		$('#delivery').focus();
 	}
-	
+
 	this.autoFillDeliveryData = function() {
 		if(openJobData != null) {
 			document.getElementById('delivery').value = openJobData.deliveryNo;
 			document.getElementById('deliveryLine').value = openJobData.deliveryLineNo;
-		
+
 		}
 		$('#errorMessageDiv').hide();
 	}
@@ -351,18 +352,19 @@ PrintLabel = function() {
 		$("#delivery").prop("readonly", false);
 		$("#deliveryLine").prop("readonly", false);
 		$("#labelPrinter").prop("readonly", false);
-	//	$("#searchLabelTypeCode").prop("readonly", false);
+		$("#printButtonfreightCarrier").prop('disabled', false);
+		//	$("#searchLabelTypeCode").prop("readonly", false);
 		$('#searchLabelTypeCode').attr("disabled", false); 
 		/*if($('#labelListTable tr').length != 2)
 			{
 		$('.radiochecked').prop("checked", false);
 			}*/
 		$('.chckbody').prop("checked", false);
-		
+
 		printLabel.ShowHideCompleteCancel();
 
 	}
-	
+
 	this.ShowHideCompleteCancel = function(){
 //		alert($("#labelFieldDiv").is(":visible") +" && "+$("#dateCodeListDiv").is(":visible"))
 		if($("#labelFieldDiv").is(":visible") && $("#dateCodeListDiv").is(":visible")){
@@ -394,7 +396,7 @@ PrintLabel = function() {
 			var formData = new FormData();
 			var delivery = document.getElementById('delivery').value.trim();
 			var deliveryLine = document.getElementById('deliveryLine').value
-					.trim();
+			.trim();
 
 			if (delivery == '' || deliveryLine == '') {
 				valid = false;
@@ -414,7 +416,7 @@ PrintLabel = function() {
 			}
 		}
 	}
-	
+
 	this.printPage = function(uid) {
 		document.getElementById('printSuccessMessageDiv').style.display = 'none';
 		document.getElementById('printErrorMessageDiv').style.display = 'none';
@@ -438,60 +440,60 @@ PrintLabel = function() {
 				// Qc 41477
 				'shipLineIdCd' : '',
 				'caseIdentifierCd' : ''
-			}
+		}
 		var localDataset = [];
 		var countryCode = "";
 		var printLabelByLoadHeader = {};
-			var loadIdData = [];
-			 var pieceIdentifierCd ='';
-			 // QC 41477
-			 var shipLineIdCd ='';
-			 var caseIdentifierCd ='';
+		var loadIdData = [];
+		var pieceIdentifierCd ='';
+		// QC 41477
+		var shipLineIdCd ='';
+		var caseIdentifierCd ='';
 		printLabel.labelDetailsPerPackageGrp = {
-			"labelName" : '',
-			"noOfLabel" : '',
-			"fieldHelp" : '',
-			"printLabelByLoad" : []
+				"labelName" : '',
+				"noOfLabel" : '',
+				"fieldHelp" : '',
+				"printLabelByLoad" : []
 		}
 		// loop over checked radio button
 
 		$.each($('.radiochecked:checked'),function() {
-						idVal = $(this).attr("id");
-				labelNamePrint = $("label[for='"+idVal+"']").text();
-						printLabel.selectedLabelId = idVal;
-				var eachitem = labeldataValues
-				.filter(function(eachrow) {
-							return (idVal == eachrow.id);
-						});
-				//var quantVal = $('#quantVal-' + eachitem[0].id).val();
-				var quantVal = 1;
-				eachitem[0].quantity = quantVal;
-				
-				printLabel.labelDetailsPerPackageGrp.labelName = labelNamePrint;
-				printLabel.labelDetailsPerPackageGrp.noOfLabel = eachitem[0].quantity;
-				nooflabeltoprintperpackage = eachitem[0].quantity;
-				printLabel.dataset.labelId = printLabel.selectedLabelId;
-				printLabel.dataset.labelQt = nooflabeltoprintperpackage;
+			idVal = $(this).attr("id");
+			labelNamePrint = $("label[for='"+idVal+"']").text();
+			printLabel.selectedLabelId = idVal;
+			var eachitem = labeldataValues
+			.filter(function(eachrow) {
+				return (idVal == eachrow.id);
+			});
+			//var quantVal = $('#quantVal-' + eachitem[0].id).val();
+			var quantVal = 1;
+			eachitem[0].quantity = quantVal;
 
-					});
+			printLabel.labelDetailsPerPackageGrp.labelName = labelNamePrint;
+			printLabel.labelDetailsPerPackageGrp.noOfLabel = eachitem[0].quantity;
+			nooflabeltoprintperpackage = eachitem[0].quantity;
+			printLabel.dataset.labelId = printLabel.selectedLabelId;
+			printLabel.dataset.labelQt = nooflabeltoprintperpackage;
 
-	printLabel.labelFieldsForSelectedLabel = printLabel.labelFieldsByLabel[printLabel.labelDetailsPerPackageGrp.labelName];
+		});
+
+		printLabel.labelFieldsForSelectedLabel = printLabel.labelFieldsByLabel[printLabel.labelDetailsPerPackageGrp.labelName];
 		//loadIdData = [];
 		printLabel.dataset = [];
 		var printLabelByLoadHeader = {};
 		var eachitem = printLabelResult
 		.filter(function(eachrow) {
-		return (uid == eachrow.uid);
-	});
-		
+			return (uid == eachrow.uid);
+		});
+
 		printLabel.metaData = [{
 			'COO': eachitem[0].coo ? eachitem[0].coo : '',
-			'DateCode':	eachitem[0].dateCode ? eachitem[0].dateCode : '',
-			'LotCode':eachitem[0].lotCode ? eachitem[0].lotCode : '',
-			'LoadId':eachitem[0].loadId?eachitem[0].loadId:'',
-			'uid' :eachitem[0].uid,
-			'dateCodeQuantity' : eachitem[0].quantity,
-			'batch' : eachitem[0].batch
+					'DateCode':	eachitem[0].dateCode ? eachitem[0].dateCode : '',
+							'LotCode':eachitem[0].lotCode ? eachitem[0].lotCode : '',
+									'LoadId':eachitem[0].loadId?eachitem[0].loadId:'',
+											'uid' :eachitem[0].uid,
+											'dateCodeQuantity' : eachitem[0].quantity,
+											'batch' : eachitem[0].batch
 		}
 		];
 		if(eachitem[0].loadId == undefined || eachitem[0].loadId == null ) {
@@ -500,73 +502,163 @@ PrintLabel = function() {
 		if(eachitem[0].caseIdentifier == undefined || eachitem[0].caseIdentifier == null ) {
 			eachitem[0].caseIdentifier = '';
 		}
-	printLabel.loadId = eachitem[0].loadId;
-	pieceIdentifierCd = eachitem[0].pieceIdentifier;
-	// QC 41477
-	shipLineIdCd = eachitem[0].shipLineId;
-	caseIdentifierCd = eachitem[0].caseIdentifier;
-	if(eachitem[0].loadId != "") {
-		//QC 41341
-		printLabelByLoadHeader['loadLabel'] = "UCL Load# "; //previous value was "Load: "
-		printLabelByLoadHeader['loadQuantity'] = "Load Quantity: "; 
-		printLabelByLoadHeader['loadId'] = eachitem[0].caseIdentifier; //previous value was eachitem[0].loadId;
-		printLabelByLoadHeader['loadQty'] = eachitem[0].quantity;
-		localDataset['printLabelByLoadHeader'] = printLabelByLoadHeader;
-	}
-	else{
-		printLabelByLoadHeader['loadLabel'] = "DateCode: "; 
-		printLabelByLoadHeader['loadQuantity'] = "DateCode Quantity: "; 
-		printLabelByLoadHeader['loadId'] = eachitem[0].dateCode;
-		printLabelByLoadHeader['loadQty'] = eachitem[0].quantity;
-		localDataset['printLabelByLoadHeader'] = printLabelByLoadHeader;
-	}
-		
-		
+		printLabel.loadId = eachitem[0].loadId;
+		pieceIdentifierCd = eachitem[0].pieceIdentifier;
+		// QC 41477
+		shipLineIdCd = eachitem[0].shipLineId;
+		caseIdentifierCd = eachitem[0].caseIdentifier;
+		if(eachitem[0].loadId != "") {
+			//QC 41341
+			printLabelByLoadHeader['loadLabel'] = "UCL Load# "; //previous value was "Load: "
+			printLabelByLoadHeader['loadQuantity'] = "Load Quantity: "; 
+			printLabelByLoadHeader['loadId'] = eachitem[0].caseIdentifier; //previous value was eachitem[0].loadId;
+			printLabelByLoadHeader['loadQty'] = eachitem[0].quantity;
+			localDataset['printLabelByLoadHeader'] = printLabelByLoadHeader;
+		}
+		else{
+			printLabelByLoadHeader['loadLabel'] = "DateCode: "; 
+			printLabelByLoadHeader['loadQuantity'] = "DateCode Quantity: "; 
+			printLabelByLoadHeader['loadId'] = eachitem[0].dateCode;
+			printLabelByLoadHeader['loadQty'] = eachitem[0].quantity;
+			localDataset['printLabelByLoadHeader'] = printLabelByLoadHeader;
+		}
 
-	loadIdData.push(eachitem[0].loadId);
+
+
+		loadIdData.push(eachitem[0].loadId);
 		printLabel.labelDetailsPerPackageGrp.fieldHelp = eachitem[0].coo;
 		countryCode = eachitem[0].coo;
 		loadQty = eachitem[0].quantity;
-	
-	
-	printLabel.dataset
-	.push({
-		'deliveryNo' : $('#delivery').val().trim(),
-		'deliveryLineNo' : $('#deliveryLine').val().trim(),
-		'loadId' : loadIdData,
-		'labelId' : printLabel.selectedLabelId,
-		'labelQt' : printLabel.labelDetailsPerPackageGrp.noOfLabel,
-		'pieceIdentifierCd' : pieceIdentifierCd,
-		// QC 41477
-		'shipLineIdCd' : shipLineIdCd,
-		'caseIdentifierCd' : caseIdentifierCd
-	});
-	
-	printLabel.labelDetailsPerPackageGrp.printLabelByLoad.push(localDataset);
-	
-	if(labelNamePrint != "") {
-		$("#delivery").prop("readonly", true);
-		$("#deliveryLine").prop("readonly", true);
-		$("#labelPrinter").prop("readonly", true);
-	
-		$('#searchLabelTypeCode').attr("disabled", true); 
-		$('#labelsCheckedErrorDiv').hide();
-		$('#labelFieldDiv').hide();
-		$('#lbDiv').show();
-		$('#lbqDiv').show();
-		$('#nooflabeltoprintperpackage').val(nooflabeltoprintperpackage);
-		printLabel.createTable();
-		
-		$('#labelPrintDiv').show();
-		$('#labelname').val(labelNamePrint);
-		$('#fieldhelp').val(countryCode);	
-		printLabel.ShowHideCompleteCancel();
-		$(".table-striped tbody tr:visible:even").css("background", "#fff");
-		$(".table-striped tbody tr:visible:odd").css("background", "rgba(0,0,0,0.05)");
-	}else {
-		$('#labelsCheckedErrorDiv').show();
+
+
+		printLabel.dataset
+		.push({
+			'deliveryNo' : $('#delivery').val().trim(),
+			'deliveryLineNo' : $('#deliveryLine').val().trim(),
+			'loadId' : loadIdData,
+			'labelId' : printLabel.selectedLabelId,
+			'labelQt' : printLabel.labelDetailsPerPackageGrp.noOfLabel,
+			'pieceIdentifierCd' : pieceIdentifierCd,
+			// QC 41477
+			'shipLineIdCd' : shipLineIdCd,
+			'caseIdentifierCd' : caseIdentifierCd
+		});
+
+		printLabel.labelDetailsPerPackageGrp.printLabelByLoad.push(localDataset);
+
+		if(labelNamePrint != "") {
+			$("#delivery").prop("readonly", true);
+			$("#deliveryLine").prop("readonly", true);
+			$("#labelPrinter").prop("readonly", true);
+
+			$('#searchLabelTypeCode').attr("disabled", true); 
+			$('#labelsCheckedErrorDiv').hide();
+			$('#labelFieldDiv').hide();
+			$('#lbDiv').show();
+			$('#lbqDiv').show();
+			$('#nooflabeltoprintperpackage').val(nooflabeltoprintperpackage);
+			printLabel.createTable();
+
+			$('#labelPrintDiv').show();
+			$('#labelname').val(labelNamePrint);
+			$('#fieldhelp').val(countryCode);	
+			printLabel.ShowHideCompleteCancel();
+			$(".table-striped tbody tr:visible:even").css("background", "#fff");
+			$(".table-striped tbody tr:visible:odd").css("background", "rgba(0,0,0,0.05)");
+		}else {
+			$('#labelsCheckedErrorDiv').show();
+		}
+
 	}
 	
+	this.printfreightData = function(){
+		document.getElementById('printSuccessMessageDiv').style.display = 'none';
+		document.getElementById('printErrorMessageDiv').style.display = 'none';
+		$("#printButtonfreightCarrier").prop('disabled', true);
+		$('#DOSHCSearchButton').hide();
+		$('#DOSHCClearButton').hide();
+		$('#LabelErrorDiv').hide();
+		var rpmVal = false;
+		var searchLabelTypeCode = $('#searchLabelTypeCode').val();
+		var labelPrinter = $('#labelPrinter').val();
+		var delivery = $('#delivery').val();
+		var deliveryLine = $('#deliveryLine').val();
+		var shcUrl = $('#shcUrl').val();
+		var labelNamePrint = "";
+		printLabel.dataset = {
+				'deliveryNo' : $('#delivery').val().trim(),
+				'deliveryLineNo' : $('#deliveryLine').val().trim(),
+				'loadId' : [],
+				'labelId' : '',
+				'labelQt' : '',
+				'pieceIdentifierCd' : '',
+				// Qc 41477
+				'shipLineIdCd' : '',
+				'caseIdentifierCd' : ''
+		}
+		var localDataset = [];
+		var countryCode = "";
+		var printLabelByLoadHeader = {};
+		var loadIdData = [];
+		var pieceIdentifierCd ='';
+		var shipLineIdCd ='';
+		var caseIdentifierCd ='';
+		printLabel.metaData = null;
+		printLabel.labelDetailsPerPackageGrp = {
+				"labelName" : '',
+				"noOfLabel" : '',
+				"fieldHelp" : '',
+				"printLabelByLoad" : []
+		}
+		// loop over checked radio button
+
+		$.each($('.radiochecked:checked'),function() {
+			idVal = $(this).attr("id");
+			labelNamePrint = $("label[for='"+idVal+"']").text();
+			printLabel.selectedLabelId = idVal;
+			var eachitem = labeldataValues
+			.filter(function(eachrow) {
+				return (idVal == eachrow.id);
+			});
+			//var quantVal = $('#quantVal-' + eachitem[0].id).val();
+			var quantVal = 1;
+			eachitem[0].quantity = quantVal;
+
+			printLabel.labelDetailsPerPackageGrp.labelName = labelNamePrint;
+			printLabel.labelDetailsPerPackageGrp.noOfLabel = eachitem[0].quantity;
+			nooflabeltoprintperpackage = eachitem[0].quantity;
+			printLabel.dataset.labelId = printLabel.selectedLabelId;
+			printLabel.dataset.labelQt = nooflabeltoprintperpackage;
+
+		});
+
+		printLabel.labelFieldsForSelectedLabel = printLabel.labelFieldsByLabel[printLabel.labelDetailsPerPackageGrp.labelName];
+		//loadIdData = [];
+		printLabel.dataset = [];
+		var printLabelByLoadHeader = {};
+		if(labelNamePrint != "") {
+			$("#delivery").prop("readonly", true);
+			$("#deliveryLine").prop("readonly", true);
+			$("#labelPrinter").prop("readonly", true);
+
+			$('#searchLabelTypeCode').attr("disabled", true); 
+			$('#labelsCheckedErrorDiv').hide();
+			$('#labelFieldDiv').hide();
+			$('#lbDiv').show();
+			$('#lbqDiv').show();
+			$('#nooflabeltoprintperpackage').val(nooflabeltoprintperpackage);
+			printLabel.createFreightTable();
+
+			$('#labelPrintDiv').show();
+			$('#labelname').val(labelNamePrint);
+			$('#fieldhelp').val(countryCode);	
+			printLabel.ShowHideCompleteCancel();
+			$(".table-striped tbody tr:visible:even").css("background", "#fff");
+			$(".table-striped tbody tr:visible:odd").css("background", "rgba(0,0,0,0.05)");
+		}else {
+			$('#labelsCheckedErrorDiv').show();
+		}
+
 	}
 	this.sortFieldsLogic = function(nameDisp,valDisp,fieldValueArr,helpFieldArr,helpFieldValueArr,idArr,datarequirefield){
 		var sortedArray=[];
@@ -606,6 +698,238 @@ PrintLabel = function() {
 		sortedArray.push(datarequirefield);
 	 return sortedArray;
 	}
+	
+	this.createFreightTable = function() {
+
+		printLabel.printLoadList = [];
+		var fieldToDisp=[];
+		var fieldNameToDisp=[];
+		var fieldValueArr=[];
+		var helpFieldArr=[];
+		var helpFieldValueArr=[];
+		var idArr=[];
+		var datarequirefield=[];
+		var sortedArray=[];
+		var onclick = '';
+		var style = 'style="pointer-events: none;"';
+		var href = '';
+		if(printLabel.labelFieldsForSelectedLabel.length != 0){
+			 for (var k = 0; k < printLabel.labelFieldsForSelectedLabel.length; k++) {
+				 var html = '<table id="labelprintlistTable" class="table table-striped table-bordered compact dataTable no-footer" style="width: 100%;" role="grid">';
+					html += '<col width="150"><col width="120"><col width="10"><thead><tr><th style = "padding: 0 0.75rem;">Label Field Name</th><th style = "padding: 0 0.75rem;">Data to send to label</th><th class="text-center" style = "padding: 0 0.75rem;">Edit</th></tr>';
+					html += '</thead></tbody><tr><td style = "padding: 0 0.75rem;">Load'
+							+ printLabel.labelDetailsPerPackageGrp.labelName
+							+ '</td>';
+					html += '<td style = "padding: 0 0.75rem;">'+totalQuantity
+							+ '<td class="text-center"><i class="far fa-edit click-edit editButton" ></td></tr>';
+					 
+			 
+				 	fieldToDisp.push(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm);
+				 	fieldNameToDisp.push(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm);
+				 	fieldValueArr.push(printLabel.labelFieldsForSelectedLabel[k].userInputStartValue);
+				 	helpFieldArr.push(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx);
+			 }
+		}
+			sortedArray=printLabel.sortFieldsLogic(fieldNameToDisp,fieldToDisp,fieldValueArr,helpFieldArr,helpFieldValueArr,idArr,datarequirefield);
+			fieldNameToDisp=sortedArray[0];
+			fieldToDisp=sortedArray[1];
+			fieldValueArr=sortedArray[2];
+			helpFieldArr=sortedArray[3];
+			helpFieldValueArr=sortedArray[4];
+			idArr=sortedArray[5];
+			datarequirefield=sortedArray[6];
+			if(printLabel.labelFieldsForSelectedLabel.length != 0){
+			 for (var k = 0; k < printLabel.labelFieldsForSelectedLabel.length; k++) {
+					//var userInputStartValue = printLabel.labelFieldsForSelectedLabel[k].userInputStartValue;
+				    var userInputStartValue=fieldValueArr[k];
+					//if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm =="COO_CODE1")
+
+	onclick = ' onClick = "printLabel.enableUserInput(\''+fieldToDisp[k]+'\',\''+userInputStartValue+'\')"';
+	href = ' href="#"';
+	//alert("before if"+userInputStartValue);
+	if (userInputStartValue == null
+			//|| userInputStartValue == "NODATA"
+			|| userInputStartValue == "No Data"
+			|| userInputStartValue == "NULL") {
+		userInputStartValue = "";
+	}
+	'<tr>'
+	+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-9">'
+	//+ printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm
+	+fieldNameToDisp[k]
+	+ '</div><div class="col-md-2">'
+	+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+helpFieldArr[k] +'"></i></td></div>'
+	+ ' <td style = "padding: 0 0.75rem;"><input type="text" class="form-control form-control-sm user-input" id="'
+	+ fieldToDisp[k]
+	+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"  style="height: 23px;" onfocus="printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"/></td>'
+	+ '</tr>';
+	//if(printLabel.labelFieldsForSelectedLabel[k].dataRequiredFl == "Y") {
+	if(datarequirefield[k] == "Y") {
+		//alert("after if"+userInputStartValue);
+		html += '<tr>'
+			+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-10">'
+			+ fieldNameToDisp[k]
+			+ '<strong><span style="color:red;">*</span></strong></div><div class="col-md-2">'
+			+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+helpFieldArr[k] +'"></i></td></div>';
+		html	+= '<td style = "padding: 0 0.75rem;">';
+		
+		if(userInputStartValue !="") {
+			
+		html += '<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" style="height: 23px;" title="'+helpFieldArr[k] +'" class="control-label form-control form-control-sm user-input" id="'
+		+ fieldToDisp[k]
+		+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"  required onfocus="printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"></div></div></td>'									
+		+ '<td class="text-center"><i style="color: #2FA4E7;text-decoration: none;background-color: transparent;cursor:pointer" class="far fa-edit click-edit editButton" ' + onclick + '"></td>'
+		+ '</tr>';
+		}
+		else {
+			html +=	'<input type="text" data-toggle="tooltip" data-placement="top" style="height: 23px;" title="'+helpFieldArr[k] +'" class="form-control form-control-sm user-input" id="'
+				+ fieldToDisp[k]
+				+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')" required onfocus="printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"/></td>'
+				+ '<td class="text-center"><i class="far fa-edit click-edit editButton" ></td>'
+				+ '</tr>';
+		}
+	}
+	else {
+		html += '<tr>'
+			+ ' <td style = "padding: 0 0.75rem;"><div class="row"><div class="col-md-10">'
+			+ fieldNameToDisp[k]
+			+ '</div><div class="col-md-2">'
+			+ '<i class="fas fa-question-circle" data-toggle="tooltip" data-placement="top" title="'+helpFieldArr[k] +'"></i></td></div>';
+		html	+= '<td style = "padding: 0 0.75rem;">';
+		if(userInputStartValue != "") {
+		html +=	'<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" style="height: 23px;" onfocus="printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')" onBlur="printLabel.newTextboVal(\''+idArr[k]+'\',\''+userInputStartValue+'\',\''+fieldToDisp[k]+'\')" title="'+helpFieldArr[k] +'" class="control-label form-control form-control-sm user-input" id="'
+		+ fieldToDisp[k]
+		+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldValueArr[k]+'\')"/></td>'									
+		+ '<td class="text-center"><i style="color: #2FA4E7;text-decoration: none;background-color: transparent;cursor:pointer" class="far fa-edit click-edit" ' + onclick + '/></td>'
+		+ '</tr>';
+		}
+		else {
+			html +=	'<input type="text" data-toggle="tooltip" data-placement="top" style="height: 23px;" onfocus="printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')" onBlur="printLabel.newTextboVal(\''+idArr[k]+'\',\''+userInputStartValue+'\',\''+fieldToDisp[k]+'\')" title="'+helpFieldArr[k] +'" class="form-control form-control-sm user-input" id="'
+				+ fieldToDisp[k]
+				+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldValueArr[k]+'\')"/></td>'
+				+ '<td class="text-center"><i  class="far fa-edit click-edit"/></td>'
+				+ '</tr>';
+		}
+	}
+				
+
+				
+			}
+			html += '</tbody></table>';
+			html += '</div>';
+			$('#lbDiv').html(html);
+			
+			// Hiding the fields.
+			$("#PACKAGE_NUMBER,#TOTAL_PACKAGES,#DATE_CODE_QTY1,#TOTAL_QUANTITY").parent().parent().hide();
+			
+			$(".fa-question-circle").remove();
+			}else{
+					$('#LabelErrorDiv').show();
+					$('#lbDiv').hide();
+					$('#lbqDiv').hide();
+				}
+			
+	//	}
+		
+		//code for calculator functionality
+		this.calculateTotalQty = function(){
+			var sum = 0;
+			
+			var cnt = 0;
+			$('.loadQuantities').each(function(){
+				var RowObj = $(this).parent().parent();
+				var value = $(this).val();
+				var numberLabel = RowObj.find(".numberLabel").val();
+			    if (!isNaN(value) && !isNaN(numberLabel)){
+			    	var rowsum = value * numberLabel
+			    	sum += rowsum;
+			    	RowObj.find(".loadTotalQuantities").text(rowsum)
+			    }
+			    cnt++;
+			});
+		
+			$('#calcTotal').val(sum);
+			if($('#calcTotal').val() != loadQty)
+				{
+				document.getElementById("calcTotal").style.border="2px solid red";
+				
+				}else{
+				document.getElementById("calcTotal").style.border="2px solid green";
+			}
+		}
+		this.fillMultipleLabel = function(labelPrintPerLoad) {
+			//	var labelPrintPerLoad = $('#nooflabeltoprintperpackage').val();
+				var count = 0;
+				loadQty = totalQuantity;
+				var html = '<form id="multipleLabels" class="mb-2" novalidate>';
+				html += '<div class="card"><div class="card-header p-2" th:text="#{multiple.label}">Multiple Label</div><div class="card-body p-2">';
+				
+				html +=	'<div class="form-group row m-0 mb-1" id="labelToPrintPerPackageDiv">';
+				html +=	'<label for="loadOty" class="font-weight-bold col-md-6 text-right" th:text="#{load.qty}">Load Qty</label>';
+				html +=	'<input type="text" readonly id="loadOty" class="form-control form-control-sm col-md-4" maxlength="7" value="'+loadQty+'" required>';
+			//	html += '<button type="button" class="btn btn-primary" id="RemoveButton" th:text="#{remove}">Remove</button>';
+				html +=	'<div class="invalid-feedback alert alert-danger m-2 ml-3 mr-3" th:text="#{enter.value}">Please enter a value.</div>';
+				html +=	'</div>';
+				var total = 0;
+				if(labelPrintPerLoad == 1)
+				{
+					total = loadQty;
+				}
+				html +=	'<div  class="form-group row m-0 mb-1">';
+				html +=	'<label for="calcTotal" class="font-weight-bold col-md-6 text-right"  th:text="#{calc.total}">Calc Total</label>';
+				html +=	'<input type="text" readonly id="calcTotal" class="form-control form-control-sm col-md-4 user-input" value="'+total+'"  required>';
+				html +=	'<div class="invalid-feedback alert alert-danger m-2 ml-3 mr-3" th:text="#{enter.value}">Please enter a value.</div></div></div></div></form>';
+				
+					html += '<table id="multipleLabel" class="table table-striped table-bordered compact dataTable no-footer" style="width: 100%;" role="grid">';
+					html += '<thead><tr><th style = "padding: 6px 0px;font-size: 13px;text-align: center;width:20%"># Of Labels</th><th style = "padding: 6px 0px;font-size: 13px;text-align: center;width:4%"></th><th style = "padding: 6px 0px;font-size: 13px;text-align: center;width:30%">Total Qty for Label</th><th style = "padding: 0 0.75rem;width:4%"></th><th style = "padding: 6px 0px;font-size: 13px;text-align: center;width:25%">Total Qty</th><th style = "padding: 0 0.75rem;width:17%"></th></tr>';
+					var calVal = 0;
+					if(labelPrintPerLoad == 1)
+						{
+							html += '</thead></tbody><tr><td style = "padding: 0 0.75rem;width:20%"><input type="number" style="width:90%"  onchange="printLabel.calculateTotalQty()" min="0" max="9999999" value="1"  class="form-control form-control-sm user-input numberLabel" maxlength="7" required></td>';
+							html += '<td style = "padding: 0 0.75rem;width:5%">@</td><td style = "padding: 0 0.75rem;width:30%"><input type="number" style="width:90%"  onchange="printLabel.calculateTotalQty()" min="0" max="9999999" class="form-control form-control-sm  user-input loadQuantities" value="'+loadQty+'" maxlength="7" required></td><td style = "padding: 0 0.75rem;width:4%">=</td><td  class="loadTotalQuantities" style ="padding: 0 0.75rem;width:25%">'+loadQty+'</td>';
+							html += '<td class="actionTd" style = "padding: 0 0.75rem;width:17%"><i class="fas fa-plus-square addIcon" onclick="printLabel.addRow()" style="cursor:pointer;padding:4px"></i><i class="far fa-trash-alt deleteIcon" onclick="printLabel.deleteRow(this)" style="cursor:pointer;padding:4px;float:right"></i></td>';
+							calVal = loadQty;
+							
+						}
+					else{
+						if(labelPrintPerLoad == 0){
+							alert("No of labels to print per package cannot be Zero");
+							$("#nooflabeltoprintperpackage").val("").focus();
+						}
+						
+						var reminderval = labelPrintPerLoad == 0 ? 0 :  (loadQty % labelPrintPerLoad);
+						var qtyforlabel = labelPrintPerLoad == 0 ? 0 :  (loadQty - reminderval) / labelPrintPerLoad ;
+						
+						
+							html += '</thead><tr><td style = "padding: 0 0.75rem;width:20%"><input type="number" style="width:90%"  onchange="printLabel.calculateTotalQty()" min="0" max="9999999" value="'+labelPrintPerLoad+'"  class="form-control form-control-sm user-input numberLabel" maxlength="7" required></td><td style = "padding: 0 0.75rem;width:4%">@</td>';
+							html += '<td style = "padding: 0 0.75rem;width:30%"><input type="number" style="width:90%"  onchange="printLabel.calculateTotalQty()" min="0" max="9999999" value="'+qtyforlabel+'"  class="form-control form-control-sm user-input loadQuantities" maxlength="7" required></td><td style = "padding: 0 0.75rem;width:4%">=</td><td  class="loadTotalQuantities" style ="padding: 0 0.75rem;width:25%">'+(qtyforlabel*labelPrintPerLoad)+'</td>';
+							html += '<td class="actionTd" style = "padding: 0 0.75rem;width:17%"><i class="fas fa-plus-square addIcon" onclick="printLabel.addRow()" style="cursor:pointer;padding:4px"></i><i class="far fa-trash-alt deleteIcon" onclick="printLabel.deleteRow(this)" style="cursor:pointer;padding:4px;float:right"></i></td>';
+							
+							if(reminderval > 0){
+								html += '<tr id="reminderRow"><td style = "padding: 0 0.75rem;width:20%"><input type="text" value="1"  min="1" max="9999999"  class="form-control form-control-sm user-input numberLabel" maxlength="7" required onchange="printLabel.calculateTotalQty()" style="width:90%" /></td><td style = "padding: 0 0.75rem;width:4%">@</td>';
+								html += '<td style = "padding: 0 0.75rem;width:30%"><input type="text" style="width:90%"  onchange="printLabel.calculateTotalQty()" min="0" max="9999999" class="form-control form-control-sm user-input loadQuantities" maxlength="7" value="'+reminderval+'" required></td><td style = "padding: 0 0.75rem;width:4%">=</td><td id="loadTotalQuantities2" class="loadTotalQuantities" style ="padding: 0 0.75rem;width:25%">'+reminderval+'</td>';
+								html += '<td style = "padding: 0 0.75rem;width:17%" class="actionTd"><i class="far fa-trash-alt deleteIcon" onclick="printLabel.deleteRow(this)" style="cursor:pointer;padding:4px;float:right"></i></td>';
+							}
+							
+					}
+					$('#lbqDivMulti').html(html);
+					document.getElementById("calcTotal").value = calVal;
+					count = 0;
+					
+					printLabel.calculateTotalQty();
+
+			}
+		var labelPrintPerLoad = $('#nooflabeltoprintperpackage').val()==0 ? 1 :$('#nooflabeltoprintperpackage').val();
+		printLabel.fillMultipleLabel(labelPrintPerLoad);
+	
+		var	html = '<div class="col-md-4 p-1 ml-2">';
+		html += '<label for="fieldHelps" class="font-weight-bold" th:text="#{field.helps}">Field Help</label></div>';
+		html += '<div class="col-md-12" style="height: 150px; overflow-y: auto;"><textarea name="text" rows="5" cols="10" wrap="soft" class="form-control" id="fieldHelps"></textarea></div>';
+		html += '</div>';
+		$('#lbqHelpDiv').html(html);
+			
+	}	
+	
 	this.createTable = function() {
 		printLabel.printLoadList = [];
 		var fieldToDisp=[];
@@ -895,7 +1219,7 @@ PrintLabel = function() {
 	this.search = function() {
 		document.getElementById('printSuccessMessageDiv').style.display = 'none';
 		document.getElementById('printErrorMessageDiv').style.display = 'none';
-		
+		$("#printButtonfreightCarrier").prop('disabled', true);
 		printLabel.clear();
 
 		var formData = new FormData();
@@ -906,19 +1230,19 @@ PrintLabel = function() {
 			valid = false;
 		if (!valid) {
 			document.getElementById('errorMessage').innerHTML = document
-					.getElementById('enter.label.printer').value;
+			.getElementById('enter.label.printer').value;
 			document.getElementById('errorMessageDiv').style.display = '';
 			return;
 		}
 
 		var searchLabelTypeCode = document
-				.getElementById('searchLabelTypeCode').options[document
-				.getElementById('searchLabelTypeCode').selectedIndex].value;
+		.getElementById('searchLabelTypeCode').options[document
+			.getElementById('searchLabelTypeCode').selectedIndex].value;
 		formData.append('searchLabelTypeCode', searchLabelTypeCode);
 		if (searchLabelTypeCode == 'DOSHC') {
 			var delivery = document.getElementById('delivery').value.trim();
 			var deliveryLine = document.getElementById('deliveryLine').value
-					.trim();
+			.trim();
 			if (delivery == '' || deliveryLine == '') {
 				valid = false;
 			} else {
@@ -936,7 +1260,7 @@ PrintLabel = function() {
 
 		if (!valid) {
 			document.getElementById('errorMessage').innerHTML = document
-					.getElementById('enter.search.value').value;
+			.getElementById('enter.search.value').value;
 			document.getElementById('errorMessageDiv').style.display = '';
 			return;
 		}
@@ -950,6 +1274,7 @@ PrintLabel = function() {
 			printLabel.printed = false;
 			printLabel.dcVisible = false;
 			var result = JSON.parse(xhr.response);
+			totalQuantity = result.totalQuantity;
 			printLabelResult = [];
 			/*printLabelResult.push(printed);*/
 			if(result.dateCodeList) {
@@ -959,11 +1284,11 @@ PrintLabel = function() {
 					eachRowRslt['printed'] = printLabel.printed;
 					eachRowRslt['dcVisible'] = printLabel.dcVisible;
 					printLabelResult.push(eachRowRslt);
-					
+
 				}
 
 			}
-			
+
 
 			// printLabelResult = result;
 
@@ -976,22 +1301,17 @@ PrintLabel = function() {
 					openJobData = result.openJob;
 					document.getElementById('errorMessage').innerHTML = "<a href='#'>" +errorMessage +"</a>";
 					document.getElementById('errorMessageDiv').style.display = '';
-					
+
 				}
 				else {
 					document.getElementById('errorMessage').innerHTML = errorMessage;
 					document.getElementById('errorMessageDiv').style.display = '';
 				}
-				
-				
-					
-				
-				
 			} else {
 
 				var searchLabelTypeCode = document
-						.getElementById('searchLabelTypeCode').options[document
-						.getElementById('searchLabelTypeCode').selectedIndex].value;
+				.getElementById('searchLabelTypeCode').options[document
+					.getElementById('searchLabelTypeCode').selectedIndex].value;
 				if (searchLabelTypeCode == 'DOSHC') {
 					printLabel.searchResultDOSHC(result);
 				} else if (searchLabelTypeCode == 'RECWY') {
@@ -1007,9 +1327,9 @@ PrintLabel = function() {
 			if(localStorage.getItem("deliverLineitem") != null){
 				lastfiveDeliveryLinechVal = localStorage.getItem("deliverLineitem").split(",");
 			}
-			
+
 			if(lastfiveSearchVal.indexOf(delivery) >=0){
-				
+
 			}
 			else if(lastfiveSearchVal.length >= 5 && delivery!= undefined) {
 				lastfiveSearchVal.shift();
@@ -1022,13 +1342,13 @@ PrintLabel = function() {
 			for(var i=0; i<lastfiveSearchVal.length ; i++){
 				if(stringArry == ""){
 					stringArry = lastfiveSearchVal[i];
-					}else {
-						stringArry += "," + lastfiveSearchVal[i];
+				}else {
+					stringArry += "," + lastfiveSearchVal[i];
 				}
 			}
 			localStorage.setItem("searchitem" , stringArry);
 			if(lastfiveDeliveryLinechVal.indexOf(deliveryLine) >=0){
-				
+
 			}
 			else if(lastfiveDeliveryLinechVal.length >= 5 && deliveryLine!=undefined) {
 				lastfiveDeliveryLinechVal.shift();
@@ -1041,33 +1361,33 @@ PrintLabel = function() {
 			for(var i=0; i<lastfiveDeliveryLinechVal.length ; i++){
 				if(dlineArry == ""){
 					dlineArry = lastfiveDeliveryLinechVal[i];
-					}else {
-						dlineArry += "," + lastfiveDeliveryLinechVal[i];
+				}else {
+					dlineArry += "," + lastfiveDeliveryLinechVal[i];
 				}
 			}
 			localStorage.setItem("deliverLineitem" , dlineArry);
 			$( "#delivery" ).autocomplete("destroy").autocomplete({
-				  source: lastfiveSearchVal,
-			      minLength: 0,
-				  scroll: true,
-				  select: function(event, ui) {   
-						//console.log(ui.item.value);
-						
-					}
-			    }).focus(function() {
-					$(this).autocomplete("search", "");
-				});
+				source: lastfiveSearchVal,
+				minLength: 0,
+				scroll: true,
+				select: function(event, ui) {   
+					//console.log(ui.item.value);
+
+				}
+			}).focus(function() {
+				$(this).autocomplete("search", "");
+			});
 			$( "#deliveryLine" ).autocomplete("destroy").autocomplete({
-				  source: lastfiveDeliveryLinechVal,
-			      minLength: 0,
-				  scroll: true,
-				  select: function(event, ui) {   
-						//console.log(ui.item.value);
-						
-					}
-			    }).focus(function() {
-					$(this).autocomplete("search", "");
-				});
+				source: lastfiveDeliveryLinechVal,
+				minLength: 0,
+				scroll: true,
+				select: function(event, ui) {   
+					//console.log(ui.item.value);
+
+				}
+			}).focus(function() {
+				$(this).autocomplete("search", "");
+			});
 
 		};
 		xhr.send(formData);
@@ -1078,6 +1398,7 @@ PrintLabel = function() {
 		printLabel.dateCodeListTable.clear();
 	}
 	this.searchResultDOSHC = function(result) {
+		$("#printButtonfreightCarrier").prop('disabled', true);
 //		document.getElementById('shcUrl').href = result.shcUrl + result.shc;
 //		document.getElementById('shcUrl').innerHTML = result.shc;
 		document.getElementById('shcText').innerHTML = '';
@@ -1088,7 +1409,7 @@ PrintLabel = function() {
 		var shcText = '';
 		openJob = result.openJob;
 		printedLabels=result.printedLabels;
-	//	printLabel.selectedLabelDataId = "";
+		//	printLabel.selectedLabelDataId = "";
 		if (result.labelNoteList) {
 			for (var s = 0; s < result.labelNoteList.length; s++) {
 				//alert(result.labelNoteList[s].shortDesc)
@@ -1096,22 +1417,22 @@ PrintLabel = function() {
 				if (shcText != '')
 					shcText += '<br>';
 				shcText += "<label style='font-weight:bold;padding-right:5px;'>"
-						+ document.getElementById('rpm.label.note').value
-						+ ":</label>" + result.labelNoteList[s].noteText;
+					+ document.getElementById('rpm.label.note').value
+					+ ":</label>" + result.labelNoteList[s].noteText;
 			}
 		} else if (result.specialHandlingTextList) {
 			for (var s = 0; s < result.specialHandlingTextList.length; s++) {
 				if (shcText != '')
 					shcText += '<br>';
 				shcText += "<label style='font-weight:bold;padding-right:5px;'>SHC:</label>"
-						+ result.specialHandlingTextList[s];
+					+ result.specialHandlingTextList[s];
 			}
 		}
 		if (result.specialInstructions) {
 			if (shcText != '')
 				shcText += '<br>';
 			shcText += "<label style='font-weight:bold;padding-right:5px;'>SI:</label>"
-					+ result.specialInstructions;
+				+ result.specialInstructions;
 		}
 		if (shcText != '')
 			document.getElementById('shcText').innerHTML = shcText;
@@ -1120,12 +1441,12 @@ PrintLabel = function() {
 		document.getElementById('ciiUrlLabel').style.display = 'none';
 		if (result.ciiList && result.ciiList.length > 0) {
 //			for (var c = 0; c < result.ciiList.length; c++) {
-				var link = document.createElement("a");
-				link.setAttribute("href", result.shcUrl + result.ciiList[0]);
-				link.setAttribute("target", "_blank");
-				link.setAttribute("style", "padding-left: 5px;");
-				link.innerHTML = result.ciiList[0];
-				document.getElementById('ciiUrlSpan').appendChild(link);
+			var link = document.createElement("a");
+			link.setAttribute("href", result.shcUrl + result.ciiList[0]);
+			link.setAttribute("target", "_blank");
+			link.setAttribute("style", "padding-left: 5px;");
+			link.innerHTML = result.ciiList[0];
+			document.getElementById('ciiUrlSpan').appendChild(link);
 //			}
 			document.getElementById('ciiUrlLabel').display = '';
 		}
@@ -1139,7 +1460,7 @@ PrintLabel = function() {
 		if (result.labelList.length == 1) {
 			flag = true;
 		}
-	
+
 		for (var l = 0; l < result.labelList.length; l++) {
 			eachLabel = result.labelList[l];
 			var packageTypeList = '';
@@ -1151,32 +1472,32 @@ PrintLabel = function() {
 
 				});
 			}
-					labeldataValues.push({
-						id: result.labelList[l].id,
-						name: result.labelList[l].name,
-						packagingTypeName: result.labelList[l].packagingTypeList[0].packagingTypeName,
-						//quantity: quantity
-					})
+			labeldataValues.push({
+				id: result.labelList[l].id,
+				name: result.labelList[l].name,
+				packagingTypeName: result.labelList[l].packagingTypeList[0].packagingTypeName,
+				//quantity: quantity
+			})
 
 			if (flag) {
 
 				labelData
-						.push({
-						name : '<div class="custom-control custom-radio"><input type="radio" name="labelRadio" checked="true" class="custom-control-input radiochecked" id="'+result.labelList[l].id+'"/>' 
-						+ '<label class="custom-control-label font-weight-bold" for="'+result.labelList[l].id+'">'+result.labelList[l].name+'</label></div>',
-							packagingTypeName : result.labelList[l].packagingTypeList[0].packagingTypeName,
-							id: result.labelList[l].id
-						});
+				.push({
+					name : '<div class="custom-control custom-radio"><input type="radio" name="labelRadio" checked="true" class="custom-control-input radiochecked" id="'+result.labelList[l].id+'"/>' 
+					+ '<label class="custom-control-label font-weight-bold" for="'+result.labelList[l].id+'">'+result.labelList[l].name+'</label></div>',
+					packagingTypeName : result.labelList[l].packagingTypeList[0].packagingTypeName,
+					id: result.labelList[l].id
+				});
 				selectedLabelDataId = result.labelList[l].id;
-				}
+			}
 			else{
 				labelData
-						.push({
+				.push({
 					name : '<div class="custom-control custom-radio"><input type="radio" name="labelRadio" class="custom-control-input radiochecked" id="'+result.labelList[l].id+'" onclick = "printLabel.getSelectedId(\''+result.labelList[l].id+'\')"/>' 
 					+ '<label class="custom-control-label font-weight-bold" for="'+result.labelList[l].id+'">'+result.labelList[l].name+'</label></div>',
-							packagingTypeName : result.labelList[l].packagingTypeList[0].packagingTypeName,
-							id: result.labelList[l].id
-						});
+					packagingTypeName : result.labelList[l].packagingTypeList[0].packagingTypeName,
+					id: result.labelList[l].id
+				});
 			}
 		}
 		// printLabel.drawlabelDataTable(labeldataValues);
@@ -1186,61 +1507,67 @@ PrintLabel = function() {
 
 			printLabel.labelListTable.order([ 0, "asc" ]);
 			printLabel.labelListTable.draw();
-			
-		}
-		
 
-		if (result.dateCodeList) {
-			
-			printLabel.dateCodeListTable.clear();
-	
-	
-			var printedLoads = [];
-	for(var i = 0 ; i < printLabelResult.length ; i++)
+		}
+
+		if(result.freightCarrierInfo != "N")
 		{
-			if(printedLabels != null){
-				for(var j = 0; j < printedLabels.length; j++ ) {
-					
-					if(printedLabels[j].caseIdentifierCd == printLabelResult[i].caseIdentifier && printedLabels[j].pieceIdentifierCd == printLabelResult[i].pieceIdentifier){
-							if(selectedLabelDataId != null && printedLabels[j].labelId == selectedLabelDataId) {
-								printLabelResult[i].printed = true;
-							}
-					}
-				}
-			}else {
-				console.log("JOB LOAD IS EMPTY");
-			}
-		
-		}
-			printLabel.dateCodeListTable.rows.add(printLabelResult);
+			if (result.dateCodeList) {
 
-			printLabel.dateCodeListTable.order([ 0, "asc" ]);
-			printLabel.dateCodeListTable.draw();
-			
-			document.getElementById('dateCodeListDiv').style.display = '';
-			$(".CompleteCancelbutton").show();
-			$("#dateCodeListTable tbody tr").css('cursor', 'pointer');
-			if (!result.rpmOrderFl) {
-				$('#SearchLoadIdText').hide();
-				$('#LoadIdSearch').hide();
-				for(var z = 0 ; z < printLabelResult.length ; z++)
+				printLabel.dateCodeListTable.clear();
+
+
+				var printedLoads = [];
+				for(var i = 0 ; i < printLabelResult.length ; i++)
 				{
-					printLabelResult[z].dcVisible = true;
+					if(printedLabels != null){
+						for(var j = 0; j < printedLabels.length; j++ ) {
+
+							if(printedLabels[j].caseIdentifierCd == printLabelResult[i].caseIdentifier && printedLabels[j].pieceIdentifierCd == printLabelResult[i].pieceIdentifier){
+								if(selectedLabelDataId != null && printedLabels[j].labelId == selectedLabelDataId) {
+									printLabelResult[i].printed = true;
+								}
+							}
+						}
+					}else {
+						console.log("JOB LOAD IS EMPTY");
+					}
+
 				}
-				printLabel.dateCodeListTable.column(0).visible(false);
-			} else {
-				$('#SearchLoadIdText').show();
-				$('#LoadIdSearch').show();
-				printLabel.dateCodeListTable.column(0).visible(true);
-			}
+				printLabel.dateCodeListTable.rows.add(printLabelResult);
 
-			// show/hide load ID column if not RPM
-		//	printLabel.dateCodeListTable.column(0).visible(result.rpmOrderFl);
-
-			printLabel.dateCodeListTable.clear();
-			printLabel.dateCodeListTable.rows.add(printLabelResult);
-			printLabel.dateCodeListTable.order([ 0, "asc" ]);
+				printLabel.dateCodeListTable.order([ 0, "asc" ]);
 				printLabel.dateCodeListTable.draw();
+
+				document.getElementById('dateCodeListDiv').style.display = '';
+				$(".CompleteCancelbutton").show();
+				$("#dateCodeListTable tbody tr").css('cursor', 'pointer');
+				if (!result.rpmOrderFl) {
+					$('#SearchLoadIdText').hide();
+					$('#LoadIdSearch').hide();
+					for(var z = 0 ; z < printLabelResult.length ; z++)
+					{
+						printLabelResult[z].dcVisible = true;
+					}
+					printLabel.dateCodeListTable.column(0).visible(false);
+				} else {
+					$('#SearchLoadIdText').show();
+					$('#LoadIdSearch').show();
+					printLabel.dateCodeListTable.column(0).visible(true);
+				}
+
+				// show/hide load ID column if not RPM
+				//	printLabel.dateCodeListTable.column(0).visible(result.rpmOrderFl);
+
+				printLabel.dateCodeListTable.clear();
+				printLabel.dateCodeListTable.rows.add(printLabelResult);
+				printLabel.dateCodeListTable.order([ 0, "asc" ]);
+				printLabel.dateCodeListTable.draw();
+			}
+		}
+		else{
+			$("#printButtonfreightCarrier").prop('disabled', false);
+			$(".CompleteCancelbutton").show();
 		}
 		if (result.labelFieldsByLabel) {
 			printLabel.labelFieldsByLabel = result.labelFieldsByLabel;
@@ -1248,21 +1575,21 @@ PrintLabel = function() {
 
 		document.getElementById('labelFieldDiv').style.display = '';
 		$("#printForm").removeClass('was-validated');
-		printLabel.ShowHideCompleteCancel();
+		//printLabel.ShowHideCompleteCancel();
 	}
-	
+
 	this.getSelectedId = function(id) {
 		var printedLoads = [];
 		var printedLabels1 = [];
 		var formData = new FormData();
 		var searchLabelTypeCode = document
 		.getElementById('searchLabelTypeCode').options[document
-		.getElementById('searchLabelTypeCode').selectedIndex].value;
+			.getElementById('searchLabelTypeCode').selectedIndex].value;
 		formData.append('searchLabelTypeCode', searchLabelTypeCode);
 		if (searchLabelTypeCode == 'DOSHC') {
 			var delivery = document.getElementById('delivery').value.trim();
 			var deliveryLine = document.getElementById('deliveryLine').value
-					.trim();
+			.trim();
 			if (delivery != '' || deliveryLine != '') {
 				formData.append('delivery', delivery);
 				formData.append('deliveryLine', deliveryLine);
@@ -1279,20 +1606,20 @@ PrintLabel = function() {
 				for (i=0; i<result.printedLabels.length; i++) {
 					var eachRowRslt = result.printedLabels[i];
 					printedLabels1.push(eachRowRslt);
-					
+
 				}
 
 			}
-		selectedLabelDataId = id;
+			selectedLabelDataId = id;
 			for(var i = 0 ; i < printLabelResult.length ; i++)
 			{
 				if(printedLabels1.length != null){
 					for(var j = 0; j < printedLabels1.length; j++ ) {
 						if(printedLabels1[j].caseIdentifierCd == printLabelResult[i].caseIdentifier && printedLabels1[j].pieceIdentifierCd == printLabelResult[i].pieceIdentifier) {
-									if(selectedLabelDataId != null && printedLabels1[j].labelId == selectedLabelDataId) {
-										printedLoads.push(i);
-									}
-									
+							if(selectedLabelDataId != null && printedLabels1[j].labelId == selectedLabelDataId) {
+								printedLoads.push(i);
+							}
+
 						}
 					}
 				}else {
@@ -1306,14 +1633,14 @@ PrintLabel = function() {
 					printLabelResult[index].printed = false;
 				}
 			}
-		printLabel.dateCodeListTable.clear();
-		printLabel.dateCodeListTable.rows.add(printLabelResult);
-		printLabel.dateCodeListTable.order([ 0, "asc" ]);
-		printLabel.dateCodeListTable.draw();
+			printLabel.dateCodeListTable.clear();
+			printLabel.dateCodeListTable.rows.add(printLabelResult);
+			printLabel.dateCodeListTable.order([ 0, "asc" ]);
+			printLabel.dateCodeListTable.draw();
 		};
 		xhr.send(formData);
 		return false;
-		
+
 	}	
 	this.SearchLoadId = function() {
 		document.getElementById('printSuccessMessageDiv').style.display = 'none';
@@ -1346,13 +1673,13 @@ PrintLabel = function() {
 		$('#inbndLabel').show();
 		$('#waybilldiv').show();
 		printLabel.ShowHideCompleteCancel();
-	//	printLabel.labelList = result.labelList;
+		//	printLabel.labelList = result.labelList;
 		printLabel.labelListWaybill = '';
 		// loop over the labels and added them to the screen
 		for (var l = 0; l < result.labelList.length; l++) {
-			 if (result.labelList.length < 2) {
-				 printLabel.labelListWaybill +=  result.labelList[l].id;
-			 }
+			if (result.labelList.length < 2) {
+				printLabel.labelListWaybill +=  result.labelList[l].id;
+			}
 		}
 
 
@@ -1365,13 +1692,13 @@ PrintLabel = function() {
 		document.getElementById('shcDiv').style.display = 'none';
 
 		//document.getElementById('dateCodeListDiv').style.display = 'none';
-	var labelListDiv = '';
+		var labelListDiv = '';
 		printLabel.labelList = result.labelList;
 		printLabel.labelListInbnd = '';
 		// loop over the labels and added them to the screen
 		for (var l = 0; l < result.labelList.length; l++) {
 			if(result.labelList.length < 2) {
-			// if (l > 0) labelListDiv += "<br>";
+				// if (l > 0) labelListDiv += "<br>";
 				printLabel.labelListInbnd += result.labelList[l].id;
 			}
 		}
@@ -1399,27 +1726,27 @@ PrintLabel = function() {
 		return false;
 	}
 
-		this.fillJobLoad = function(dataset) {
-			$.ajax({
-			    url: '/label/saveJobLoad',
-			    type: 'POST',
-			    data: JSON.stringify(dataset),
-			    contentType: 'application/json',
-			    dataType: 'json',
-			    async: false,
-			    success: function(result) {
-			       openJob = result.openJob;
-			    }
-			});
-		}
-		
+	this.fillJobLoad = function(dataset) {
+		$.ajax({
+			url: '/label/saveJobLoad',
+			type: 'POST',
+			data: JSON.stringify(dataset),
+			contentType: 'application/json',
+			dataType: 'json',
+			async: false,
+			success: function(result) {
+				openJob = result.openJob;
+			}
+		});
+	}
+
 	this.completePrint = function() {
-		
+
 		$('#processingModal').modal('show');
 		var formData = new FormData();
 		var delivery = document.getElementById('delivery').value.trim();
-			var deliveryLine = document.getElementById('deliveryLine').value
-					.trim();
+		var deliveryLine = document.getElementById('deliveryLine').value
+		.trim();
 		if (delivery == '' || deliveryLine == '') {
 			valid = false;
 		} else {
@@ -1441,23 +1768,21 @@ PrintLabel = function() {
 
 		}
 	}
-	this.checkprint = function(){
-		
-	}
+	
 	this.print = function(val) {
-		
+
 		if(val=='true'){
 			var fields=document.getElementById("lbDiv").querySelectorAll("[required]");
 			for (var i = 0; i < fields.length; i++) {
-			    var e = fields[i];
-			    if(e.value.length==0)
-		        {
-			    	alert("Please fill the mandatory fields");
-			    	document.getElementById(e.id).focus();
-			    	return false;
-		        }
-			  }
-		 }
+				var e = fields[i];
+				if(e.value.length==0)
+				{
+					alert("Please fill the mandatory fields");
+					document.getElementById(e.id).focus();
+					return false;
+				}
+			}
+		}
 		var cnt = 0;
 		if($('#calcTotal').val() != $("#loadOty").val()){
 			if(confirm("Calculated Quantity does not match the Total Quantity. Do you want to print the labels anyway?")){
@@ -1466,43 +1791,44 @@ PrintLabel = function() {
 			}
 		}
 		if(cnt ==0){
-		$("#printButton").attr("disabled","disabled");	
-		document.getElementById('errorMessageDiv').style.display = 'none';
-		document.getElementById('successMessageDiv').style.display = 'none';
-		// document.getElementById('dcErrorMessageDiv').style.display = 'none';
-		document.getElementById('printErrorMessageDiv').style.display = 'none';
-		document.getElementById('printSuccessMessageDiv').style.display = 'none';
-		document.getElementById('labelsCheckedErrorDiv').style.display = 'none';
-		
-		var searchLabelTypeCode = document
-				.getElementById('searchLabelTypeCode').options[document
+			$("#printButton").attr("disabled","disabled");	
+			document.getElementById('errorMessageDiv').style.display = 'none';
+			document.getElementById('successMessageDiv').style.display = 'none';
+			// document.getElementById('dcErrorMessageDiv').style.display = 'none';
+			document.getElementById('printErrorMessageDiv').style.display = 'none';
+			document.getElementById('printSuccessMessageDiv').style.display = 'none';
+			document.getElementById('labelsCheckedErrorDiv').style.display = 'none';
+
+			var searchLabelTypeCode = document
+			.getElementById('searchLabelTypeCode').options[document
 				.getElementById('searchLabelTypeCode').selectedIndex].value;
-		var labelIdList = [];
-		var formData = new FormData();
-		formData.append('searchLabelTypeCode', searchLabelTypeCode);
-		if (searchLabelTypeCode == 'DOSHC') {
-			formData.append('delivery',document.getElementById('delivery').value.trim());
-			formData.append('deliveryLine', document.getElementById('deliveryLine').value.trim());
-		} else if (searchLabelTypeCode == 'RECWY') {
-			// No additional data is required
-		} else if (searchLabelTypeCode == 'INBND') {
-			// No additional data is required
-		} else {
-			document.getElementById('printErrorMessage').innerHTML = 'Print is not ready yet for label type ' + searchLabelTypeCode;
-			document.getElementById('printErrorMessageDiv').style.display = '';
-			return;
-		}
-		
-		var dcPackageList = [];
-		var userInputList = [];
-		var multiLabelRowQty = [],
+			var labelIdList = [];
+			var formData = new FormData();
+			formData.append('searchLabelTypeCode', searchLabelTypeCode);
+			if (searchLabelTypeCode == 'DOSHC') {
+				formData.append('delivery',document.getElementById('delivery').value.trim());
+				formData.append('deliveryLine', document.getElementById('deliveryLine').value.trim());
+			} else if (searchLabelTypeCode == 'RECWY') {
+				// No additional data is required
+			} else if (searchLabelTypeCode == 'INBND') {
+				// No additional data is required
+			} else {
+				document.getElementById('printErrorMessage').innerHTML = 'Print is not ready yet for label type ' + searchLabelTypeCode;
+				document.getElementById('printErrorMessageDiv').style.display = '';
+				return;
+			}
+
+			var dcPackageList = [];
+			var userInputList = [];
+			var multiLabelRowQty = [],
 			multiNoLabel = [];
-		var packWt=$("#PACKAGE_WEIGHT").length==0 ? 0 : $("#PACKAGE_WEIGHT").val();
-		var curPackNumber=$("#PACKAGE_NUMBER").length==0 ? 0 :$("#PACKAGE_NUMBER").val();
-		var qtyPerPack=	  $("#QTY_PER_PACKAGE").length==0 ? 0 : $("#QTY_PER_PACKAGE").val();
-		var pckgQtyList = [];
-		if (searchLabelTypeCode == 'DOSHC') {
-		dcPackageList
+			var packWt=$("#PACKAGE_WEIGHT").length==0 ? 0 : $("#PACKAGE_WEIGHT").val();
+			var curPackNumber=$("#PACKAGE_NUMBER").length==0 ? 0 :$("#PACKAGE_NUMBER").val();
+			var qtyPerPack=	  $("#QTY_PER_PACKAGE").length==0 ? 0 : $("#QTY_PER_PACKAGE").val();
+			var pckgQtyList = [];
+			if (searchLabelTypeCode == 'DOSHC') {
+				if(printLabel.metaData != null) {
+				dcPackageList
 				.push({
 					"packageNumber" : 1,
 					"dateCode" : printLabel.metaData[0].DateCode,
@@ -1511,167 +1837,175 @@ PrintLabel = function() {
 					"quantity" : printLabel.labelDetailsPerPackageGrp.printLabelByLoad[0].printLabelByLoadHeader['loadQty'],
 					"loadId": printLabel.metaData[0].LoadId
 				});
-		pckgQtyList
-		.push({
-			"packageNumber" : qtyPerPack,
-			"packageQuantity" : curPackNumber,
-			"packageWeight": packWt
-		});
-		}
-		formData.append('printer',
-				document.getElementById('labelPrinter').value.trim());
-		
-		// may need changes based on discussion
-		/*formData.append('labelsPerPackage', nooflabeltoprintperpackage);*/
-		var totalLabelCnt=0;
-		$(".loadQuantities").each(function(){
-			multiLabelRowQty.push($(this).val());
-			multiNoLabel.push($(this).parent().parent().find(".numberLabel").val());
-			var number=$(this).parent().parent().find(".numberLabel").val();
-			
-			if(number==''){
-				number=0;
+				}
+				pckgQtyList
+				.push({
+					"packageNumber" : qtyPerPack,
+					"packageQuantity" : curPackNumber,
+					"packageWeight": packWt
+				});
 			}
-			if(totalLabelCnt==0){
-				totalLabelCnt=parseInt(number,10);
-			}else{
-				totalLabelCnt+= parseInt(number,10);
-			}
-		})
-		//alert(totalLabelCnt);
-		formData.append('multiLabelRowQty', multiLabelRowQty);
-		formData.append('multiNoLabel', multiNoLabel);
-		formData.append('packageWeight', packWt);
-		formData.append('currentPackageNumber', curPackNumber);
-		formData.append('quantityPerPackage', qtyPerPack);
-		formData.append('dcPackageListJSON', JSON.stringify(dcPackageList));
-		formData.append('packageQuantityListJSON', JSON.stringify(pckgQtyList));
-		/*var labelName = $('#labelname').value;
+			formData.append('printer',
+					document.getElementById('labelPrinter').value.trim());
+
+			// may need changes based on discussion
+			/*formData.append('labelsPerPackage', nooflabeltoprintperpackage);*/
+			var totalLabelCnt=0;
+			$(".loadQuantities").each(function(){
+				multiLabelRowQty.push($(this).val());
+				multiNoLabel.push($(this).parent().parent().find(".numberLabel").val());
+				var number=$(this).parent().parent().find(".numberLabel").val();
+
+				if(number==''){
+					number=0;
+				}
+				if(totalLabelCnt==0){
+					totalLabelCnt=parseInt(number,10);
+				}else{
+					totalLabelCnt+= parseInt(number,10);
+				}
+			})
+			//alert(totalLabelCnt);
+			formData.append('multiLabelRowQty', multiLabelRowQty);
+			formData.append('multiNoLabel', multiNoLabel);
+			formData.append('packageWeight', packWt);
+			formData.append('currentPackageNumber', curPackNumber);
+			formData.append('quantityPerPackage', qtyPerPack);
+			formData.append('dcPackageListJSON', JSON.stringify(dcPackageList));
+			formData.append('packageQuantityListJSON', JSON.stringify(pckgQtyList));
+			/*var labelName = $('#labelname').value;
 		var eachitem = labeldataValues.filter(function(eachrow) {
 			return (labelName == eachrow.name);
 		});*/
-		var noToPrint = $('#totalPackages').val();
-		var nooflabeltoprintperpackageVal = $("#nooflabeltoprintperpackage").val();
-		var waybill = $('#wayBill').val();
-		if (searchLabelTypeCode == 'DOSHC') {
-			formData.append('labelsPerPackage', nooflabeltoprintperpackageVal);
-			formData.append('totalPackages', 1);
-			labelIdList.push(printLabel.selectedLabelId);
-		} else if (searchLabelTypeCode == 'RECWY') {
-			formData.append('waybill', waybill);
-			formData.append('labelsPerPackage', 1);
-			formData.append('totalPackages', noToPrint);
-			labelIdList.push(printLabel.labelListWaybill);
-			
-		}
-			// No additional data is required
-		 else if (searchLabelTypeCode == 'INBND') {
-			 formData.append('labelsPerPackage', 1);
-			 formData.append('totalPackages', noToPrint);
-			labelIdList.push(printLabel.labelListInbnd);
-		}
-		else{
-			console.log("No Labels");
-		}
-		//labelIdList.push(printLabel.selectedLabelId);
-		formData.append('labelIdListJSON', JSON.stringify(labelIdList));
-		var elements = document.querySelectorAll('.user-input');
-		Array.prototype.forEach.call(elements, function(el, i) {
+			var noToPrint = $('#totalPackages').val();
+			var nooflabeltoprintperpackageVal = $("#nooflabeltoprintperpackage").val();
+			var waybill = $('#wayBill').val();
+			if (searchLabelTypeCode == 'DOSHC') {
+				formData.append('labelsPerPackage', nooflabeltoprintperpackageVal);
+				formData.append('totalPackages', 1);
+				labelIdList.push(printLabel.selectedLabelId);
+			} else if (searchLabelTypeCode == 'RECWY') {
+				formData.append('waybill', waybill);
+				formData.append('labelsPerPackage', 1);
+				formData.append('totalPackages', noToPrint);
+				labelIdList.push(printLabel.labelListWaybill);
 
-			userInputList.push({
-				"name" : el.id,
-				"value" : el.value
+			}
+			// No additional data is required
+			else if (searchLabelTypeCode == 'INBND') {
+				formData.append('labelsPerPackage', 1);
+				formData.append('totalPackages', noToPrint);
+				labelIdList.push(printLabel.labelListInbnd);
+			}
+			else{
+				console.log("No Labels");
+			}
+			//labelIdList.push(printLabel.selectedLabelId);
+			formData.append('labelIdListJSON', JSON.stringify(labelIdList));
+			var elements = document.querySelectorAll('.user-input');
+			Array.prototype.forEach.call(elements, function(el, i) {
+
+				userInputList.push({
+					"name" : el.id,
+					"value" : el.value
+				});
+
 			});
 
-		});
-		
-		formData.append('userInputListJSON', JSON.stringify(userInputList));
-		
-		general.setCookie('labelPrinter', document
-				.getElementById('labelPrinter').value.trim(), 365);
-		general.setCookie('labelTypeCode', searchLabelTypeCode, 365);
+			formData.append('userInputListJSON', JSON.stringify(userInputList));
 
-		var xhr = new XMLHttpRequest();
-		xhr.open('POST', '/label/print', true);
-		xhr.onload = function() {
-			$('#processingModal').modal('hide');
+			general.setCookie('labelPrinter', document
+					.getElementById('labelPrinter').value.trim(), 365);
+			general.setCookie('labelTypeCode', searchLabelTypeCode, 365);
 
-			var result = JSON.parse(xhr.response);
+			var xhr = new XMLHttpRequest();
+			xhr.open('POST', '/label/print', true);
+			xhr.onload = function() {
+				$('#processingModal').modal('hide');
 
-			if (result.errorMessages) {
-				var errorMessage = '';
-				for (var i = 0; i < result.errorMessages.length; i++) {
-					errorMessage += result.errorMessages[i] + "<br/>";
-				}
-				document.getElementById('printErrorMessage').innerHTML = errorMessage;
-				document.getElementById('printErrorMessageDiv').style.display = '';
-			} else {
-				var successMessage = '';
-				for (var i = 0; i < result.successMessages.length; i++) {
-					successMessage += result.successMessages[i] + "<br/>";
-				}
-				document.getElementById('printSuccessMessage').innerHTML = successMessage;
-				document.getElementById('printSuccessMessageDiv').style.display = '';
+				var result = JSON.parse(xhr.response);
 
-				var searchLabelTypeCode = document
-						.getElementById('searchLabelTypeCode').options[document
-						.getElementById('searchLabelTypeCode').selectedIndex].value;
-				
-				if (searchLabelTypeCode == 'RECWY' || searchLabelTypeCode == 'INBND') {
-					document.getElementById('totalPackages').value = 1;
-					$('#labelFieldDiv').hide();
-					printLabel.ShowHideCompleteCancel();
-					// clear input fields
-					var elements = document.querySelectorAll('.user-input');
-					Array.prototype.forEach.call(elements, function(el, i) {
-						el.value = '';
-					});
+				if (result.errorMessages) {
+					var errorMessage = '';
+					for (var i = 0; i < result.errorMessages.length; i++) {
+						errorMessage += result.errorMessages[i] + "<br/>";
 					}
-				else{
-					$('#labelPrintDiv').hide();
-					$('#labelFieldDiv').show();
-					$("#delivery").prop("readonly", false);
-					$("#deliveryLine").prop("readonly", false);
-					$("#labelPrinter").prop("readonly", false);
-				//	$("#searchLabelTypeCode").prop("readonly", false);
-					$('#searchLabelTypeCode').attr("disabled", false); 
-					$('#DOSHCSearchButton').show();
-					$('#DOSHCClearButton').show();
-					$('.chckbody').prop("checked", false);
-					
-		printLabel.printedValue(printLabel.metaData[0].uid);
-		
-		$('#dateCodeListDiv,.CompleteCancelbutton').show();
-		printLabel.dateCodeListTable.clear();
-		printLabel.dateCodeListTable.rows.add(printLabelResult);
-		printLabel.dateCodeListTable.draw();
-		printLabel.dataset[0].labelPrintAuditList = printLabel.printLoadList;
-		printLabel.dataset[0].totalLabelCnt=totalLabelCnt;
-		printLabel.fillJobLoad(printLabel.dataset);
-		printLabel.printLoadList = [];
-		printLabel.ShowHideCompleteCancel();
-				}
-			}
-		};
-		$('#processingModal').modal('show');
-		xhr.send(formData);
-		$("#printButton").removeAttr("disabled");
+					document.getElementById('printErrorMessage').innerHTML = errorMessage;
+					document.getElementById('printErrorMessageDiv').style.display = '';
+				} else {
+					var successMessage = '';
+					for (var i = 0; i < result.successMessages.length; i++) {
+						successMessage += result.successMessages[i] + "<br/>";
+					}
+					document.getElementById('printSuccessMessage').innerHTML = successMessage;
+					document.getElementById('printSuccessMessageDiv').style.display = '';
 
-		//printLabel.search;
-		return false;
+					var searchLabelTypeCode = document
+					.getElementById('searchLabelTypeCode').options[document
+						.getElementById('searchLabelTypeCode').selectedIndex].value;
+
+					if (searchLabelTypeCode == 'RECWY' || searchLabelTypeCode == 'INBND') {
+						document.getElementById('totalPackages').value = 1;
+						$('#labelFieldDiv').hide();
+						printLabel.ShowHideCompleteCancel();
+						// clear input fields
+						var elements = document.querySelectorAll('.user-input');
+						Array.prototype.forEach.call(elements, function(el, i) {
+							el.value = '';
+						});
+					}
+					else{
+						$('#labelPrintDiv').hide();
+						$('#labelFieldDiv').show();
+						$("#delivery").prop("readonly", false);
+						$("#deliveryLine").prop("readonly", false);
+						$("#labelPrinter").prop("readonly", false);
+						//	$("#searchLabelTypeCode").prop("readonly", false);
+						$('#searchLabelTypeCode').attr("disabled", false); 
+						$('#DOSHCSearchButton').show();
+						$('#DOSHCClearButton').show();
+						$('.chckbody').prop("checked", false);
+						if(printLabel.metaData != null) {
+						printLabel.printedValue(printLabel.metaData[0].uid);
+						printLabel.dataset[0].labelPrintAuditList = printLabel.printLoadList;
+						$("#printButtonfreightCarrier").hide();
+						printLabel.dataset[0].totalLabelCnt=totalLabelCnt;
+						
+						$('#dateCodeListDiv,.CompleteCancelbutton').show();
+						printLabel.dateCodeListTable.clear();
+						printLabel.dateCodeListTable.rows.add(printLabelResult);
+						printLabel.dateCodeListTable.draw();
+						}
+						else{
+							$('#dateCodeListDiv').hide();
+							$("#printButtonfreightCarrier").prop('disabled', false);
+							
+						}
+						printLabel.fillJobLoad(printLabel.dataset);
+						printLabel.printLoadList = [];
+						printLabel.ShowHideCompleteCancel();
+					}
+				}
+			};
+			$('#processingModal').modal('show');
+			xhr.send(formData);
+			$("#printButton").removeAttr("disabled");
+
+			//printLabel.search;
+			return false;
+
+		}
+		$("#printButton").removeAttr("disabled");
 
 	}
-		$("#printButton").removeAttr("disabled");
-		
-}
 	this.printedValue = function(firstData) {
 		for(var i = 0 ; i < printLabelResult.length ; i++)
 		{
-		if(firstData == printLabelResult[i].uid)
+			if(firstData == printLabelResult[i].uid)
 			{
-			printLabelResult[i].printed = true;
+				printLabelResult[i].printed = true;
 			}
-		
+
 		}
 	}
 	this.fillAuditTable = function() {
@@ -1679,19 +2013,19 @@ PrintLabel = function() {
 			if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm)
 		}*/
 		$.ajax({
-		    url: '/label/saveJobLoad',
-		    type: 'POST',
-		    data: JSON.stringify(printLabel.printLoadList),
-		    contentType: 'application/json',
-		    dataType: 'json',
-		    async: false,
-		    success: function(msg) {
-		        alert(dataset);
-		    }
+			url: '/label/saveJobLoad',
+			type: 'POST',
+			data: JSON.stringify(printLabel.printLoadList),
+			contentType: 'application/json',
+			dataType: 'json',
+			async: false,
+			success: function(msg) {
+				alert(dataset);
+			}
 		});
 	}
 	this.searchLabelTypeCodeChange = function() {
-		
+
 		var options = document.getElementById('searchLabelTypeCode');
 		for (var i=0; i < options.length; i++) {
 			if (options[i].selected) {
@@ -1703,35 +2037,35 @@ PrintLabel = function() {
 				document.getElementById('printErrorMessageDiv').style.display = 'none';
 				if (options[i].value == 'DOSHC') {
 					$('#DOSHCSearchButton').show();
-				if($('#DOSHCinbndSearchButton').show())
+					if($('#DOSHCinbndSearchButton').show())
 					{
-					$('#DOSHCinbndSearchButton').hide();
+						$('#DOSHCinbndSearchButton').hide();
 					}
-				$('#inbndLabel').hide();
-				$('#DOSHCDiv').show();
-			}
+					$('#inbndLabel').hide();
+					$('#DOSHCDiv').show();
+				}
 				else {
 					$('#DOSHCinbndSearchButton').show();
 					$('#inbndLabel').hide();
 					$('#DOSHCDiv').hide();
-					}}
-				
+				}}
+
+		}
 	}
-}
 	this.searchWaybill = function() {
 		$('#inbndLabel').show();
 		var searchLabelTypeCode = document.getElementById('searchLabelTypeCode').options[document.getElementById('searchLabelTypeCode').selectedIndex].value;
 		if (searchLabelTypeCode == 'INBND')
-			{
+		{
 			//$('#wayBill').hide();
 			$('#waybilldiv').hide();
-			}
+		}
 		else {
 			$('#waybilldiv').show();
 		}
-		
+
 	}
-	
+
 	this.autoCalculateQty = function(){
 		var totalQty = $("#loadOty").val();
 		var totalLabelCnt = 0,reminderval=0,totalRemainder=0,flag=true;
@@ -1742,7 +2076,7 @@ PrintLabel = function() {
 					$(this).focus();
 					flag=false;
 				}
-				
+
 			}else{
 				totalLabelCnt =$(this).val();
 				reminderval = totalLabelCnt == 0 ? 0 :  (loadQty % totalLabelCnt);
@@ -1751,19 +2085,19 @@ PrintLabel = function() {
 				totalRemainder += parseInt(reminderval);
 			}
 		});
-			$("#reminderRow").remove();
-			if(totalRemainder != 0){
-				var html = '<tr id="reminderRow"><td style = "padding: 0 0.75rem;width:20%"><input type="text" value="1"  min="1" max="9999999"  class="form-control form-control-sm user-input numberLabel" maxlength="7" required onchange="printLabel.calculateTotalQty()" style="width:90%" /></td><td style = "padding: 0 0.75rem;width:4%">@</td>';
-				html += '<td style = "padding: 0 0.75rem;width:30%"><input type="text" style="width:90%"  onchange="printLabel.calculateTotalQty()" min="0" max="9999999" class="form-control form-control-sm user-input loadQuantities" maxlength="7" value="'+totalRemainder+'" required></td><td style = "padding: 0 0.75rem;width:4%">=</td><td id="loadTotalQuantities2" class="loadTotalQuantities" style ="padding: 0 0.75rem;width:25%">'+reminderval+'</td>';
-				html += '<td style = "padding: 0 0.75rem;width:17%" class="actionTd"><i class="far fa-trash-alt deleteIcon" onclick="printLabel.deleteRow(this)" style="cursor:pointer;padding:4px;float:right"></i></td>';
-				
-				$("#multipleLabel tbody").append(html);
-				
-			}
-			printLabel.calculateTotalQty();
-		
-		
-		
+		$("#reminderRow").remove();
+		if(totalRemainder != 0){
+			var html = '<tr id="reminderRow"><td style = "padding: 0 0.75rem;width:20%"><input type="text" value="1"  min="1" max="9999999"  class="form-control form-control-sm user-input numberLabel" maxlength="7" required onchange="printLabel.calculateTotalQty()" style="width:90%" /></td><td style = "padding: 0 0.75rem;width:4%">@</td>';
+			html += '<td style = "padding: 0 0.75rem;width:30%"><input type="text" style="width:90%"  onchange="printLabel.calculateTotalQty()" min="0" max="9999999" class="form-control form-control-sm user-input loadQuantities" maxlength="7" value="'+totalRemainder+'" required></td><td style = "padding: 0 0.75rem;width:4%">=</td><td id="loadTotalQuantities2" class="loadTotalQuantities" style ="padding: 0 0.75rem;width:25%">'+reminderval+'</td>';
+			html += '<td style = "padding: 0 0.75rem;width:17%" class="actionTd"><i class="far fa-trash-alt deleteIcon" onclick="printLabel.deleteRow(this)" style="cursor:pointer;padding:4px;float:right"></i></td>';
+
+			$("#multipleLabel tbody").append(html);
+
+		}
+		printLabel.calculateTotalQty();
+
+
+
 	}
 
 	this.addRow = function(){
@@ -1771,23 +2105,23 @@ PrintLabel = function() {
 		var html = '<tr ><td style = "padding: 0 0.75rem;width:20%"><input type="number" style="width:90%"  onchange="printLabel.calculateTotalQty()" min="1" max="9999999" value=""  class="form-control form-control-sm user-input numberLabel" maxlength="7" required></td><td style = "padding: 0 0.75rem;width:4%">@</td>';
 		html += '<td style = "padding: 0 0.75rem;width:30%"><input type="number" style="width:90%"  onchange="printLabel.calculateTotalQty()" min="0" max="9999999" value=""  class="form-control form-control-sm user-input loadQuantities" maxlength="7" required></td><td style = "padding: 0 0.75rem;width:4%">=</td><td  class="loadTotalQuantities" style ="padding: 0 0.75rem;width:25%"></td>';
 		html += '<td class="actionTd" style = "padding: 0 0.75rem;width:17%"><i class="fas fa-plus-square addIcon" onclick="printLabel.addRow()" style="cursor:pointer;padding:4px"></i><i class="far fa-trash-alt deleteIcon" onclick="printLabel.deleteRow(this)" style="cursor:pointer;padding:4px;float:right"></i></td></tr>';
-		
+
 		if($("#reminderRow").length == 0){
 			$("#multipleLabel tbody").append(html);
-			
+
 		}else{
 			$("#reminderRow").before(html);
 		}
 	}
-	
+
 	this.deleteRow = function(obj){
 		if ($(".actionTd").length > 1) {
-		   $(obj).parent().parent().remove();
-		   $(".actionTd:last").html('<i class="fas fa-plus-square addIcon" onclick="printLabel.addRow()" style="cursor:pointer;padding:4px"></i><i class="far fa-trash-alt deleteIcon" onclick="printLabel.deleteRow(this)" style="cursor:pointer;padding:4px;float:right"></i>');
-		   printLabel.calculateTotalQty();
+			$(obj).parent().parent().remove();
+			$(".actionTd:last").html('<i class="fas fa-plus-square addIcon" onclick="printLabel.addRow()" style="cursor:pointer;padding:4px"></i><i class="far fa-trash-alt deleteIcon" onclick="printLabel.deleteRow(this)" style="cursor:pointer;padding:4px;float:right"></i>');
+			printLabel.calculateTotalQty();
 		} 
 	}
-	
+
 }
 var printLabel = new PrintLabel();
 

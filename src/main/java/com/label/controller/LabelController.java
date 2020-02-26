@@ -267,7 +267,11 @@ public class LabelController {
 							map.put("specialHandlingTextList", labelPrintData.getSpecialHandlingTextList());
 						if (StringUtils.isNotBlank(labelPrintData.getSpecialInstructions()))
 							map.put("specialInstructions", labelPrintData.getSpecialInstructions());
-					} else {
+						if(StringUtils.isNotBlank(user.getWarehouse().getFreightCarrierInfo())) {
+							map.put("freightCarrierInfo", user.getWarehouse().getFreightCarrierInfo());
+						}
+					}
+					else {
 						dbug = 9;
 						if (labelPrintData.getLabelNoteList() != null && labelPrintData.getLabelNoteList().size() > 0) {
 							map.put("labelNoteList", labelPrintData.getLabelNoteList());

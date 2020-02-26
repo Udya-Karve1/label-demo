@@ -2,7 +2,7 @@ var resultnew;
 $(document).ready(function(){
 	document.getElementById('searchButton').addEventListener('click', updateWarehouse.search);
 	document.getElementById('addNewWarehouseButton').addEventListener('click', updateWarehouse.displayAddNewWarehouseModal);
-	
+	document.getElementById('searchWmsTypeCode').addEventListener('change',updateWarehouse.displayFreightCarrier);
 	document.getElementById('saveUpdateWarehouseButton').addEventListener('click', updateWarehouse.saveUpdateWarehouse);
 	
 	general.addEnterEvent('searchWarehouseCd', updateWarehouse.search);
@@ -141,6 +141,7 @@ UpdateWarehouse = function() {
 	
 	this.displayAddNewWarehouseModal = function() {
 		$('#errorWarehouseMessage').hide();
+		$('#freightCarrierInfo').hide();
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
 		document.getElementById('updateWarehouseErrorMessageDiv').style.display = 'none';
@@ -175,7 +176,7 @@ UpdateWarehouse = function() {
 	    formData.append('sendToLscFl', (document.getElementById('sendToLscFl').checked)?'Y':'N');
 	   
 	    formData.append('sendToWmsFl', (document.getElementById('sendToWmsFl').checked)?'Y':'N');
-	    
+	    formData.append('freightCarrierInfo', (document.getElementById('displayFreightCarrierInfo').checked)?'Y':'N');
 	    if($('#searchWmsTypeCode').val() != null)
 	    	{
 	    	formData.append('wmsTypeCd', $('#searchWmsTypeCode').val());
@@ -273,10 +274,11 @@ UpdateWarehouse = function() {
     			document.getElementById('addressTx03').value = updateWarehouse.savedWarehouse.addressTx03;
     			document.getElementById('addressTx04').value = updateWarehouse.savedWarehouse.addressTx04;
     			document.getElementById('shcUrl').value = updateWarehouse.savedWarehouse.shcUrl;
-    			document.getElementById('sendToLscFl').checked
+    		//	document.getElementById('sendToLscFl').checked
     			
     			$('#sendToLscFl').prop( "checked", (updateWarehouse.savedWarehouse.sendToLscFl == 'Y'));
     			$('#sendToWmsFl').prop( "checked", (updateWarehouse.savedWarehouse.sendToWmsFl == 'Y'));
+    			$('#displayFreightCarrierInfo').prop( "checked", (updateWarehouse.savedWarehouse.displayFreightCarrierInfo == 'Y'));
 //    			document.getElementById('sendToLscFl').value = updateWarehouse.savedWarehouse.sendToLscFl;
 //    		    document.getElementById('sendToWmsFl').value = updateWarehouse.savedWarehouse.sendToWmsFl;
     		    
@@ -327,7 +329,21 @@ UpdateWarehouse = function() {
 			});
 
 	}
-
+this.displayFreightCarrier = function(){
+var options = document.getElementById('searchWmsTypeCode');
+	for (var i=0; i < options.length; i++) {
+		if (options[i].selected) {
+			if (options[i].value == 'RP2012') {
+				$('#freightCarrierInfo').hide();
+			//	$('#displayFreightCarrierInfo').hide();
+			}
+			else {
+				$('#freightCarrierInfo').show();
+			//	$('#displayFreightCarrierInfoLabel').show();
+			}
+		}
+	}
+}
 this.fillData = function(result) {
 	updateWarehouse.packagingTypeListTable.clear();
 	updateWarehouse.packagingTypeListTable.rows.add(result.activePackagingTypeList);

@@ -530,6 +530,7 @@ public class AdminController {
 	@ResponseBody
 	public Map<String, Object> updateWarehouseSave(@ModelAttribute Warehouse warehouse, HttpServletRequest request) {
 		User user = labelDao.getAuthenticatedlUser();
+		System.out.println("---fast values -- " + warehouse);
 		Map<String, Object> map = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
