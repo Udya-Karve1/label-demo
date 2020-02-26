@@ -19,6 +19,7 @@ public class Warehouse extends CodeName {
 	private String wmsTypeCd;
 	private Double averageLabelRate;
 	private String shcUrl;
+	private String freightCarrierInfo;
 	private LabelPackagingType packagingType;
 	
 }
