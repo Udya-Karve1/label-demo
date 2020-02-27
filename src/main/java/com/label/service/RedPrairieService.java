@@ -302,5 +302,5 @@ public class RedPrairieService {
 	
 	private static final String MOCA_UPDATE_WMS_COMMAND_2 = "publish data where lodnum = '@LOADNUM' and wh_id = '@WHNAME' | complete usr special handling";
 	
-	private static final String MOCA_UPDATE_WMS_COMMAND_3 = "publish data where lodnum = '@LOADNUM' and wh_id = '@WHNAME' and usr_id = '@USR_ID' | complete usr special handling";
+	private static final String MOCA_UPDATE_WMS_COMMAND_3 = "publish data where lodnum = '@LOADNUM' and wh_id = '@WHNAME' and sh_user_id = '@USR_ID' | complete usr special handling";
 }
