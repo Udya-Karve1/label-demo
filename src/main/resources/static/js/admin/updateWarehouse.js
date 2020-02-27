@@ -278,7 +278,7 @@ UpdateWarehouse = function() {
     			
     			$('#sendToLscFl').prop( "checked", (updateWarehouse.savedWarehouse.sendToLscFl == 'Y'));
     			$('#sendToWmsFl').prop( "checked", (updateWarehouse.savedWarehouse.sendToWmsFl == 'Y'));
-    			$('#displayFreightCarrierInfo').prop( "checked", (updateWarehouse.savedWarehouse.displayFreightCarrierInfo == 'Y'));
+    			$('#displayFreightCarrierInfo').prop( "checked", (updateWarehouse.savedWarehouse.freightCarrierInfo == 'Y'));
 //    			document.getElementById('sendToLscFl').value = updateWarehouse.savedWarehouse.sendToLscFl;
 //    		    document.getElementById('sendToWmsFl').value = updateWarehouse.savedWarehouse.sendToWmsFl;
     		    
