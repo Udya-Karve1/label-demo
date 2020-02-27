@@ -482,6 +482,8 @@ public class LabelController {
 				//deliveryDataService.updateWMS(loadIds, user.getWarehouse().getName());
 				//  deliveryDataService.updateWMS(caseIdentifiers, "USMC");
 				  deliveryDataService.updateWMS(loadIds, "USMC");
+				// ME: 02/27/2020 - When RP change is made or needs testing, uncomment the line below and comment out the line above.
+				//  deliveryDataService.updateWMS3(loadIds, "USMC", user);
 			}
 		} 
 		catch (IOException e) { // TODO
