@@ -360,8 +360,8 @@ PrintLabel = function() {
 		$('.radiochecked').prop("checked", false);
 			}*/
 		$('.chckbody').prop("checked", false);
-
-		printLabel.ShowHideCompleteCancel();
+		$(".CompleteCancelbutton").show();
+	//	printLabel.ShowHideCompleteCancel();
 
 	}
 
@@ -1541,6 +1541,7 @@ PrintLabel = function() {
 
 				document.getElementById('dateCodeListDiv').style.display = '';
 				$(".CompleteCancelbutton").show();
+				$("#printButtonfreightCarrier").hide();
 				$("#dateCodeListTable tbody tr").css('cursor', 'pointer');
 				if (!result.rpmOrderFl) {
 					$('#SearchLoadIdText').hide();
@@ -1979,11 +1980,11 @@ PrintLabel = function() {
 						else{
 							$('#dateCodeListDiv').hide();
 							$("#printButtonfreightCarrier").prop('disabled', false);
-							
+							$(".CompleteCancelbutton").show();
 						}
 						printLabel.fillJobLoad(printLabel.dataset);
 						printLabel.printLoadList = [];
-						printLabel.ShowHideCompleteCancel();
+					//	printLabel.ShowHideCompleteCancel();
 					}
 				}
 			};
