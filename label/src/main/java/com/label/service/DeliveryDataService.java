@@ -184,11 +184,12 @@ public class DeliveryDataService {
 			labelPrintData.setRpmOrderFl(true);
 		// ME: 12/17/2019 - Per leslie, we should only be calling RP12 or SAP.
 		} else {
-			// If there are no date codes from RedPrairie check Evolve
+			List<DateCode> dateCodeList = new ArrayList<DateCode>();
+			if(!labelPrintData.getWarehouse().getFreightCarrierInfo().equals("N")) {
+			// If there are no date codes from RedPrairie and freight carrier is checked yes check Evolve
 			if (labelPrintData.getDateCodeList() == null || labelPrintData.getDateCodeList().size() == 0) {
 				labelPrintData.setRpmOrderFl(false);
-				try {
-					List<DateCode> dateCodeList = new ArrayList<DateCode>();
+				try {					
 					ZPTPCARRIERFREIGHTResponse freightResponse = evolveFreightCarrierVSClient.call(deliveryNo);
 					if (freightResponse != null) {
 						System.out.println(" 1 - START feightResponse from SAP processing...");
@@ -256,7 +257,21 @@ public class DeliveryDataService {
 					log.error("Problem processing line item data from Evolve", e);
 				}
 			}
-		
+			}
+			else {
+				if (dateCodeList.size() == 0) {
+					DateCode dateCode = new DateCode();
+					dateCode.setDateCode("");
+					dateCode.setLotCode("");
+					dateCode.setCoo("");
+					Integer i = this.returnAsInteger(labelPrintData.getDeliveryQty());
+		            dateCode.setQuantity((i != null ? i : new Integer(0)));
+					dateCodeList.add(dateCode);
+				}
+			else {
+				System.out.println(" | Nogales service returned NO data");
+			}
+			}
 		} 
 		// ME 10/17/2019 - Outputting object once it populated.  
 		// This can probably be commented out after we go live.
