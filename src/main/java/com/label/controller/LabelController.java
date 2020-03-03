@@ -254,6 +254,8 @@ public class LabelController {
 				dbug = 5;
 				if (labelList == null || labelList.size() == 0) {
 					dbug = 6;
+				//	labelList = labelDao.getshccode0000("00000");
+					System.out.println("getting data : " + labelList);
 					errorMessages.add(messageSource.getMessage("error.no.labels.found.shc",	new Object[] { labelPrintData.getSpecialHandlingCode() }, user.getLocale()));
 				} else {
 					dbug = 7;
@@ -810,6 +812,7 @@ public class LabelController {
 			TreeMap<Integer, List<DateCode>> dateCodeBoxData = new TreeMap<Integer, List<DateCode>>();
 
 			try {
+				if(labelPrintData.getDateCodeList() != null) {
 				for (DateCode dateCode : labelPrintData.getDateCodeList()) {
 					if (dateCode.getPieceIdentifier() != null) {
 					pieceIdentifier = dateCode.getPieceIdentifier();
@@ -825,6 +828,7 @@ public class LabelController {
 					if (dateCode.getShipToCustomer() != null) {
 						shipToCustomer = dateCode.getShipToCustomer();
 					}
+				}
 				}
 				dbug = 1;
 				String packageQuantityListJSON = request.getParameter("packageQuantityListJSON");

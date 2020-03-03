@@ -574,7 +574,7 @@ PrintLabel = function() {
 	this.printfreightData = function(){
 		document.getElementById('printSuccessMessageDiv').style.display = 'none';
 		document.getElementById('printErrorMessageDiv').style.display = 'none';
-		$("#printButtonfreightCarrier").prop('disabled', true);
+		$("#printButtonfreightCarrier").prop('disabled', false);
 		$('#DOSHCSearchButton').hide();
 		$('#DOSHCClearButton').hide();
 		$('#LabelErrorDiv').hide();
@@ -743,7 +743,25 @@ PrintLabel = function() {
 					//var userInputStartValue = printLabel.labelFieldsForSelectedLabel[k].userInputStartValue;
 				    var userInputStartValue=fieldValueArr[k];
 					//if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm =="COO_CODE1")
-
+				    var userInputStartValue=fieldValueArr[k];
+					//if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm =="COO_CODE1")
+				   /* if(fieldToDisp[k] =="COO_CODE1")
+						{
+						userInputStartValue = "";
+						}
+					else if(fieldToDisp[k] =="DATE_CODE1")
+						{
+						userInputStartValue = "";
+						}
+					else if(fieldToDisp[k] =="DATE_CODE_QTY1")
+					{
+						userInputStartValue = "";
+					}
+					else if(fieldToDisp[k] =="LOT_CODE1")
+					{
+						userInputStartValue = "";
+					}*/
+					
 	onclick = ' onClick = "printLabel.enableUserInput(\''+fieldToDisp[k]+'\',\''+userInputStartValue+'\')"';
 	href = ' href="#"';
 	//alert("before if"+userInputStartValue);
@@ -1219,7 +1237,7 @@ PrintLabel = function() {
 	this.search = function() {
 		document.getElementById('printSuccessMessageDiv').style.display = 'none';
 		document.getElementById('printErrorMessageDiv').style.display = 'none';
-		$("#printButtonfreightCarrier").prop('disabled', true);
+		$("#printButtonfreightCarrier").prop('disabled', false);
 		printLabel.clear();
 
 		var formData = new FormData();
@@ -1398,7 +1416,7 @@ PrintLabel = function() {
 		printLabel.dateCodeListTable.clear();
 	}
 	this.searchResultDOSHC = function(result) {
-		$("#printButtonfreightCarrier").prop('disabled', true);
+		$("#printButtonfreightCarrier").hide();
 //		document.getElementById('shcUrl').href = result.shcUrl + result.shc;
 //		document.getElementById('shcUrl').innerHTML = result.shc;
 		document.getElementById('shcText').innerHTML = '';
@@ -1567,7 +1585,7 @@ PrintLabel = function() {
 			}
 		}
 		else{
-			$("#printButtonfreightCarrier").prop('disabled', false);
+			$("#printButtonfreightCarrier").show();
 			$(".CompleteCancelbutton").show();
 		}
 		if (result.labelFieldsByLabel) {
