@@ -242,6 +242,8 @@ public class LabelController {
 				dbug = 3;
 				if (StringUtils.isNotBlank(labelPrintData.getSpecialHandlingCode())) {
 					labelList = labelDao.searchLabels(updateLabelSearch);
+					// QC 41345
+					map.put("defaultLabelAlrt", "N");
 				}
 				dbug = 4;
 				if (labelList == null || labelList.size() == 0) {
@@ -250,6 +252,9 @@ public class LabelController {
 					updateLabelSearch.setSearchLabelMapTypeValue(null);
 					updateLabelSearch.setDefaultLabelFl("Y");
 					labelList = labelDao.searchLabels(updateLabelSearch);
+					// QC 41345
+					map.put("defaultLabelAlrt", "Y");
+					map.put("defaultLabelAlrtSHC", labelPrintData.getSpecialHandlingCode());
 				}
 				dbug = 5;
 				if (labelList == null || labelList.size() == 0) {
