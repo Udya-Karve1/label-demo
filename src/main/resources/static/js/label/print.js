@@ -1478,7 +1478,11 @@ PrintLabel = function() {
 		if (result.labelList.length == 1) {
 			flag = true;
 		}
-
+		// QC 41345
+		if('Y'==result.defaultLabelAlrt){
+			
+			alert("Special Handling Code "+result.defaultLabelAlrtSHC+" has No Label(s) Associated to It. Loading Default Label(s) Instead.");
+		}
 		for (var l = 0; l < result.labelList.length; l++) {
 			eachLabel = result.labelList[l];
 			var packageTypeList = '';
