@@ -1805,7 +1805,14 @@ PrintLabel = function() {
 					return false;
 				}
 			}
+		}else{
+			if($('#totalPackages').val()>100){
+				alert("Total Packages cannot be more that 100");
+				document.getElementById("totalPackages").focus();
+				return false;
+			}
 		}
+		
 		var cnt = 0;
 		if($('#calcTotal').val() != $("#loadOty").val()){
 			if(confirm("Calculated Quantity does not match the Total Quantity. Do you want to print the labels anyway?")){
