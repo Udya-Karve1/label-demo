@@ -717,11 +717,13 @@ PrintLabel = function() {
 			 for (var k = 0; k < printLabel.labelFieldsForSelectedLabel.length; k++) {
 				 var html = '<table id="labelprintlistTable" class="table table-striped table-bordered compact dataTable no-footer" style="width: 100%;" role="grid">';
 					html += '<col width="150"><col width="120"><col width="10"><thead><tr><th style = "padding: 0 0.75rem;">Label Field Name</th><th style = "padding: 0 0.75rem;">Data to send to label</th><th class="text-center" style = "padding: 0 0.75rem;">Edit</th></tr>';
-					html += '</thead></tbody><tr><td style = "padding: 0 0.75rem;">Load'
-							+ printLabel.labelDetailsPerPackageGrp.labelName
-							+ '</td>';
-					html += '<td style = "padding: 0 0.75rem;">'+totalQuantity
-							+ '<td class="text-center"><i class="far fa-edit click-edit editButton" ></td></tr>';
+					html += '</thead></tbody>';
+				//  ME: 04/14/2020 - Remove non-RP12 line per Leslie.  QC: 42740	
+				//	html += '</thead></tbody><tr><td style = "padding: 0 0.75rem;">Load'
+				//			+ printLabel.labelDetailsPerPackageGrp.labelName
+				//			+ '</td>';
+				//	html += '<td style = "padding: 0 0.75rem;">'+totalQuantity
+				//			+ '<td class="text-center"><i class="far fa-edit click-edit editButton" ></td></tr>';
 					 
 			 
 				 	fieldToDisp.push(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm);
