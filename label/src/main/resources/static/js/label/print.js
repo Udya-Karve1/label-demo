@@ -1805,6 +1805,27 @@ PrintLabel = function() {
 					return false;
 				}
 			}
+			//QC 42725 Start
+			var returnFlag=true;
+			var numberLabelObj = $(".numberLabel"); 
+			$(".loadQuantities").each(function(){
+				numberLabelObj=$(this).parent().parent().find(".numberLabel");
+				var packageCountPerLabel=numberLabelObj.val();
+				if(packageCountPerLabel==''){
+					packageCountPerLabel=0;
+				}
+				if(packageCountPerLabel > 100){
+					returnFlag= false;
+					return false;
+					
+				}
+			});
+			if(!returnFlag){
+				alert("Number Of Label(S) cannot be more that 100");
+				numberLabelObj.focus();
+				return false;
+			}
+			//QC 42725 End
 		}else{
 			if($('#totalPackages').val()>100){
 				alert("Total Packages cannot be more that 100");
