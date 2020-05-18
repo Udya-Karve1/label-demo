@@ -15,6 +15,7 @@ public class JobRequest {
 	private Integer packagingType;
 	private List<String> avgLabelList;
 	private Integer labelQt;
+	private String noLabel;
 	private List<String> loadId;
 	private List<LabelPrintAudit> labelPrintAuditList;
 	private String caseIdentifierCd;

@@ -964,6 +964,29 @@ public interface LabelMapper {
 			  @Select("SELECT DISTINCT ( jl.case_identifier ),jll.label_id,jl.piece_identifier_cd from label_own.job j,label_own.job_load jl,label_own.job_load_label jll "
 						+ "WHERE j.job_id = jl.job_id AND jl.job_load_id =jll.job_load_id AND j.delivery_no =#{deliveryNo}")
 			  List<JobLoadLabel> getPrintedLabelInfoByJob(String deliveryNo);
-	 
+	 //pr:42585
+			  @Results(id = "printedLoadInfo", value = {
+					  	@Result(property = "loadId", column = "LOAD_ID"),
+						@Result(property = "caseIdentifierCd", column = "CASE_IDENTIFIER"),
+						@Result(property = "pieceIdentifierCd", column = "PIECE_IDENTIFIER_CD")})
+			  @Select("SELECT DISTINCT ( jl.case_identifier ),jl.LOAD_ID,jl.piece_identifier_cd from label_own.job_hist jh,label_own.job_load jl,label_own.job_load_label jll "
+						+ "WHERE jh.job_id = jl.job_id AND jh.delivery_no =#{deliveryNo} AND not exists ( select null from label_own.job_load_label jll where jl.job_load_id =jll.job_load_id)")
+			  List<JobLoad> getPrintedLoadInfo(String deliveryNo);
+			
+			  @Results(id = "printedLoadInfoByJob", value = {
+					  	@Result(property = "loadId", column = "LOAD_ID"),
+						@Result(property = "caseIdentifierCd", column = "CASE_IDENTIFIER"),
+						@Result(property = "pieceIdentifierCd", column = "PIECE_IDENTIFIER_CD")})
+			  @Select("SELECT DISTINCT ( jl.case_identifier ),jl.piece_identifier_cd,jl.LOAD_ID from label_own.job j,label_own.job_load jl,label_own.job_load_label jll "
+						+ "WHERE j.job_id = jl.job_id AND j.delivery_no =#{deliveryNo} AND not exists ( select null from label_own.job_load_label jll where jl.job_load_id =jll.job_load_id)")
+			  List<JobLoad> getPrintedLoadInfoByJob(String deliveryNo);
+			  //PR : 41345
+			   @Results(id = "shccode0000", value = {
+					   	@Result(property = "labelMapValueTx", column = "label_map_value_tx"),
+					   	@Result(property = "id", column = "label_id", id = true),
+					   	@Result(property = "name", column = "label_nm") })
+			   @Select("select lm.label_id, l.label_nm, lm.label_map_value_tx " + "from label_own.label_map lm " + "inner join label_own.label l on l.label_id = lm.label_id "
+						+ "where lm.labelMapValueTx = #{shcCode}")
+						List<Label> getshccode0000(String shcCode);
 			 
 }
