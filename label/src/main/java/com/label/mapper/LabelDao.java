@@ -467,6 +467,21 @@ public class LabelDao {
 		 else return null;
 		 
 	 }
+	 //pr:qc:42585
+	 public List<JobLoad> getPrintedLoadInfo(String deliveryNo) {
+		 List<JobLoad> printedLoads = labelMapper.getPrintedLoadInfo(deliveryNo);
+		 if(null!=printedLoads && printedLoads.size()>0)
+			 return printedLoads;
+		 else return null;
+		 
+	 }
+	 public List<JobLoad> getPrintedLoadInfoByJob(String deliveryNo) {
+		 List<JobLoad> printedLoads = labelMapper.getPrintedLoadInfoByJob(deliveryNo);
+		 if(null!=printedLoads && printedLoads.size()>0)
+			 return printedLoads;
+		 else return null;
+		 
+	 }
 	 public List<Object> getJobData(Integer JobId, Integer JobLoadId)
 	 {
 		 return labelMapper.getJobData(JobId, JobLoadId);
@@ -554,5 +569,8 @@ public class LabelDao {
 	public List<ReportData> getLabelPackage() {
 		return labelMapper.getLabelPackage(); 
 	}
-	 
+	 //pr :
+	public List<Label> getshccode0000(String shcCode){
+		return labelMapper.getshccode0000(shcCode);
+	}
 }

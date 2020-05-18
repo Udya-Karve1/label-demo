@@ -149,6 +149,9 @@ public class LabelController {
 		List<JobLoadLabel> printedLabels=null;
 		List<JobLoadLabel> printedLabels1=null;
 		List<JobLoadLabel> printedLabels2=new ArrayList<>();
+		List<JobLoad> printedLoads=null;
+		List<JobLoad> printedLoads1=null;
+		List<JobLoad> printedLoads2=new ArrayList<>();
 		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())) {
 			Job openJob = labelDao.getOpenJobByUser(user);
 			if(openJob != null) {
@@ -168,12 +171,30 @@ public class LabelController {
 						map.put("printedLabels",printedLabels);
 					}
 				}
-				
+				 printedLoads=labelDao.getPrintedLoadInfoByJob(printLabelSearch.getDelivery());
+				 printedLoads1=labelDao.getPrintedLoadInfo(printLabelSearch.getDelivery());
+				 if(printedLoads1!=null && printedLoads1.size()>0) {
+					 printedLoads2.addAll(printedLoads1);
+				 }
+				if(printedLoads != null && printedLoads.size()>0) {
+					printedLoads2.addAll(printedLoads);
+					map.put("printedLoads",printedLoads2);
+				}else {
+					printedLoads=labelDao.getPrintedLoadInfo(printLabelSearch.getDelivery());
+					if(printedLoads != null && printedLoads.size()>0) {
+						map.put("printedLoads",printedLoads);
+					}
+				}
 			}else {
 				// QC 41341
 				printedLabels=labelDao.getPrintedLabelInfo(printLabelSearch.getDelivery());
 				if(printedLabels != null) {
 					map.put("printedLabels",printedLabels);
+				}
+				//pr:qc:42585
+				printedLoads = labelDao.getPrintedLoadInfo(printLabelSearch.getDelivery());
+				if(printedLoads != null) {
+					map.put("printedLoads",printedLoads);
 				}
 			}
 			
@@ -246,7 +267,8 @@ public class LabelController {
 					map.put("defaultLabelAlrt", "N");
 				}
 				dbug = 4;
-				if (labelList == null || labelList.size() == 0) {
+				// pr :qc: 42585 - shc donot have any label associated then donot search for default label
+				if (labelList == null || labelList.size() == 0 && (labelPrintData.getWarehouse().getWmsTypeCd() != null && !(labelPrintData.getWarehouse().getWmsTypeCd().equals("RP2012")))) {
 					// Look for default labels
 					updateLabelSearch.setSearchLabelMapTypeId(null);
 					updateLabelSearch.setSearchLabelMapTypeValue(null);
@@ -257,12 +279,30 @@ public class LabelController {
 					map.put("defaultLabelAlrtSHC", labelPrintData.getSpecialHandlingCode());
 				}
 				dbug = 5;
-				if (labelList == null || labelList.size() == 0) {
+				if (labelList == null || labelList.size() == 0 && (labelPrintData.getWarehouse().getWmsTypeCd() != null && !(labelPrintData.getWarehouse().getWmsTypeCd().equals("RP2012")))) {
 					dbug = 6;
 				//	labelList = labelDao.getshccode0000("00000");
 					System.out.println("getting data : " + labelList);
 					errorMessages.add(messageSource.getMessage("error.no.labels.found.shc",	new Object[] { labelPrintData.getSpecialHandlingCode() }, user.getLocale()));
-				} else {
+				} else if(labelList == null || labelList.size() == 0 && (labelPrintData.getWarehouse().getWmsTypeCd() != null && labelPrintData.getWarehouse().getWmsTypeCd().equals("RP2012"))){
+					map.put("noLabel","Y");
+					dbug = 7;
+					map.put("shc", labelPrintData.getSpecialHandlingCode());
+					dbug = 71;
+					map.put("shcUrl", user.getWarehouse().getShcUrl());
+					dbug = 72;
+					if(labelPrintData.getWarehouse().getWmsTypeCd() != null && !"RP2012".equalsIgnoreCase(labelPrintData.getWarehouse().getWmsTypeCd())) {
+						dbug = 8;
+						if (labelPrintData.getSpecialHandlingTextList() != null && labelPrintData.getSpecialHandlingTextList().size() > 0)
+							map.put("specialHandlingTextList", labelPrintData.getSpecialHandlingTextList());
+						if (StringUtils.isNotBlank(labelPrintData.getSpecialInstructions()))
+							map.put("specialInstructions", labelPrintData.getSpecialInstructions());
+						if(StringUtils.isNotBlank(user.getWarehouse().getFreightCarrierInfo())) {
+							map.put("freightCarrierInfo", user.getWarehouse().getFreightCarrierInfo());
+						}
+				}
+				}
+				else {
 					dbug = 7;
 					map.put("shc", labelPrintData.getSpecialHandlingCode());
 					dbug = 71;
@@ -481,7 +521,7 @@ public class LabelController {
 		mapData.put("user", user);
 		try
 		{ 
-			
+			if(jobReq.getNoLabel() == "N") {
 			if(user.getWarehouse().getSendToLscFl() != null && user.getWarehouse().getSendToLscFl().equals("Y") && user.getWarehouse().getWmsTypeCd().equals("RP2012")) {
 				FtpHelper.createFile(mapData,avgCostloadperLabel); 
 			}
@@ -492,7 +532,11 @@ public class LabelController {
 				// ME: 02/27/2020 - When RP change is made or needs testing, uncomment the line below and comment out the line above.
 				  deliveryDataService.updateWMS3(loadIds, "USMC", user);
 			}
-		} 
+			}
+			else {
+				deliveryDataService.updateWMS3(loadIds, "USMC", user);
+			}
+		}
 		catch (IOException e) { // TODO
 			e.printStackTrace();
 			}
@@ -605,6 +649,9 @@ public class LabelController {
 //						  labelDao.insertJobLoadLabel(jobLoadLabel);
 						 
 					}
+				//	else if(!(loadId.getL) {
+						
+				//	}
 					int jobLoadId = labelDao.getJobLoadId(jobLoad,jobLoadData.getLabelId());
 					jobLoadLabel.setJobLoadId(jobLoadId);
 					labelDao.insertJobLoadLabel(jobLoadLabel);
@@ -1266,11 +1313,17 @@ public class LabelController {
 		List<JobLoadLabel> printedLabels=null;
 		List<JobLoadLabel> printedLabels1=null;
 		List<JobLoadLabel> printedLabels2=new ArrayList<>();
+		//pr:qc:42858
+		List<JobLoad> printedLoads=null;
+		List<JobLoad> printedLoads1=null;
+		List<JobLoad> printedLoads2=new ArrayList<>();
 		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())) {
 			Job openJob = labelDao.getOpenJobByUser(user);
 			if(openJob != null) {
 				 printedLabels=labelDao.getPrintedLabelInfoByJob(printLabelSearch.getDelivery());
 				 printedLabels1=labelDao.getPrintedLabelInfo(printLabelSearch.getDelivery());
+				 printedLoads=labelDao.getPrintedLoadInfoByJob(printLabelSearch.getDelivery());
+				 printedLoads1=labelDao.getPrintedLoadInfo(printLabelSearch.getDelivery());
 				 if(printedLabels1!=null && printedLabels1.size()>0) {
 					 printedLabels2.addAll(printedLabels1);
 				 }
@@ -1283,11 +1336,26 @@ public class LabelController {
 						map.put("printedLabels",printedLabels);
 					}
 				}
-				
+				 if(printedLoads1!=null && printedLoads1.size()>0) {
+					 printedLoads2.addAll(printedLoads1);
+				 }
+				if(printedLoads != null && printedLoads.size()>0) {
+					printedLoads2.addAll(printedLoads);
+					map.put("printedLoads",printedLoads2);
+				}else {
+					printedLoads=labelDao.getPrintedLoadInfo(printLabelSearch.getDelivery());
+					if(printedLoads != null && printedLoads.size()>0) {
+						map.put("printedLoads",printedLoads);
+					}
+				}
 			}else {
 				printedLabels=labelDao.getPrintedLabelInfo(printLabelSearch.getDelivery());
 				if(printedLabels != null) {
 					map.put("printedLabels",printedLabels);
+				}
+				printedLoads=labelDao.getPrintedLoadInfo(printLabelSearch.getDelivery());
+				if(printedLoads != null) {
+					map.put("printedLoads",printedLoads);
 				}
 			}
 			
