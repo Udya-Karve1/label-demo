@@ -301,6 +301,94 @@ public class LabelController {
 							map.put("freightCarrierInfo", user.getWarehouse().getFreightCarrierInfo());
 						}
 				}
+					 else {
+							dbug = 9;
+							
+							if (labelPrintData.getLabelNoteList() != null && labelPrintData.getLabelNoteList().size() > 0) {
+								map.put("labelNoteList", labelPrintData.getLabelNoteList());
+							}
+				}
+					map.put("totalQuantity", labelPrintData.getDeliveryQty());
+					map.put("rpmOrderFl", labelPrintData.isRpmOrderFl());
+					List<String> ciiList = new ArrayList<String>();
+					// Search through the SHC test for CII=. The next 5 digits will be the CII.
+					// There can be multiple CII= on each line.
+					dbug = 10;
+					// ME: 11/01/2019 - Modified to account for a list that is not null but has NO records.  Was failing at .get(0)!
+					if (labelPrintData.getSpecialHandlingTextList() != null && labelPrintData.getSpecialHandlingTextList().size() > 0) {
+			//		if (labelPrintData.getSpecialHandlingTextList() != null) {
+			//			System.out.println(" | Here1 size of labelPrintData.getSpecialHandlingTextList().size(): "+labelPrintData.getSpecialHandlingTextList().size());
+						dbug = 11;
+						int idx = -1;
+//						String text=labelPrintData.getSpecialHandlingTextList().get(0);
+						for (String text : labelPrintData.getSpecialHandlingTextList()) {
+							dbug = 12;
+							idx = StringUtils.indexOf(text, "CII-");
+							while (idx > -1) {
+								dbug = 13;
+								try {
+			//						System.out.println(" | LabelController - cii value???: "+text.substring(idx + 4, idx + 9));
+									ciiList.add(text.substring(idx + 4, idx + 9));
+									idx = StringUtils.indexOf(text, "CII-", idx + 9);
+								} catch (Exception e) {
+									idx = -1;
+								}
+							}
+						}
+					}
+					//
+					// ME: 11/08/2019 - code to handle getting the CII out of the data coming from RP12
+					if (labelPrintData.getLabelNoteList() != null && labelPrintData.getLabelNoteList().size() > 0) {
+					//	System.out.println(" | Here1 size of labelPrintData.getLabelNoteList().size(): "+labelPrintData.getLabelNoteList().size());
+						dbug = 11;
+						int idx = -1;
+						int lenTxt = 0;
+						String noteText = "", cii = "";
+						for (LabelNote ln : labelPrintData.getLabelNoteList()) {
+							dbug = 12;
+							noteText = ln.getNoteText();
+					//		System.out.println(" | noteText: "+noteText);
+							if(noteText != null && !"".equalsIgnoreCase(noteText.trim())) {
+								lenTxt = noteText.length();
+								//
+								idx = StringUtils.indexOf(noteText, "CII-");
+					//			System.out.println(" | idx: "+idx);
+								while (idx > -1) {
+									dbug = 13;
+									cii = "";
+									try {
+										if((idx + 9) > lenTxt) {
+					//						System.out.println(" | LabelController - note text cii value: lenTxt: "+lenTxt+" | cii value: "+noteText.substring(idx + 4, lenTxt));
+											cii = noteText.substring(idx + 4, lenTxt);
+										} else {
+					//						System.out.println(" | LabelController - note text cii value: idx+9: "+(idx + 9)+" | cii value: "+noteText.substring(idx + 4, idx + 9));
+											cii = noteText.substring(idx + 4, idx + 9);
+											lenTxt = (idx+9);
+										}
+										ciiList.add(cii);
+										idx = StringUtils.indexOf(noteText, "CII-", lenTxt);
+									} catch (Exception e) {
+										idx = -1;
+									}
+								}	
+							}
+						}
+					}
+					//
+					map.put("ciiList", ciiList);
+					dbug = 14;
+					boolean packageWeightRequired = false;
+					boolean mslData = false;
+					boolean dcPerPackage = false;
+					Map<String, LabelField> userInputFieldLMap = new HashMap<String, LabelField>();
+					Map<String, List<LabelField>> labelFieldsByLabel = new HashMap<String, List<LabelField>>();
+					// Find fields that require user input
+					dbug = 15;
+					map.put("packageWeightRequired", packageWeightRequired);
+					map.put("dcPerPackage", dcPerPackage);
+					if (labelPrintData.getDateCodeList() != null && labelPrintData.getDateCodeList().size() > 0) {
+						map.put("dateCodeList", labelPrintData.getDateCodeList());
+					}
 				}
 				else {
 					dbug = 7;
@@ -323,32 +411,9 @@ public class LabelController {
 						if (labelPrintData.getLabelNoteList() != null && labelPrintData.getLabelNoteList().size() > 0) {
 							map.put("labelNoteList", labelPrintData.getLabelNoteList());
 						}
-						/*
-						 * if (labelPrintData.getLabelNoteList() != null &&
-						 * labelPrintData.getLabelNoteList().size() > 0)
-						 * System.out.println("LabelNoteList ==== " +
-						 * labelPrintData.getLabelNoteList()); map.put("labelNoteList",
-						 * labelPrintData.getLabelNoteList());
-						 */
+						
 					}
-					/*
-					 * if (labelPrintData.getSpecialHandlingTextList() != null &&
-					 * labelPrintData.getSpecialHandlingTextList().size() > 0)
-					 * map.put("specialHandlingTextList",
-					 * labelPrintData.getSpecialHandlingTextList());
-					 */
-				//	System.out.println("LabelNoteList ==== " + labelPrintData.getLabelNoteList());
-					/*
-					 * if (labelPrintData.getLabelNoteList() != null &&
-					 * labelPrintData.getLabelNoteList().size() > 0)
-					 * System.out.println("LabelNoteList ==== " +
-					 * labelPrintData.getLabelNoteList()); map.put("labelNoteList",
-					 * labelPrintData.getLabelNoteList());
-					 */
-					/*
-					 * if (StringUtils.isNotBlank(labelPrintData.getSpecialInstructions()))
-					 * map.put("specialInstructions", labelPrintData.getSpecialInstructions());
-					 */
+					
 					map.put("labelList", labelList);
 					map.put("totalQuantity", labelPrintData.getDeliveryQty());
 					map.put("rpmOrderFl", labelPrintData.isRpmOrderFl());
@@ -429,35 +494,14 @@ public class LabelController {
 					dbug = 15;
 					for (Label label : labelList) {
 						dbug = 20;
-						// List<LabelPackagingType> labelPackagingTypeList =
-						// labelDao.getPackagingTypesbyLabelId(label.getId());
 						label.setPackagingTypeList(labelDao.getPackagingTypesbyLabelId(label.getId()));
 						List<LabelField> labelFieldList = labelDao.getLabelFieldListByLabelId(label.getId(), user.getLanguage().getId());
 						if (labelFieldList != null) {
 							dbug = 21;
 							for (LabelField labelField : labelFieldList) {
 								dbug = 22;
-								/*
-								 * if (LabelField.PACKAGE_WEIGHT.equals(labelField.getLabelTypeField().
-								 * getLabelApplicationFieldNm())) { packageWeightRequired = true; } else if
-								 * (LabelField.DATE_LOT_COO_PER_PACKAGE.equals(labelField.getLabelTypeField().
-								 * getLabelApplicationFieldNm())) { dcPerPackage = true; } else if
-								 * ("Y".equals(labelField.getLabelTypeField().getUserInputRequiredFl()) &&
-								 * !userInputFieldLMap.containsKey(labelField.getLabelTypeField().
-								 * getLabelApplicationFieldNm())) {
-								 * userInputFieldLMap.put(labelField.getLabelTypeField().
-								 * getLabelApplicationFieldNm(), labelField); if
-								 * (LabelField.MSL_CODE.equals(labelField.getLabelTypeField().
-								 * getLabelApplicationFieldNm()) ||
-								 * LabelField.MSL_EXPOSED_HOURS.equals(labelField.getLabelTypeField().
-								 * getLabelApplicationFieldNm())) { mslData = true; } if
-								 * (StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm()))
-								 * labelField.setUserInputStartValue(getLabalPrintData(labelPrintData,
-								 * labelField)); }
-								 */
 								if (StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm())) {
 									labelField.setUserInputStartValue(getLabalPrintData(labelPrintData, labelField));
-									// labelField.getLabelTypeField().getDis
 								}
 								userInputFieldLMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(),
 										labelField);
