@@ -135,15 +135,17 @@ $(document)
 						columnDefs : [
 							{ width: 1,targets: 0, className: "text-center", data: "selected" ,visible : false, 
 					        	render: function (data, type, row, meta) {
-					        		if (type === 'display' || type === 'filter') {
-						        		return "<div class='custom-control custom-checkbox'>" +
-						        			"<input type='checkbox' value='Y' class='custom-control-input editor-selected' id='selected-" + eachitem[0].caseIdentifier + "'>" +
-						        			"<label class='custom-control-label' for='selected-" + eachitem[0].caseIdentifier + "'>&nbsp;</label>" +
+					        		if (type === 'display' || type === 'filter') {                               
+						        		return "<div class='custom-control custom-checkbox'>" +                       
+						        			"<input type='checkbox' value='Y' class='custom-control-input editor-selected' id='selected-" + row.caseIdentifier + ">" +
+						        			"<label class='custom-control-label' for='selected'>&nbsp;</label>" +
 						        			"</div>";
 					        		}
 					        		return data; // this will be used for sorting
 					        	}
 					        },
+					        
+					        
 							{
 								targets : 1,
 								className: "text-center",
@@ -157,8 +159,7 @@ $(document)
 									});
 									var idCaseIden = "caseIdetifier"+data;
 									var onclick = '';
-									var href = '';
-									if(!eachitem[0].printed && eachItem[0].noLabel == 'N') {
+									var href = '';								if(!eachitem[0].printed && eachitem[0].noLabel == 'N') {
 										onclick = ' onClick = "printLabel.printPage(\''+data+'\')"';
 										href = ' href="#"';
 									}
@@ -293,7 +294,11 @@ $(document)
 								}								
 							}
 
-							]
+							],
+							rowCallback: function (row, data) {
+					        	// Set the checked state of the checkbox in the table
+					        	$('input.editor-selected', row).prop('checked', data.selected == 'Y');
+					        }
 
 					});
 
@@ -1305,8 +1310,9 @@ PrintLabel = function() {
 			$('#processingModal').modal('hide');
 			printLabel.printed = false;
 			printLabel.dcVisible = false;
+			printLabel.noLabel=false;
 			var result = JSON.parse(xhr.response);
-			totalQuantity = result.totalQuantity;
+//			totalQuantity = result.totalQuantity;
 			printLabelResult = [];
 			/*printLabelResult.push(printed);*/
 			if(result.dateCodeList) {
@@ -1571,12 +1577,14 @@ PrintLabel = function() {
 								}
 							}
 						}
-					}else if(printedLoads != null){
+					}else if(printedLabels == null && printedLoads != null){
 						for(var p = 0; p < printedLoads.length; j++ ) {
 
 							if(printedLoads[p].caseIdentifierCd == printLabelResult[i].caseIdentifier && printedLoads[p].pieceIdentifierCd == printLabelResult[i].pieceIdentifier){
-								if(selectedLabelDataId != null && printedLabels[j].labelId == selectedLabelDataId) {
+								if(selectedLabelDataId != null && printedLoadss[j].loadId == selectedLabelDataId) {
 								printLabelResult[i].printed = true;
+								
+								
 								}
 							}
 						}
