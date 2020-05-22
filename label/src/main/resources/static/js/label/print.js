@@ -133,19 +133,17 @@ $(document)
 							}
 						},
 						columnDefs : [
-							{ width: 1,targets: 0, className: "text-center", data: "selected" ,visible : false, 
-					        	render: function (data, type, row, meta) {
-					        		if (type === 'display' || type === 'filter') {                               
-						        		return "<div class='custom-control custom-checkbox'>" +                       
-						        			"<input type='checkbox' value='Y' class='custom-control-input editor-selected' id='selected-" + row.caseIdentifier + ">" +
-						        			"<label class='custom-control-label' for='selected'>&nbsp;</label>" +
-						        			"</div>";
-					        		}
-					        		return data; // this will be used for sorting
-					        	}
-					        },
-					        
-					        
+							 { width: 1,targets: 0, className: "text-center", data: "selected", 
+						        	render: function (data, type, row, meta) {
+						        		if (type === 'display' || type === 'filter') {
+							        		return "<div class='custom-control custom-checkbox'>" +
+							        			"<input type='checkbox' value='Y' class='custom-control-input editor-selected' id='selected-" + row.uid + "'>" +
+							        			"<label class='custom-control-label' for='selected-" + row.uid + "'>&nbsp;</label>" +
+							        			"</div>";
+						        		}
+						        		return data; // this will be used for sorting
+						        	}
+						        },
 							{
 								targets : 1,
 								className: "text-center",
@@ -1258,7 +1256,6 @@ PrintLabel = function() {
 		document.getElementById('printErrorMessageDiv').style.display = 'none';
 		$("#printButtonfreightCarrier").prop('disabled', false);
 		printLabel.clear();
-		noLabel = 'Y';
 		var formData = new FormData();
 		var valid = true;
 
@@ -1320,7 +1317,7 @@ PrintLabel = function() {
 					var eachRowRslt = result.dateCodeList[i];
 					eachRowRslt['uid'] = i+1;
 					eachRowRslt['printed'] = printLabel.printed;
-					eachRowRslt['noLabel'] = printLabel.noLabel;
+					eachRowRslt['noLabel'] = result.noLabel;
 					eachRowRslt['dcVisible'] = printLabel.dcVisible;
 					printLabelResult.push(eachRowRslt);
 
@@ -1446,7 +1443,7 @@ PrintLabel = function() {
 		}
 		document.getElementById('shcnumber').innerHTML = ' '+result.shc;
 		var shcText = '';
-		printLabel.noLabel = 'N';
+		printLabel.noLabel = result.noLabel;
 		openJob = result.openJob;
 		printedLabels=result.printedLabels;
 		printedLoads=result.printedLoads;
@@ -1555,8 +1552,6 @@ PrintLabel = function() {
 			printLabel.labelListTable.draw();
 		}
 		document.getElementById('labelFieldDiv').style.display = '';
-	}else if(result.labelList == null && result.defaultLabelAlrt == 'N'){
-		printLabel.noLabel = 'Y';
 	}
 		if(result.freightCarrierInfo != "N")
 		{
@@ -1599,7 +1594,7 @@ PrintLabel = function() {
 				printLabel.dateCodeListTable.order([ 0, "asc" ]);
 				printLabel.dateCodeListTable.draw();
 				$('#dateCodeListDiv').show();
-				document.getElementById('dateCodeListDiv').style.display = '';
+		//		document.getElementById('dateCodeListDiv').style.display = '';
 				$(".CompleteCancelbutton").show();
 				$("#printButtonfreightCarrier").hide();
 				$("#dateCodeListTable tbody tr").css('cursor', 'pointer');
@@ -1619,7 +1614,7 @@ PrintLabel = function() {
 
 				// show/hide load ID column if not RPM
 				//	printLabel.dateCodeListTable.column(0).visible(result.rpmOrderFl);
-				if(noLabel == 'Y')
+				if(result.noLabel == 'Y')
 					{
 					printLabel.dateCodeListTable.column(0).visible(true);
 					printLabel.dateCodeListTable.column(10).visible(false);
