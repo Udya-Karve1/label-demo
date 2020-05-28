@@ -1,6 +1,7 @@
 var printLabelResult = [];
 var labelData = [];
 var selectedLabelDataId = '';
+var selectedLoadDataId = '';
 var labeldataValues = [];
 var lastfiveSearchVal = [];
 var lastfiveDeliveryLinechVal = [];
@@ -93,19 +94,6 @@ $(document)
 								targets : 0,
 								data : "name"
 							},
-
-							/*{
-									targets : 1,className: "text-center",
-									data : "id",
-									orderable : false,
-											render : function(data,
-													type, row, meta) {
-												return "<input type='number' id='quantVal-" + data + "' value='1' class = 'text-center' min=1 />";
-												+ data
-												+ '" class = "" min=1 />';
-									}
-
-										},*/
 							{
 								targets : 1,className: "text-center",
 								data : "packagingTypeName",
@@ -118,6 +106,7 @@ $(document)
 			printLabel.dateCodeListTable = $('#dateCodeListTable').DataTable(
 					{
 						paging : false,
+
 						scrollCollapse: true,
 						ordering : false,
 						info : false,
@@ -133,17 +122,18 @@ $(document)
 							}
 						},
 						columnDefs : [
-							 { width: 1,targets: 0, className: "text-center", data: "selected", 
-						        	render: function (data, type, row, meta) {
-						        		if (type === 'display' || type === 'filter') {
-							        		return "<div class='custom-control custom-checkbox'>" +
-							        			"<input type='checkbox' value='Y' class='custom-control-input editor-selected' id='selected-" + row.uid + "'>" +
-							        			"<label class='custom-control-label' for='selected-" + row.uid + "'>&nbsp;</label>" +
-							        			"</div>";
-						        		}
-						        		return data; // this will be used for sorting
-						        	}
-						        },
+							{
+								targets : 0,
+								className : "text-center",
+								orderable : false,
+								data : "uid",
+								render : function(data,
+										type, row, meta) {
+									return '<input type="checkbox" value="'
+											+ data
+											+ '" class = "chckbody" />';
+								}
+							},
 							{
 								targets : 1,
 								className: "text-center",
@@ -238,26 +228,6 @@ $(document)
 								targets : 10,className: "text-center",
 								data : "loadId",
 								orderable : false
-								/*render : function(data,
-												type, row, meta) {
-											var eachitem = printLabelResult
-											.filter(function(eachrow) {
-													return (data == eachrow.uid);
-											});
-
-
-											var idLoad = "gotoLoad"+data;
-
-											var onclick = '';
-											var href = '';
-
-											if(!eachitem[0].printed) {
-												onclick = ' onClick = "printLabel.printPage(\''+data+'\')"';
-												href = ' href="#"';
-											}
-											return '<a ' + href + ' id = "'+idLoad+'" class="customLink" ' + onclick + '>'+eachitem[0].loadId+'</a>';
-
-										}*/
 							},
 							{
 								targets: 11,
@@ -292,11 +262,7 @@ $(document)
 								}								
 							}
 
-							],
-							rowCallback: function (row, data) {
-					        	// Set the checked state of the checkbox in the table
-					        	$('input.editor-selected', row).prop('checked', data.selected == 'Y');
-					        }
+							]
 
 					});
 
@@ -316,7 +282,7 @@ PrintLabel = function() {
 	var metadata;
 	var openJob;
 	var printedLabels;
-	var printedLoads;
+	var printedLoadsVal;
 	var labelFieldsByLabel;
 	var labelFieldsForSelectedLabel;
 	var selectedLabelId;
@@ -327,7 +293,7 @@ PrintLabel = function() {
 	var labelListWaybill = '';
 	var labelListInbnd = '';
 	var printed = false;
-	var noLabel = false;
+	var noLabel = 'N';
 	var dcVisible = false;
 	var printedData = [];
 	this.clearAll = function() {
@@ -364,29 +330,21 @@ PrintLabel = function() {
 		$('#labelFieldDiv').show();
 		$('#DOSHCSearchButton').show();
 		$('#DOSHCClearButton').show();
+		$('#dateCodeListDiv').show();
 		$("#delivery").prop("readonly", false);
 		$("#deliveryLine").prop("readonly", false);
 		$("#labelPrinter").prop("readonly", false);
 		$("#printButtonfreightCarrier").prop('disabled', false);
-		//	$("#searchLabelTypeCode").prop("readonly", false);
 		$('#searchLabelTypeCode').attr("disabled", false); 
-		/*if($('#labelListTable tr').length != 2)
-			{
-		$('.radiochecked').prop("checked", false);
-			}*/
 		$('.chckbody').prop("checked", false);
 		$(".CompleteCancelbutton").show();
-	//	printLabel.ShowHideCompleteCancel();
 
 	}
 
 	this.ShowHideCompleteCancel = function(){
-//		alert($("#labelFieldDiv").is(":visible") +" && "+$("#dateCodeListDiv").is(":visible"))
 		if($("#labelFieldDiv").is(":visible") && $("#dateCodeListDiv").is(":visible")){
 			$('.CompleteCancelbutton').show();
-//			alert("Un-Hide")
 		}else{
-//			alert("Hide "+$('.CompleteCancelbutton').length)
 			$('.CompleteCancelbutton').hide();
 		}
 	}
@@ -400,6 +358,7 @@ PrintLabel = function() {
 		document.getElementById('labelFieldDiv').style.display = 'none';
 		document.getElementById('labelsCheckedErrorDiv').style.display = 'none';
 		document.getElementById('dateCodeListDiv').style.display = 'none';
+		$('#dateCodeListDiv').hide();
 		printLabel.ShowHideCompleteCancel();
 
 	}
@@ -433,6 +392,7 @@ PrintLabel = function() {
 	}
 
 	this.printPage = function(uid) {
+		$('#dateCodeListDiv').hide();
 		document.getElementById('printSuccessMessageDiv').style.display = 'none';
 		document.getElementById('printErrorMessageDiv').style.display = 'none';
 		$('#DOSHCSearchButton').hide();
@@ -587,6 +547,7 @@ PrintLabel = function() {
 	}
 	
 	this.printfreightData = function(){
+		$('#dateCodeListDiv').hide();
 		document.getElementById('printSuccessMessageDiv').style.display = 'none';
 		document.getElementById('printErrorMessageDiv').style.display = 'none';
 		$("#printButtonfreightCarrier").prop('disabled', false);
@@ -731,7 +692,7 @@ PrintLabel = function() {
 		if(printLabel.labelFieldsForSelectedLabel.length != 0){
 			 for (var k = 0; k < printLabel.labelFieldsForSelectedLabel.length; k++) {
 				 var html = '<table id="labelprintlistTable" class="table table-striped table-bordered compact dataTable no-footer" style="width: 100%;" role="grid">';
-					html += '<col width="150"><col width="120"><col width="10"><thead><tr><th style = "padding: 0 0.75rem;">Label Field Name</th><th style = "padding: 0 0.75rem;">Data to send to label</th><th class="text-center" style = "padding: 0 0.75rem;">Edit</th></tr>';
+					html += '<col width="20"><col width="10"><col width="50"><thead><tr><th style = "padding: 0 0.75rem;">Label Field Name</th><th style = "padding: 0 0.75rem;">Data to send to label</th><th class="text-center" style = "padding: 0 0.75rem;">Edit</th></tr>';
 					html += '</thead></tbody>';
 				//  ME: 04/14/2020 - Remove non-RP12 line per Leslie.  QC: 42740	
 				//	html += '</thead></tbody><tr><td style = "padding: 0 0.75rem;">Load'
@@ -963,8 +924,7 @@ PrintLabel = function() {
 		html += '</div>';
 		$('#lbqHelpDiv').html(html);
 			
-	}	
-	
+	}
 	this.createTable = function() {
 		printLabel.printLoadList = [];
 		var fieldToDisp=[];
@@ -982,7 +942,7 @@ PrintLabel = function() {
 		var labelPackageTable = printLabel.labelDetailsPerPackageGrp.printLabelByLoad;
 		for (var i = 0; i < labelPackageTable.length; i++) {
 				var html = '<table id="labelprintlistTable" class="table table-striped table-bordered compact dataTable no-footer" style="width: 100%;" role="grid">';
-				html += '<col width="150"><col width="120"><col width="10"><thead><tr><th style = "padding: 0 0.75rem;">Label Field Name</th><th style = "padding: 0 0.75rem;">Data to send to label</th><th class="text-center" style = "padding: 0 0.75rem;">Edit</th></tr>';
+				html += '<col width="20"><col width="10"><col width="50"><thead><tr><th style = "padding: 0 0.75rem;">Label Field Name</th><th style = "padding: 0 0.75rem;">Data to send to label</th><th class="text-center" style = "padding: 0 0.75rem;">Edit</th></tr>';
 				html += '</thead></tbody><tr><td style = "padding: 0 0.75rem;">'+labelPackageTable[i].printLabelByLoadHeader.loadLabel
 						+ labelPackageTable[i].printLabelByLoadHeader.loadId
 						+ '</td>';
@@ -1256,6 +1216,7 @@ PrintLabel = function() {
 		document.getElementById('printErrorMessageDiv').style.display = 'none';
 		$("#printButtonfreightCarrier").prop('disabled', false);
 		printLabel.clear();
+
 		var formData = new FormData();
 		var valid = true;
 
@@ -1307,9 +1268,10 @@ PrintLabel = function() {
 			$('#processingModal').modal('hide');
 			printLabel.printed = false;
 			printLabel.dcVisible = false;
-			printLabel.noLabel=false;
+			
+			printLabel.noLabel='N';
 			var result = JSON.parse(xhr.response);
-//			totalQuantity = result.totalQuantity;
+			totalQuantity = result.totalQuantity;
 			printLabelResult = [];
 			/*printLabelResult.push(printed);*/
 			if(result.dateCodeList) {
@@ -1318,6 +1280,7 @@ PrintLabel = function() {
 					eachRowRslt['uid'] = i+1;
 					eachRowRslt['printed'] = printLabel.printed;
 					eachRowRslt['noLabel'] = result.noLabel;
+				
 					eachRowRslt['dcVisible'] = printLabel.dcVisible;
 					printLabelResult.push(eachRowRslt);
 
@@ -1446,7 +1409,7 @@ PrintLabel = function() {
 		printLabel.noLabel = result.noLabel;
 		openJob = result.openJob;
 		printedLabels=result.printedLabels;
-		printedLoads=result.printedLoads;
+		printedLoadsVal=result.printedLoads;
 		//	printLabel.selectedLabelDataId = "";
 		if (result.labelNoteList) {
 			for (var s = 0; s < result.labelNoteList.length; s++) {
@@ -1509,40 +1472,40 @@ PrintLabel = function() {
 				var packageTypeList = '';
 				if (eachLabel.packagingTypeList
 					&& (0 < eachLabel.packagingTypeList.length)) {
-					eachLabel.packagingTypeList.forEach(function(eachType) {
+				eachLabel.packagingTypeList.forEach(function(eachType) {
 					packageTypeList += eachType.packagingTypeName + ', ';
 					packageTypeList = packageTypeList.slice(0, -2);
 
-					});
-				}
-				labeldataValues.push({
-					id: result.labelList[l].id,
-					name: result.labelList[l].name,
-					packagingTypeName: result.labelList[l].packagingTypeList[0].packagingTypeName,
-				//quantity: quantity
-				})
-
-				if (flag) {
-
-					labelData
-					.push({
-						name : '<div class="custom-control custom-radio"><input type="radio" name="labelRadio" checked="true" class="custom-control-input radiochecked" id="'+result.labelList[l].id+'"/>' 
-						+ '<label class="custom-control-label font-weight-bold" for="'+result.labelList[l].id+'">'+result.labelList[l].name+'</label></div>',
-						packagingTypeName : result.labelList[l].packagingTypeList[0].packagingTypeName,
-						id: result.labelList[l].id
-					});
-					selectedLabelDataId = result.labelList[l].id;
-				}
-				else{
-					labelData
-					.push({
-						name : '<div class="custom-control custom-radio"><input type="radio" name="labelRadio" class="custom-control-input radiochecked" id="'+result.labelList[l].id+'" onclick = "printLabel.getSelectedId(\''+result.labelList[l].id+'\')"/>' 
-						+ '<label class="custom-control-label font-weight-bold" for="'+result.labelList[l].id+'">'+result.labelList[l].name+'</label></div>',
-						packagingTypeName : result.labelList[l].packagingTypeList[0].packagingTypeName,
-						id: result.labelList[l].id
-					});
-				}
+				});
 			}
+			labeldataValues.push({
+				id: result.labelList[l].id,
+				name: result.labelList[l].name,
+				packagingTypeName: result.labelList[l].packagingTypeList[0].packagingTypeName,
+				//quantity: quantity
+			})
+
+			if (flag) {
+
+				labelData
+				.push({
+					name : '<div class="custom-control custom-radio"><input type="radio" name="labelRadio" checked="true" class="custom-control-input radiochecked" id="'+result.labelList[l].id+'"/>' 
+					+ '<label class="custom-control-label font-weight-bold" for="'+result.labelList[l].id+'">'+result.labelList[l].name+'</label></div>',
+					packagingTypeName : result.labelList[l].packagingTypeList[0].packagingTypeName,
+					id: result.labelList[l].id
+				});
+				selectedLabelDataId = result.labelList[l].id;
+			}
+			else{
+				labelData
+				.push({
+					name : '<div class="custom-control custom-radio"><input type="radio" name="labelRadio" class="custom-control-input radiochecked" id="'+result.labelList[l].id+'" onclick = "printLabel.getSelectedId(\''+result.labelList[l].id+'\')"/>' 
+					+ '<label class="custom-control-label font-weight-bold" for="'+result.labelList[l].id+'">'+result.labelList[l].name+'</label></div>',
+					packagingTypeName : result.labelList[l].packagingTypeList[0].packagingTypeName,
+					id: result.labelList[l].id
+				});
+			}
+		}
 		// printLabel.drawlabelDataTable(labeldataValues);
 		if (result.labelList) {
 			printLabel.labelListTable.clear();
@@ -1550,9 +1513,11 @@ PrintLabel = function() {
 
 			printLabel.labelListTable.order([ 0, "asc" ]);
 			printLabel.labelListTable.draw();
+
 		}
-		document.getElementById('labelFieldDiv').style.display = '';
-	}
+		
+		}
+
 		if(result.freightCarrierInfo != "N")
 		{
 			if (result.dateCodeList) {
@@ -1572,15 +1537,15 @@ PrintLabel = function() {
 								}
 							}
 						}
-					}else if(printedLabels == null && printedLoads != null){
-						for(var p = 0; p < printedLoads.length; j++ ) {
+					}else if(printedLabels == null && printedLoadsVal != null){
+						for(var p = 0; p < printedLoadsVal.length; p++ ) {
 
-							if(printedLoads[p].caseIdentifierCd == printLabelResult[i].caseIdentifier && printedLoads[p].pieceIdentifierCd == printLabelResult[i].pieceIdentifier){
-								if(selectedLabelDataId != null && printedLoadss[j].loadId == selectedLabelDataId) {
+							if(printedLoadsVal[p].caseIdentifierCd == printLabelResult[i].caseIdentifier && printedLoadsVal[p].pieceIdentifierCd == printLabelResult[i].pieceIdentifier){
+							//	if(selectedLoadDataId != null && printedLoads[p].loadId == selectedLoadDataId) {
 								printLabelResult[i].printed = true;
 								
 								
-								}
+						//		}
 							}
 						}
 						
@@ -1617,8 +1582,14 @@ PrintLabel = function() {
 				if(result.noLabel == 'Y')
 					{
 					printLabel.dateCodeListTable.column(0).visible(true);
-					printLabel.dateCodeListTable.column(10).visible(false);
+					printLabel.dateCodeListTable.column(11).visible(false);
+					$('#labelFieldDiv').hide();
 					}
+				else{
+					printLabel.dateCodeListTable.column(0).visible(false);
+					printLabel.dateCodeListTable.column(11).visible(true);
+					document.getElementById('labelFieldDiv').style.display = '';
+				}
 				printLabel.dateCodeListTable.clear();
 				printLabel.dateCodeListTable.rows.add(printLabelResult);
 				printLabel.dateCodeListTable.order([ 0, "asc" ]);
@@ -1628,6 +1599,7 @@ PrintLabel = function() {
 		else{
 			$("#printButtonfreightCarrier").show();
 			$(".CompleteCancelbutton").show();
+			document.getElementById('labelFieldDiv').style.display = '';
 		}
 		if (result.labelFieldsByLabel) {
 			printLabel.labelFieldsByLabel = result.labelFieldsByLabel;
@@ -1641,7 +1613,6 @@ PrintLabel = function() {
 	this.getSelectedId = function(id) {
 		var printedLoads = [];
 		var printedLabels1 = [];
-		var printedLoads1 = [];
 		var formData = new FormData();
 		var searchLabelTypeCode = document
 		.getElementById('searchLabelTypeCode').options[document
@@ -1671,16 +1642,6 @@ PrintLabel = function() {
 				}
 
 			}
-			//qc:42585
-			if(result.printedLoads) {
-				for (i=0; i<result.printedLoads.length; i++) {
-					var eachRowRslt = result.printedLoads[i];
-					printedLoads1.push(eachRowRslt);
-
-				}
-
-			}
-			
 			selectedLabelDataId = id;
 			for(var i = 0 ; i < printLabelResult.length ; i++)
 			{
@@ -1688,22 +1649,6 @@ PrintLabel = function() {
 					for(var j = 0; j < printedLabels1.length; j++ ) {
 						if(printedLabels1[j].caseIdentifierCd == printLabelResult[i].caseIdentifier && printedLabels1[j].pieceIdentifierCd == printLabelResult[i].pieceIdentifier) {
 							if(selectedLabelDataId != null && printedLabels1[j].labelId == selectedLabelDataId) {
-								printedLoads.push(i);
-							}
-
-						}
-					}
-				}else {
-					printLabelResult[i].printed = false;
-				}
-			}
-		//	selectedLoadDataId = id;
-			for(var i = 0 ; i < printLabelResult.length ; i++)
-			{
-				if(printedLoads1.length != null){
-					for(var j = 0; j < printedLoads1.length; j++ ) {
-						if(printedLoads1[j].caseIdentifierCd == printLabelResult[i].caseIdentifier && printedLoads1[j].pieceIdentifierCd == printLabelResult[i].pieceIdentifier) {
-							if(selectedLabelDataId != null && printedLabels1[j].loadId == selectedLabelDataId) {
 								printedLoads.push(i);
 							}
 
@@ -1840,23 +1785,37 @@ PrintLabel = function() {
 			if(printLabel.noLabel == 'Y')
 				{
 				var loadFieldList = [];
+				var loadList = [];
+				var jobLoadList = [];
 				var idx = 0;
-				printLabel.dateCodeListTable.rows().eq(0).each(function (index) {
-					var rowData = printLabel.dateCodeListTable.row(index).data();
-					var newVal = '';
-					//formData.append('displayFieldHelpTx',rowData.displayFieldHelpTx?rowData.displayFieldHelpTx:'');
-					if (rowData.selected == 'Y') {
-						loadFieldList.push({
-							"loadId": rowData.loadId,
-							"shipLineId": rowData.shipLineId,
-							"pieceIdentifier": rowData.pieceIdentifier,
-							"caseIdentifier":rowData.caseIdentifier
-			        	});
-						idx++;
-					}
-				});
-			//	formData.append('labelFieldListJSON', JSON.stringify(loadFieldList));
+				$.each(
+						$('.chckbody:checked'),
+						function() {
+							var chkval = $(this)
+									.val();
+							var eachitem = printLabelResult
+									.filter(function(eachrow) {
+										return (chkval == eachrow.uid);
+									});
+						
+							if(eachitem[0].loadId == undefined || eachitem[0].loadId == null ) {
+								eachitem[0].loadId = '';
+							}
+							loadList.push(eachitem[0].loadId);
+							jobLoadList.push({
+									loadId : eachitem[0].loadId
+							});
+							console.log(printLabelResult,"YEHHHHHHHHHH");
+							loadFieldList
+									.push({
+										loadId : loadList,
+										pieceIdentifierCd : eachitem[0].pieceIdentifier,
+										shipLineIdCd : eachitem[0].shipLineId,
+										caseIdentifierCd : eachitem[0].caseIdentifier
+									});
+						});
 				printLabel.fillJobLoad(loadFieldList);
+				formData.append('jobLoadListJSON', JSON.stringify(jobLoadList));
 				}
 			formData.append('deliveryNo', delivery);
 			formData.append('deliveryLineNo', deliveryLine);
@@ -2167,6 +2126,7 @@ PrintLabel = function() {
 		for (var i=0; i < options.length; i++) {
 			if (options[i].selected) {
 				$('#shcDiv').hide();
+				$('#dateCodeListDiv').hide();
 				$('#labelPrintDiv').hide();
 				$('#labelFieldDiv').hide();
 				printLabel.ShowHideCompleteCancel();
