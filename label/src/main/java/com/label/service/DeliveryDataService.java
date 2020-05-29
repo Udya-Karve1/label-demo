@@ -305,6 +305,7 @@ public class DeliveryDataService {
 	 */
 	public void updateWMS3(List<String> caseIdentifiers, String whName, User user) {
 		for(String caseId : caseIdentifiers) {
+			System.out.println(" | caseId: "+caseId);
 			redPrairieService.updateWMS3(caseId, whName, user);
 		}
 	}

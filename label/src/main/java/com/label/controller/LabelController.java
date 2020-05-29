@@ -535,7 +535,6 @@ public class LabelController {
 	@RequestMapping(value = "/label/completePrint")
 	@ResponseBody
 	public Map<String, Object> completePrint(@ModelAttribute JobRequest jobReq, HttpServletRequest request) {
-		
 		Map<String, Object> map = new HashMap<>();
 		Map<String,Object> mapData = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
@@ -552,55 +551,53 @@ public class LabelController {
 					 loadIds.add(jl.getLoadId());
 					 caseIdentifiers.add(jl.getCaseIdentifierCd());
 					 avgCostloadperLabel.put(jl.getLoadId(),labelDao.getAvgCostLoadPerLabel(jl.getLoadId(), user.getWarehouse().getId(),job.getId()));
+				} else {
+					System.out.println(" | load already exists");
 				}
-			
-				else {
-					System.out.println("load already exists");
-				}
-				
 			}
-		}	
-		
+		}
 		mapData.put("job", job);
-		
 		mapData.put("user", user);
-		try
-		{ 
+		try {
+			System.out.println(" | jobReq.getNoLabel(): "+jobReq.getNoLabel());
 			if(StringUtils.equals(jobReq.getNoLabel(),("N"))) {
-			if(user.getWarehouse().getSendToLscFl() != null && user.getWarehouse().getSendToLscFl().equals("Y") && user.getWarehouse().getWmsTypeCd().equals("RP2012")) {
-				FtpHelper.createFile(mapData,avgCostloadperLabel); 
-			}
-			if(user.getWarehouse().getSendToWmsFl() != null && user.getWarehouse().getSendToWmsFl().equals("Y") && user.getWarehouse().getWmsTypeCd().equals("RP2012")) {
-				//deliveryDataService.updateWMS(loadIds, user.getWarehouse().getName());
-				//  deliveryDataService.updateWMS(caseIdentifiers, "USMC");
-				//  deliveryDataService.updateWMS(loadIds, "USMC");
-				// ME: 02/27/2020 - When RP change is made or needs testing, uncomment the line below and comment out the line above.
-				  deliveryDataService.updateWMS3(loadIds, "USMC", user);
-			}
-			}
-			else {
+				if(user.getWarehouse().getSendToLscFl() != null && user.getWarehouse().getSendToLscFl().equals("Y") && user.getWarehouse().getWmsTypeCd().equals("RP2012")) {
+					FtpHelper.createFile(mapData,avgCostloadperLabel); 
+				}
+				if(user.getWarehouse().getSendToWmsFl() != null && user.getWarehouse().getSendToWmsFl().equals("Y") && user.getWarehouse().getWmsTypeCd().equals("RP2012")) {
+					//deliveryDataService.updateWMS(loadIds, user.getWarehouse().getName());
+					//  deliveryDataService.updateWMS(caseIdentifiers, "USMC");
+					//  deliveryDataService.updateWMS(loadIds, "USMC");
+					// ME: 02/27/2020 - When RP change is made or needs testing, uncomment the line below and comment out the line above.
+					System.out.println(" | getNoLabel = N - B4 RP call...");
+					deliveryDataService.updateWMS3(loadIds, "USMC", user);
+				}
+			} else {
 				String jobLoadListJSON = request.getParameter("jobLoadListJSON");
 				if (StringUtils.isNotBlank(jobLoadListJSON)) {
 					try {
 						JSONArray jobLoadListArray = new JSONArray(jobLoadListJSON);
 						System.out.println("json val " + jobLoadListArray);
-						
+						//
+						// ME: 05/26/2020 - loadIds is set up above based on open job.  This one is based on, I'm assuming,
+						// 		the items selected by the user (checkbox)  So you need to clear the previously set loadIds List 
+						//		so this processes only those loads that were selected.
+						loadIds = new ArrayList<String>();
 						for (int i = 0; i < jobLoadListArray.length(); i++) {
 							JSONObject obj = jobLoadListArray.getJSONObject(i);
 							System.out.println("json onj " + obj);
 							loadIds.add(obj.getString("loadId"));
 						}
-					}
-					catch(Exception e) {
+					} catch(Exception e) {
 						e.printStackTrace();
 					}
 				}
+				System.out.println(" | getNoLabel = Y - B4 RP call...");
 				deliveryDataService.updateWMS3(loadIds, "USMC", user);
 			}
-		}
-		catch (IOException e) { // TODO
+		} catch (IOException e) {
 			e.printStackTrace();
-			}
+		}
 		labelDao.insertJobHist(job);
 		/*
 		 * if(job.getJobLoadList() != null) { labelDao.deleteJobLoad(job.getId());
@@ -619,9 +616,9 @@ public class LabelController {
 			map.put("successMessages", successMessages);
 		return map;
 	}
-
-	 
-
+	
+	
+	
 	@RequestMapping(value = "/label/deleteJob")
 	@ResponseBody
 	public Map<String, Object> deleteJob(@ModelAttribute Job job, HttpServletRequest request) {
