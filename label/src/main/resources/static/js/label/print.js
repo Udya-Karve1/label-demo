@@ -1581,6 +1581,7 @@ PrintLabel = function() {
 				//	printLabel.dateCodeListTable.column(0).visible(result.rpmOrderFl);
 				if(result.noLabel == 'Y')
 					{
+					alert("Special Handling Code "+result.defaultLabelAlrtSHC+" has No Label(s) Associated to It.");
 					printLabel.dateCodeListTable.column(0).visible(true);
 					printLabel.dateCodeListTable.column(11).visible(false);
 					$('#labelFieldDiv').hide();
@@ -1773,12 +1774,13 @@ PrintLabel = function() {
 	}
 
 	this.completePrint = function() {
-
+		
 		$('#processingModal').modal('show');
 		var formData = new FormData();
 		var delivery = document.getElementById('delivery').value.trim();
 		var deliveryLine = document.getElementById('deliveryLine').value
 		.trim();
+		var chkvalText = '';
 		if (delivery == '' || deliveryLine == '') {
 			valid = false;
 		} else {
@@ -1788,10 +1790,11 @@ PrintLabel = function() {
 				var loadList = [];
 				var jobLoadList = [];
 				var idx = 0;
+				var chkval = '';
 				$.each(
 						$('.chckbody:checked'),
 						function() {
-							var chkval = $(this)
+							chkval = $(this)
 									.val();
 							var eachitem = printLabelResult
 									.filter(function(eachrow) {
@@ -1814,9 +1817,34 @@ PrintLabel = function() {
 										caseIdentifierCd : eachitem[0].caseIdentifier
 									});
 						});
+				
 				printLabel.fillJobLoad(loadFieldList);
 				formData.append('jobLoadListJSON', JSON.stringify(jobLoadList));
+				if(chkval == ''){
+					alert("Kindly select atleast one load before completing the job");
+					$('#processingModal').modal('hide');
+					valid = false;
 				}
+				else{
+					formData.append('deliveryNo', delivery);
+					formData.append('deliveryLineNo', deliveryLine);
+					formData.append('noLabel',printLabel.noLabel);
+					var xhr = new XMLHttpRequest();
+					xhr.open('POST', '/label/completePrint', true);
+					xhr.onload = function () {
+						$('#processingModal').modal('hide');
+						var result = JSON.parse(xhr.response);
+					}
+
+					xhr.send(formData);
+					document.getElementById('printSuccessMessageDiv').style.display = 'none';
+					document.getElementById('printErrorMessageDiv').style.display = 'none';
+					//$('#printSuccessMessageDiv').hide();
+					printLabel.clearAll();
+					return false;
+				}
+				}
+			else{
 			formData.append('deliveryNo', delivery);
 			formData.append('deliveryLineNo', deliveryLine);
 			formData.append('noLabel',printLabel.noLabel);
@@ -1833,8 +1861,9 @@ PrintLabel = function() {
 			//$('#printSuccessMessageDiv').hide();
 			printLabel.clearAll();
 			return false;
-
+			}
 		}
+	//	return false;		
 	}
 	
 	this.print = function(val) {
