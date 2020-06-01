@@ -1821,7 +1821,7 @@ PrintLabel = function() {
 				printLabel.fillJobLoad(loadFieldList);
 				formData.append('jobLoadListJSON', JSON.stringify(jobLoadList));
 				if(chkval == ''){
-					alert("Kindly select atleast one load before completing the job");
+					alert("You must select a UCL Load# before you can Complete the job");
 					$('#processingModal').modal('hide');
 					valid = false;
 				}
