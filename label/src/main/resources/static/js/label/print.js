@@ -1581,7 +1581,7 @@ PrintLabel = function() {
 				//	printLabel.dateCodeListTable.column(0).visible(result.rpmOrderFl);
 				if(result.noLabel == 'Y')
 					{
-					alert("Special Handling Code "+result.defaultLabelAlrtSHC+" has No Label(s) Associated to It.");
+					alert("Special Handling Code "+result.shc+" has No Label(s) Associated to It.");
 					printLabel.dateCodeListTable.column(0).visible(true);
 					printLabel.dateCodeListTable.column(11).visible(false);
 					$('#labelFieldDiv').hide();
