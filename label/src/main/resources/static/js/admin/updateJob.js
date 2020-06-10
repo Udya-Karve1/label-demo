@@ -399,6 +399,12 @@ UpdateJob = function(){
 	        format:'MM/DD/YYYY HH24:MI',
 	        readonly: false,
 	    });
+	    $('#rsnChnge').on("keyup",function() {
+	    	  var maxLength = $(this).attr("maxlength");
+	    	  if(maxLength == $(this).val().length) {
+	    	    alert("You can't write more than " + maxLength +" chacters")
+	    	  }
+	    	})
 	}
 	
 	this.saveUpdateJob = function() {
