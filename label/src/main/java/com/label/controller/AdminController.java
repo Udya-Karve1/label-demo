@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
@@ -25,6 +26,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.label.domain.CodeName;
+import com.label.domain.JobAudit;
+import com.label.domain.JobData;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
 import com.label.domain.LabelMap;
@@ -894,4 +897,69 @@ public class AdminController {
 		return map;
 	}
 	
+	@RequestMapping(value = "/admin/updateJob")
+	@PreAuthorize("hasAuthority('JOBMT')")
+	@ResponseBody
+	public ModelAndView updateJob(Model model) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> params = new HashMap<>();
+		params.put("themeTxPath", user.getThemeTxPath());
+		return new ModelAndView("admin/updateJob", params);
+	}
+	
+	@RequestMapping(value = "/admin/getopenJobs")
+	  @ResponseBody public Map<String, Object> getOpenJobsData(HttpServletResponse response) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<JobData> jobDataList = labelDao.getOpenJobsData();
+		if (null != jobDataList && jobDataList.size() > 0) {
+			params.put("jobDataList", jobDataList);
+		} else {
+			errorMessages.add("No Open Jobs found!!");
+		}
+		if (!errorMessages.isEmpty())
+			params.put("errorMessages", errorMessages);
+		return params;
+	  }
+	
+	@RequestMapping(value = "/admin/getJobsOverXMin")
+	  @ResponseBody public Map<String, Object> getJobsOverXMin(@RequestParam(name="xMin") Integer xMin, HttpServletResponse response) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<JobData> jobDataList = labelDao.getJobsOverXMin(xMin);
+		if (null != jobDataList && jobDataList.size() > 0) {
+			params.put("jobDataList", jobDataList);
+		} else {
+			errorMessages.add("No Jobs found over "+xMin+" minutes!!");
+		}
+		if (!errorMessages.isEmpty())
+			params.put("errorMessages", errorMessages);
+		return params;
+	  }
+	
+	@RequestMapping(value = "/admin/saveUpdateJob")
+	  @ResponseBody public Map<String, Object> saveUpdateJob(@ModelAttribute JobAudit jobAudit, HttpServletResponse response) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		List<String> successMessages = new ArrayList<String>();
+		List<String> errorMessages = new ArrayList<String>();
+		
+		User user = labelDao.getAuthenticatedlUser();
+		JobData jobData = labelDao.getJobDataByJobId(jobAudit.getJobId());
+		jobAudit.setCreateUser(user);
+		jobAudit.setJobCreatedByUserId(jobData.getCreateUser().getId());
+		try {
+			labelDao.updateJobHistCompDateSecDiff(jobAudit.getNewCompDt(),jobAudit.getJobId());
+			labelDao.insertJobAudit(jobAudit);
+			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+		}
+		catch (Exception e) {
+			log.error("Problem while updating completion time. Error on: AdminController.java file, Method: saveUpdateJob ", e);
+			errorMessages.add(e.toString());
+		}
+		if (!errorMessages.isEmpty())
+			params.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty())
+			params.put("successMessages", successMessages);
+		return params;
+	  }
 }

@@ -30,6 +30,8 @@ import com.label.domain.MoistureSensitivityLevel;
 import com.label.domain.ReportData;
 import com.label.domain.User;
 import com.label.domain.Job;
+import com.label.domain.JobAudit;
+import com.label.domain.JobData;
 import com.label.domain.JobLoad;
 import com.label.domain.JobLoadLabel;
 import com.label.domain.Warehouse;
@@ -555,15 +557,26 @@ public interface LabelMapper {
 
 		 /**insert job from job to job_hist**/
 	
+//	 @Insert("insert into label_own.job_hist" +
+//	  "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, seconds_diff, "
+//	  + "create_dt, create_user_id, completed_dt, completed_user_id,shc_cd) "
+//	  + "select" +
+//	 " job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, (cast(sys_extract_utc(systimestamp) as DATE) - create_dt)*24*60*60 AS DIFF,"
+//	 + " create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{createUserId,jdbcType=INTEGER}, shc_cd "
+//	  +" from label_own.job where job_id = #{jobId,jdbcType=INTEGER}" )
+//	  @SelectKey(statement="select max(job_id) from label_own.job_hist",
+//	  keyProperty="id", before=true, resultType=int.class) int insertJobHist(int jobId, int createUserId);
+	 
+	 // DD: 41527
 	 @Insert("insert into label_own.job_hist" +
-	  "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, seconds_diff, "
-	  + "create_dt, create_user_id, completed_dt, completed_user_id,shc_cd) "
-	  + "select" +
-	 " job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, (cast(sys_extract_utc(systimestamp) as DATE) - create_dt)*24*60*60 AS DIFF,"
-	 + " create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{createUserId,jdbcType=INTEGER}, shc_cd "
-	  +" from label_own.job where job_id = #{jobId,jdbcType=INTEGER}" )
-	  @SelectKey(statement="select max(job_id) from label_own.job_hist",
-	  keyProperty="id", before=true, resultType=int.class) int insertJobHist(int jobId, int createUserId);
+			  "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, seconds_diff, "
+			  + "create_dt, create_user_id, completed_dt, completed_user_id,shc_cd) "
+			  + "select" +
+			 " job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, (cast(sys_extract_utc(systimestamp) as DATE) - create_dt)*24*60*60 AS DIFF,"
+			 + " create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{userId,jdbcType=INTEGER}, shc_cd "
+			  +" from label_own.job where job_id = #{jobId,jdbcType=INTEGER}" )
+			  @SelectKey(statement="select max(job_id) from label_own.job_hist",
+			  keyProperty="id", before=true, resultType=int.class) int insertJobHist(int jobId, int createUserId, int userId);
 	 
 		
 	 /** update into label job ***/
@@ -572,6 +585,11 @@ public interface LabelMapper {
 	"set job_id = #{jobId}, delivery_no = #{deliveryNo}, delivery_line_no = #{deliveryLineNo}, bill_to_acct_no = #{billToAcctNo}, ship_to_acct_no = #{shipToAcctNo}, sent_to_lsc_fl = #{sentToLscFl}, sent_to_wms_fl = #{sentToWmsFl}, seconds_diff = #{secondsDiff} "
 	 + "where label_jobs_id = #{JobId}") void updateJobHist(Job Job);
 	 
+	// DD: 41527
+	@Update("update label_own.job_hist " +
+			" set COMPLETED_DT = cast(sys_extract_utc(#{newCompDt}) as DATE), seconds_diff = (cast(sys_extract_utc(#{newCompDt}) as DATE) - create_dt)*24*60*60 "
+			 + " where JOB_ID = #{jobId}") void updateJobHistCompDateSecDiff(Date newCompDt, Integer jobId);
+	
 	/** delete from label_job ***/
 	@Delete("delete from label_own.job_hist where job_id = #{jobId}") int deleteJobHist(Integer JobId);
 	
@@ -685,6 +703,20 @@ public interface LabelMapper {
 				  @SelectKey(statement="select MAX(JOB_LOAD_LABEL_ID) from LABEL_OWN.JOB_LOAD_LABEL",
 				  keyProperty="id", before=true, resultType=int.class) 
 				  int insertJobLoadLabel(JobLoadLabel jobLoadLabel);
+		 
+		 //DD: 41527
+		 /*** insert into Job_Audit ******/
+		  
+		  @Insert("insert into label_own.JOB_AUDIT " +
+		  "(JOB_ID, DELIVERY_NO, DELIVERY_LINE_NO, ORIG_COMP_DT, NEW_COMP_DT, JOB_CREATED_BY_USER_ID, CHANGE_REASON_TX, CREATE_DT, CREATE_USER_ID ) "
+		  + "values " +
+		  "(#{jobId}, #{deliveryNo}, #{deliveryLineNo}, cast(sys_extract_utc(#{origCompDt}) as DATE), cast(sys_extract_utc(#{newCompDt}) as DATE), "
+		  +
+		  " #{jobCreatedByUserId}, #{changeRsn}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
+		  )
+		  @SelectKey(statement="select MAX(JOB_AUDIT_ID) from LABEL_OWN.JOB_AUDIT",
+		  keyProperty="jobAuditId", before=false, resultType=int.class) 
+		  int insertJobAudit(JobAudit jobAudit);
 		 
 		/***GET THE JOB LOAD ID*****/
 
@@ -988,5 +1020,83 @@ public interface LabelMapper {
 			   @Select("select lm.label_id, l.label_nm, lm.label_map_value_tx " + "from label_own.label_map lm " + "inner join label_own.label l on l.label_id = lm.label_id "
 						+ "where lm.labelMapValueTx = #{shcCode}")
 						List<Label> getshccode0000(String shcCode);
+			   
+			   //DD: 41527 start
+			   @Results(id = "openJobsData", value = {
+						@Result(property = "jobId", column = "JOB_ID"),
+						@Result(property = "deliveryNo", column = "DELIVERY_NO"),
+						@Result(property = "deliveryLineNo", column = "DELIVERY_LINE_NO"),
+						@Result(property = "userName", column = "USER_NM"),
+						@Result(property = "startDate", column = "START_DT"),
+						@Result(property = "minutesOpen", column = "MINUTES_OPEN")})
+			  @Select("select j.job_id, j.delivery_no, j.delivery_line_no, concat(concat(u.FIRST_NM,' '),u.LAST_NM) as user_nm,\r\n" + 
+			  		"to_char(FROM_TZ((CAST(j.create_dt AS TIMESTAMP)), 'UTC') AT TIME ZONE 'America/Phoenix','MM/DD/YYYY HH:MI AM') AS start_dt,\r\n" + 
+			  		"round(((cast(sys_extract_utc(systimestamp) as DATE) - j.create_dt) *24 * 60), 2) AS minutes_open\r\n" + 
+			  		"from label_own.job j \r\n" + 
+			  		"left outer join label_own.users u on j.CREATE_USER_ID=u.USER_ID")
+			  List<JobData> getOpenJobsData();
 			 
+			  @Results(id = "allOpenJobs", value = {
+						@Result(property = "id", column = "JOB_ID", id = true),
+						@Result(property = "deliveryNo", column = "DELIVERY_NO"),
+						@Result(property = "deliveryLineNo", column = "DELIVERY_LINE_NO"),
+						@Result(property = "billToAcctNo", column = "BILL_TO_ACCT_NO"),
+						@Result(property = "shipToAcctNo", column = "SHIP_TO_ACCT_NO"),
+						@Result(property = "sentToLscFl", column = "SENT_TO_LSC_FL"),
+						@Result(property = "sentToWmsFl", column = "SENT_TO_WMS_FL"),
+						@Result(property = "createUser.id", column = "CREATE_USER_ID"),
+						@Result(property = "createDt", column = "CREATE_DT") })
+			@Select("select JOB_ID, DELIVERY_NO,DELIVERY_LINE_NO,BILL_TO_ACCT_NO,SHIP_TO_ACCT_NO,SENT_TO_LSC_FL,SENT_TO_WMS_FL,CREATE_USER_ID,CREATE_DT from LABEL_OWN.JOB "
+					+ "WHERE JOB_ID=#{jobId} and DELIVERY_NO=#{deliveryNo} and DELIVERY_LINE_NO=#{deliveryLineNo}")
+			List<Job> getAllOpenJob(String jobId, String deliveryNo, String deliveryLineNo);
+			  
+			  @Results(id = "jobsOverXMin", value = {
+						@Result(property = "jobId", column = "JOB_ID"),
+						@Result(property = "deliveryNo", column = "DELIVERY_NO"),
+						@Result(property = "deliveryLineNo", column = "DELIVERY_LINE_NO"),
+						@Result(property = "userName", column = "USER_NM"),
+						@Result(property = "startDate", column = "START_DT"),
+						@Result(property = "completionDate", column = "COMPLETION_DT"),
+						@Result(property = "minDiff", column = "MIN_DIFF")})
+			  @Select("select jh.job_id, jh.delivery_no, jh.delivery_line_no, concat(concat(u.FIRST_NM,' '),u.LAST_NM) as user_nm,\r\n" + 
+			  		"to_char(FROM_TZ((CAST(jh.create_dt AS TIMESTAMP)), 'UTC') AT TIME ZONE 'America/Phoenix','MM/DD/YYYY HH:MI AM') AS start_dt, \r\n" + 
+			  		"to_char(FROM_TZ((CAST(jh.COMPLETED_DT AS TIMESTAMP)), 'UTC') AT TIME ZONE 'America/Phoenix','MM/DD/YYYY HH:MI AM') AS completion_dt,\r\n" + 
+			  		"round((jh.SECONDS_DIFF / 60), 2) AS min_diff\r\n" + 
+			  		"from label_own.job_hist jh\r\n" + 
+			  		"left outer join label_own.users u on jh.CREATE_USER_ID=u.USER_ID\r\n" +
+			  		"where round((jh.SECONDS_DIFF / 60), 2) >= #{xMin}")
+			  List<JobData> getJobsOverXMin(Integer xMin);
+			  
+			  @Results(id = "jobDataByJobId", value = {
+					  	@Result(property = "createUser.id", column = "CREATE_USER_ID"),
+						@Result(property = "jobId", column = "JOB_ID"),
+						@Result(property = "deliveryNo", column = "DELIVERY_NO"),
+						@Result(property = "deliveryLineNo", column = "DELIVERY_LINE_NO"),
+						@Result(property = "userName", column = "USER_NM"),
+						@Result(property = "startDate", column = "START_DT"),
+						@Result(property = "completionDate", column = "COMPLETION_DT")})
+			  @Select("select jh.CREATE_USER_ID, jh.job_id, jh.delivery_no, jh.delivery_line_no, concat(concat(u.FIRST_NM,' '),u.LAST_NM) as user_nm,\r\n" + 
+			  		"to_char(FROM_TZ((CAST(jh.create_dt AS TIMESTAMP)), 'UTC') AT TIME ZONE 'America/Phoenix','MM/DD/YYYY HH:MI AM') AS start_dt, \r\n" + 
+			  		"to_char(FROM_TZ((CAST(jh.COMPLETED_DT AS TIMESTAMP)), 'UTC') AT TIME ZONE 'America/Phoenix','MM/DD/YYYY HH:MI AM') AS completion_dt\r\n" + 
+			  		"from label_own.job_hist jh\r\n" + 
+			  		"left outer join label_own.users u on jh.CREATE_USER_ID=u.USER_ID\r\n" +
+			  		"where jh.job_id= #{jobId}")
+			  JobData getJobDataByJobId(Integer jobId);
+			  
+			  @Results(id = "jobById", value = {
+						@Result(property = "id", column = "JOB_ID"),
+						@Result(property = "deliveryNo", column = "DELIVERY_NO"),
+						@Result(property = "deliveryLineNo", column = "DELIVERY_LINE_NO"),
+						@Result(property = "billToAcctNo", column = "bill_to_acct_no"),
+						@Result(property = "shipToAcctNo", column = "ship_to_acct_no"),
+						@Result(property = "sentToLscFl", column = "sent_to_lsc_fl"),
+						@Result(property = "sentToLscFl", column = "SENT_TO_WMS_FL"),
+						@Result(property = "createUser.id", column = "CREATE_USER_ID")})
+			  @Select("select j.job_id, j.delivery_no, j.delivery_line_no, j.bill_to_acct_no, "
+			  		+ "j.ship_to_acct_no, j.sent_to_lsc_fl, j.sent_to_wms_fl, j.CREATE_USER_ID " + 
+			  		" from label_own.job j " +
+			  		"where job_id= #{jobId}")
+			  Job getJobById(Integer jobId);
+			  
+			//DD: 41527 end
 }

@@ -40,6 +40,7 @@ import com.label.domain.LabelPrinter;
 import com.label.domain.LabelType;
 import com.label.domain.User;
 import com.label.domain.Job;
+import com.label.domain.JobAudit;
 import com.label.domain.JobLoad;
 import com.label.domain.JobLoadLabel;
 import com.label.domain.JobRequest;
@@ -541,7 +542,16 @@ public class LabelController {
 		List<String> successMessages = new ArrayList<String>();
 		User user = labelDao.getAuthenticatedlUser();
 		List<String> caseIdentifiers = new ArrayList<String>();
-		Job job = labelDao.getOpenJobByUser(user);
+//		Job job = labelDao.getOpenJobByUser(user);
+		// DD: 41527 start
+		Job job = new Job();
+		if (jobReq.getJobId()!=null && jobReq.getDeliveryLineNo()!=null && jobReq.getDeliveryNo()!=null) {
+			job = labelDao.getAllOpenJob(jobReq.getJobId(), jobReq.getDeliveryNo(), jobReq.getDeliveryLineNo());
+		}
+		else {
+			job = labelDao.getOpenJobByUser(user);
+		}
+		// DD: 41527 end
 		List<String> loadIds = new ArrayList<String>();
 		Map<String,List<AvgCostPerLoad>> avgCostloadperLabel = new HashMap<String,List<AvgCostPerLoad>>();
 		if(job.getJobLoadList() != null) {
@@ -598,7 +608,9 @@ public class LabelController {
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
-		labelDao.insertJobHist(job);
+//		labelDao.insertJobHist(job);
+		// DD; 41527
+		labelDao.insertJobHist(job,user.getId());
 		/*
 		 * if(job.getJobLoadList() != null) { labelDao.deleteJobLoad(job.getId());
 		 * for(JobLoad val:job.getJobLoadList()) {
@@ -1420,6 +1432,40 @@ public class LabelController {
 			
 		}
 		
+		return map;
+	}
+	
+	// DD: 41527
+	@RequestMapping(value = "/label/deleteJobByAdmin")
+	@ResponseBody
+	public Map<String, Object> deleteJobByAdmin(@RequestParam(name="jobId") String jobId, HttpServletRequest request) {
+		
+		Map<String, Object> map = new HashMap<>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+		User user = labelDao.getAuthenticatedlUser();
+		Job job = labelDao.getJobById(Integer.parseInt(jobId));
+		
+		JobAudit jobAudit = new JobAudit();
+		jobAudit.setJobId(Integer.parseInt(jobId));
+		jobAudit.setDeliveryNo(job.getDeliveryNo());
+		jobAudit.setDeliveryLineNo(job.getDeliveryLineNo());
+		jobAudit.setJobCreatedByUserId(job.getCreateUser().getId());
+		jobAudit.setChangeRsn("Cancelled By Admin");
+		jobAudit.setCreateUser(user);
+		try {
+			labelDao.insertJobAudit(jobAudit);
+			labelDao.deleteJob(Integer.parseInt(jobId));
+			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+		}
+		catch (Exception e) {
+			log.error("Problem while cancelling a job. Error on: LabelController.java file, Method: deleteJobByAdmin ", e);
+			errorMessages.add(e.toString());
+		}
+		if (!errorMessages.isEmpty())
+			map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty())
+			map.put("successMessages", successMessages);
 		return map;
 	}
 	

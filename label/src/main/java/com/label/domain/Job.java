@@ -16,6 +16,5 @@ public class Job extends CodeName {
 	private String sentToLscFl;
 	private String sentToWmsFl;
 	private List<JobLoad> jobLoadList;
-	
 
 }

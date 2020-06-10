@@ -16,6 +16,8 @@ import com.label.domain.Country;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
 import com.label.domain.Job;
+import com.label.domain.JobAudit;
+import com.label.domain.JobData;
 import com.label.domain.JobLoad;
 import com.label.domain.JobLoadLabel;
 import com.label.domain.LabelMap;
@@ -392,14 +394,38 @@ public class LabelDao {
 	{ 
 		return labelMapper.getJobHistList();
 	} 
-	public void insertJobHist(Job job)
+//	public void insertJobHist(Job job)
+//	{
+//		
+//		
+//		int i =labelMapper.insertJobHist(job.getId(),job.getCreateUser().getId());
+//		
+//	}
+	 
+	// DD: 41527 start
+	public void insertJobHist(Job job, Integer userId)
 	{
-		
-		
-		int i =labelMapper.insertJobHist(job.getId(),job.getCreateUser().getId());
-		
+		int i =labelMapper.insertJobHist(job.getId(),job.getCreateUser().getId(),userId);
 	}
 	 
+	public void insertJobAudit(JobAudit jobAudit)
+	{
+		Date date = new Date();
+		if (jobAudit.getOrigCompDt()==null) {
+			jobAudit.setOrigCompDt(date);
+		}
+		if (jobAudit.getNewCompDt()==null) {
+			jobAudit.setNewCompDt(date);
+		}
+		int i =labelMapper.insertJobAudit(jobAudit);
+	}
+	
+	public void updateJobHistCompDateSecDiff(Date newCompDt, Integer jobId) 
+	{
+	labelMapper.updateJobHistCompDateSecDiff(newCompDt,jobId);
+	}
+	// DD: 41527 end
+	
 	public void updateJobHist(Job Job) 
 	{
 	labelMapper.updateJobHist(Job);
@@ -573,4 +599,43 @@ public class LabelDao {
 	public List<Label> getshccode0000(String shcCode){
 		return labelMapper.getshccode0000(shcCode);
 	}
+	
+	//DD: 41527 start
+	public List<JobData> getOpenJobsData() {
+		return labelMapper.getOpenJobsData(); 
+	} 
+	 
+	public Job getAllOpenJob(String jobId, String deliveryNo, String deliveryLineNo) {
+		 Job openJob = null;
+		 List<Job> openJobs = labelMapper.getAllOpenJob(jobId,deliveryNo,deliveryLineNo);
+		 if(openJobs != null && openJobs.size() >0) {
+			 openJob = openJobs.get(0);
+			 List<JobLoad> jobLoads = labelMapper.getjobLoadByJob(openJob);
+			 for(JobLoad jobLoad : jobLoads) {
+				 List<JobLoadLabel> jobLoadLabels = labelMapper.getjobLoadLabelByJobLoad(jobLoad);
+				 if(jobLoadLabels != null && jobLoadLabels.size() > 0) {
+					 jobLoad.setJobLoadLabelList(jobLoadLabels); 
+				 }
+				 
+			 }
+			 if(jobLoads != null && jobLoads.size() > 0) {
+				 openJob.setJobLoadList(jobLoads);
+			 }
+		 }
+		 return openJob;
+		 
+	 }
+	
+	public List<JobData> getJobsOverXMin(Integer xMin) {
+		return labelMapper.getJobsOverXMin(xMin); 
+	}  
+	
+	public JobData getJobDataByJobId(Integer jobId) {
+		return labelMapper.getJobDataByJobId(jobId); 
+	} 
+	
+	public Job getJobById(Integer jobId) {
+		return labelMapper.getJobById(jobId); 
+	} 
+	//DD: 41527 end
 }
