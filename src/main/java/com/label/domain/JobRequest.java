@@ -22,4 +22,6 @@ public class JobRequest {
 	private String totalLabelCnt;
 	// QC 41477
 	private String shipLineIdCd;
+	//DD: 41527
+	private String jobId;
 }
