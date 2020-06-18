@@ -178,7 +178,7 @@ function validateInput() {
 	return true;
 }
 
-function validateDateAndRsn(dateValue,rsnValue) {
+function validateDateAndRsn(dateValue,rsnValue,startDt) {
 	var dateTimeRegex = /^(0[1-9]|1[0-2])\/(0[1-9]|1\d|2\d|3[01])\/(19|20)\d{2}(\s([0-1]\d|[2][0-3])(\:[0-5]\d){1,2})$/;
 	if (dateValue == ''){
 		document.getElementById('updateJobErrorMessage').innerHTML = 'Please enter New Completion Date!!';
@@ -189,17 +189,29 @@ function validateDateAndRsn(dateValue,rsnValue) {
 	}
 	if(!(dateTimeRegex.test(dateValue)))
     {
-          document.getElementById('updateJobErrorMessage').innerHTML = 'Please enter a valid Date!!';
-   		  document.getElementById('updateJobErrorMessageDiv').style.display = '';
+		document.getElementById('updateJobErrorMessage').innerHTML = 'Please enter a valid Date!!';
+		document.getElementById('updateJobErrorMessageDiv').style.display = '';
    		document.getElementById('newCompDt').value = '';
-          document.getElementById('newCompDt').focus();
-          return false;
+        document.getElementById('newCompDt').focus();
+        return false;
     }
 	if (rsnValue == ''){
 		document.getElementById('updateJobErrorMessage').innerHTML = 'Please enter Reason for Change!!';
 		document.getElementById('updateJobErrorMessageDiv').style.display = '';
 		document.getElementById('rsnChnge').focus();
 		return false;
+	}
+	var utcDateValue = new Date(dateValue);
+	var timezoneOffset = utcDateValue.getTimezoneOffset();
+	utcDateValue.setMinutes(utcDateValue.getMinutes()+timezoneOffset);
+	var utcStartDate = new Date(startDt);
+	utcStartDate.setHours( utcStartDate.getHours()+7);
+	if (utcDateValue <= utcStartDate){
+		document.getElementById('updateJobErrorMessage').innerHTML = 'Please enter a Date and Time greater than Start Date!!';
+		document.getElementById('updateJobErrorMessageDiv').style.display = '';
+   		document.getElementById('newCompDt').value = '';
+        document.getElementById('newCompDt').focus();
+        return false;
 	}
 	return true;
 }
@@ -413,8 +425,9 @@ UpdateJob = function(){
 		var doln = document.getElementById('doln').value.trim();
 		var origCompDt = document.getElementById('origCompDt').value.trim();
 		var newCompDt = document.getElementById('newCompDt').value.trim();
-		var rsnChnge = document.getElementById('rsnChnge').value.trim(); 
-		if (validateDateAndRsn(newCompDt,rsnChnge)){
+		var rsnChnge = document.getElementById('rsnChnge').value.trim();
+		var startDt = document.getElementById('startDt').value.trim();
+		if (validateDateAndRsn(newCompDt,rsnChnge,startDt)){
 			document.getElementById('updateJobErrorMessageDiv').style.display = 'none';
 			var formData = new FormData();
 			formData.append('jobId', jobId);
