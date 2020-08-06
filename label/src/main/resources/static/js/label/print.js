@@ -706,6 +706,9 @@ PrintLabel = function() {
 				 	fieldNameToDisp.push(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm);
 				 	fieldValueArr.push(printLabel.labelFieldsForSelectedLabel[k].userInputStartValue);
 				 	helpFieldArr.push(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldHelpTx);
+				 	helpFieldValueArr.push(printLabel.labelFieldsForSelectedLabel[k].displayFieldHelpTx);
+				 	idArr.push(printLabel.labelFieldsForSelectedLabel[k].id);
+				 	datarequirefield.push(printLabel.labelFieldsForSelectedLabel[k].dataRequiredFl);
 			 }
 		}
 			sortedArray=printLabel.sortFieldsLogic(fieldNameToDisp,fieldToDisp,fieldValueArr,helpFieldArr,helpFieldValueArr,idArr,datarequirefield);
