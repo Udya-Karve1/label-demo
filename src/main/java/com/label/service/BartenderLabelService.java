@@ -96,7 +96,7 @@ public class BartenderLabelService {
 	public LabelResponse print(List<LabelRequest> labelRequests, User user, String delivery) {
 		LabelResponse labelResponse = new LabelResponse();
 		boolean doLoop = false;
-		int loopQty = 1;
+//		int loopQty = 1;
 		String requestXml = "";
 		String responseXml = "";
 		String labelName = "";
@@ -110,7 +110,7 @@ public class BartenderLabelService {
 					labelName = lr.getLabel().getName();
 					if(lr.getLabel() != null && lr.getLabel().getLabelType() != null && lr.getLabel().getLabelType().getId() != null && (lr.getLabel().getLabelType().getId().intValue() == this.WAYBILL_LABEL_TYPE_ID || lr.getLabel().getLabelType().getId().intValue() == this.INBOND_LABEL_TYPE_ID)) {
 						doLoop = true;
-						loopQty = (lr.getPrintQty() != null ? lr.getPrintQty().intValue() : 1);
+//						loopQty = (lr.getPrintQty() != null ? lr.getPrintQty().intValue() : 1);
 						break;
 					}
 				}
@@ -123,22 +123,23 @@ public class BartenderLabelService {
 		//		System.out.println(" | AFTER Refactoring\n\n");
 				boolean showSuccess = true;
 				// So if processing Waybills in a loop, have to reset the qty in the XML to 1
-				List<LabelRequest> al = new ArrayList<LabelRequest>();
-				LabelRequest lr = null;
-				for(int i = 0; i < labelRequests.size(); i++) {
-					lr = (LabelRequest)labelRequests.get(i);
-					lr.setPrintQty(new Integer(1));
-					al.add(lr);
-				}
+//				List<LabelRequest> al = new ArrayList<LabelRequest>();
+//				LabelRequest lr = null;
+//				for(int i = 0; i < labelRequests.size(); i++) {
+//					lr = (LabelRequest)labelRequests.get(i);
+//					lr.setPrintQty(new Integer(1));
+//					al.add(lr);
+//				}
 				dbug = 5;
 				//
-				for(int i = 0; i < loopQty; i++) {
+//				for(int i = 0; i < loopQty; i++) {
 					
 					boolean status = true;
 					
 						try {
 							
-							requestXml = getRequestXml((List<LabelRequest>)al, user);
+							//requestXml = getRequestXml((List<LabelRequest>)al, user);
+							requestXml = getRequestXml(labelRequests, user);
 							labelResponse.setXml(requestXml);
 							responseXml = sendMessage(requestXml);
 							/*
@@ -173,7 +174,7 @@ public class BartenderLabelService {
 						showSuccess = false;
 						
 					}
-				}
+//				}
 				dbug = 10;
 			//	if (labelResponse.isSuccess()) {
 				if(showSuccess) {
@@ -254,6 +255,7 @@ public class BartenderLabelService {
 		try {
 			for (LabelRequest labelRequest : labelRequests) {
 				dbug = 1;
+				//System.out.println("Requests -------------------> "+labelRequest.getNamedSubStringMap());
 				labelRequest.getNamedSubStringMap().put(LabelField.TOTAL_QUANTITY, labelRequest.getTotalQuantity());
 				dbug = 2;
 				LabelField multiOccuranceField = null;
@@ -276,7 +278,7 @@ public class BartenderLabelService {
 								qtyInBox = qtyInBox.add(new BigDecimal(dltc.getQuantity()));
 							}
 							dbug = 8;
-							labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, boxNumber.toString());
+//							labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, boxNumber.toString());
 							labelRequest.getNamedSubStringMap().put(LabelField.QTY_PER_PACKAGE, qtyInBox.toString());
 							labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, labelRequest.getPackageWeight(boxNumber));
 							dbug = 9;
@@ -301,7 +303,7 @@ public class BartenderLabelService {
 					dbug = 20;
 					for (PackageData packageData : labelRequest.getPackageDataList()) {
 						dbug = 21;
-						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, packageData.getPackageNumber()== null ? "" :packageData.getPackageNumber().toString());
+//						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, packageData.getPackageNumber()== null ? "" :packageData.getPackageNumber().toString());
 						labelRequest.getNamedSubStringMap().put(LabelField.QTY_PER_PACKAGE,packageData.getQuantity()== null ? "" : packageData.getQuantity().toString());
 						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, packageData.getWeight());
 						
@@ -313,13 +315,13 @@ public class BartenderLabelService {
 					if (totalPackages != null) {
 						int totalPackagesInt = Integer.parseInt(totalPackages);
 						for (int i=1;i<=totalPackagesInt;i++) {
-							labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, Integer.toString(i));
+//							labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, Integer.toString(i));
 							labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, labelRequest.getPackageWeight(new Integer(i)));;
 							
 							command.getFormatSetupOrPrintOrExportPrintPreviewToImage().add(getPrintObject(labelRequest, -1, -1, multiOccuranceField, null));
 						}
 					} else {
-						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, "1");
+//						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_NUMBER, "1");
 						labelRequest.getNamedSubStringMap().put(LabelField.TOTAL_PACKAGES, "1");
 						labelRequest.getNamedSubStringMap().put(LabelField.PACKAGE_WEIGHT, labelRequest.getPackageWeight(new Integer("1")));
 	
@@ -329,41 +331,41 @@ public class BartenderLabelService {
 			}
 			dbug = 40;
 			// Reorder the print objects so all the packages print together.
-			List<Object> ordered = new ArrayList<Object>();
-			int packageNumber = 1;
-			int toBoxRange = labelRequests.get(0).getPackageDataList().size();
-			boolean packageFound = true;
-			while (packageFound) {
-				dbug = 42;
-				packageFound = false;
-				String packageNum = Integer.toString(packageNumber);
-				for (Object printObject : command.getFormatSetupOrPrintOrExportPrintPreviewToImage()) {
-					dbug = 44;
-					Print print = (Print)printObject;
-					for (Object subTypeObject : print.getFormatOrMediaHandlingOrLicenseServer()) {
-						dbug = 45;
-						if (subTypeObject instanceof NamedSubStringType) {
-							dbug = 46;
-							NamedSubStringType subType = (NamedSubStringType)subTypeObject;
-							if (LabelField.PACKAGE_NUMBER.equals(subType.getName())) {
-								dbug = 47;
-//								if (packageNum.equals(subType.getValue())) {
-								if (packageNumberCurrent.equals(subType.getValue())) {
-									dbug = 48;
-									packageFound = true;
-									ordered.add(print);
-								}
-							}
-						}
-					}
-				}
-				dbug = 50;
-				packageNumber++;
-				if (toBoxRange > 0 && packageNumber > toBoxRange) packageFound = false;
-			}
-			dbug = 52;
-			command.getFormatSetupOrPrintOrExportPrintPreviewToImage().clear();
-			command.getFormatSetupOrPrintOrExportPrintPreviewToImage().addAll(ordered);
+//			List<Object> ordered = new ArrayList<Object>();
+//			int packageNumber = 1;
+//			int toBoxRange = labelRequests.get(0).getPackageDataList().size();
+//			boolean packageFound = true;
+//			while (packageFound) {
+//				dbug = 42;
+//				packageFound = false;
+//				String packageNum = Integer.toString(packageNumber);
+//				for (Object printObject : command.getFormatSetupOrPrintOrExportPrintPreviewToImage()) {
+//					dbug = 44;
+//					Print print = (Print)printObject;
+//					for (Object subTypeObject : print.getFormatOrMediaHandlingOrLicenseServer()) {
+//						dbug = 45;
+//						if (subTypeObject instanceof NamedSubStringType) {
+//							dbug = 46;
+//							NamedSubStringType subType = (NamedSubStringType)subTypeObject;
+//							if (LabelField.PACKAGE_NUMBER.equals(subType.getName())) {
+//								dbug = 47;
+////								if (packageNum.equals(subType.getValue())) {
+//								if (packageNumberCurrent.equals(subType.getValue())) {
+//									dbug = 48;
+//									packageFound = true;
+//									ordered.add(print);
+//								}
+//							}
+//						}
+//					}
+//				}
+//				dbug = 50;
+//				packageNumber++;
+//				if (toBoxRange > 0 && packageNumber > toBoxRange) packageFound = false;
+//			}
+//			dbug = 52;
+//			command.getFormatSetupOrPrintOrExportPrintPreviewToImage().clear();
+//			command.getFormatSetupOrPrintOrExportPrintPreviewToImage().addAll(ordered);
 			dbug = 54;
 			xmlScript.getCommand().add(command);
 			dbug = 55;
@@ -393,9 +395,9 @@ public class BartenderLabelService {
 		
 		PrintSetupFullType printSetup = new PrintSetupFullType();
 		printSetup.setPrinter(labelRequest.getPrinter());
-		printSetup.setIdenticalCopiesOfLabel(new BigInteger(labelRequest.getPrintQty().toString()));
+		//printSetup.setIdenticalCopiesOfLabel(new BigInteger(labelRequest.getPrintQty().toString()));
+		printSetup.setIdenticalCopiesOfLabel(new BigInteger(labelRequest.getTotalPackage().toString()));
 		print.getFormatOrMediaHandlingOrLicenseServer().add(printSetup);
-
 		FormatType formatType = new FormatType();
 		formatType.setValue(labelRequest.getLabelFilePath());
 		// The label must be closed so the next label print will always grab the latest label from the share directory

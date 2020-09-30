@@ -880,12 +880,14 @@ public class LabelController {
 				for (int i = 0; i < pagesToPrint; i++) {
 					String totalPackages= printLabelSearch.getMultiNoLabel()[i];
 					int totalLabel = this.returnAsInteger(totalPackages)==null ? 0 : this.returnAsInteger(totalPackages);
-					for(int j=1;j<=totalLabel;j++) {
-						String packageNumber=String.valueOf(j);
+//					for(int j=1;j<=totalLabel;j++) {
+//						String packageNumber=String.valueOf(j);
+//						this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request,
+//								printLabelSearch.getMultiLabelRowQty()[i], printCount,totalPackages,packageNumber);
 						this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request,
-								printLabelSearch.getMultiLabelRowQty()[i], printCount,totalPackages,packageNumber);
-						printCount = printCount + 1;
-					}
+								printLabelSearch.getMultiLabelRowQty()[i], printCount,totalPackages);
+//						printCount = printCount + 1;
+//					}
 				}
 		} else if (LabelType.RECEIVING_WAYBILL.equals(printLabelSearch.getSearchLabelTypeCode())) {
 			this.printReceivingWaybill(user, map, errorMessages, successMessages, printLabelSearch, request);
@@ -911,7 +913,7 @@ public class LabelController {
 	 */
 
 	public void printDeliveryBySHC(User user, Map<String, Object> map, List<String> errorMessages,
-			List<String> successMessages, PrintLabelSearch printLabelSearch, HttpServletRequest request,String rowWiseQty,int printCount, String totalPackages, String packageNumberPerPack) {
+			List<String> successMessages, PrintLabelSearch printLabelSearch, HttpServletRequest request,String rowWiseQty,int printCount, String totalPackages) {
 		
 		LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(),
 				printLabelSearch.getDeliveryLine(), user);
@@ -985,17 +987,17 @@ public class LabelController {
 							packageData.setQuantity(new Integer(0));
 						}
 						//
-						String packageNumber = packageNumberPerPack;
-						pNo = (Integer)this.returnAsInteger(packageNumber);
+//						String packageNumber = packageNumberPerPack;
+//						pNo = (Integer)this.returnAsInteger(packageNumber);
 						dbug = 10;
-						if(pNo != null) {
+//						if(pNo != null) {
 					//	if(packageNumber!=null && !packageNumber.equalsIgnoreCase("")) {
 							dbug = 11;
 					//		packageData.setPackageNumber(Integer.parseInt(packageNumber));
-							packageData.setPackageNumber(pNo);
-						} else {
-							packageData.setPackageNumber(new Integer(0));
-						}
+//							packageData.setPackageNumber(pNo);
+//						} else {
+//							packageData.setPackageNumber(new Integer(0));
+//						}
 						dbug = 12;
 						// ME: 10/24/2019 - Wrapped this in try to account for the value not in the object
 						// If not in the object just set the weight to blank.
@@ -1074,6 +1076,7 @@ public class LabelController {
 			try {
 				String userInputListJSON = request.getParameter("userInputListJSON");
 				JSONArray userInputListArray = new JSONArray(userInputListJSON);
+				
 				for (int i = 0; i < userInputListArray.length(); i++) {
 					JSONObject obj = userInputListArray.getJSONObject(i);
 					userInputStringMap.put(obj.getString("name"), obj.get("value").toString());
@@ -1082,6 +1085,7 @@ public class LabelController {
 //				labelRequest.getNamedSubStringMap().put(LabelField.TOTAL_QUANTITY, labelRequest.getTotalQuantity());
 				userInputStringMap.put("DATE_CODE_QTY1", rowWiseQty);
 				userInputStringMap.put("TOTAL_PACKAGES", totalPackages);
+				userInputStringMap.remove("PACKAGE_NUMBER");
 			} catch (Exception e) {
 				log.error("Problem parsing JSON string for user input fields", e);
 				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
@@ -1103,6 +1107,7 @@ public class LabelController {
 						labelRequest.setPrintQty(printLabelSearch.getLabelsPerPackage());
 						labelRequest.setDateCodeBoxData(dateCodeBoxData);
 						labelRequest.setTotalQuantity(labelPrintData.getDeliveryQty());
+						labelRequest.setTotalPackage(new Integer(totalPackages));
 						Map<String, String> namedSubStringMap = new HashMap<String, String>();
 						labelRequest.setNamedSubStringMap(namedSubStringMap);
 //						namedSubStringMap.put(LabelField.TOTAL_PACKAGES, Integer.toString(packageDataList.size()));
@@ -1116,7 +1121,6 @@ public class LabelController {
 													.get(labelField.getLabelTypeField().getLabelApplicationFieldNm()));
 								}
 						}
-
 						labelRequestList.add(labelRequest);
 					}
 				}
@@ -1221,7 +1225,6 @@ public class LabelController {
 					labelRequest.setPackageDataList(packageDataList);
 					labelRequest.setPrintQty(printLabelSearch.getTotalPackages());
 				//	labelRequest.setPrintQty(printLabelSearch.getLabelsPerPackage());
-					
 					labelRequest.setTotalPackage(printLabelSearch.getTotalPackages());
 					
 				//	System.out.println(" | printQty: "+labelRequest.getPrintQty().intValue()+" | totalPackages: "+labelRequest.getTotalPackage().intValue());
