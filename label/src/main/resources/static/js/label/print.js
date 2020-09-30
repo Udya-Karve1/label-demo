@@ -1870,7 +1870,11 @@ PrintLabel = function() {
 	}
 	
 	this.print = function(val) {
-
+		
+		var searchLabelTypeCode = document
+		.getElementById('searchLabelTypeCode').options[document
+			.getElementById('searchLabelTypeCode').selectedIndex].value;
+		
 		if(val=='true'){
 			var fields=document.getElementById("lbDiv").querySelectorAll("[required]");
 			for (var i = 0; i < fields.length; i++) {
@@ -1912,10 +1916,12 @@ PrintLabel = function() {
 		}
 		
 		var cnt = 0;
-		if($('#calcTotal').val() != $("#loadOty").val()){
-			if(confirm("Calculated Quantity does not match the Total Quantity. Do you want to print the labels anyway?")){
-			}else{
-				cnt++;
+		if (searchLabelTypeCode == 'DOSHC') {
+			if($('#calcTotal').val() != $("#loadOty").val()){
+				if(confirm("Calculated Quantity does not match the Total Quantity. Do you want to print the labels anyway?")){
+				}else{
+					cnt++;
+				}
 			}
 		}
 		if(cnt ==0){
@@ -1927,9 +1933,9 @@ PrintLabel = function() {
 			document.getElementById('printSuccessMessageDiv').style.display = 'none';
 			document.getElementById('labelsCheckedErrorDiv').style.display = 'none';
 
-			var searchLabelTypeCode = document
-			.getElementById('searchLabelTypeCode').options[document
-				.getElementById('searchLabelTypeCode').selectedIndex].value;
+//			var searchLabelTypeCode = document
+//			.getElementById('searchLabelTypeCode').options[document
+//				.getElementById('searchLabelTypeCode').selectedIndex].value;
 			var labelIdList = [];
 			var formData = new FormData();
 			formData.append('searchLabelTypeCode', searchLabelTypeCode);
