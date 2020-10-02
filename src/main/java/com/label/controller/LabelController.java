@@ -1096,8 +1096,13 @@ public class LabelController {
 //				Class<?> labelPrintDataClass = Class.forName("com.label.model.LabelPrintData");
 
 				String labelIdListJSON = request.getParameter("labelIdListJSON");
+				
+			//	System.out.println(this.getClass().getName()+".printDeliveryBySHC() | value of labelIdListJSON: "+labelIdListJSON+" | totalPackages: "+totalPackages);
+				
 				JSONArray labelIdListArray = new JSONArray(labelIdListJSON);
 				for (int i = 0; i < labelIdListArray.length(); i++) {
+			//		System.out.println(" | Inside the labelIdListArray loop.  I'm guessing this will be 1...  "+(i+1));
+					
 					Label label = labelDao.getLabel(labelIdListArray.getInt(i), user.getLanguage().getId());
 					if (label != null) {
 						LabelRequest labelRequest = new LabelRequest();
@@ -1136,6 +1141,10 @@ public class LabelController {
 								//hist.setXml(xml);
 								//System.out.println("---xml file---"+ labelReponse);
 								//System.out.println("---xml---"+ labelRequest);
+								
+								// ME: 10/01/2020 - Default was set to 1, should now be the total packages / label required to print.
+								hist.setLabelQty(new Integer(totalPackages));
+								//
 								hist.setXml(labelReponse.getXml());
 								hist.setDeliveryLineNo(printLabelSearch.getDeliveryLine());
 								hist.setDeliveryNo(printLabelSearch.getDelivery());
