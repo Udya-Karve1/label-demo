@@ -1,7 +1,13 @@
 package com.label.mapper;
 
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -13,6 +19,7 @@ import com.label.domain.AvgCostPerLoad;
 import com.label.domain.AvgCostXref;
 import com.label.domain.CodeName;
 import com.label.domain.Country;
+import com.label.domain.EnvironmentProperty;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
 import com.label.domain.Job;
@@ -37,6 +44,7 @@ import com.label.form.LabelReportSearchFilter;
 import com.label.form.UpdateLabelSearch;
 import com.label.form.UpdateUserSearch;
 import com.label.form.UpdateWarehouseSearch;
+import com.label.springconfig.YAMLConfig;
 
 //import oracle.net.aso.j;
 
@@ -47,6 +55,9 @@ public class LabelDao {
 
 	@Autowired
 	LabelMapper labelMapper;
+	
+	@Autowired
+	private YAMLConfig yamlConfig;
 
 	public CodeName getUserRoleByCode(String code, Integer languageId) {
 		return labelMapper.getUserRoleByCode(code, languageId);
@@ -576,21 +587,269 @@ public class LabelDao {
 	 }
 	
 	// DC : 41084 
+	// Modified this method as a part of QC #44840
 	public List<ReportData> getReportOne(LabelReportSearchFilter searchFilter) {
-		return labelMapper.getReportOne(searchFilter); 
+		
+		//return labelMapper.getReportOne(searchFilter); 
+		
+		String tier =  yamlConfig.getEnvironment();
+		System.out.println("Env---->"+tier);
+		
+		EnvironmentProperty environmentProperty = labelMapper.getEnvPropByTierAndName(tier, "ReportDeployTime");
+		
+		SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MMM-yy HH:mm");
+		Date checkDate;
+		List<ReportData> reportData = new ArrayList<ReportData>();
+		try {
+			if (environmentProperty != null) {
+					if (environmentProperty.getValue() != null || !environmentProperty.getValue().equals("")) {
+					System.out.println("ENVProp---->"+environmentProperty.getValue());
+					checkDate = dateFormat.parse(environmentProperty.getValue());
+					System.out.println("date---->"+checkDate.toString());
+		
+					Date startDate = searchFilter.getFromdatepicker();
+					Date endDate = searchFilter.getTodatepicker();
+					
+					
+					System.out.println("Start date---->"+startDate.toString());
+					System.out.println("End date---->"+endDate.toString());
+					
+					if (startDate.before(checkDate) && endDate.before(checkDate)) {
+						System.out.println("1st");
+						return labelMapper.getReportOne(searchFilter); 
+					}
+					
+					else if (startDate.after(checkDate) && endDate.after(checkDate)) {
+						System.out.println("2nd");
+						return labelMapper.getReportOneNew(searchFilter);
+					}
+					
+					else if (startDate.before(checkDate) && endDate.after(checkDate)) {
+						
+						System.out.println("3rd");
+						searchFilter.setTodatepicker(checkDate);
+						reportData = labelMapper.getReportOne(searchFilter);
+						
+						searchFilter.setFromdatepicker(checkDate);
+						searchFilter.setTodatepicker(endDate);
+						reportData.addAll(labelMapper.getReportOneNew(searchFilter));
+					}
+				
+				}
+			}
+			
+		} catch (ParseException e) {
+			// TODO Auto-generated catch block
+			log.error(e.getMessage());
+			return reportData;
+		}
+		return reportData;
+		
 	}
+	
 	// DC : 41084 
+	// Modified this method as a part of QC #44840
 	public List<ReportData> getReportTwo(LabelReportSearchFilter searchFilter) {
-		return labelMapper.getReportTwo(searchFilter); 
+		
+		//return labelMapper.getReportTwo(searchFilter); 
+		
+		String tier =  yamlConfig.getEnvironment();
+		System.out.println("Env---->"+tier);
+		
+		EnvironmentProperty environmentProperty = labelMapper.getEnvPropByTierAndName(tier, "ReportDeployTime");
+		
+		SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MMM-yy HH:mm");
+		Date checkDate;
+		List<ReportData> reportData = new ArrayList<ReportData>();
+		try {
+			if (environmentProperty != null) {
+					if (environmentProperty.getValue() != null || !environmentProperty.getValue().equals("")) {
+					System.out.println("ENVProp---->"+environmentProperty.getValue());
+					checkDate = dateFormat.parse(environmentProperty.getValue());
+					System.out.println("date---->"+checkDate.toString());
+		
+					Date startDate = searchFilter.getFromdatepicker();
+					Date endDate = searchFilter.getTodatepicker();
+					
+					
+					System.out.println("Start date---->"+startDate.toString());
+					System.out.println("End date---->"+endDate.toString());
+					
+					if (startDate.before(checkDate) && endDate.before(checkDate)) {
+						System.out.println("1st");
+						return labelMapper.getReportTwo(searchFilter); 
+					}
+					
+					else if (startDate.after(checkDate) && endDate.after(checkDate)) {
+						System.out.println("2nd");
+						return labelMapper.getReportTwoNew(searchFilter);
+					}
+					
+					else if (startDate.before(checkDate) && endDate.after(checkDate)) {
+						
+						System.out.println("3rd");
+						searchFilter.setTodatepicker(checkDate);
+						reportData = labelMapper.getReportTwo(searchFilter);
+						
+						searchFilter.setFromdatepicker(checkDate);
+						searchFilter.setTodatepicker(endDate);
+						reportData.addAll(labelMapper.getReportTwoNew(searchFilter));
+					}
+				
+				}
+			}
+			
+		} catch (ParseException e) {
+			// TODO Auto-generated catch block
+			log.error(e.getMessage());
+			return reportData;
+		}
+		return reportData;
+		
 	}
+	
 	// DC : 41084 
+	// Modified this method as a part of QC #44840
 	public List<ReportData> getReportThree(LabelReportSearchFilter searchFilter) {
-		return labelMapper.getReportThree(searchFilter); 
+		
+//		return labelMapper.getReportThree(searchFilter); 
+		
+		String tier =  yamlConfig.getEnvironment();
+		System.out.println("Env---->"+tier);
+		
+		EnvironmentProperty environmentProperty = labelMapper.getEnvPropByTierAndName(tier, "ReportDeployTime");
+		
+		SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MMM-yy HH:mm");
+		Date checkDate;
+		List<ReportData> reportData = new ArrayList<ReportData>();
+		try {
+			if (environmentProperty != null) {
+					if (environmentProperty.getValue() != null || !environmentProperty.getValue().equals("")) {
+					System.out.println("ENVProp---->"+environmentProperty.getValue());
+					checkDate = dateFormat.parse(environmentProperty.getValue());
+					System.out.println("date---->"+checkDate.toString());
+		
+					Date startDate = searchFilter.getFromdatepicker();
+					Date endDate = searchFilter.getTodatepicker();
+					
+					
+					System.out.println("Start date---->"+startDate.toString());
+					System.out.println("End date---->"+endDate.toString());
+					
+					if (startDate.before(checkDate) && endDate.before(checkDate)) {
+						System.out.println("1st");
+						return labelMapper.getReportThree(searchFilter); 
+					}
+					
+					else if (startDate.after(checkDate) && endDate.after(checkDate)) {
+						System.out.println("2nd");
+						return labelMapper.getReportThreeNew(searchFilter);
+					}
+					
+					else if (startDate.before(checkDate) && endDate.after(checkDate)) {
+						
+						System.out.println("3rd");
+						searchFilter.setTodatepicker(checkDate);
+						reportData = labelMapper.getReportThree(searchFilter);
+						
+						searchFilter.setFromdatepicker(checkDate);
+						searchFilter.setTodatepicker(endDate);
+						reportData.addAll(labelMapper.getReportThreeNew(searchFilter));
+					}
+				
+				}
+			}
+			
+		} catch (ParseException e) {
+			// TODO Auto-generated catch block
+			log.error(e.getMessage());
+			return reportData;
+		}
+		return reportData;
+		
 	} 
+	
 	// DC :41084 
+	// Modified this method as a part of QC #44840
 	public List<ReportData> getReportFour(Date fromdate,Date todate) {
-	  return labelMapper.getReportFour(fromdate,todate); 
+		
+		//return labelMapper.getReportFour(fromdate,todate); 
+		
+		String tier =  yamlConfig.getEnvironment();
+		System.out.println("Env---->"+tier);
+		
+		EnvironmentProperty environmentProperty = labelMapper.getEnvPropByTierAndName(tier, "ReportDeployTime");
+		
+		SimpleDateFormat simpleDateFormat = new SimpleDateFormat("dd-MMM-yy HH:mm");
+		Date checkDate;
+		List<ReportData> reportData = new ArrayList<ReportData>();
+		try {
+			if (environmentProperty != null) {
+					if (environmentProperty.getValue() != null || !environmentProperty.getValue().equals("")) {
+					System.out.println("ENVProp---->"+environmentProperty.getValue());
+					checkDate = simpleDateFormat.parse(environmentProperty.getValue());
+					System.out.println("date---->"+checkDate.toString());
+		
+					
+					
+					System.out.println("Start date---->"+fromdate.toString());
+					System.out.println("End date---->"+todate.toString());
+					
+					if (fromdate.before(checkDate) && todate.before(checkDate)) {
+						System.out.println("1st");
+						return labelMapper.getReportFour(fromdate,todate); 
+					}
+					
+					else if (fromdate.after(checkDate) && todate.after(checkDate)) {
+						System.out.println("2nd");
+						
+						return labelMapper.getReportFourNew(fromdate,todate);
+					}
+					
+					else if (fromdate.before(checkDate) && todate.after(checkDate)) {
+						
+						System.out.println("3rd");
+						reportData = labelMapper.getReportFour(fromdate,checkDate);
+						List<ReportData> newReportData = labelMapper.getReportFourNew(checkDate,todate);
+						if (reportData == null || reportData.size()<1) {
+							reportData.addAll(newReportData);
+							return reportData;
+						}
+						else if (newReportData == null || newReportData.size()<1) {
+							return reportData;
+						}
+						else {
+							final List<ReportData> reportDataFinalList = reportData;
+							
+							for (ReportData data : newReportData) {
+								int index = IntStream.range(0, reportData.size()).filter(i -> reportDataFinalList.get(i).getLabelName().
+										equalsIgnoreCase(data.getLabelName())).findFirst().orElse(-1);
+								if (index != -1) {
+									int totalPrintCount =Integer.parseInt(reportData.get(index).getTotalPrintCount()) + Integer.parseInt(data.getTotalPrintCount());
+									reportData.get(index).setTotalPrintCount(Integer.toString(totalPrintCount));
+									reportData.get(index).setLastPrintDate(data.getLastPrintDate());
+								}
+								else {
+									reportData.add(data);
+								}
+								
+							}
+							
+						}
+						
+					}
+				
+				}
+			}
+			
+		} catch (ParseException e) {
+			// TODO Auto-generated catch block
+			log.error(e.getMessage());
+			return reportData;
+		}
+		return reportData;
 	} 
+	
 	// DC : 41084 
 	public List<ReportData> getLabelPackage() {
 		return labelMapper.getLabelPackage(); 
