@@ -17,6 +17,7 @@ import com.label.domain.AvgCostPerLoad;
 import com.label.domain.AvgCostXref;
 import com.label.domain.CodeName;
 import com.label.domain.Country;
+import com.label.domain.EnvironmentProperty;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
 import com.label.domain.LabelMap;
@@ -935,6 +936,23 @@ public interface LabelMapper {
 			  @Result(property = "deviceTime", column = "device_time")})
 			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportOneSearch")
 			  List<ReportData> getReportOne(LabelReportSearchFilter searchFilter); 
+			  
+			  @Results(id = "searchReport1New", value = {
+			  @Result(property = "jobDate", column = "job_date"),
+			  @Result(property = "userName", column = "user_name"),
+			  //@Result(property = "packageType", column = "package_type"),
+			  //@Result(property = "totalJobCompleted", column = "total_jobs_completed"),
+			  @Result(property = "totalLabelPrinted", column = "total_labels_printed"),
+			  @Result(property = "totalTimeInminutes", column = "total_time_minutes"),
+			  @Result(property = "totalInnerLabels", column = "total_Inner_Labels"),
+			  @Result(property = "totalOuterLabels", column = "total_Outer_Labels"),
+			  @Result(property = "totalDeviceLabel", column = "total_Device_Labels"),
+			  @Result(property = "innerTime", column = "inner_time"),
+			  @Result(property = "outterTime", column = "outer_time"),
+			  @Result(property = "deviceTime", column = "device_time")})
+			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportOneSearchNew")
+			  List<ReportData> getReportOneNew(LabelReportSearchFilter searchFilter); 
+			  
 			  // DC : 41084
 			  @Results(id = "searchReport2", value = {
 			  @Result(property = "jobDate", column = "job_date"),
@@ -943,6 +961,15 @@ public interface LabelMapper {
 			  @Result(property = "totalLabelPrinted", column = "total_labels_printed")})
 			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportTwoSearch")
 			  List<ReportData> getReportTwo(LabelReportSearchFilter searchFilter);
+			  
+			  @Results(id = "searchReport2New", value = {
+			  @Result(property = "jobDate", column = "job_date"),
+			  @Result(property = "shcCode", column = "shc_cd"),
+			  @Result(property = "packageType", column = "package_type"),
+			  @Result(property = "totalLabelPrinted", column = "total_labels_printed")})
+			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportTwoSearchNew")
+			  List<ReportData> getReportTwoNew(LabelReportSearchFilter searchFilter);
+			  
 			// DC : 41084
 			  @Results(id = "searchReport3", value = {
 			  @Result(property = "labelName", column = "label_nm"),
@@ -959,6 +986,24 @@ public interface LabelMapper {
 			  @Result(property = "totalJobMinute", column = "job_total_time_minutes")})
 			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportThreeSearch")
 			  List<ReportData> getReportThree(LabelReportSearchFilter searchFilter);
+			  
+			  //QC #44840
+			  @Results(id = "searchReport3New", value = {
+			  @Result(property = "labelName", column = "label_nm"),
+			  @Result(property = "shcCode", column = "shc_cd"),
+			  @Result(property = "packageType", column = "package_type"),
+			  @Result(property = "deliveryNo", column = "delivery_no"),
+			  @Result(property = "deliveryLineNo", column = "delivery_line_no"),
+			  @Result(property = "billToAccNo", column = "bill_to_acct_no"),
+			  @Result(property = "shipToAccNo", column = "ship_to_acct_no"),
+			  @Result(property = "jobId", column = "job_id"),
+			  @Result(property = "jobStartDate", column = "job_start_dt"),
+			  @Result(property = "jobCompleteDate", column = "job_completion_dt"),
+			  @Result(property = "qtyPrinted", column = "qty_printed"),
+			  @Result(property = "totalJobMinute", column = "job_total_time_minutes")})
+			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportThreeSearchNew")
+			  List<ReportData> getReportThreeNew(LabelReportSearchFilter searchFilter);
+			  
 			  // DC : 41084
 			  @Results(id = "searchReport4", value = {
 			  @Result(property = "labelName", column = "label_name"),
@@ -974,6 +1019,15 @@ public interface LabelMapper {
 			  +" group by l.label_nm order by 1") 
 
 			  List<ReportData> getReportFour(Date fromdate, Date todate);
+			  
+			  //QC #44840
+			  @Results(id = "searchReport4New", value = {
+			  @Result(property = "labelName", column = "label_name"),
+			  @Result(property = "lastPrintDate", column = "date_last_printed"),
+			  @Result(property = "totalPrintCount", column = "total_times_printed")})
+			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportFourSearchNew")
+			  List<ReportData> getReportFourNew(Date fromdate, Date todate);
+			  
 			  // DC : 41084
 			  @Results(id = "getPackageName", value = {
 			  @Result(property = "packageTypeId", column = "PACKAGING_TYPE_ID"),
@@ -1099,4 +1153,20 @@ public interface LabelMapper {
 			  Job getJobById(Integer jobId);
 			  
 			//DD: 41527 end
+			  
+			  //QC #44840
+			  @Results(id = "envPropByTierAndName", value = {
+						@Result(property = "id", column = "EP_ID"),
+						@Result(property = "tier", column = "TIER_TX"),
+						@Result(property = "name", column = "NAME_TX"),
+						@Result(property = "value", column = "VALUE_TX"),
+						@Result(property = "createDt", column = "CREATE_DT"),
+						@Result(property = "updateDt", column = "UPDATE_DT"),
+						@Result(property = "updateUser.id", column = "UPDATE_USER_ID"),
+						@Result(property = "createUser.id", column = "CREATE_USER_ID")})
+			  @Select("select ep.EP_ID, ep.TIER_TX, ep.NAME_TX, ep.VALUE_TX, ep.CREATE_DT, "
+			  		+ "ep.UPDATE_DT, ep.UPDATE_USER_ID, ep.CREATE_USER_ID " + 
+			  		" from label_own.ENVIRONMENT_PROPERTY ep " +
+			  		"where ep.TIER_TX= #{tier} and ep.NAME_TX= #{name}")
+			  EnvironmentProperty getEnvPropByTierAndName(String tier, String name);
 }
