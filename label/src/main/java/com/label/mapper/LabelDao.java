@@ -593,7 +593,7 @@ public class LabelDao {
 		//return labelMapper.getReportOne(searchFilter); 
 		
 		String tier =  yamlConfig.getEnvironment();
-		System.out.println("Env---->"+tier);
+		//System.out.println("Env---->"+tier);
 		
 		EnvironmentProperty environmentProperty = labelMapper.getEnvPropByTierAndName(tier, "ReportDeployTime");
 		
@@ -603,30 +603,30 @@ public class LabelDao {
 		try {
 			if (environmentProperty != null) {
 					if (environmentProperty.getValue() != null || !environmentProperty.getValue().equals("")) {
-					System.out.println("ENVProp---->"+environmentProperty.getValue());
+					//System.out.println("ENVProp---->"+environmentProperty.getValue());
 					checkDate = dateFormat.parse(environmentProperty.getValue());
-					System.out.println("date---->"+checkDate.toString());
+					//System.out.println("date---->"+checkDate.toString());
 		
 					Date startDate = searchFilter.getFromdatepicker();
 					Date endDate = searchFilter.getTodatepicker();
 					
 					
-					System.out.println("Start date---->"+startDate.toString());
-					System.out.println("End date---->"+endDate.toString());
+//					System.out.println("Start date---->"+startDate.toString());
+//					System.out.println("End date---->"+endDate.toString());
 					
 					if (startDate.before(checkDate) && endDate.before(checkDate)) {
-						System.out.println("1st");
+						//System.out.println("1st");
 						return labelMapper.getReportOne(searchFilter); 
 					}
 					
 					else if (startDate.after(checkDate) && endDate.after(checkDate)) {
-						System.out.println("2nd");
+						//System.out.println("2nd");
 						return labelMapper.getReportOneNew(searchFilter);
 					}
 					
 					else if (startDate.before(checkDate) && endDate.after(checkDate)) {
 						
-						System.out.println("3rd");
+						//System.out.println("3rd");
 						searchFilter.setTodatepicker(checkDate);
 						reportData = labelMapper.getReportOne(searchFilter);
 						
@@ -654,7 +654,7 @@ public class LabelDao {
 		//return labelMapper.getReportTwo(searchFilter); 
 		
 		String tier =  yamlConfig.getEnvironment();
-		System.out.println("Env---->"+tier);
+		//System.out.println("Env---->"+tier);
 		
 		EnvironmentProperty environmentProperty = labelMapper.getEnvPropByTierAndName(tier, "ReportDeployTime");
 		
@@ -664,30 +664,30 @@ public class LabelDao {
 		try {
 			if (environmentProperty != null) {
 					if (environmentProperty.getValue() != null || !environmentProperty.getValue().equals("")) {
-					System.out.println("ENVProp---->"+environmentProperty.getValue());
+					//System.out.println("ENVProp---->"+environmentProperty.getValue());
 					checkDate = dateFormat.parse(environmentProperty.getValue());
-					System.out.println("date---->"+checkDate.toString());
+					//System.out.println("date---->"+checkDate.toString());
 		
 					Date startDate = searchFilter.getFromdatepicker();
 					Date endDate = searchFilter.getTodatepicker();
 					
 					
-					System.out.println("Start date---->"+startDate.toString());
-					System.out.println("End date---->"+endDate.toString());
+//					System.out.println("Start date---->"+startDate.toString());
+//					System.out.println("End date---->"+endDate.toString());
 					
 					if (startDate.before(checkDate) && endDate.before(checkDate)) {
-						System.out.println("1st");
+						//System.out.println("1st");
 						return labelMapper.getReportTwo(searchFilter); 
 					}
 					
 					else if (startDate.after(checkDate) && endDate.after(checkDate)) {
-						System.out.println("2nd");
+						//System.out.println("2nd");
 						return labelMapper.getReportTwoNew(searchFilter);
 					}
 					
 					else if (startDate.before(checkDate) && endDate.after(checkDate)) {
 						
-						System.out.println("3rd");
+						//System.out.println("3rd");
 						searchFilter.setTodatepicker(checkDate);
 						reportData = labelMapper.getReportTwo(searchFilter);
 						
@@ -715,7 +715,7 @@ public class LabelDao {
 //		return labelMapper.getReportThree(searchFilter); 
 		
 		String tier =  yamlConfig.getEnvironment();
-		System.out.println("Env---->"+tier);
+		//System.out.println("Env---->"+tier);
 		
 		EnvironmentProperty environmentProperty = labelMapper.getEnvPropByTierAndName(tier, "ReportDeployTime");
 		
@@ -725,30 +725,30 @@ public class LabelDao {
 		try {
 			if (environmentProperty != null) {
 					if (environmentProperty.getValue() != null || !environmentProperty.getValue().equals("")) {
-					System.out.println("ENVProp---->"+environmentProperty.getValue());
+					//System.out.println("ENVProp---->"+environmentProperty.getValue());
 					checkDate = dateFormat.parse(environmentProperty.getValue());
-					System.out.println("date---->"+checkDate.toString());
+					//System.out.println("date---->"+checkDate.toString());
 		
 					Date startDate = searchFilter.getFromdatepicker();
 					Date endDate = searchFilter.getTodatepicker();
 					
 					
-					System.out.println("Start date---->"+startDate.toString());
-					System.out.println("End date---->"+endDate.toString());
+//					System.out.println("Start date---->"+startDate.toString());
+//					System.out.println("End date---->"+endDate.toString());
 					
 					if (startDate.before(checkDate) && endDate.before(checkDate)) {
-						System.out.println("1st");
+						//System.out.println("1st");
 						return labelMapper.getReportThree(searchFilter); 
 					}
 					
 					else if (startDate.after(checkDate) && endDate.after(checkDate)) {
-						System.out.println("2nd");
+						//System.out.println("2nd");
 						return labelMapper.getReportThreeNew(searchFilter);
 					}
 					
 					else if (startDate.before(checkDate) && endDate.after(checkDate)) {
 						
-						System.out.println("3rd");
+						//System.out.println("3rd");
 						searchFilter.setTodatepicker(checkDate);
 						reportData = labelMapper.getReportThree(searchFilter);
 						
@@ -776,7 +776,7 @@ public class LabelDao {
 		//return labelMapper.getReportFour(fromdate,todate); 
 		
 		String tier =  yamlConfig.getEnvironment();
-		System.out.println("Env---->"+tier);
+		//System.out.println("Env---->"+tier);
 		
 		EnvironmentProperty environmentProperty = labelMapper.getEnvPropByTierAndName(tier, "ReportDeployTime");
 		
@@ -786,29 +786,29 @@ public class LabelDao {
 		try {
 			if (environmentProperty != null) {
 					if (environmentProperty.getValue() != null || !environmentProperty.getValue().equals("")) {
-					System.out.println("ENVProp---->"+environmentProperty.getValue());
+					//System.out.println("ENVProp---->"+environmentProperty.getValue());
 					checkDate = simpleDateFormat.parse(environmentProperty.getValue());
-					System.out.println("date---->"+checkDate.toString());
+					//System.out.println("date---->"+checkDate.toString());
 		
 					
 					
-					System.out.println("Start date---->"+fromdate.toString());
-					System.out.println("End date---->"+todate.toString());
+//					System.out.println("Start date---->"+fromdate.toString());
+//					System.out.println("End date---->"+todate.toString());
 					
 					if (fromdate.before(checkDate) && todate.before(checkDate)) {
-						System.out.println("1st");
+						//System.out.println("1st");
 						return labelMapper.getReportFour(fromdate,todate); 
 					}
 					
 					else if (fromdate.after(checkDate) && todate.after(checkDate)) {
-						System.out.println("2nd");
+						//System.out.println("2nd");
 						
 						return labelMapper.getReportFourNew(fromdate,todate);
 					}
 					
 					else if (fromdate.before(checkDate) && todate.after(checkDate)) {
 						
-						System.out.println("3rd");
+						//System.out.println("3rd");
 						reportData = labelMapper.getReportFour(fromdate,checkDate);
 						List<ReportData> newReportData = labelMapper.getReportFourNew(checkDate,todate);
 						if (reportData == null || reportData.size()<1) {

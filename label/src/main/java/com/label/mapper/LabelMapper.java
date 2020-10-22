@@ -937,6 +937,7 @@ public interface LabelMapper {
 			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportOneSearch")
 			  List<ReportData> getReportOne(LabelReportSearchFilter searchFilter); 
 			  
+			// QC #44840
 			  @Results(id = "searchReport1New", value = {
 			  @Result(property = "jobDate", column = "job_date"),
 			  @Result(property = "userName", column = "user_name"),
@@ -962,6 +963,7 @@ public interface LabelMapper {
 			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportTwoSearch")
 			  List<ReportData> getReportTwo(LabelReportSearchFilter searchFilter);
 			  
+			 // QC #44840
 			  @Results(id = "searchReport2New", value = {
 			  @Result(property = "jobDate", column = "job_date"),
 			  @Result(property = "shcCode", column = "shc_cd"),
