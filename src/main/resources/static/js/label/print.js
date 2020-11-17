@@ -1302,6 +1302,9 @@ PrintLabel = function() {
 				if(result.openJob != null) {
 					openJobData = result.openJob;
 					document.getElementById('errorMessage').innerHTML = "<a href='#'>" +errorMessage +"</a>";
+					if(errorMessage.includes("not found")){
+						$(".CompleteCancelbutton").show();
+					}
 					document.getElementById('errorMessageDiv').style.display = '';
 
 				}
