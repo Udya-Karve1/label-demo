@@ -1301,9 +1301,14 @@ PrintLabel = function() {
 				}
 				if(result.openJob != null) {
 					openJobData = result.openJob;
-					document.getElementById('errorMessage').innerHTML = "<a href='#'>" +errorMessage +"</a>";
+					
 					if(errorMessage.includes("not found")){
+						errorMessage = errorMessage + "Complete or Cancel this job.";
+						document.getElementById('errorMessage').innerHTML = errorMessage;
 						$(".CompleteCancelbutton").show();
+					}
+					else{
+						document.getElementById('errorMessage').innerHTML = "<a href='#'>" +errorMessage +"</a>";
 					}
 					document.getElementById('errorMessageDiv').style.display = '';
 
