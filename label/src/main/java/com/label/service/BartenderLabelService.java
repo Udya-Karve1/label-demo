@@ -549,6 +549,7 @@ private void parseResponse(String responseXml, LabelResponse labelResponse) {
 		StringBuilder sbInput = new StringBuilder();
 		Socket s = null;
 		try {
+			System.out.println(" | Before Socket set...  bartenderServer: "+yamlConfig.getBartenderServer());
 			s = new Socket(yamlConfig.getBartenderServer(), yamlConfig.getBartenderServerPort());
 			
 			PrintWriter out = new PrintWriter(s.getOutputStream(), true);
@@ -558,16 +559,14 @@ private void parseResponse(String responseXml, LabelResponse labelResponse) {
 			// ME: 02/14/2019 - removed this wait and message read in order to speed up print time
 			//		and to reduce the socket connection time out issue.
 		//	s.setSoTimeout(SOCKET_TIMEOUT);
-		//	System.out.println(" | Here b4");
-			/*
-		    byte[] buff = new byte[1024];
-		    int bufLen = -1;
-		    while((bufLen = s.getInputStream().read(buff, 0, buff.length)) > -1) {
-		        sbInput.append(new String(Arrays.copyOf(buff, bufLen)));
-		        if (sbInput.indexOf("</Response>") > 0) break;
-		    }
-		    */
-		 //   System.out.println(" | Here After - B4 out.close()");
+		//	System.out.println(" | Here b4 Response call...");	
+		//    byte[] buff = new byte[1024];
+		//    int bufLen = -1;
+		//    while((bufLen = s.getInputStream().read(buff, 0, buff.length)) > -1) {
+		//        sbInput.append(new String(Arrays.copyOf(buff, bufLen)));
+		 //       if (sbInput.indexOf("</Response>") > 0) break;
+		//    }
+		//    System.out.println(" | Here After - B4 out.close()");
 		    out.close();
 		} finally {
 			if (s != null) s.close();
