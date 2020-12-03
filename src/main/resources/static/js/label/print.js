@@ -1896,6 +1896,7 @@ PrintLabel = function() {
 			}
 			//QC 42725 Start
 			var returnFlag=true;
+			var zeroLabelFlag = true;
 			var numberLabelObj = $(".numberLabel"); 
 			$(".loadQuantities").each(function(){
 				numberLabelObj=$(this).parent().parent().find(".numberLabel");
@@ -1908,6 +1909,9 @@ PrintLabel = function() {
 					return false;
 					
 				}
+				if(packageCountPerLabel == 0){
+					zeroLabelFlag= false;
+				}
 			});
 			if(!returnFlag){
 				alert("Number Of Label(S) cannot be more that 100");
@@ -1915,6 +1919,12 @@ PrintLabel = function() {
 				return false;
 			}
 			//QC 42725 End
+			
+			if(!zeroLabelFlag){
+				alert("Label(s) cannot be print as the # Of Labels should not be Zero (0)");
+				numberLabelObj.focus();
+				return false;
+			}
 		}else{
 			if($('#totalPackages').val()>100){
 				alert("Total Packages cannot be more that 100");
