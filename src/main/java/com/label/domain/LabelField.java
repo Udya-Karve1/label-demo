@@ -9,7 +9,7 @@ import lombok.ToString;
 public class LabelField extends CodeName {
 
 	public static final String TOTAL_QUANTITY = "TOTAL_QUANTITY";
-	//public static final String PACKAGE_NUMBER = "PACKAGE_NUMBER";
+	//public static final String PACKAGE_NUMBER = "PACKAGE_NUMBER"; 
 	public static final String PACKAGE_WEIGHT = "PACKAGE_WEIGHT";
 	public static final String TOTAL_PACKAGES = "TOTAL_PACKAGES";
 	public static final String QTY_PER_PACKAGE = "QTY_PER_PACKAGE";
