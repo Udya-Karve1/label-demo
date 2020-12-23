@@ -1,0 +1,138 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<title th:text="#{system.config}">System Config</title>
+<!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
+</head>
+<body>
+    <header th:replace="fragments/general.html :: header"></header>
+     
+    <div class='ui-main'>
+	    <h3 th:text="#{current.config.values}">Current Config Values</h3>
+	    <table id="configTable" class="table table-striped table-bordered compact" style="width:100%">
+			<thead>
+				<tr>
+					<th th:text="#{key}">Key</th>
+					<th th:text="#{value}">Value</th>
+				</tr>
+			</thead>
+			<tr>
+			    <td class="font-weight-bold">Environment</td>
+			    <td th:text="${yamlConfig.environment}"></td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">Running On Server</td>
+			    <td th:text="${serverName}"></td>
+			</tr>
+			<tr>
+				<td class="font-weight-bold">Version</td>
+				<!-- Version Format is the date and time of deploy and rfc number -->
+			    <td>20201108.2100.75432</td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">&nbsp;</td>
+			    <td>&nbsp;</td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">ECCShipLabelInstructionsVSURL</td>
+			    <td th:text="${yamlConfig.ECCShipLabelInstructionsVSURL}"></td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">ECCShipLabelInstructionsVSUser</td>
+			    <td th:text="${yamlConfig.ECCShipLabelInstructionsVSUser}"></td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">ECCShipLabelInstructionsVSPassword</td>
+			    <td th:text="${yamlConfig.ECCShipLabelInstructionsVSPassword}"></td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">&nbsp;</td>
+			    <td>&nbsp;</td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">LdapPersonVSURL</td>
+			    <td th:text="${yamlConfig.LdapPersonVSURL}"></td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">LdapPersonVSUser</td>
+			    <td th:text="${yamlConfig.LdapPersonVSUser}"></td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">LdapPersonVSPassword</td>
+			    <td th:text="${yamlConfig.LdapPersonVSPassword}"></td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">&nbsp;</td>
+			    <td>&nbsp;</td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">EvolveFreightCarrierVSURL</td>
+			    <td th:text="${yamlConfig.EvolveFreightCarrierVSURL}"></td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">EvolveFreightCarrierVSUser</td>
+			    <td th:text="${yamlConfig.EvolveFreightCarrierVSUser}"></td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">EvolveFreightCarrierVSPassword</td>
+			    <td th:text="${yamlConfig.EvolveFreightCarrierVSPassword}"></td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">&nbsp;</td>
+			    <td>&nbsp;</td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">redprairie2012Url</td>
+			    <td th:text="${yamlConfig.redprairie2012Url}"></td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">redprairie2012User</td>
+			    <td th:text="${yamlConfig.redprairie2012User}"></td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">redprairie2012Password</td>
+			    <td th:text="${yamlConfig.redprairie2012Password}"></td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">&nbsp;</td>
+			    <td>&nbsp;</td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">redprairie2009EVUrl</td>
+			    <td th:text="${yamlConfig.redprairie2009EVUrl}"></td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">redprairie2009EVUser</td>
+			    <td th:text="${yamlConfig.redprairie2009EVUser}"></td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">redprairie2009EVPassword</td>
+			    <td th:text="${yamlConfig.redprairie2009EVPassword}"></td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">&nbsp;</td>
+			    <td>&nbsp;</td>
+			</tr>
+			<tr th:each="instance : ${yamlConfig.datasources}">
+			    <td th:text="${instance.key}" class="font-weight-bold">keyvalue</td>
+			    <td th:text="${instance.value}">num</td>
+			</tr>
+		</table>
+	</div>
+    
+    <th:block th:include="fragments/general.html :: jsScripts"></th:block>
+	<script>
+		$(document).ready(function() {
+			// configTable - START
+			$('#configTable').DataTable( {
+				paging: false,
+				ordering: false,
+				info: false,
+				searching: false,
+				language: { url: "/getDatatableLanguage" }
+		    } );
+			// configTable - END
+		});
+	</script>
+</body>
+</html>

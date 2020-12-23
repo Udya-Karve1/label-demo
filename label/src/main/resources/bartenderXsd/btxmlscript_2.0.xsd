@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--NOTE: Cmdr_CommandSet_BtXML uses this in a custom build step. If the file name changes, such as-->
+<!--      when changing the version, then the Cmdr_CommandSet_BtXML project will need to be updated.-->
+<xs:schema attributeFormDefault="unqualified" elementFormDefault="qualified" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <!-- NOTE this includes schema that are common with btxmlscript_internal_2.0.xsd -->
+  <xs:include schemaLocation="btxmlscript_base_2.0.xsd" />
+  <!-- Root XMLScript tag -->
+  <xs:element name="XMLScript">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Command" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:choice maxOccurs="unbounded">
+              <xs:element ref="FormatSetup" minOccurs="0" maxOccurs="unbounded" />
+              <xs:element ref="Print" minOccurs="0" maxOccurs="unbounded" />
+              <xs:element ref="ExportPrintPreviewToImage" minOccurs="0" maxOccurs="unbounded" />
+            </xs:choice>
+            <xs:attribute name="Name" type="xs:string" />
+            <xs:attribute name="RepeatCount" type="xs:positiveInteger" use="optional" default="1" />
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="Version" type="xs:string" use="required" />
+      <xs:attribute name="Name" type="xs:string" />
+      <xs:attribute name="ID" type="xs:string" />
+      <xs:attribute name="UnlockCode" type="xs:string" use="optional" />
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
