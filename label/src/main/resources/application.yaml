@@ -1,4 +1,6 @@
 environment: local
+# bartenderServer: cis2359dapp
+# bartenderServerPort: 5170
 bartenderServer: cis2283papp
 bartenderServerPort: 5170
 ### Below is for making local point to TEST
@@ -60,6 +62,9 @@ datasources:
 spring:
     profiles: dev
 environment: dev
+bartenderServer: cis2283papp
+bartenderServerPort: 5170
+  
 redprairie2012Url: http://rplsevl1d:6500/service
 redprairie2009EVUrl: rpidapp1:5500
 datasources:
@@ -72,6 +77,11 @@ datasources:
 spring:
     profiles: test
 environment: test
+##bartenderServer: cis2359dapp
+##bartenderServerPort: 5170
+bartenderServer: cis2283papp
+bartenderServerPort: 5170
+#
 redprairie2012Url: http://rplsevl1t:6500/service
 redprairie2009EVUrl: rpiqapp1:5500
 ECCShipLabelInstructionsVSURL: http://wmx-svs-test.avnet.com:5555/ws/getECCShipLabelInstructionsVS
@@ -94,8 +104,11 @@ datasources:
     jndiName: jdbc/label
 ---
 spring:
-    profiles: stage
+  profiles: stage
 environment: stage
+bartenderServer: cis2283papp
+bartenderServerPort: 5170
+#
 redprairie2012Url: http://rplsevc1u:6500/service
 redprairie2009EVUrl: rpirapp1:5500
 datasources:
@@ -106,8 +119,11 @@ datasources:
     jndiName: jdbc/label
 ---
 spring:
-    profiles: prod
+  profiles: prod
 environment: prod
+bartenderServer: cis2283papp
+bartenderServerPort: 5170
+#
 redprairie2012Url: http://rplschdpusr:6500/service
 redprairie2009EVUrl: rplseve1p:5500
 
