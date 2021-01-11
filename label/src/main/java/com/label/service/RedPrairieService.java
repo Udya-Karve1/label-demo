@@ -59,9 +59,9 @@ public class RedPrairieService {
 				DateCode dateCode = new DateCode();
 				dateCode.setBatch(cleanNonAsciiAndTrim(results.getString(RedPrairieService.BATCH)));
 				dateCode.setDateCode(cleanNonAsciiAndTrim(results.getString(RedPrairieService.INV_ATTR_STR1)));
-				if(dateCode.getDateCode().equals("5001")) {
-					dateCode.setDateCode("---");
-				}
+//				if(dateCode.getDateCode().equals("5001")) {
+//					dateCode.setDateCode("---");
+//				}
 				dateCode.setLotCode(StringUtils
 						.replace(cleanNonAsciiAndTrim(results.getString(RedPrairieService.LOTNUM)), "-", ""));
 				dateCode.setQuantity(new Integer(results.getInt(RedPrairieService.UNTQTY)));
