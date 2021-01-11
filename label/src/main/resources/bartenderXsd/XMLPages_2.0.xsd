@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema attributeFormDefault="unqualified" elementFormDefault="qualified" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+   <!-- NOTE "LabelType" is also used by btxmlscript_2.0.xsd. -->
+   <xs:include schemaLocation="XMLLabel_2.0.xsd" />
+
+   <!-- NOTE these types are also used by btxmlscript_base_2.0.xsd. -->
+   <xs:include schemaLocation="XMLCommonTypes_2.0.xsd" />
+
+   <!-- NOTE "PagesType" is used in btxmlscript_2.0.xsd and XMLResponse.xsd. -->
+   <xs:complexType name="PagesType">
+      <xs:choice minOccurs="1" maxOccurs="unbounded" >
+         <xs:element name="Page" minOccurs="0" maxOccurs="unbounded" >
+            <xs:complexType>
+               <xs:choice minOccurs="1" maxOccurs="unbounded" >
+                  <xs:element name="Label" type="LabelType" />
+               </xs:choice>
+               <xs:attribute name="PrintedPageNumber" type="xs:positiveInteger" use="required" />
+               <xs:attribute name="LabelFormatPageNumber" type="xs:positiveInteger" use="optional" />
+               <xs:attribute name="Status" use="required" >
+                  <xs:simpleType>
+                     <xs:restriction base="xs:string">
+                        <xs:enumeration value="Spooled" />
+                        <xs:enumeration value="Printed" />
+                        <xs:enumeration value="Failed" />
+                        <xs:enumeration value="Unknown" />
+                     </xs:restriction>
+                  </xs:simpleType>
+               </xs:attribute>
+               <xs:attribute name="MediaHandlingAction" use="optional" >
+                  <xs:simpleType>
+                     <xs:restriction base="xs:string">
+                        <xs:enumeration value="Pause" />
+                        <xs:enumeration value="WaitForLabelTakenSensor" />
+                        <xs:enumeration value="Cut" />
+                        <xs:enumeration value="CutAndPause" />
+                     </xs:restriction>
+                  </xs:simpleType>
+               </xs:attribute>
+            </xs:complexType>
+         </xs:element>
+      </xs:choice>
+      <xs:attribute name="TotalLabels" type="xs:nonNegativeInteger" use="required" />
+      <xs:attribute name="TotalPages" type="xs:nonNegativeInteger" use="required" />
+      <xs:attribute name="MediaHandling" type="xs:boolean" use="optional" />
+   </xs:complexType>
+   
+</xs:schema>

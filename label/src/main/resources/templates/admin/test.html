@@ -1,0 +1,65 @@
+<!-- NOTE: Page will only refresh for viewing by browser after server is restarted.
+	As long as there is a th:text="#{xxx}" tag, any hard coded text is ignored!
+ -->
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<title th:text="#{system.test}">This doesn't really mean anything.  comes from messages.properties - system.test value!</title>
+<!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
+</head>
+<body>
+    <header th:replace="fragments/general.html :: header"></header>
+    
+    <div class='ui-main'>
+	    <h3 th:text="#{current.config.test}">This doesn't really mean anything.  comes from messages.properties - current.config.test value!</h3>
+	    <br>
+	    This is just a play page I'm using to understand these frameworks and how they are all hooked up.
+	    <br><br>
+	    <table id="configTable" class="table table-striped table-bordered compact" style="width:100%">
+			<thead>
+				<tr>
+					<th th:text="#{key}">Key</th>
+					<th th:text="#{value}">Value</th>
+				</tr>
+			</thead>
+		
+			<tr>
+			    <td class="font-weight-bold">Environment asdf asdf asdf </td>
+			    <td th:text="${yamlConfig.environment}"></td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">&nbsp;</td>
+			    <td>&nbsp;</td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">ECCShipLabelInstructionsVSURL</td>
+			    <td th:text="${yamlConfig.ECCShipLabelInstructionsVSURL}"></td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">ECCShipLabelInstructionsVSUser</td>
+			    <td th:text="${yamlConfig.ECCShipLabelInstructionsVSUser}"></td>
+			</tr>
+			<tr>
+			    <td class="font-weight-bold">ECCShipLabelInstructionsVSPassword</td>
+			    <td th:text="${yamlConfig.ECCShipLabelInstructionsVSPassword}"></td>
+			</tr>
+			
+		</table>
+	</div>
+    
+    <th:block th:include="fragments/general.html :: jsScripts"></th:block>
+	<script>
+		$(document).ready(function() {
+			// configTable - START
+			$('#configTable').DataTable( {
+				paging: false,
+				ordering: false,
+				info: false,
+				searching: false,
+				language: { url: "/getDatatableLanguage" }
+		    } );
+			// configTable - END
+		});
+	</script>
+</body>
+</html>

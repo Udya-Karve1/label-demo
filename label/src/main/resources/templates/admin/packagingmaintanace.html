@@ -1,0 +1,211 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<title th:text="#{packagingType.maintanance}">Packaging Type
+	Maintanance</title>
+<!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
+
+
+
+
+
+</head>
+<body>
+	<header th:replace="fragments/general.html :: header"></header>
+	<div class='ui-main'>
+		<h3 th:text="#{packagingType.maintanance}">Packaging Type
+			Maintanance</h3>
+		<div class="alert alert-success col-md-8 p-2" id="successMessageDiv" style="display: none;">
+			<div id="successMessage"></div>
+		</div>
+		<div class="alert alert-danger col-md-8 p-2" id="errorMessageDiv" style="display: none;">
+			<div id="errorMessage"></div>
+		</div>
+
+		<div class="card col-md-12 p-1">
+			<div class="card-body p-1">
+				<div class="form-row mb-1">
+					<div class="form-group col-md-12 mb-1">
+						<div style="float: right; padding-right: 15PX">
+
+
+							<button class="btn btn-success" id="addButton" type="button">Add
+								New Packaging</button>
+
+						</div>
+					</div>
+				</div>
+
+				<br />
+				<div id="packagingTable" class="col-md-12">
+					<table id="packagingTypeTable"
+						class="table table-striped table-bordered compact"
+						style="width: 100%">
+						<thead>
+							<tr>
+								
+								<th class="text-center sortingth" th:text="#{name}">Name</th>
+								<th class="text-center sortingth" th:text="#{active}">IsActive</th>
+								<th class="text-center sortingth" th:text="#{avg.Cost}">Average Cost</th>
+								<th class="text-center sortingth" th:text="#{CreatedBy}">Created
+									By</th>
+								<th class="text-center sortingth" th:text="#{CreatedDate}">Created
+									Date</th>
+								<th class="text-center sortingth" th:text="#{UpdatedBy}">Updated
+									By</th>
+								<th class="text-center sortingth" th:text="#{UpdatedDate}">Updated
+									Date</th>
+								<th class="text-center sortingth" th:text="#{edit}">Action</th>
+								<th class="text-center sortingth" th:text="#{delete}">Delete</th>
+							</tr>
+						</thead>
+						<!-- <tbody>
+
+
+							<tr th:each="packagingType: ${packagingTypes}">
+								<td th:text="${packagingType.packagingTypeName}" />
+								<td th:text="${packagingType.activeFl}" />
+
+								<td
+									th:text="${packagingType.createUser != null}? ${packagingType.createUser.avnetGlobalUserId} : ''" />
+								<td th:text="${packagingType.createDt}" />
+								<td
+									th:text="${packagingType.updateUser != null}? ${packagingType.updateUser.avnetGlobalUserId} : ''" />
+
+								<td th:text="${packagingType.updateDt}" />
+
+								<td class="text-center"><i
+									class="far fa-edit click-edit editButton"
+									style="cursor: pointer;"
+									th:id="'editButton'+${packagingType.id}" th:onClick="|displayEditPackagingModal(${packagingType.id})|"></i> <i
+									class="fas fa-trash-alt" style="cursor: pointer;"
+									th:id="'DeleteButton'+${packagingType.id}" th:onClick="|confirmDelete(${packagingType.id})|"></i></td>
+							</tr>
+
+						</tbody> -->
+					</table>
+				</div>
+			</div>
+</div>
+		</div>
+	<div class="modal" id="AddNewPackagingModal" tabindex="-1"
+		role="dialog" aria-labelledby="AddNewPackagingModalLabel"
+		aria-hidden="true">
+		<div class="modal-dialog modal-lg" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h4 class="modal-title" id="AddNewPackagingModalLabel"
+						th:text="#{packagingType.maintanance}">Add Packaging</h4>
+					<button type="button" class="close" data-dismiss="modal"
+						aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body">
+					<div class="alert alert-danger p-2"
+						id="AddNewPackagingErrorMessageDiv" style="display: none;">
+						<div id="AddNewPackagingErrorMessage"></div>
+					</div>
+					<form id="AddNewPackagingForm" class="col-md-12 p-1" novalidate>
+						<div class="pl-1 pr-4">
+							<div class="form-group">
+								<label for="name" class="font-weight-bold" th:text="#{name}">Name</label>
+								<input type="text" class="form-control" id="name"
+									maxlength="100" required style="width: 260px;">
+							</div>
+
+							
+							<div class="form-group">
+								<label for="averageCost" class="font-weight-bold" th:text="#{avg.Cost}">averageCost</label>
+								<input type="text" class="form-control" id="averageCost"
+									maxlength="100" required style="width: 260px;">
+							</div>
+							<div class="form-group">
+								<div class="inner_div" style="padding: 25px">
+									<div class="custom-control custom-checkbox">
+									<input type="checkbox" class="custom-control-input"
+										id="activeFl"> <label
+										class="custom-control-label font-weight-bold" for="activeFl"
+										th:text="#{active}">IsActive</label>
+									</div>
+								</div>
+							</div>
+							
+							<!--	<button type="button" class="btn btn-primary" id="addButton1"
+								th:text="#{add}">Add</button>
+								
+							
+								<button type="button" class="btn btn-primary" id="cancelButton"
+								th:text="#{add}">Cancel</button>-->
+
+						</div>
+					</form>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-primary" id="savePackagingType"
+						th:text="#{save}">Save</button>
+
+
+					<button type="button" class="btn btn-primary" id="cancelButton"
+						th:text="#{cancel}">Cancel</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="modal" id="EditPackagingModal" tabindex="-1" role="dialog"
+		aria-labelledby="EditPackagingModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-lg" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h4 class="modal-title" id="EditPackagingModalLabel"
+						th:text="#{packagingType.maintanance}">Edit Packaging</h4>
+					<button type="button" class="close" data-dismiss="modal"
+						aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body">
+					<div class="alert alert-danger p-2"
+						id="EditPackagingErrorMessageDiv" style="display: none;">
+						<div id="EditPackagingErrorMessage"></div>
+					</div>
+					<form id="EditPackagingForm" class="col-md-12 p-1" novalidate>
+						<div class="pl-1 pr-4">
+							<div class="form-group">
+								<label for="name" class="font-weight-bold" th:text="#{name}">Name</label>
+								<input type="text" class="form-control" id="editName"
+									maxlength="100" required>
+							</div>
+							<div>
+								<div class="inner_div" style="padding: 25px">
+									<input type="checkbox" class="custom-control-input"
+										id="editActiveFl"> <label
+										class="custom-control-label font-weight-bold" for="activeFl"
+										th:text="#{active}">IsActive</label>
+								</div>
+							</div>
+
+
+						</div>
+
+					</form>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-primary" id="addButton"
+						th:text="#{save}">Save</button>
+
+
+					<button type="button" class="btn btn-primary" id="addButton"
+						th:text="#{cancel}">Cancel</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+
+	<div th:replace="fragments/general.html :: processingModal"></div>
+	<th:block th:include="fragments/general.html :: jsScripts"></th:block>
+	<script th:src="@{/js/admin/packagingmaintenance.js}"></script>
+</body>
+</html>

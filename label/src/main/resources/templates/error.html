@@ -1,0 +1,16 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<title th:text="#{page.not.found}">Page Not Found</title>
+<!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
+</head>
+<body>
+    <header th:replace="fragments/general.html :: header"></header>
+    
+    <div class='ui-main'>
+		<div class="alert alert-danger" th:text="#{page.not.found.message}">The page you were looking for was not found.</div>
+	</div>
+    
+    <th:block th:include="fragments/general.html :: jsScripts"></th:block>
+</body>
+</html>
