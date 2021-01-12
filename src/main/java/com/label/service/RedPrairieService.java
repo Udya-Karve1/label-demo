@@ -53,17 +53,17 @@ public class RedPrairieService {
 		try {
 			conn = this.getNewRedPrairieConnection();
 			//
-			MocaResults results = conn.executeCommandWithArgs(MOCA_GET_PICK_DETAILS_BY_DELIVERY
-					.replaceAll("@ordnum", deliveryNo).replaceAll("@ordlin", deliveryLineNo));
+			MocaResults results = conn.executeCommandWithArgs(MOCA_GET_PICK_DETAILS_BY_DELIVERY.replaceAll("@ordnum", deliveryNo).replaceAll("@ordlin", deliveryLineNo));
 			while (results.next()) {
 				DateCode dateCode = new DateCode();
 				dateCode.setBatch(cleanNonAsciiAndTrim(results.getString(RedPrairieService.BATCH)));
 				dateCode.setDateCode(cleanNonAsciiAndTrim(results.getString(RedPrairieService.INV_ATTR_STR1)));
+				// QC 44635 - If coming from RP12 and it's 5001 then convert it to be '----'.
 				if(dateCode.getDateCode().equals("5001")) {
+					System.out.println(" | 5001 date code coming from RP12 - Converting to ---- now...");
 					dateCode.setDateCode("----");
 				}
-				dateCode.setLotCode(StringUtils
-						.replace(cleanNonAsciiAndTrim(results.getString(RedPrairieService.LOTNUM)), "-", ""));
+				dateCode.setLotCode(StringUtils.replace(cleanNonAsciiAndTrim(results.getString(RedPrairieService.LOTNUM)), "-", ""));
 				dateCode.setQuantity(new Integer(results.getInt(RedPrairieService.UNTQTY)));
 				dateCode.setCoo(cleanNonAsciiAndTrim(results.getString(RedPrairieService.ORGCOD)));
 				// dateCode.setLoadId(cleanNonAsciiAndTrim(results.getString(RedPrairieService.INV_ATTR_STR2)));
@@ -75,8 +75,7 @@ public class RedPrairieService {
 				dateCode.setPieceIdentifier(
 						cleanNonAsciiAndTrim(results.getString(RedPrairieService.PIECE_IDENTIFITER)));
 				// QC 41477
-				dateCode.setShipLineId(
-						cleanNonAsciiAndTrim(results.getString(RedPrairieService.SHIP_LINE_ID)));
+				dateCode.setShipLineId(cleanNonAsciiAndTrim(results.getString(RedPrairieService.SHIP_LINE_ID)));
 				// DC: QC-41072
 				dateCode.setDateCodeFlag(new Integer(results.getInt(RedPrairieService.MULTIPLE_DC_FLAG))==0?"N":"Y");
 				dateCodeList.add(dateCode);

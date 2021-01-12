@@ -201,7 +201,11 @@ public class DeliveryDataService {
 									DateCode dateCode = new DateCode();
 									// ME: 12/11/2019 - If date code coming from this interface is blank, show an n/a so user can click on it!
 									dateCode.setDateCode((feightItem.getDATECODE() == null || "".equals(feightItem.getDATECODE().trim()) ? "No Data" : feightItem.getDATECODE()));
+									// TESTING
+							//		System.out.println(" | switch date code of "+dateCode.getDateCode()+" to 5001 for testing...");
+							//		dateCode.setDateCode("5001");
 									if(dateCode.getDateCode().equals("5001")) {
+										System.out.println(" | 5001 date code coming from SAP - Converting to ---- now...");
 										dateCode.setDateCode("----");
 									}
 									dateCode.setLotCode(feightItem.getLOTCODE());
@@ -233,6 +237,9 @@ public class DeliveryDataService {
 									fi = (ZSPTPFRECARRIERITM)l.get(i);
 									dc = new DateCode();
 									dc.setDateCode((fi.getDATECODE() == null || "".equals(fi.getDATECODE().trim()) ? "No Data" : fi.getDATECODE()));
+									// QC 44635 per Leslie - This is for non-RP12 items...
+									System.out.println(" | switch date code of "+dc.getDateCode()+" to 5001 for testing...");
+									dc.setDateCode("5001");
 									if(dc.getDateCode().equals("5001")) {
 										dc.setDateCode("----");
 									}
@@ -263,8 +270,7 @@ public class DeliveryDataService {
 					log.error("Problem processing line item data from Evolve", e);
 				}
 			}
-			}
-			else {
+			} else {
 				if (dateCodeList.size() == 0) {
 					DateCode dateCode = new DateCode();
 					dateCode.setDateCode("");
@@ -273,10 +279,9 @@ public class DeliveryDataService {
 					Integer i = this.returnAsInteger(labelPrintData.getDeliveryQty());
 		            dateCode.setQuantity((i != null ? i : new Integer(0)));
 					dateCodeList.add(dateCode);
+				} else {
+					System.out.println(" | Nogales service returned NO data");
 				}
-			else {
-				System.out.println(" | Nogales service returned NO data");
-			}
 			}
 		} 
 		// ME 10/17/2019 - Outputting object once it populated.  
