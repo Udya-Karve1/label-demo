@@ -1909,7 +1909,7 @@ PrintLabel = function() {
 					return false;
 					
 				}
-				if(packageCountPerLabel == 0){
+				if(packageCountPerLabel <= 0){
 					zeroLabelFlag= false;
 				}
 			});
@@ -1921,13 +1921,17 @@ PrintLabel = function() {
 			//QC 42725 End
 			
 			if(!zeroLabelFlag){
-				alert("Label(s) cannot be print as the # Of Labels should not be Zero (0)");
+				alert("Label(s) cannot be print as the # Of Labels should not be Zero (0) Or Blank Or Negetive");
 				numberLabelObj.focus();
 				return false;
 			}
 		}else{
 			if($('#totalPackages').val()>100){
 				alert("Total Packages cannot be more that 100");
+				document.getElementById("totalPackages").focus();
+				return false;
+			}else if($('#totalPackages').val() <= 0 || $('#totalPackages').val() == ''){
+				alert("Label(s) cannot be print as Total Packages should not be Zero (0) Or Blank Or Negetive");
 				document.getElementById("totalPackages").focus();
 				return false;
 			}

@@ -201,6 +201,9 @@ public class DeliveryDataService {
 									DateCode dateCode = new DateCode();
 									// ME: 12/11/2019 - If date code coming from this interface is blank, show an n/a so user can click on it!
 									dateCode.setDateCode((feightItem.getDATECODE() == null || "".equals(feightItem.getDATECODE().trim()) ? "No Data" : feightItem.getDATECODE()));
+									if(dateCode.getDateCode().equals("5001")) {
+										dateCode.setDateCode("----");
+									}
 									dateCode.setLotCode(feightItem.getLOTCODE());
 									dateCode.setCoo(feightItem.getCOO());
 									dateCode.setQuantity(feightItem.getPICKQTY().intValue());
@@ -230,6 +233,9 @@ public class DeliveryDataService {
 									fi = (ZSPTPFRECARRIERITM)l.get(i);
 									dc = new DateCode();
 									dc.setDateCode((fi.getDATECODE() == null || "".equals(fi.getDATECODE().trim()) ? "No Data" : fi.getDATECODE()));
+									if(dc.getDateCode().equals("5001")) {
+										dc.setDateCode("----");
+									}
 									dc.setLotCode(fi.getLOTCODE());
 									dc.setCoo(fi.getCOO());
 									dc.setQuantity((fi.getPICKQTY() != null ? fi.getPICKQTY().intValue() : (dq != null ? dq : new Integer(0))));
