@@ -17,7 +17,7 @@
 }
 </style> 
 </head>
-<body>
+<body class="screenshot">
 	<header th:replace="fragments/general.html :: header"></header>
 
 	<div class='ui-main'>
@@ -188,6 +188,7 @@
 		th:value="#{enter.search.value}">
 
 	<div th:replace="fragments/general.html :: processingModal"></div>
+	<div th:replace="fragments/general.html :: createIncModalDiv"></div>
 	<th:block th:include="fragments/general.html :: jsScripts"></th:block>
 	<script th:src="@{/js/admin/updateJob.js}"></script>
 </body>

@@ -865,7 +865,7 @@ public class LabelController {
 	 
 	
 	
-	  @RequestMapping(value = "/label/print")
+	@RequestMapping(value = "/label/print")
 	@ResponseBody
 	public Map<String, Object> print(@ModelAttribute PrintLabelSearch printLabelSearch, HttpServletRequest request) {
 
@@ -1479,6 +1479,31 @@ public class LabelController {
 		if (!successMessages.isEmpty())
 			map.put("successMessages", successMessages);
 		return map;
+	}
+	
+	// SNOW Automation Code Changes
+	@RequestMapping(value = "/label/fetchServiceNowURL")
+	@ResponseBody
+	public Map<String, Object> fetchServiceNowURL(@ModelAttribute PrintLabelSearch printLabelSearch, HttpServletRequest request) {
+		Map<String, Object> map = new HashMap<String, Object>();
+
+		try {
+			
+			String serviceNowUrl= labelDao.getServiceNowUrl();
+			String snowUserName = labelDao.getServiceNowUserName();
+            String snowPassword = labelDao.getServiceNowPassword();
+            User user = labelDao.getAuthenticatedlUser();
+			map.put("SnowUrl",serviceNowUrl);
+			map.put("snowUserName",snowUserName);
+            map.put("snowPassword",snowPassword);
+            map.put("avnetEmpId",user.getAvnetGlobalUserId());
+		} catch (Exception e) {
+			log.error("fetchServiceNowURL Error", e);
+			map.put("message", e.getMessage());
+		}
+		return map;
+//		return new ModelAndView(ApplicationConstants.getJsonView(map));
+		
 	}
 	
 }

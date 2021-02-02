@@ -4,7 +4,7 @@
 <title th:text="#{update.user}">Update User</title>
 <!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
 </head>
-<body>
+<body class="screenshot">
     <header th:replace="fragments/general.html :: header"></header>
     
     <div class='ui-main'>
@@ -125,6 +125,7 @@
     <input type="hidden" id="operationList" th:value="${operationListJSON}">
     
     <div th:replace="fragments/general.html :: processingModal"></div>
+    <div th:replace="fragments/general.html :: createIncModalDiv"></div>
     <th:block th:include="fragments/general.html :: jsScripts"></th:block>
     <script th:src="@{/js/admin/updateUser.js}"></script>
 </body>

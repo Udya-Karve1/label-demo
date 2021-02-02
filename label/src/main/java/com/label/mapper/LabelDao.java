@@ -897,4 +897,21 @@ public class LabelDao {
 		return labelMapper.getJobById(jobId); 
 	} 
 	//DD: 41527 end
+	
+	// SNOW Automation Code Changes
+	public String getServiceNowUrl() {
+		String tier =  yamlConfig.getEnvironment();
+		EnvironmentProperty environmentProperty = labelMapper.getEnvPropByTierAndName(tier, "SNOW-URL"); 
+		return environmentProperty.getValue();
+	}
+	public String getServiceNowUserName() {
+		String tier =  yamlConfig.getEnvironment();
+		EnvironmentProperty environmentProperty = labelMapper.getEnvPropByTierAndName(tier, "SNOW-UserName"); 
+		return environmentProperty.getValue();
+	}
+	public String getServiceNowPassword() {
+		String tier =  yamlConfig.getEnvironment();
+		EnvironmentProperty environmentProperty = labelMapper.getEnvPropByTierAndName(tier, "SNOW-Password"); 
+		return environmentProperty.getValue();
+	}
 }

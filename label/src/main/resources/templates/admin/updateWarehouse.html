@@ -4,7 +4,7 @@
 <title th:text="#{update.warehouse}">Update Warehouse</title>
 <!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
 </head>
-<body>
+<body class="screenshot">
     <header th:replace="fragments/general.html :: header"></header>
     
     <div class='ui-main'>
@@ -248,6 +248,7 @@
     <input type="hidden" id="enter.search.value" th:value="#{enter.search.value}">
     
     <div th:replace="fragments/general.html :: processingModal"></div>
+    <div th:replace="fragments/general.html :: createIncModalDiv"></div>
     <th:block th:include="fragments/general.html :: jsScripts"></th:block>
     <script th:src="@{/js/admin/updateWarehouse.js}"></script>
 </body>
