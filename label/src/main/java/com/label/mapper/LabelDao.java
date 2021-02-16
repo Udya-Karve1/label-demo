@@ -1,0 +1,900 @@
+package com.label.mapper;
+
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+import java.util.stream.IntStream;
+
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
+
+import com.label.domain.AvgCostPerLoad;
+import com.label.domain.AvgCostXref;
+import com.label.domain.CodeName;
+import com.label.domain.Country;
+import com.label.domain.EnvironmentProperty;
+import com.label.domain.Label;
+import com.label.domain.LabelField;
+import com.label.domain.Job;
+import com.label.domain.JobAudit;
+import com.label.domain.JobData;
+import com.label.domain.JobLoad;
+import com.label.domain.JobLoadLabel;
+import com.label.domain.LabelMap;
+import com.label.domain.LabelPackagingType;
+import com.label.domain.LabelPrintAudit;
+import com.label.domain.LabelPrintHistDelivery;
+import com.label.domain.LabelPrinter;
+import com.label.domain.LabelType;
+import com.label.domain.LabelTypeField;
+import com.label.domain.MoistureSensitivityLevel;
+import com.label.domain.ReportData;
+import com.label.domain.User;
+import com.label.domain.Warehouse;
+import com.label.domain.WmsType;
+import com.label.form.LabelPrintHistorySearch;
+import com.label.form.LabelReportSearchFilter;
+import com.label.form.UpdateLabelSearch;
+import com.label.form.UpdateUserSearch;
+import com.label.form.UpdateWarehouseSearch;
+import com.label.springconfig.YAMLConfig;
+
+//import oracle.net.aso.j;
+
+@Component
+public class LabelDao {
+
+	private static final Log log = LogFactory.getLog(LabelDao.class);
+
+	@Autowired
+	LabelMapper labelMapper;
+	
+	@Autowired
+	private YAMLConfig yamlConfig;
+
+	public CodeName getUserRoleByCode(String code, Integer languageId) {
+		return labelMapper.getUserRoleByCode(code, languageId);
+	}
+
+	public List<CodeName> getUserRoleList(Integer languageId) {
+		return labelMapper.getUserRoleList(languageId);
+	}
+
+	public CodeName getLanguageByCode(String code) {
+		return labelMapper.getLanguageByCode(code);
+	}
+
+	public List<CodeName> getLanguageList() {
+		return labelMapper.getLanguageList();
+	}
+
+	public CodeName getManufacturerByCode(String code) {
+		return labelMapper.getManufacturerByCode(code);
+	}
+
+	public List<CodeName> getManufacturerList() {
+		return labelMapper.getManufacturerList();
+	}
+
+	public Warehouse getWarehouseByCode(String code) {
+		return labelMapper.getWarehouseByCode(code);
+	}
+
+	public List<Warehouse> getWarehouseList() {
+		return labelMapper.getWarehouseList();
+	}
+
+	public MoistureSensitivityLevel getMoistureSensitivityLevelByCode(String code) {
+		return labelMapper.getMoistureSensitivityLevelByCode(code);
+	}
+
+	public List<MoistureSensitivityLevel> getMoistureSensitivityLevelList() {
+		return labelMapper.getMoistureSensitivityLevelList();
+	}
+
+	public Country getCountryByCode(String code) {
+		return labelMapper.getCountryByCode(code);
+	}
+
+	public List<Country> getCountryList() {
+		return labelMapper.getCountryList();
+	}
+
+	public LabelType getLabelTypeByCode(String code, Integer languageId) {
+		return labelMapper.getLabelTypeByCode(code, languageId);
+	}
+
+	public List<LabelType> getLabelTypeList(Integer languageId) {
+		return labelMapper.getLabelTypeList(languageId);
+	}
+
+	public CodeName getLabelMapTypeByCode(String code, Integer languageId) {
+		return labelMapper.getLabelMapTypeByCode(code, languageId);
+	}
+
+	public List<CodeName> getLabelMapTypeList(Integer languageId) {
+		return labelMapper.getLabelMapTypeList(languageId);
+	}
+
+	public List<CodeName> getOperationList(Integer languageId) {
+		return labelMapper.getOperationList(languageId);
+	}
+
+	public List<LabelTypeField> getLabelTypeFieldList(Integer labelTypeId, Integer languageId) {
+		return labelMapper.getLabelTypeFieldList(labelTypeId, languageId);
+	}
+
+	public User getAuthenticatedlUser() {
+		try {
+			return this.getUserByAvnetGlobalUserId(SecurityContextHolder.getContext().getAuthentication().getName(),
+					CodeName.LANGUAGE_ENGLISH_ID);
+		} catch (Exception e) {
+			log.error("Problem getting authenticate user - " + e.getLocalizedMessage());
+		}
+		return null;
+	}
+
+	public User getUserByAvnetGlobalUserId(String avnetGlobalUserId, Integer languageId) {
+		User user = labelMapper.getUserByAvnetGlobalUserId(avnetGlobalUserId, languageId);
+		if (user != null) {
+			user.setOperationList(labelMapper.getPermissionsByUserId(user.getId(), user.getLanguage().getId()));
+		}
+		return user;
+	}
+
+	public List<CodeName> getPermissionsByUserId(int id, Integer languageId) {
+		return labelMapper.getPermissionsByUserId(id, languageId);
+	}
+
+	public void insertUser(User user) {
+		labelMapper.insertUser(user);
+		if (user.getOperationList() != null) {
+			for (CodeName operation : user.getOperationList()) {
+				labelMapper.insertUserOperation(user.getId(), operation.getId(), user.getCreateUser().getId());
+			}
+		}
+	}
+
+	public void updateUserSettings(User user) {
+		labelMapper.updateUser(user);
+	}
+
+	public void updateUser(User user) {
+		labelMapper.updateUser(user);
+		labelMapper.deleteAllUserOperations(user.getId());
+		if (user.getOperationList() != null) {
+			for (CodeName operation : user.getOperationList()) {
+				labelMapper.insertUserOperation(user.getId(), operation.getId(), user.getUpdateUser().getId());
+			}
+		}
+	}
+
+	public void updateUserLstLoginDate(Integer id) {
+		labelMapper.updateUserLstLoginDate(id);
+	}
+
+	public List<Label> searchLabels(UpdateLabelSearch updateLabelSearch) {
+		return labelMapper.searchLabels(updateLabelSearch);
+	}
+
+	public void insertLabel(Label label) {
+		labelMapper.insertLabel(label);
+		if (label.getLabelFieldList() != null && label.getLabelFieldList().size() > 0) {
+			for (LabelField labelField : label.getLabelFieldList()) {
+				labelField.setCreateUser(label.getCreateUser());
+				labelField.setLabel(label);
+				labelMapper.insertLabelField(labelField);
+			}
+		}
+		if (label.getPackagingTypeList() != null && label.getPackagingTypeList().size() > 0) {
+			for (LabelPackagingType labelPackagingType : label.getPackagingTypeList()) {
+				labelPackagingType.setCurrentLabel(label);
+				labelPackagingType.setCreateUser(label.getCreateUser());
+				labelMapper.insertLabelPackagingTypeRef(labelPackagingType.getId(), label.getId(),
+						label.getCreateUser().getId());
+			}
+		}
+	}
+
+	public void updateLabel(Label label) {
+		// Add diff logic for history
+		// Label curLabel = this.getLabel(label.getId());
+
+		labelMapper.updateLabel(label);
+		List<Integer> fieldId = labelMapper.getLabelFieldId(label.getId());
+		for(int field:fieldId) {
+			labelMapper.deleteLabelFromAuditByLabelId(field);	
+		}
+		
+		labelMapper.deleteLabelFieldsByLabelId(label.getId());
+		labelMapper.deletePackagingTypeRef(label.getId());
+		if (label.getLabelFieldList() != null && label.getLabelFieldList().size() > 0) {
+			for (LabelField labelField : label.getLabelFieldList()) {
+				labelField.setCreateUser(label.getUpdateUser());
+				labelField.setLabel(label);
+				labelMapper.insertLabelField(labelField);
+			}
+		}
+		if (label.getPackagingTypeList() != null && label.getPackagingTypeList().size() > 0) {
+			for (LabelPackagingType labelPackagingType : label.getPackagingTypeList()) {
+				labelPackagingType.setCurrentLabel(label);
+				labelPackagingType.setCreateUser(label.getUpdateUser());
+				labelMapper.insertLabelPackagingTypeRef(labelPackagingType.getId(), label.getId(),
+						label.getUpdateUser().getId());
+			}
+		}
+
+	}
+
+	public Label getLabel(Integer labelId, Integer languageId) {
+		Label label = labelMapper.getLabel(labelId, languageId);
+		if (label != null) {
+			label.setLabelFieldList(labelMapper.getLabelFieldList(labelId, languageId));
+			label.setPackagingTypeList(labelMapper.getPackagingTypesbyLabelId(labelId));
+		}
+		return label;
+	}
+
+	public List<LabelPackagingType> getPackagingTypesbyLabelId(Integer labelId) {
+		return labelMapper.getPackagingTypesbyLabelId(labelId);
+	}
+
+	public List<LabelField> getLabelFieldListByLabelId(Integer labelId, Integer languageId) {
+		return labelMapper.getLabelFieldList(labelId, languageId);
+	}
+
+	public List<LabelMap> getLabelMapList(Integer labelId, Integer languageId) {
+		return labelMapper.getLabelMapList(labelId, languageId);
+	}
+
+	public Integer getLabelMapId(Integer labelId, Integer labelMapTypeId, String labelMapValueTx) {
+		return labelMapper.getLabelMapId(labelId, labelMapTypeId, labelMapValueTx);
+	}
+
+	public void insertLabelMap(LabelMap labelMap) {
+		labelMapper.insertLabelMap(labelMap);
+	}
+
+	public void deleteLabelMap(Integer labelMapId) {
+		labelMapper.deleteLabelMap(labelMapId);
+	}
+
+	public void insertLabelPrintHistoryDelivery(LabelPrintHistDelivery labelPrintHistDelivery) {
+		labelMapper.insertLabelPrintHistoryDelivery(labelPrintHistDelivery);
+	}
+
+	public List<LabelPrintHistDelivery> getLabelPrintHistDelivery(LabelPrintHistorySearch search) {
+		return labelMapper.getLabelPrintHistDelivery(search);
+	}
+
+	public List<User> searchUsers(UpdateUserSearch updateUserSearch) {
+		return labelMapper.searchUsers(updateUserSearch);
+	}
+
+	public List<Warehouse> searchWarehouse(UpdateWarehouseSearch updateWarehouseSearch) {
+		return labelMapper.searchWarehouse(updateWarehouseSearch);
+	}
+
+	public void insertWarehouse(Warehouse warehouse) {
+		
+		labelMapper.insertWarehouse(warehouse);
+	
+	}
+		public void insertAvgCostXref(Integer warehouseId, Integer packagingTypeId, Double averageCost,Integer userId) {
+			
+				labelMapper.insertAvgCostXref(warehouseId,packagingTypeId, averageCost,userId); 
+				
+		}
+		public List<AvgCostXref> getavgXCostByWarehouseId(Integer id) {
+			
+			return labelMapper.getavgXCostByWarehouseId(id);
+		}
+	
+	  public void updateWarehouse(Warehouse warehouse) {
+	  labelMapper.updateWarehouse(warehouse);
+	  
+	  labelMapper. deleteAvgCostXref(warehouse.getId());
+	  }
+
+	/*
+	 * public void insertAvgTable(Integer packagingTypeId, Double
+	 * averageCost,Integer userId) {
+	 * labelMapper.insertAvgTable(packagingTypeId,averageCost,userId,); }
+	 */
+	  public void updateAvgCostXref(Integer warehouseId, Integer packagingTypeId, Double averageCost)
+	  {
+		  
+		  labelMapper.updateAvgCostXref(warehouseId, packagingTypeId, averageCost);
+	  }
+	 
+	/* ALPS Enhancements: DAO methods for LABEL PACKAGING TYPE */
+	public List<LabelPackagingType> getLabelPackagingTypes() {
+		return labelMapper.getAllPackagingType();
+	}
+
+	public LabelPackagingType getLabelPackagingTypeById(Integer packagingTypeId) {
+		return labelMapper.getPackagingTypebyId(packagingTypeId);
+	}
+
+	public void insertLabelPackagingType(LabelPackagingType labelPackagingType) {
+		
+		labelMapper.insertLabelPackagingType(labelPackagingType);
+		Integer id = labelPackagingType.getId(); /*
+						 * labelMapper.getLabelPackagingTypeId(labelPackagingType.getPackagingTypeName()
+						 * ,labelPackagingType.getCreateUser().getId());
+						 */
+		
+		labelMapper.insertAvgTable(labelPackagingType.getId(), labelPackagingType.getAverageCost(), labelPackagingType.getCreateUser().getId());
+	}
+
+	public void updateLabelPackagingType(LabelPackagingType labelPackagingType) {
+		labelMapper.updateLabelPackagingType(labelPackagingType);
+		//labelMapper.deleteAvgCost(labelPackagingType.getId());
+		//System.out.println("la la la a la"+ labelPackagingType + "--" + labelPackagingType.getId() + labelPackagingType.getCreateUser().getId());
+	//	labelMapper.insertAvgTable(labelPackagingType.getId(), labelPackagingType.getAverageCost(), labelPackagingType.getUpdateUser().getId());
+	}
+
+	public void deleteLabelPackagingType(Integer packagingTypeId) {
+		labelMapper.deleteAvgCost(packagingTypeId);
+		labelMapper.deletePackagingType(packagingTypeId);
+	}
+
+	public List<LabelPackagingType> getActiveLabelPackagingTypes() {
+		return labelMapper.getActivePackagingType();
+	}
+
+	public List<Label> getLabelByPackagingType(Integer packagingTypeId) {
+		return labelMapper.getLabelByPackagingType(packagingTypeId);
+	}
+	/* ALPS ENHANCEMENTS: DAO METHODS FOR LABEL JOB MAINTENANCE */
+
+	 public List<Job> getJobList()
+	 {
+		 return labelMapper.getJobList();
+	 } 
+	 public void insertJob(Job job)
+	 { 
+		 labelMapper.insertJob(job);
+	 }
+	 public void updateJob(Job job) {
+	 labelMapper.updateJob(job); }
+	 
+	 public void deleteJob(Integer jobId) {
+	 labelMapper.deleteJob(jobId); }
+	 
+	 public int getJobId(String deliveryNo,String deliveryLineNo,Integer user)
+	 {
+		
+		 return labelMapper.getJobId(deliveryNo,deliveryLineNo,user);
+	 }
+	/* alps enhancement for label printer ***/
+	 
+	public List<LabelPrinter> getLabelPrinterList()
+	{ 
+		return labelMapper.getLabelPrinterList();
+	} 
+	public void insertLabelPrinter(LabelPrinter labelPrinter)
+	{
+		labelMapper.insertLabelPrinter(labelPrinter);
+	}
+	public LabelPrinter getLabelPrinterbyId(Integer labelPrinterId) {
+		return labelMapper.getLabelPrinterbyId(labelPrinterId);
+	}
+	public List<LabelPrinter> getActiveLabelPrinter() {
+		return labelMapper.getActiveLabelPrinter();
+	}
+	public void updateLabelPrinter(LabelPrinter labelPrinter) 
+	{
+	labelMapper.updateLabelPrinter(labelPrinter);
+	}
+	 
+	public void deleteLabelPrinter(Integer labelPrinterId) 
+	{
+	labelMapper.deleteLabelPrinter(labelPrinterId);
+	}
+	
+	/*apls enhancement for label job history***/
+	public List<Job> getJobHistList()
+	{ 
+		return labelMapper.getJobHistList();
+	} 
+//	public void insertJobHist(Job job)
+//	{
+//		
+//		
+//		int i =labelMapper.insertJobHist(job.getId(),job.getCreateUser().getId());
+//		
+//	}
+	 
+	// DD: 41527 start
+	public void insertJobHist(Job job, Integer userId)
+	{
+		int i =labelMapper.insertJobHist(job.getId(),job.getCreateUser().getId(),userId);
+	}
+	 
+	public void insertJobAudit(JobAudit jobAudit)
+	{
+		Date date = new Date();
+		if (jobAudit.getOrigCompDt()==null) {
+			jobAudit.setOrigCompDt(date);
+		}
+		if (jobAudit.getNewCompDt()==null) {
+			jobAudit.setNewCompDt(date);
+		}
+		int i =labelMapper.insertJobAudit(jobAudit);
+	}
+	
+	public void updateJobHistCompDateSecDiff(Date newCompDt, Integer jobId) 
+	{
+	labelMapper.updateJobHistCompDateSecDiff(newCompDt,jobId);
+	}
+	// DD: 41527 end
+	
+	public void updateJobHist(Job Job) 
+	{
+	labelMapper.updateJobHist(Job);
+	}
+	 
+	public void deleteLabelJobHist(Integer JobId) 
+	{
+	labelMapper.deleteJobHist(JobId); 
+	}
+	
+	 public List<WmsType> getWMSTypeList()
+	 {
+		return labelMapper.getWMSTypeList();
+	 }
+	 public WmsType getWMSTypebyId(String wmsTypeCd) {
+			return labelMapper.getWMSTypebyId(wmsTypeCd);
+		}
+	 
+	 public int insertJobLoad(JobLoad jobLoad)
+	 {
+		 return labelMapper.insertJobLoad(jobLoad);  
+	 }
+	 public void insertJobLoadLabel(JobLoadLabel jobLoadLabel)
+	 {
+		 labelMapper.insertJobLoadLabel(jobLoadLabel);  
+	 }
+	 public Integer getJobLoadId(JobLoad jobLoad, Integer labelId)
+	 {
+		 return labelMapper.getJobLoadId(jobLoad,labelId);
+	 }
+	 
+	 public Job getOpenJobByUser(User user) {
+		 Job openJob = null;
+		 List<Job> openJobs = labelMapper.getOpenJobByUser(user);
+		 if(openJobs != null && openJobs.size() >0) {
+			 openJob = openJobs.get(0);
+			 List<JobLoad> jobLoads = labelMapper.getjobLoadByJob(openJob);
+			 for(JobLoad jobLoad : jobLoads) {
+				 List<JobLoadLabel> jobLoadLabels = labelMapper.getjobLoadLabelByJobLoad(jobLoad);
+				 if(jobLoadLabels != null && jobLoadLabels.size() > 0) {
+					 jobLoad.setJobLoadLabelList(jobLoadLabels); 
+				 }
+				 
+			 }
+			 if(jobLoads != null && jobLoads.size() > 0) {
+				 openJob.setJobLoadList(jobLoads);
+			 }
+		 }
+		 return openJob;
+		 
+	 }
+	 // QC 41341
+	 public List<JobLoadLabel> getPrintedLabelInfo(String deliveryNo) {
+		 List<JobLoadLabel> printedLabels = labelMapper.getPrintedLabelInfo(deliveryNo);
+		 if(null!=printedLabels && printedLabels.size()>0)
+			 return printedLabels;
+		 else return null;
+		 
+	 }
+	// QC 41341
+	 public List<JobLoadLabel> getPrintedLabelInfoByJob(String deliveryNo) {
+		 List<JobLoadLabel> printedLabels = labelMapper.getPrintedLabelInfoByJob(deliveryNo);
+		 if(null!=printedLabels && printedLabels.size()>0)
+			 return printedLabels;
+		 else return null;
+		 
+	 }
+	 //pr:qc:42585
+	 public List<JobLoad> getPrintedLoadInfo(String deliveryNo) {
+		 List<JobLoad> printedLoads = labelMapper.getPrintedLoadInfo(deliveryNo);
+		 if(null!=printedLoads && printedLoads.size()>0)
+			 return printedLoads;
+		 else return null;
+		 
+	 }
+	 public List<JobLoad> getPrintedLoadInfoByJob(String deliveryNo) {
+		 List<JobLoad> printedLoads = labelMapper.getPrintedLoadInfoByJob(deliveryNo);
+		 if(null!=printedLoads && printedLoads.size()>0)
+			 return printedLoads;
+		 else return null;
+		 
+	 }
+	 public List<Object> getJobData(Integer JobId, Integer JobLoadId)
+	 {
+		 return labelMapper.getJobData(JobId, JobLoadId);
+		 
+	 }
+
+	 public List<JobLoad> getjobLoadByJob(Job job){
+		 return labelMapper.getjobLoadByJob(job);
+	 }
+	 public List<JobLoadLabel> getjobLoadLabelByJobLoad(JobLoad jobLoad)
+	 {
+		 return labelMapper.getjobLoadLabelByJobLoad(jobLoad);
+	}
+	 public Integer saveLabelFieldAudit(LabelPrintAudit labelPrintAudit) {
+		 return labelMapper.insertLabelFieldAudit(labelPrintAudit);
+	 }
+	 
+	 public List<LabelPrintAudit> getLabelPrintAudits(){
+		 return labelMapper.getLabelFieldAudits();
+	}
+	 public Integer deleteLabelPrintAuditByJob(Integer jobId) {
+		 return labelMapper.deleteLabelPrintAuditByJob(jobId);
+	 }
+	
+	 public void deleteJobLoad(Integer JobId) 
+		{
+		labelMapper.deleteJobLoad(JobId); 
+		}
+	 public void deleteJobLoadLabel(Integer JobLoadId) 
+	{
+		labelMapper.deleteJobLoadLabel(JobLoadId); 
+		}
+	 public List<JobLoad> getDublicateJobLoads(JobLoad jobLoad, Integer labelId)
+	 {
+		 return labelMapper.getDublicateJobLoads(jobLoad,labelId);
+	 }
+	 
+	 public List<LabelTypeField> getLabelTypeFields(Integer languageId){
+		 return labelMapper.getLabelTypeFields(languageId);
+	 }
+	 
+	 public void insertLabelTypeField(LabelTypeField labelTypeField) {
+			labelMapper.insertLabelTypeField(labelTypeField);
+	}
+	 public LabelTypeField getLabelTypeFieldById(Integer languageId,Integer labelTypeFieldId) {
+			return labelMapper.getLabelTypeFieldById(languageId,labelTypeFieldId);
+	}
+	 public void updateLabelTypeField(LabelTypeField labelTypeField) {
+			labelMapper.updateLabelTypeField(labelTypeField);
+	}
+	 public void deleteLabelTypeField(Integer labelTypeFieldId) {
+			labelMapper.deleteLabelTypeField(labelTypeFieldId);
+	}
+	 public List<Label> getLabelByLabelTypeField(Integer labelTypeFieldId) {
+			return labelMapper.getLabelByLabelTypeField(labelTypeFieldId);
+		}
+	 public List<LabelPackagingType> getPackagingTypesbyWarehouseId(Warehouse warehouse) {
+		 	return labelMapper.getPackagingTypesbyWarehouseId(warehouse.getId());
+	 }
+	 
+	 public List<Double> getAvgRate(Integer packagingId, Integer warehouseId){
+		 return labelMapper.getAvgRate(packagingId,warehouseId);
+	 }
+	 public List<AvgCostPerLoad> getAvgCostLoadPerLabel(String loadId, Integer warehouseId,Integer jobId) {
+		 return labelMapper.getAvgCostLoadPerLabel(loadId, warehouseId,jobId);
+	 }
+	
+	// DC : 41084 
+	// Modified this method as a part of QC #44840
+	public List<ReportData> getReportOne(LabelReportSearchFilter searchFilter) {
+		
+		//return labelMapper.getReportOne(searchFilter); 
+		
+		String tier =  yamlConfig.getEnvironment();
+		//System.out.println("Env---->"+tier);
+		
+		EnvironmentProperty environmentProperty = labelMapper.getEnvPropByTierAndName(tier, "ReportDeployTime");
+		
+		SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MMM-yy HH:mm");
+		Date checkDate;
+		List<ReportData> reportData = new ArrayList<ReportData>();
+		try {
+			if (environmentProperty != null) {
+					if (environmentProperty.getValue() != null || !environmentProperty.getValue().equals("")) {
+					//System.out.println("ENVProp---->"+environmentProperty.getValue());
+					checkDate = dateFormat.parse(environmentProperty.getValue());
+					//System.out.println("date---->"+checkDate.toString());
+		
+					Date startDate = searchFilter.getFromdatepicker();
+					Date endDate = searchFilter.getTodatepicker();
+					
+					
+//					System.out.println("Start date---->"+startDate.toString());
+//					System.out.println("End date---->"+endDate.toString());
+					
+					if (startDate.before(checkDate) && endDate.before(checkDate)) {
+						//System.out.println("1st");
+						return labelMapper.getReportOne(searchFilter); 
+					}
+					
+					else if (startDate.after(checkDate) && endDate.after(checkDate)) {
+						//System.out.println("2nd");
+						return labelMapper.getReportOneNew(searchFilter);
+					}
+					
+					else if (startDate.before(checkDate) && endDate.after(checkDate)) {
+						
+						//System.out.println("3rd");
+						searchFilter.setTodatepicker(checkDate);
+						reportData = labelMapper.getReportOne(searchFilter);
+						
+						searchFilter.setFromdatepicker(checkDate);
+						searchFilter.setTodatepicker(endDate);
+						reportData.addAll(labelMapper.getReportOneNew(searchFilter));
+					}
+				
+				}
+			}
+			
+		} catch (ParseException e) {
+			// TODO Auto-generated catch block
+			log.error(e.getMessage());
+			return reportData;
+		}
+		return reportData;
+		
+	}
+	
+	// DC : 41084 
+	// Modified this method as a part of QC #44840
+	public List<ReportData> getReportTwo(LabelReportSearchFilter searchFilter) {
+		
+		//return labelMapper.getReportTwo(searchFilter); 
+		
+		String tier =  yamlConfig.getEnvironment();
+		//System.out.println("Env---->"+tier);
+		
+		EnvironmentProperty environmentProperty = labelMapper.getEnvPropByTierAndName(tier, "ReportDeployTime");
+		
+		SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MMM-yy HH:mm");
+		Date checkDate;
+		List<ReportData> reportData = new ArrayList<ReportData>();
+		try {
+			if (environmentProperty != null) {
+					if (environmentProperty.getValue() != null || !environmentProperty.getValue().equals("")) {
+					//System.out.println("ENVProp---->"+environmentProperty.getValue());
+					checkDate = dateFormat.parse(environmentProperty.getValue());
+					//System.out.println("date---->"+checkDate.toString());
+		
+					Date startDate = searchFilter.getFromdatepicker();
+					Date endDate = searchFilter.getTodatepicker();
+					
+					
+//					System.out.println("Start date---->"+startDate.toString());
+//					System.out.println("End date---->"+endDate.toString());
+					
+					if (startDate.before(checkDate) && endDate.before(checkDate)) {
+						//System.out.println("1st");
+						return labelMapper.getReportTwo(searchFilter); 
+					}
+					
+					else if (startDate.after(checkDate) && endDate.after(checkDate)) {
+						//System.out.println("2nd");
+						return labelMapper.getReportTwoNew(searchFilter);
+					}
+					
+					else if (startDate.before(checkDate) && endDate.after(checkDate)) {
+						
+						//System.out.println("3rd");
+						searchFilter.setTodatepicker(checkDate);
+						reportData = labelMapper.getReportTwo(searchFilter);
+						
+						searchFilter.setFromdatepicker(checkDate);
+						searchFilter.setTodatepicker(endDate);
+						reportData.addAll(labelMapper.getReportTwoNew(searchFilter));
+					}
+				
+				}
+			}
+			
+		} catch (ParseException e) {
+			// TODO Auto-generated catch block
+			log.error(e.getMessage());
+			return reportData;
+		}
+		return reportData;
+		
+	}
+	
+	// DC : 41084 
+	// Modified this method as a part of QC #44840
+	public List<ReportData> getReportThree(LabelReportSearchFilter searchFilter) {
+		
+//		return labelMapper.getReportThree(searchFilter); 
+		
+		String tier =  yamlConfig.getEnvironment();
+		//System.out.println("Env---->"+tier);
+		
+		EnvironmentProperty environmentProperty = labelMapper.getEnvPropByTierAndName(tier, "ReportDeployTime");
+		
+		SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MMM-yy HH:mm");
+		Date checkDate;
+		List<ReportData> reportData = new ArrayList<ReportData>();
+		try {
+			if (environmentProperty != null) {
+					if (environmentProperty.getValue() != null || !environmentProperty.getValue().equals("")) {
+					//System.out.println("ENVProp---->"+environmentProperty.getValue());
+					checkDate = dateFormat.parse(environmentProperty.getValue());
+					//System.out.println("date---->"+checkDate.toString());
+		
+					Date startDate = searchFilter.getFromdatepicker();
+					Date endDate = searchFilter.getTodatepicker();
+					
+					
+//					System.out.println("Start date---->"+startDate.toString());
+//					System.out.println("End date---->"+endDate.toString());
+					
+					if (startDate.before(checkDate) && endDate.before(checkDate)) {
+						//System.out.println("1st");
+						return labelMapper.getReportThree(searchFilter); 
+					}
+					
+					else if (startDate.after(checkDate) && endDate.after(checkDate)) {
+						//System.out.println("2nd");
+						return labelMapper.getReportThreeNew(searchFilter);
+					}
+					
+					else if (startDate.before(checkDate) && endDate.after(checkDate)) {
+						
+						//System.out.println("3rd");
+						searchFilter.setTodatepicker(checkDate);
+						reportData = labelMapper.getReportThree(searchFilter);
+						
+						searchFilter.setFromdatepicker(checkDate);
+						searchFilter.setTodatepicker(endDate);
+						reportData.addAll(labelMapper.getReportThreeNew(searchFilter));
+					}
+				
+				}
+			}
+			
+		} catch (ParseException e) {
+			// TODO Auto-generated catch block
+			log.error(e.getMessage());
+			return reportData;
+		}
+		return reportData;
+		
+	} 
+	
+	// DC :41084 
+	// Modified this method as a part of QC #44840
+	public List<ReportData> getReportFour(Date fromdate,Date todate) {
+		
+		//return labelMapper.getReportFour(fromdate,todate); 
+		
+		String tier =  yamlConfig.getEnvironment();
+		//System.out.println("Env---->"+tier);
+		
+		EnvironmentProperty environmentProperty = labelMapper.getEnvPropByTierAndName(tier, "ReportDeployTime");
+		
+		SimpleDateFormat simpleDateFormat = new SimpleDateFormat("dd-MMM-yy HH:mm");
+		Date checkDate;
+		List<ReportData> reportData = new ArrayList<ReportData>();
+		try {
+			if (environmentProperty != null) {
+					if (environmentProperty.getValue() != null || !environmentProperty.getValue().equals("")) {
+					//System.out.println("ENVProp---->"+environmentProperty.getValue());
+					checkDate = simpleDateFormat.parse(environmentProperty.getValue());
+					//System.out.println("date---->"+checkDate.toString());
+		
+					
+					
+//					System.out.println("Start date---->"+fromdate.toString());
+//					System.out.println("End date---->"+todate.toString());
+					
+					if (fromdate.before(checkDate) && todate.before(checkDate)) {
+						//System.out.println("1st");
+						return labelMapper.getReportFour(fromdate,todate); 
+					}
+					
+					else if (fromdate.after(checkDate) && todate.after(checkDate)) {
+						//System.out.println("2nd");
+						
+						return labelMapper.getReportFourNew(fromdate,todate);
+					}
+					
+					else if (fromdate.before(checkDate) && todate.after(checkDate)) {
+						
+						//System.out.println("3rd");
+						reportData = labelMapper.getReportFour(fromdate,checkDate);
+						List<ReportData> newReportData = labelMapper.getReportFourNew(checkDate,todate);
+						if (reportData == null || reportData.size()<1) {
+							reportData.addAll(newReportData);
+							return reportData;
+						}
+						else if (newReportData == null || newReportData.size()<1) {
+							return reportData;
+						}
+						else {
+							final List<ReportData> reportDataFinalList = reportData;
+							
+							for (ReportData data : newReportData) {
+								int index = IntStream.range(0, reportData.size()).filter(i -> reportDataFinalList.get(i).getLabelName().
+										equalsIgnoreCase(data.getLabelName())).findFirst().orElse(-1);
+								if (index != -1) {
+									int totalPrintCount =Integer.parseInt(reportData.get(index).getTotalPrintCount()) + Integer.parseInt(data.getTotalPrintCount());
+									reportData.get(index).setTotalPrintCount(Integer.toString(totalPrintCount));
+									reportData.get(index).setLastPrintDate(data.getLastPrintDate());
+								}
+								else {
+									reportData.add(data);
+								}
+								
+							}
+							
+						}
+						
+					}
+				
+				}
+			}
+			
+		} catch (ParseException e) {
+			// TODO Auto-generated catch block
+			log.error(e.getMessage());
+			return reportData;
+		}
+		return reportData;
+	} 
+	
+	// DC : 41084 
+	public List<ReportData> getLabelPackage() {
+		return labelMapper.getLabelPackage(); 
+	}
+	 //pr :
+	public List<Label> getshccode0000(String shcCode){
+		return labelMapper.getshccode0000(shcCode);
+	}
+	
+	//DD: 41527 start
+	public List<JobData> getOpenJobsData() {
+		return labelMapper.getOpenJobsData(); 
+	} 
+	 
+	public Job getAllOpenJob(String jobId, String deliveryNo, String deliveryLineNo) {
+		 Job openJob = null;
+		 List<Job> openJobs = labelMapper.getAllOpenJob(jobId,deliveryNo,deliveryLineNo);
+		 if(openJobs != null && openJobs.size() >0) {
+			 openJob = openJobs.get(0);
+			 List<JobLoad> jobLoads = labelMapper.getjobLoadByJob(openJob);
+			 for(JobLoad jobLoad : jobLoads) {
+				 List<JobLoadLabel> jobLoadLabels = labelMapper.getjobLoadLabelByJobLoad(jobLoad);
+				 if(jobLoadLabels != null && jobLoadLabels.size() > 0) {
+					 jobLoad.setJobLoadLabelList(jobLoadLabels); 
+				 }
+				 
+			 }
+			 if(jobLoads != null && jobLoads.size() > 0) {
+				 openJob.setJobLoadList(jobLoads);
+			 }
+		 }
+		 return openJob;
+		 
+	 }
+	
+	public List<JobData> getJobsOverXMin(Integer xMin) {
+		return labelMapper.getJobsOverXMin(xMin); 
+	}  
+	
+	public JobData getJobDataByJobId(Integer jobId) {
+		return labelMapper.getJobDataByJobId(jobId); 
+	} 
+	
+	public Job getJobById(Integer jobId) {
+		return labelMapper.getJobById(jobId); 
+	} 
+	//DD: 41527 end
+}
