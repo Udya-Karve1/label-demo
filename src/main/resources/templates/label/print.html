@@ -9,7 +9,7 @@
 }
 </style>
 </head>
-<body>
+<body class="screenshot">
 	<header th:replace="fragments/general.html :: header"></header>
 
 	<div class='ui-main'>
@@ -64,6 +64,7 @@
 		style="display: none;">
 		<div id="printSuccessMessage"></div>
 	</div>
+	
 	<div class="form-row mb-2 ml-3" id="DOSHCDiv">
 		<div class="col-md-1.5 p-1">
 			<label for="delivery" class="font-weight-bold"
@@ -307,6 +308,7 @@
 					type="hidden" id="rpm.label.note" th:value="#{rpm.label.note}">
 
 				<div th:replace="fragments/general.html :: processingModal"></div>
+				<div th:replace="fragments/general.html :: createIncModalDiv"></div>
 				<th:block th:include="fragments/general.html :: jsScripts"></th:block>
 				<script th:src="@{/js/label/print.js}"></script>
 </body>
