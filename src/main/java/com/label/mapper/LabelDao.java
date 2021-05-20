@@ -914,4 +914,10 @@ public class LabelDao {
 		EnvironmentProperty environmentProperty = labelMapper.getEnvPropByTierAndName(tier, "SNOW-Password"); 
 		return environmentProperty.getValue();
 	}
+	
+	public String getEnvPropByName(String property) {
+		String tier =  yamlConfig.getEnvironment();
+		EnvironmentProperty environmentProperty = labelMapper.getEnvPropByTierAndName(tier, property); 
+		return environmentProperty.getValue();
+	}
 }

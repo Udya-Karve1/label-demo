@@ -97,8 +97,8 @@ public class RedPrairieService {
 		List<LabelNote> labelNoteList = new ArrayList<LabelNote>();
 		try {
 			conn = this.getNewRedPrairieConnection();
-			MocaResults results = conn.executeCommandWithArgs(MOCA_GET_LABEL_NOTES_BY_DELIVERY_NO
-					.replaceAll("@ordnum", deliveryNo).replaceAll("@ordlin", deliveryLineNo));
+			// ME: 05/19/2021 per Jeff Kitch.
+			MocaResults results = conn.executeCommandWithArgs(MOCA_GET_LABEL_NOTES_BY_DELIVERY_NO_NEW.replaceAll("@ordnum", deliveryNo).replaceAll("@ordlin", deliveryLineNo));
 			while (results.next()) {
 				LabelNote labelNote = new LabelNote();
 				labelNote.setNoteLine(cleanNonAsciiAndTrim(results.getString(RedPrairieService.NOTLIN)));
@@ -294,12 +294,21 @@ public class RedPrairieService {
 	 */
 
 	private static final String MOCA_GET_LABEL_NOTES_BY_DELIVERY = "[select distinct n.notlin, n.nottxt "
-			+ "from ord_line_note n " + "where n.wh_id = 'USMC' " + "and n.nottyp in ('I') "
-			+ "and n.ordnum = '@ordnum' " + "and n.ordlin = '@ordlin' " + "order by n.notlin]";
+			+ "from ord_line_note n where n.wh_id = 'USMC' and n.nottyp in ('I') "
+			+ "and n.ordnum = '@ordnum' and n.ordlin = '@ordlin' order by n.notlin]";
 	private static final String MOCA_GET_LABEL_NOTES_BY_DELIVERY_NO = "[select notlin, nottyp, nottxt, decode(nottyp, 'I', 'LABELS', 'A', 'PACKING', 'OTHER') as short_desc "
-			+ "from ord_line_note " + "where ordnum = '@ordnum' " + "and ordlin = '@ordlin' "
+			+ "from ord_line_note where ordnum = '@ordnum' and ordlin = '@ordlin' "
 			+ "and nottyp in ('A','I') minus select notlin, nottyp, nottxt, decode(nottyp, 'I', 'LABELS', 'A', 'PACKING', 'OTHER') as short_desc "
-			+ "from ord_note " + "where ordnum = '@ordnum' " + "and nottyp in ('A','I') order by notlin]";
+			+ "from ord_note where ordnum = '@ordnum' and nottyp in ('A','I') order by notlin]";
+	
+	private static final String MOCA_GET_LABEL_NOTES_BY_DELIVERY_NO_NEW = "[select notlin, nottyp, nottxt, decode(nottyp, 'I', 'LABELS', 'A', 'PACKING', 'OTHER') as short_desc "
+			+ "from ord_note where ordnum = '@ordnum' and nottyp in ('A','I') "
+			+ "minus " 
+			+ "select notlin, nottyp, nottxt, decode(nottyp, 'I', 'LABELS', 'A', 'PACKING', 'OTHER') as short_desc " 
+			+ "from ord_line_note where ordnum = '@ordnum' and ordlin = '@ordlin' " 
+			+ "and nottyp in ('A','I')]";
+	
+	
 	private static final String MOCA_UPDATE_WMS_COMMAND = "complete usr special handling where lodnum = '@LOADNUM' and wh_id = '@WHNAME'";
 	
 	private static final String MOCA_UPDATE_WMS_COMMAND_2 = "publish data where lodnum = '@LOADNUM' and wh_id = '@WHNAME' | complete usr special handling";

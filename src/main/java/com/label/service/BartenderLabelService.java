@@ -1,6 +1,5 @@
 package com.label.service;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringReader;
@@ -11,15 +10,22 @@ import java.net.Socket;
 import java.net.SocketTimeoutException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.TreeMap;
-import java.util.concurrent.TimeUnit;
 
+import javax.mail.Message;
+import javax.mail.MessagingException;
+import javax.mail.Multipart;
+import javax.mail.Session;
+import javax.mail.Transport;
+import javax.mail.internet.AddressException;
+import javax.mail.internet.InternetAddress;
+import javax.mail.internet.MimeBodyPart;
+import javax.mail.internet.MimeMessage;
+import javax.mail.internet.MimeMultipart;
 import javax.xml.bind.JAXBContext;
 import javax.xml.bind.JAXBElement;
 import javax.xml.bind.Marshaller;
@@ -37,6 +43,7 @@ import org.xml.sax.InputSource;
 
 import com.label.domain.LabelField;
 import com.label.domain.User;
+import com.label.mapper.LabelDao;
 import com.label.model.DateCode;
 import com.label.model.LabelRequest;
 import com.label.model.LabelResponse;
@@ -52,23 +59,6 @@ import bartender.xsd.PrintSetupFullType;
 import bartender.xsd.Response;
 import bartender.xsd.Response.Command;
 import bartender.xsd.XMLScript;
-
-import javax.mail.Message;
-import javax.mail.MessagingException;
-import javax.mail.Multipart;
-import javax.mail.Session;
-import javax.mail.Transport;
-import javax.mail.internet.AddressException;
-import javax.mail.internet.InternetAddress;
-import javax.mail.internet.MimeBodyPart;
-import javax.mail.internet.MimeMessage;
-import javax.mail.internet.MimeMultipart;
-
-import org.springframework.core.io.ByteArrayResource;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.JavaMailSenderImpl;
-import org.springframework.mail.javamail.MimeMessageHelper;
-import org.springframework.mail.javamail.MimeMessagePreparator;
 
 @Component
 public class BartenderLabelService {
@@ -92,6 +82,9 @@ public class BartenderLabelService {
 	
 	@Autowired
 	private YAMLConfig yamlConfig;
+	
+	@Autowired
+	private LabelDao labelDao;
 	
 	public LabelResponse print(List<LabelRequest> labelRequests, User user, String delivery) {
 		LabelResponse labelResponse = new LabelResponse();
@@ -549,8 +542,11 @@ private void parseResponse(String responseXml, LabelResponse labelResponse) {
 		StringBuilder sbInput = new StringBuilder();
 		Socket s = null;
 		try {
-			System.out.println(" | Before Socket set...  bartenderServer: "+yamlConfig.getBartenderServer());
-			s = new Socket(yamlConfig.getBartenderServer(), yamlConfig.getBartenderServerPort());
+			String server = labelDao.getEnvPropByName("bartenderServer");
+			Integer port = new Integer(labelDao.getEnvPropByName("bartenderServerPort"));
+			log.info("BartenderServer: "+server+" :Port: "+port);
+			s = new Socket(server, port);
+			
 			
 			PrintWriter out = new PrintWriter(s.getOutputStream(), true);
 			out.println(requestXml);
