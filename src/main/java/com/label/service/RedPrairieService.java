@@ -301,10 +301,10 @@ public class RedPrairieService {
 			+ "and nottyp in ('A','I') minus select notlin, nottyp, nottxt, decode(nottyp, 'I', 'LABELS', 'A', 'PACKING', 'OTHER') as short_desc "
 			+ "from ord_note where ordnum = '@ordnum' and nottyp in ('A','I') order by notlin]";
 	
-	private static final String MOCA_GET_LABEL_NOTES_BY_DELIVERY_NO_NEW = "[select notlin, nottyp, nottxt, decode(nottyp, 'I', 'LABELS', 'A', 'PACKING', 'OTHER') as short_desc "
+	private static final String MOCA_GET_LABEL_NOTES_BY_DELIVERY_NO_NEW = "[select notlin, nottyp, '(H) '||nottxt as nottxt, decode(nottyp, 'I', 'LABELS', 'A', 'PACKING', 'OTHER') as short_desc "
 			+ "from ord_note where ordnum = '@ordnum' and nottyp in ('A','I') "
-			+ "minus " 
-			+ "select notlin, nottyp, nottxt, decode(nottyp, 'I', 'LABELS', 'A', 'PACKING', 'OTHER') as short_desc " 
+			+ "union " 
+			+ "select notlin, nottyp, '(L) '||nottxt as nottxt, decode(nottyp, 'I', 'LABELS', 'A', 'PACKING', 'OTHER') as short_desc " 
 			+ "from ord_line_note where ordnum = '@ordnum' and ordlin = '@ordlin' " 
 			+ "and nottyp in ('A','I')]";
 	
