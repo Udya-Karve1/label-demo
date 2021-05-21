@@ -1,0 +1,186 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+  <!-- Required meta tags -->
+  <!-- Bootstrap CSS -->
+  <head th:fragment="headerfiles">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <link rel="stylesheet" type="text/css" th:href="@{/bootstrap/{path}(path=${themeTxPath})}">
+    <link rel="stylesheet" type="text/css" th:href="@{/datatable/datatables.min.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/fontawesome/css/all.min.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/jqueryui/jquery-ui.min.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/label.css}">
+    
+  </head>
+  
+  <body class="screenshot">
+	<nav class="navbar navbar-expand-lg navbar-dark bg-primary" th:fragment="header">
+	  <span class="navbar-brand" th:text="#{app.name}">Label Printing System</span>
+	  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+	    <span class="navbar-toggler-icon"></span>
+	  </button>
+	  <div class="collapse navbar-collapse" id="navbarNavDropdown">
+	    <ul class="navbar-nav">
+	      <li class="nav-item" sec:authorize="hasAuthority('PRINT')">
+	        <a class="nav-link" href="/label/printScreen" th:text="#{print.label}">Print Label</a>
+	      </li>
+	      <li class="nav-item">
+	        <a class="nav-link" href="/admin/userSettings" th:text="#{user.settings}">User Settings</a>
+	      </li>
+	      <li class="nav-item dropdown" sec:authorize="hasAnyAuthority('REPRT')">
+	        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" th:text="#{reports}">Reports</a>
+	        <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+	          <a class="dropdown-item" href="/report/labelPrintHistory" th:text="#{label.print.history}" sec:authorize="hasAuthority('REPRT')">Label Print History</a>
+	          <!-- DC : 41084 --> 
+	          <a class="dropdown-item" href="/report/LabelReports" th:text="#{label.report.name}" sec:authorize="hasAuthority('REPRT')">Label Report(s)</a>
+	        </div>
+	      </li>
+	      <li class="nav-item dropdown" sec:authorize="hasAnyAuthority('EDUSR','EDLAB','SYSCN','JOBMT')">
+	        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" th:text="#{admin}">Admin</a>
+	        <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+	          <!-- <a class="dropdown-item" href="/admin/updateLabel" th:text="#{update.label}" sec:authorize="hasAuthority('EDLAB')">Update Label</a>-->
+	          <!-- <a class="dropdown-item" href="/admin/updateUser" th:text="#{update.user}" sec:authorize="hasAuthority('EDUSR')">Update User</a>-->
+	           <a class="dropdown-item" href="/admin/updateLabel" th:text="#{label.maintenance}">Label Maintenance</a>
+	          <a class="dropdown-item" href="/admin/updateUser" th:text="#{user.management}">User Management</a>
+	          <a class="dropdown-item" href="/admin/updateWarehouse" th:text="#{warehouse.maintenance}" sec:authorize="hasAuthority('EDWAR')">Warehouse Maintenance</a>
+	          <a class="dropdown-item" href="/admin/getPackagingTypes" th:text="#{packagingType.maintanance}" >Packaging Type Maintenance</a>
+	          <a class="dropdown-item" href="/admin/getlabelPrinter" th:text="#{printer.maintanance}" >Printer Maintenance</a>
+				<a class="dropdown-item" href="/admin/getlabeltypefield" th:text="#{label.field.maintanance}">Label Field Maintanance</a>
+				<a class="dropdown-item" href="/admin/updateJob" th:text="#{job.maintenance}" sec:authorize="hasAuthority('JOBMT')">Job Maintenance</a>
+	          <a class="dropdown-item" href="/admin/config" th:text="#{system.config}" sec:authorize="hasAuthority('SYSCN')">System Config</a>
+	        </div>
+	      </li>
+	      <!-- SNOW Autonation Start -->
+	      <!-- <li class="nav-item">
+	        <a class="nav-link" href="/admin/userSettings" th:text="#{user.settings}">User Settings</a>
+	      </li> -->
+	      <a href="#" class="nav-link" onclick="createIncModal();" id="createIncLink">Create ALPS Incident
+			</a>
+	      <!-- SNOW Autonation End -->
+	    </ul>
+	  </div>
+	</nav>
+
+	<div th:fragment="processingModal" class="modal" id="processingModal" tabindex="-1" role="dialog" aria-labelledby="processingModalLabel" aria-hidden="true">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content">
+				<div class="modal-header"><h3 class="modal-title" id="processingModalLabel" th:text="#{processing}">Processing</h3></div>
+				<div class="modal-body">
+					<div class="progress">
+						<div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100%"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:fragment="createIncModalDiv" class="modal"
+		id="createIncModalDiv" aria-labelledby="createIncModalDivLabel"
+		tabindex="-1" role="dialog" aria-hidden="true" style="display: none;">
+		<div class="modal-dialog modal-lg" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h4 class="modal-title">Create ALPS
+						Incident</h4>
+					<button type="button" class="close" data-dismiss="modal"
+						aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body">
+
+					<div class="bd">
+						<div id="alert_info" class="alert alert-danger" role="alert"
+							style="color: red; font-style: italic; font-weight: bold;">
+							Note: For outages or issues impacting large volume of users,
+							please contact GIS Service Desk for immediate escalation at (866)
+							462-8638 or for the Metro Phoenix area - (480) 643-4357</div>
+						<br> <br>
+						<div id="alert_error" class="alert alert-danger" role="alert"
+							style="color: red;"></div>
+						<div id="alert_success" class="alert alert-success" role="alert"
+							style="color: green;"></div>
+						<form id="createIncModalForm">
+							<table>
+								<tr>
+									<td><label for="short_description">Short
+											Description</label></td>
+									<td><input id="short_description" type="text"
+										class="form-control required" maxLength="100"
+										style="width: 100%" /></td>
+								</tr>
+								<tr>
+									<td><label for="impact">Impact</label></td>
+									<td><select class="form-control" id="impact">
+											<option value="">Please Select</option>
+											<!-- <option value="1">1 - Significant</option> -->
+											<option value="2">Moderate</option>
+											<option value="3">Minor</option>
+									</select></td>
+								</tr>
+								<tr>
+									<td><label for="urgency">Urgency</label></td>
+									<td><select class="form-control" id="urgency">
+											<option value="">Please Select</option>
+											<option value="1">1 - High</option>
+											<option value="2">2 - Medium</option>
+											<option value="3">3 - Low</option>
+									</select></td>
+								</tr>
+								<tr>
+									<td><label for="description">Description</label></td>
+									<td><textarea rows="5" cols="50" id="description"
+											type="text" class="form-control" maxLength="500"
+											style="width: 100%"></textarea></td>
+								</tr>
+								<tr>
+									<td><label for="attachments">Attachments</label></td>
+									<td><input type="file" class="yuibutton" id="attachments"
+										name="attachments" multiple="multiple" /></td>
+								</tr>
+								<tr>
+									<td><label for="attachments">Screen Shot</label></td>
+									<td id="Screenshot_container"></td>
+								</tr>
+							</table>
+						</form>
+						<div class="clear ui-vertical-spacing"></div>
+						<!-- <input type="hidden" id="avnetEmpId"
+							value='<security:authentication property="principal.employeeId"/>' > -->
+							<input type="hidden" id="avnetEmpId" value="" >
+							<input type="hidden" id="snowURL" value=""> 
+							<input type="hidden" id="snowUserName" value=""> 
+							<input type="hidden" id="snowPassword" value="">
+						<!-- <button id="submitIncBtn" class="btn btn-primary mb-5" onclick="removeScrnShot();">Remove
+							ScreenShot</button> -->
+							<button id="submitIncBtn" class="btn btn-primary mb-5" onclick="createIncidents();">Submit</button>
+							<button id="closeBtn" class="btn btn-primary mb-5" onclick="closeIncModal();">Close</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- Optional JavaScript -->
+    <!-- jQuery first, then Popper.js, then Bootstrap JS -->
+    <div th:fragment="jsScripts">
+      <script th:src="@{/bootstrap/jquery-3.3.1.min.js}"></script>
+      <script th:src="@{/bootstrap/popper-1.14.6.min.js}"></script>
+      <script th:src="@{/bootstrap/bootstrap.min.js}"></script>
+      <script th:src="@{/datatable/datatables.min.js}"></script>
+      <script th:src="@{/jqueryui/jquery-ui.min.js}"></script>
+      <script th:src="@{/moment.min.js}"></script>
+      <script th:src="@{/js/general.js}"></script>
+      <!-- SNOW Automation Start -->
+      <script th:src="@{/js/snow/incident.js}"></script>
+      <script th:src="@{/js/snow/html2canvas.js}"></script>
+      <script th:src="@{/js/snow/jquery.plugin.html2canvas.js}"></script>
+      <script th:src="@{/js/snow/jQuery_1.10.2.min.js}"></script>
+      <script>
+		var jq = jQuery.noConflict();
+	  </script>
+      <!-- SNOW Automation End -->
+    </div>
+
+  </body>
+</html>

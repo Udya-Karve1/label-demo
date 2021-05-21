@@ -1,0 +1,63 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<title th:text="#{label.print.history}">Label Print History</title>
+<!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
+</head>
+<body class="screenshot">
+    <header th:replace="fragments/general.html :: header"></header>
+    
+    <div class='ui-main'>
+	    <h3 th:text="#{label.print.history}">Label Print History</h3>
+		<div class="alert alert-danger col-md-10 p-2" id="errorMessageDiv" style="display: none;">
+			<div id="errorMessage"></div>
+		</div>
+		<div class="card col-md-10 p-1">
+			<div class="card-body p-1">
+				<div class="form-row mb-1">
+					<div class="form-group col-md-4 mb-1">
+						<label for="searchLabelTypeCode" class="font-weight-bold" th:text="#{label.type}">Label Type</label>
+						<select class="form-control" id="searchLabelTypeCode">
+							<option th:each="labelType: ${labelTypeList}" th:value="${labelType.code}" th:text="${labelType.name}"></option>
+						</select>
+					</div>
+				</div>
+				<div class="form-row mb-2" id="DOSHCDiv">
+					<div class="form-group col-md-4 mb-0">
+						<label for="deliveryNo" class="font-weight-bold" th:text="#{delivery}">Delivery</label>
+						<input type="text" class="form-control" id="deliveryNo" maxlength="12">
+					</div>
+					<div class="form-group col-md-6 mb-0">
+						<label for="deliveryLineNo" class="font-weight-bold" th:text="#{line}">Line</label>
+						<div class="form-group row mb-1 pl-3">
+							<input type="text" class="form-control col-md-2 mr-3" id="deliveryLineNo" maxlength="2">
+							<button type="button" class="btn btn-primary" id="DOSHCSearchButton" th:text="#{search}">Search</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<br>
+		<div id="labelPrintHistoryTableDiv" class="col-md-10" style="display: none;">
+			<table id="labelPrintHistoryTable" class="table table-striped table-bordered compact" style="width:100%">
+				<thead>
+					<tr>
+						<th th:text="#{label.name}">Label Name</th>
+						<th th:text="#{key}">Key</th>
+						<th th:text="#{print.date}">Print Date</th>
+						<th th:text="#{user}">User</th>
+					</tr>
+				</thead>
+			</table>
+		</div>
+	</div>
+    
+    <input type="hidden" id="enter.search.value" th:value="#{enter.search.value}">
+    
+    <div th:replace="fragments/general.html :: processingModal"></div>
+    <div th:replace="fragments/general.html :: createIncModalDiv"></div>
+    <th:block th:include="fragments/general.html :: jsScripts"></th:block>
+    <script th:src="@{/js/report/labelPrintHistory.js}"></script>
+    
+</body>
+</html>
