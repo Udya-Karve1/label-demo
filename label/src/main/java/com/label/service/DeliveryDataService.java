@@ -180,6 +180,13 @@ public class DeliveryDataService {
 			}
 			//
 			labelPrintData.setLabelNoteList(redPrairieService.getLabelNotesByDelivery(deliveryNo, deliveryLineNo));
+			// ME: 06/08/2021 - QC 47100
+			String shcVal = (String)redPrairieService.getRP12_SHC(deliveryNo, deliveryLineNo);
+			System.out.println(" | RP12 SHC Pulled: "+shcVal+" | Original value from SAP: "+labelPrintData.getSpecialHandlingCode());
+			if(!"".equalsIgnoreCase(shcVal)) {
+				labelPrintData.setSpecialHandlingCode(shcVal);
+				System.out.println(" | RP12 SHC value of: "+labelPrintData.getSpecialHandlingCode()+" set...");
+			}
 		//	labelPrintData.setLabelList(labelPrintData.getLabelList());
 			labelPrintData.setRpmOrderFl(true);
 		// ME: 12/17/2019 - Per leslie, we should only be calling RP12 or SAP.
