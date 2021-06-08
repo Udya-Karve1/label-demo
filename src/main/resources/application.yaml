@@ -72,20 +72,24 @@ datasources:
 spring:
     profiles: test
 environment: test
+#
+bartenderServer: cis2359dapp
+bartenderServerPort: 5170
+#
 redprairie2012Url: http://rplsevl1t:6500/service
 redprairie2009EVUrl: rpiqapp1:5500
 ECCShipLabelInstructionsVSURL: http://wmx-svs-test.avnet.com:5555/ws/getECCShipLabelInstructionsVS
 ECCShipLabelInstructionsVSUser: SYSWBSUSER
 ECCShipLabelInstructionsVSPassword: Chacha01
-
+#
 LdapPersonVSURL: http://wmx-svs-test.avnet.com:5555/ws/getLdapPersonVS
 LdapPersonVSUser: gsf
 LdapPersonVSPassword: webship01
-
+#
 EvolveFreightCarrierVSURL: http://wmx-svs-test.avnet.com:5555/ws/getEvolveFreightCarrierVS
 EvolveFreightCarrierVSUser: sysWebship
 EvolveFreightCarrierVSPassword: webship1
-
+#
 datasources:
   label:
     jdbcUrl: jdbc:oracle:thin:@(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST=redding-scan.avnet.com)(PORT=1521)))(CONNECT_DATA=(SERVICE_NAME=avt68db.avnet.com)))
@@ -96,6 +100,10 @@ datasources:
 spring:
     profiles: stage
 environment: stage
+#
+bartenderServer: cis2359dapp
+bartenderServerPort: 5170
+#
 redprairie2012Url: http://rplsevc1u:6500/service
 redprairie2009EVUrl: rpirapp1:5500
 datasources:
@@ -108,21 +116,25 @@ datasources:
 spring:
     profiles: prod
 environment: prod
+#
+bartenderServer: cis2283dapp
+bartenderServerPort: 5170
+#
 redprairie2012Url: http://rplschdpusr:6500/service
 redprairie2009EVUrl: rplseve1p:5500
-
+#
 ECCShipLabelInstructionsVSURL: http://wmx-svs-prod.avnet.com:5555/ws/getECCShipLabelInstructionsVS
 ECCShipLabelInstructionsVSUser: SYSWBSUSER
 ECCShipLabelInstructionsVSPassword: sisWb$us3r
-
+#
 EvolveFreightCarrierVSURL: http://wmx-svs-prod.avnet.com:5555/ws/getEvolveFreightCarrierVS
 EvolveFreightCarrierVSUser: sysWebship
 EvolveFreightCarrierVSPassword: webship1
-
+#
 LdapPersonVSURL: http://wmx-svs-prod.avnet.com:5555/ws/getLdapPersonVS
 LdapPersonVSUser: gsf
 LdapPersonVSPassword: webship01
-
+#
 datasources:
   label:
     jdbcUrl: 

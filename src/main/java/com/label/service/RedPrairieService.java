@@ -43,6 +43,8 @@ public class RedPrairieService {
 	private static final String MULTIPLE_DC_FLAG="multipleDCFlag";
 	// QC 41477
 	private static final String SHIP_LINE_ID="ship_line_id";
+	// QC 47100
+	private static final String SHC = "vc_special_handling_cd";
 	@Autowired
 	private YAMLConfig yamlConfig;
 
@@ -118,6 +120,39 @@ public class RedPrairieService {
 		//getRPdata(deliveryNo, deliveryLineNo);
 		return labelNoteList;
 	}
+	
+	
+	/**
+	 * QC 47100 - Now pulling SHC from RP12 for RP12 DOs.  06/08/2021  
+	 * <br>
+	 * @param deliveryNo (String)
+	 * @param deliveryLineNo (String)
+	 * @author 019569
+	 * @return Empty String if null or String value.
+	 */
+	public String getRP12_SHC(String deliveryNo, String deliveryLineNo) {
+		MocaConnection conn = null;
+		String retVal = "";
+		try {
+			conn = this.getNewRedPrairieConnection();
+			MocaResults results = conn.executeCommandWithArgs(MOCA_GET_SHC.replaceAll("@ordnum", deliveryNo).replaceAll("@ordlin", deliveryLineNo));
+			if (results.next()) {
+				retVal = (String)cleanNonAsciiAndTrim(results.getString(RedPrairieService.SHC));
+				if(retVal == null) {
+					retVal = "";
+				}
+			}
+		} catch (com.redprairie.moca.NotFoundException nfe) {
+			// No need log an error this is expected for non RPM orders
+		} catch (Exception e) {
+			log.error(" | Problem getting SHC from RP12 for " + deliveryNo + " " + deliveryLineNo, e);
+		} finally {
+			this.closeRedPrairieConnection(conn);
+		}
+		return retVal;
+	}
+	
+	
 	/*
 	 * MocaResults results =
 	 * conn.executeCommandWithArgs(MOCA_GET_LABEL_NOTES_BY_DELIVERY
@@ -307,6 +342,12 @@ public class RedPrairieService {
 			+ "select notlin, nottyp, '(L) '||nottxt as nottxt, decode(nottyp, 'I', 'LABELS', 'A', 'PACKING', 'OTHER') as short_desc " 
 			+ "from ord_line_note where ordnum = '@ordnum' and ordlin = '@ordlin' " 
 			+ "and nottyp in ('A','I')]";
+	
+	
+	/**
+	 * ME: 06/08/2021 - QC 47100 - Query to get SHC from RP12
+	 */
+	private static final String MOCA_GET_SHC = "[select distinct vc_special_handling_cd from ord_line where ordnum = '@ordnum' and ordlin = '@ordlin' and rownum = 1]";
 	
 	
 	private static final String MOCA_UPDATE_WMS_COMMAND = "complete usr special handling where lodnum = '@LOADNUM' and wh_id = '@WHNAME'";
