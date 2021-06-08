@@ -65,8 +65,9 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
 				user.setLastNm(results.getLastName().getValue());
 			} else {
 				// ME: 05/24/2021 - If null now put the username (login credentials - emp no) in as the first and last name.
-				user.setFirstNm("username");
-				user.setLastNm("username");
+				// ME: 06/08/2021 - Fixed error... was "username" is now variable username.
+				user.setFirstNm(username);
+				user.setLastNm(username);
 			}
 			
 			labelDao.insertUser(user);
