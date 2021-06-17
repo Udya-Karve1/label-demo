@@ -27,15 +27,15 @@
 			<tr>
 				<td class="font-weight-bold">Version</td>
 				<!-- Version Format is the date and time of deploy and rfc number -->
-			    <td>20210610.2345.79827</td>
+			    <td>20210711.2300.79978</td>
 			</tr>
 			<tr>
 			    <td class="font-weight-bold">Bartender Server</td>
-			    <td th:text="${yamlConfig.bartenderServer}"></td>
+			    <td th:text="${bartenderServer}"></td>
 			</tr>
 			<tr>
 			    <td class="font-weight-bold">Bartender Server Port</td>
-			    <td th:text="${yamlConfig.bartenderServerPort}"></td>
+			    <td th:text="${bartenderServerPort}"></td>
 			</tr>
 			<tr>
 			    <td class="font-weight-bold">&nbsp;</td>
@@ -44,10 +44,6 @@
 			<tr>
 			    <td class="font-weight-bold">ECCShipLabelInstructionsVSURL</td>
 			    <td th:text="${yamlConfig.ECCShipLabelInstructionsVSURL}"></td>
-			</tr>
-			<tr>
-			    <td class="font-weight-bold">Bartender Server</td>
-			    <td th:text="${yamlConfig.bartenderServer}"></td>
 			</tr>
 			<tr>
 			    <td class="font-weight-bold">ECCShipLabelInstructionsVSUser</td>

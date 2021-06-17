@@ -150,6 +150,8 @@ public class AdminController {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
 		params.put("serverName", ServerEnvironmentUtil.getServerName());
+		params.put("bartenderServer", labelDao.getEnvPropByName("bartenderServer"));
+		params.put("bartenderServerPort", labelDao.getEnvPropByName("bartenderServerPort"));
 		params.put("yamlConfig", yamlConfig);
 		params.put("themeTxPath", user.getThemeTxPath());
 		return new ModelAndView("admin/config", params);
