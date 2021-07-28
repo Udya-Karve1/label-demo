@@ -27,6 +27,8 @@ import com.label.domain.JobAudit;
 import com.label.domain.JobData;
 import com.label.domain.JobLoad;
 import com.label.domain.JobLoadLabel;
+import com.label.domain.Label;
+import com.label.domain.LabelField;
 import com.label.domain.LabelMap;
 import com.label.domain.LabelPackagingType;
 import com.label.domain.LabelPrintAudit;
@@ -917,7 +919,18 @@ public class LabelDao {
 	
 	public String getEnvPropByName(String property) {
 		String tier =  yamlConfig.getEnvironment();
-		EnvironmentProperty environmentProperty = labelMapper.getEnvPropByTierAndName(tier, property); 
-		return environmentProperty.getValue();
+		log.info("Inside LabelDao.getEnvPropByName: tier: "+tier+": property name: "+property);
+		EnvironmentProperty environmentProperty = null;
+		String envPropertyVal = "";
+		try {
+			environmentProperty = labelMapper.getEnvPropByTierAndName(tier, property);
+			if(null != environmentProperty) {
+				envPropertyVal = environmentProperty.getValue();
+			}
+		} catch (Exception e) {
+			log.error("Inside LabelDao.getEnvPropByName: Error when fetching value for environment property from db: "+e.getMessage());
+		}
+		log.info("Inside LabelDao.getEnvPropByName: property value: "+envPropertyVal);
+		return envPropertyVal;
 	}
 }
