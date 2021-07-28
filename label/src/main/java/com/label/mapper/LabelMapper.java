@@ -12,6 +12,7 @@ import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.SelectKey;
 import org.apache.ibatis.annotations.SelectProvider;
 import org.apache.ibatis.annotations.Update;
+import org.springframework.cache.annotation.CacheEvict;
 
 import com.label.domain.AvgCostPerLoad;
 import com.label.domain.AvgCostXref;
@@ -1170,5 +1171,6 @@ public interface LabelMapper {
 			  		+ "ep.UPDATE_DT, ep.UPDATE_USER_ID, ep.CREATE_USER_ID " + 
 			  		" from label_own.ENVIRONMENT_PROPERTY ep " +
 			  		"where ep.TIER_TX= #{tier} and ep.NAME_TX= #{name}")
+			  @CacheEvict
 			  EnvironmentProperty getEnvPropByTierAndName(String tier, String name);
 }

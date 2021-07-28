@@ -152,6 +152,9 @@ public class AdminController {
 		params.put("serverName", ServerEnvironmentUtil.getServerName());
 		params.put("bartenderServer", labelDao.getEnvPropByName("bartenderServer"));
 		params.put("bartenderServerPort", labelDao.getEnvPropByName("bartenderServerPort"));
+		params.put("eccShipLabelInstructionsUrl", labelDao.getEnvPropByName("getECCShipLabelInstructions.url"));
+		params.put("evolveFreightCarrierUrl", labelDao.getEnvPropByName("getEvolveFreightCarrier.url"));
+		params.put("ldapPersonUrl", labelDao.getEnvPropByName("getLdapPerson.url"));
 		params.put("yamlConfig", yamlConfig);
 		params.put("themeTxPath", user.getThemeTxPath());
 		return new ModelAndView("admin/config", params);

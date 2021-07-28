@@ -12,13 +12,14 @@ public class EvolveFreightCarrierVSClient extends WebServiceGatewaySupport {
 	private static final Log log = LogFactory.getLog(EvolveFreightCarrierVSClient.class);
 	
 	public ZPTPCARRIERFREIGHTResponse call(String deliveryNo) {
-		System.out.println(" Inside evolve call to ZPTPCARRIERFREIGHTResponse...");
+		log.info(" Inside evolve call to ZPTPCARRIERFREIGHTResponse...");
 		try {
 			ZPTPCARRIERFREIGHT request = new ZPTPCARRIERFREIGHT();
 			request.setDELIVERY(deliveryNo);
 			return (ZPTPCARRIERFREIGHTResponse) getWebServiceTemplate().marshalSendAndReceive(request);
 		} catch (Exception e) {
-			log.error("Problem getting Evolve freight for delivery " + deliveryNo, e);
+			log.error("Inside ZPTPCARRIERFREIGHTResponse.call error occurred for " + deliveryNo);
+			e.printStackTrace();
 		}
 		return null;
 	}

@@ -30,6 +30,11 @@ import com.label.fileUpload.FtpHelper;
 import com.label.domain.AvgCostPerLoad;
 import com.label.domain.CodeName;
 import com.label.domain.Country;
+import com.label.domain.Job;
+import com.label.domain.JobAudit;
+import com.label.domain.JobLoad;
+import com.label.domain.JobLoadLabel;
+import com.label.domain.JobRequest;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
 import com.label.domain.LabelNote;
@@ -44,6 +49,7 @@ import com.label.domain.JobAudit;
 import com.label.domain.JobLoad;
 import com.label.domain.JobLoadLabel;
 import com.label.domain.JobRequest;
+import com.label.fileUpload.FtpHelper;
 import com.label.form.PrintLabelSearch;
 import com.label.form.UpdateLabelSearch;
 import com.label.mapper.LabelDao;
@@ -528,6 +534,7 @@ public class LabelController {
 			}
 		} catch(Exception e) {
 			System.out.println(" | "+this.getClass().getName()+".printSearchDeliveryBySHC() - dbug: "+dbug+" | Error: "+e.toString());
+			e.printStackTrace();
 		}
 		return retval;
 	}

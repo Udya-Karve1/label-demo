@@ -83,7 +83,7 @@ public class DeliveryDataService {
 		LabelPrintData labelPrintData = new LabelPrintData();
 		String pbFree = "";
 		//redPrairieService.getRPdata(deliveryNo, deliveryLineNo);
-		System.out.println(" 1 - START RP12 processing...");
+		log.info(" 1 - START RP12 processing...");
 		ZLOG301ECCTOWBSSHPINSTResponse deliveryBySHC = shipLabelClient.call(deliveryNo, deliveryLineNo);
 		if (deliveryBySHC == null || StringUtils.isBlank(deliveryBySHC.getEOUTPUT().getVBELN())) {
 			return null;
@@ -109,7 +109,7 @@ public class DeliveryDataService {
 		labelPrintData.setOrderType(deliveryBySHC.getEOUTPUT().getAUART());
 		labelPrintData.setPartDesc(deliveryBySHC.getEOUTPUT().getCSTD1());
 		pbFree = (String)deliveryBySHC.getEOUTPUT().getMATPBFREE();
-		System.out.println("SAP Values - pbFree: "+(pbFree != null ? pbFree : "null from SAP")+" | green: "+(deliveryBySHC.getEOUTPUT().getMATGREEN() != null ? deliveryBySHC.getEOUTPUT().getMATGREEN() : "null from SAP")+" | rohs: "+(deliveryBySHC.getEOUTPUT().getMATROHS() != null ? deliveryBySHC.getEOUTPUT().getMATROHS() : "null from SAP"));
+		log.info("SAP Values - pbFree: "+(pbFree != null ? pbFree : "null from SAP")+" | green: "+(deliveryBySHC.getEOUTPUT().getMATGREEN() != null ? deliveryBySHC.getEOUTPUT().getMATGREEN() : "null from SAP")+" | rohs: "+(deliveryBySHC.getEOUTPUT().getMATROHS() != null ? deliveryBySHC.getEOUTPUT().getMATROHS() : "null from SAP"));
 		labelPrintData.setPbfree(pbfreeMap.get(deliveryBySHC.getEOUTPUT().getMATPBFREE()));
 		labelPrintData.setPoLineNumber(deliveryBySHC.getEOUTPUT().getPOSEX());
 		labelPrintData.setReleaseNumber(deliveryBySHC.getEOUTPUT().getIHREZE());
@@ -182,10 +182,10 @@ public class DeliveryDataService {
 			labelPrintData.setLabelNoteList(redPrairieService.getLabelNotesByDelivery(deliveryNo, deliveryLineNo));
 			// ME: 06/08/2021 - QC 47100
 			String shcVal = (String)redPrairieService.getRP12_SHC(deliveryNo, deliveryLineNo);
-			System.out.println(" | RP12 SHC Pulled: "+shcVal+" | Original value from SAP: "+labelPrintData.getSpecialHandlingCode());
+			log.info(" | RP12 SHC Pulled: "+shcVal+" | Original value from SAP: "+labelPrintData.getSpecialHandlingCode());
 			if(!"".equalsIgnoreCase(shcVal)) {
 				labelPrintData.setSpecialHandlingCode(shcVal);
-				System.out.println(" | RP12 SHC value of: "+labelPrintData.getSpecialHandlingCode()+" set...");
+				log.info(" | RP12 SHC value of: "+labelPrintData.getSpecialHandlingCode()+" set...");
 			}
 		//	labelPrintData.setLabelList(labelPrintData.getLabelList());
 			labelPrintData.setRpmOrderFl(true);
@@ -199,9 +199,9 @@ public class DeliveryDataService {
 				try {					
 					ZPTPCARRIERFREIGHTResponse freightResponse = evolveFreightCarrierVSClient.call(deliveryNo);
 					if (freightResponse != null) {
-						System.out.println(" 1 - START feightResponse from SAP processing...");
+						log.info(" 1 - START feightResponse from SAP processing...");
 						for (ZSPTPFRECARRIERITM feightItem : freightResponse.getFREIGHTOUTITM().getItem()) {
-							System.out.println(" 2 - deliveryLineNo: "+deliveryLineNo+" | feightItem.getDELIVERYITEM(): "+StringUtils.stripStart(feightItem.getDELIVERYITEM(), "0"));
+							log.info(" 2 - deliveryLineNo: "+deliveryLineNo+" | feightItem.getDELIVERYITEM(): "+StringUtils.stripStart(feightItem.getDELIVERYITEM(), "0"));
 							// The delivery line number from Evolve comes with leading zeros
 							if (StringUtils.equals(deliveryLineNo, StringUtils.stripStart(feightItem.getDELIVERYITEM(), "0"))) {
 								if (feightItem.getPICKQTY().intValue() > 0) {
@@ -209,10 +209,10 @@ public class DeliveryDataService {
 									// ME: 12/11/2019 - If date code coming from this interface is blank, show an n/a so user can click on it!
 									dateCode.setDateCode((feightItem.getDATECODE() == null || "".equals(feightItem.getDATECODE().trim()) ? "No Data" : feightItem.getDATECODE()));
 									// TESTING
-							//		System.out.println(" | switch date code of "+dateCode.getDateCode()+" to 5001 for testing...");
+							//		log.info(" | switch date code of "+dateCode.getDateCode()+" to 5001 for testing...");
 							//		dateCode.setDateCode("5001");
 									if(dateCode.getDateCode().equals("5001")) {
-										System.out.println(" | 5001 date code coming from SAP - Converting to ---- now...");
+										log.info(" | 5001 date code coming from SAP - Converting to ---- now...");
 										dateCode.setDateCode("----");
 									}
 									dateCode.setLotCode(feightItem.getLOTCODE());
@@ -227,13 +227,13 @@ public class DeliveryDataService {
 										labelPrintData.setDateCodeQty1(dateCode.getQuantity());
 									}
 									dateCodeList.add(dateCode);
-									System.out.println(" 2a - dc: "+dateCode.getDateCode()+"	| lc: "+dateCode.getLotCode()+"	| coo: "+dateCode.getCoo()+"	| qty: "+dateCode.getQuantity().toString());
+									log.info(" 2a - dc: "+dateCode.getDateCode()+"	| lc: "+dateCode.getLotCode()+"	| coo: "+dateCode.getCoo()+"	| qty: "+dateCode.getQuantity().toString());
 								}
 							}
 						}
 						// No date codes were found using the delivery line number because there were multiple picks.  We need to match on MATNR.
 						if (dateCodeList.size() == 0) {
-							System.out.println(" 7 - START processing of freightResponse now...");
+							log.info(" 7 - START processing of freightResponse now...");
 							List<ZSPTPFRECARRIERITM> l = (List<ZSPTPFRECARRIERITM>)freightResponse.getFREIGHTOUTITM().getItem();
 							// ME: 12/12/2019 - After talking to Tom we decided it would be best to just dump what the service calls here.
 							if(l != null && l.size() > 0) {
@@ -245,7 +245,7 @@ public class DeliveryDataService {
 									dc = new DateCode();
 									dc.setDateCode((fi.getDATECODE() == null || "".equals(fi.getDATECODE().trim()) ? "No Data" : fi.getDATECODE()));
 									// QC 44635 per Leslie - This is for non-RP12 items...
-									System.out.println(" | switch date code of "+dc.getDateCode()+" to 5001 for testing...");
+									log.info(" | switch date code of "+dc.getDateCode()+" to 5001 for testing...");
 									dc.setDateCode("5001");
 									if(dc.getDateCode().equals("5001")) {
 										dc.setDateCode("----");
@@ -254,7 +254,7 @@ public class DeliveryDataService {
 									dc.setCoo(fi.getCOO());
 									dc.setQuantity((fi.getPICKQTY() != null ? fi.getPICKQTY().intValue() : (dq != null ? dq : new Integer(0))));
 									dateCodeList.add(dc);
-									System.out.println(" 7b - dc: "+dc.getDateCode()+"	| lc: "+dc.getLotCode()+"	| coo: "+dc.getCoo()+"	| qty: "+dc.getQuantity().toString());
+									log.info(" 7b - dc: "+dc.getDateCode()+"	| lc: "+dc.getLotCode()+"	| coo: "+dc.getCoo()+"	| qty: "+dc.getQuantity().toString());
 								}
 							}
 						}
@@ -270,7 +270,7 @@ public class DeliveryDataService {
 							dateCodeList.add(dateCode);
 						}
 					} else {
-						System.out.println(" | Nogales service returned NO data");
+						log.info(" | Nogales service returned NO data");
 					}
 					labelPrintData.setDateCodeList(dateCodeList);
 				} catch (Exception e) {
@@ -287,14 +287,14 @@ public class DeliveryDataService {
 		            dateCode.setQuantity((i != null ? i : new Integer(0)));
 					dateCodeList.add(dateCode);
 				} else {
-					System.out.println(" | Nogales service returned NO data");
+					log.info(" | Nogales service returned NO data");
 				}
 			}
 		} 
 		// ME 10/17/2019 - Outputting object once it populated.  
 		// This can probably be commented out after we go live.
 		if(labelPrintData != null) {
-			System.out.println(labelPrintData.toString());
+			log.info(labelPrintData.toString());
 		}
 		
 		return labelPrintData;
@@ -323,7 +323,7 @@ public class DeliveryDataService {
 	 */
 	public void updateWMS3(List<String> caseIdentifiers, String whName, User user) {
 		for(String caseId : caseIdentifiers) {
-			System.out.println(" | caseId: "+caseId);
+			log.info(" | caseId: "+caseId);
 			redPrairieService.updateWMS3(caseId, whName, user);
 		}
 	}

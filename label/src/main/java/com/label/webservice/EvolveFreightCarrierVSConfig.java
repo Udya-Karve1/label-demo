@@ -1,16 +1,34 @@
 package com.label.webservice;
 
-import org.apache.http.auth.UsernamePasswordCredentials;
+import java.security.KeyManagementException;
+import java.security.NoSuchAlgorithmException;
+
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.oxm.jaxb.Jaxb2Marshaller;
+import org.springframework.ws.client.support.interceptor.ClientInterceptor;
 import org.springframework.ws.transport.http.HttpComponentsMessageSender;
 
+import com.label.SOAPMessageHandler;
+import com.label.mapper.LabelDao;
+
 @Configuration
-public class EvolveFreightCarrierVSConfig {
-	@Value("${EvolveFreightCarrierVSURL}")
-	private String defaultUri;
+public class EvolveFreightCarrierVSConfig  extends CustomSSLConfiguration{
+	
+	private static final Log log = LogFactory.getLog(EvolveFreightCarrierVSConfig.class);
+	/*
+	 * @Value("${EvolveFreightCarrierVSURL}") 
+	 * private String defaultUri;
+	 */
+	@Autowired
+	LabelDao labelDao;
+	
+	@Autowired
+	SOAPMessageHandler soapMessageHandler;
 
 	@Value("${EvolveFreightCarrierVSUser}")
 	private String userName;
@@ -27,28 +45,25 @@ public class EvolveFreightCarrierVSConfig {
 	}
 
 	@Bean
-	public EvolveFreightCarrierVSClient EvolveFreightCarrierVSClient() {
+	public EvolveFreightCarrierVSClient EvolveFreightCarrierVSClient() throws KeyManagementException, NoSuchAlgorithmException {
 		EvolveFreightCarrierVSClient webServiceTemplate = new EvolveFreightCarrierVSClient();
 		webServiceTemplate.setMarshaller(EvolveFreightCarrierVSMarshaller());
 		webServiceTemplate.setUnmarshaller(EvolveFreightCarrierVSMarshaller());
-		webServiceTemplate.setDefaultUri(defaultUri);
+		String url = labelDao.getEnvPropByName("getEvolveFreightCarrier.url");
+		log.info("Inside EvolveFreightCarrierVSConfig: URL is "+url);
+		webServiceTemplate.setDefaultUri(url);
 		// set a HttpComponentsMessageSender which provides support for basic authentication
 		webServiceTemplate.setMessageSender(EvolveFreightCarrierVSHttpComponentsMessageSender());
-
+		webServiceTemplate.setInterceptors(new ClientInterceptor[] {soapMessageHandler});
 		return webServiceTemplate;
 	}
 
 	@Bean
-	public HttpComponentsMessageSender EvolveFreightCarrierVSHttpComponentsMessageSender() {
+	public HttpComponentsMessageSender EvolveFreightCarrierVSHttpComponentsMessageSender() throws KeyManagementException, NoSuchAlgorithmException {
 		HttpComponentsMessageSender httpComponentsMessageSender = new HttpComponentsMessageSender();
 		// set the basic authorization credentials
-		httpComponentsMessageSender.setCredentials(EvolveFreightCarrierVSUsernamePasswordCredentials());
+		httpComponentsMessageSender.setHttpClient(customMWSSLConfiguration(userName, userPassword, null));
 		return httpComponentsMessageSender;
 	}
 
-	@Bean
-	public UsernamePasswordCredentials EvolveFreightCarrierVSUsernamePasswordCredentials() {
-		// pass the user name and password to be used
-		return new UsernamePasswordCredentials(userName, userPassword);
-	}
 }

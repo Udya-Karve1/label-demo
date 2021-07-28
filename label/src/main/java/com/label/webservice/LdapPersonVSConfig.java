@@ -1,17 +1,31 @@
 package com.label.webservice;
 
-import org.apache.http.auth.UsernamePasswordCredentials;
+import java.security.KeyManagementException;
+import java.security.NoSuchAlgorithmException;
+
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.oxm.jaxb.Jaxb2Marshaller;
+import org.springframework.ws.client.support.interceptor.ClientInterceptor;
 import org.springframework.ws.transport.http.HttpComponentsMessageSender;
 
-@Configuration
-public class LdapPersonVSConfig {
+import com.label.SOAPMessageHandler;
+import com.label.mapper.LabelDao;
 
-	@Value("${LdapPersonVSURL}")
-	private String defaultUri;
+@Configuration
+public class LdapPersonVSConfig  extends CustomSSLConfiguration{
+	
+	private static final Log log = LogFactory.getLog(LdapPersonVSConfig.class);
+
+	@Autowired
+	LabelDao labelDao;
+	
+	@Autowired
+	SOAPMessageHandler soapMessageHandler;
 
 	@Value("${LdapPersonVSUser}")
 	private String userName;
@@ -28,28 +42,26 @@ public class LdapPersonVSConfig {
 	}
 
 	@Bean
-	public LdapPersonVSClient LdapPersonVSClient() {
+	public LdapPersonVSClient LdapPersonVSClient() throws KeyManagementException, NoSuchAlgorithmException {
 		LdapPersonVSClient webServiceTemplate = new LdapPersonVSClient();
 		webServiceTemplate.setMarshaller(LdapPersonVSMarshaller());
 		webServiceTemplate.setUnmarshaller(LdapPersonVSMarshaller());
-		webServiceTemplate.setDefaultUri(defaultUri);
+		String url = labelDao.getEnvPropByName("getLdapPerson.url");
+		log.info("Inside LdapPersonVSConfig: URL is "+url);
+		webServiceTemplate.setDefaultUri(url);
 		// set a HttpComponentsMessageSender which provides support for basic authentication
 		webServiceTemplate.setMessageSender(LdapPersonVSHttpComponentsMessageSender());
+		webServiceTemplate.setInterceptors(new ClientInterceptor[] {soapMessageHandler});
 
 		return webServiceTemplate;
 	}
 
 	@Bean
-	public HttpComponentsMessageSender LdapPersonVSHttpComponentsMessageSender() {
+	public HttpComponentsMessageSender LdapPersonVSHttpComponentsMessageSender() throws KeyManagementException, NoSuchAlgorithmException {
 		HttpComponentsMessageSender httpComponentsMessageSender = new HttpComponentsMessageSender();
 		// set the basic authorization credentials
-		httpComponentsMessageSender.setCredentials(LdapPersonVSUsernamePasswordCredentials());
+		httpComponentsMessageSender.setHttpClient(customMWSSLConfiguration(userName, userPassword, null));
 		return httpComponentsMessageSender;
 	}
 
-	@Bean
-	public UsernamePasswordCredentials LdapPersonVSUsernamePasswordCredentials() {
-		// pass the user name and password to be used
-		return new UsernamePasswordCredentials(userName, userPassword);
-	}
 }
