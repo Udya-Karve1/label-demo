@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.oxm.jaxb.Jaxb2Marshaller;
+import org.springframework.web.context.annotation.RequestScope;
 import org.springframework.ws.client.support.interceptor.ClientInterceptor;
 import org.springframework.ws.transport.http.HttpComponentsMessageSender;
 
@@ -44,6 +45,7 @@ public class ECCShipLabelInstructionsVSConfig extends CustomSSLConfiguration{
 	}
 
 	@Bean
+	@RequestScope
 	public ECCShipLabelInstructionsVSClient ECCShipLabelInstructionsVSClient() throws KeyManagementException, NoSuchAlgorithmException {
 		ECCShipLabelInstructionsVSClient webServiceTemplate = new ECCShipLabelInstructionsVSClient();
 		webServiceTemplate.setMarshaller(marshaller());

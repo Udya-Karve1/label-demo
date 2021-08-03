@@ -199,7 +199,8 @@
 							<generateDirectory>${project.build.directory}/generated-sources/ldap</generateDirectory>
 							<schemas>
 								<schema>
-									<url>http://wmx-svs-prod.avnet.com:5555/ws/getLdapPersonVS?wsdl</url>
+									<!-- <url>http://wmx-svs-prod.avnet.com:5555/ws/getLdapPersonVS?wsdl</url> -->
+									<url>http://wm10-svs-stage.avnet.com:5555/ws/AvIdentityManagementSystem.Public:getLdapPerson_Wsd/AvAsapIdentityManagementSystem_Public_getLdapPerson_Wsd_Port?wsdl</url>
 								</schema>
 							</schemas>
 						</configuration>
