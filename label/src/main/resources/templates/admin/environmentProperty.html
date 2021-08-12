@@ -1,0 +1,78 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<title th:text="#{envProperty.maintenance}">Environment Property Maintenance</title>
+<!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
+</head>
+<body class="screenshot">
+	<header th:replace="fragments/general.html :: header"></header>
+	<div class='ui-main'>
+		<h3 th:text="#{envProperty.data}">Environment Property Data</h3>
+		<div class="alert alert-success col-md-8 p-2" id="successMessageDiv" style="display: none;">
+			<div id="successMessage"></div>
+		</div>
+		<div class="alert alert-danger col-md-8 p-2" id="errorMessageDiv" style="display: none;">
+			<div id="errorMessage"></div>
+		</div>
+		
+		<!-- Display table data -->
+	<div id="envPropertyTablediv" class="col-md-12" style="border: 30px">
+		<table id="envPropertyTable" class="table table-striped table-bordered compact" style="text-align:center"></table>
+	</div>
+	</div>	
+	
+	<!-- Editing form modal -->
+<div id="edit_envProperty_modal" class="modal fade">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Edit Data</h4>
+                <button type="button" class="close" data-dismiss="modal">x</button>
+            </div>
+            <div class="modal-body">
+				<div class="alert alert-danger p-2" id="editEnvPropertyErrorMessageDiv"
+						style="display: none;">
+						<div id="editEnvPropertyErrorMessage"></div>
+				</div>
+                <form method="post" id="update_form">
+                    <input type="hidden" name="id" id="id" />
+                    <div class="form-group">
+                        <label for="tier" class="font-weight-bold">Tier</label>
+                        <select id="tier" name="tier" class="form-control">
+						    <option value="local">local</option>
+						    <option value="test">test</option>
+						    <option value="stage">stage</option>
+						    <option value="dev">dev</option>
+						    <option value="prod">prod</option>
+						</select>
+                    </div>
+                    <div class="form-group">
+                        <label for="name" class="font-weight-bold">Name</label>
+                        <input type="text" name="name" id="name" class="form-control" placeholder="Enter name" />
+                    </div>
+                    <div class="form-group">
+                        <label for="value" class="font-weight-bold">Value</label>
+                        <input type="text" name="value" id="value" class="form-control" placeholder="Enter value" />
+                    </div>
+                    <div class="form-group">
+                        <label for="comments" class="font-weight-bold">Comment</label>
+                        <input type="text" name="comments" id="comments" class="form-control input-lg" placeholder="Enter comment" />
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <input type="submit" name="update" id="update" value="Save" class="btn btn-success" />
+                    </div>
+                </form>
+
+            </div> <!-- .modal-body -->
+        </div> <!-- .modal-content -->
+    </div> <!-- .modal-dialog -->
+</div> <!-- .modal -->
+	
+	<div th:replace="fragments/general.html :: processingModal"></div>
+	<div th:replace="fragments/general.html :: createIncModalDiv"></div>
+	<th:block th:include="fragments/general.html :: jsScripts"></th:block>
+	<script th:src="@{/js/admin/environmentProperty.js}"></script>
+</body>
+</html>

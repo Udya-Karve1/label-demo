@@ -11,5 +11,8 @@ public class EnvironmentProperty extends CodeName {
 	private String tier;
 	private String name;
 	private String value;
+	private String createUserName;
+	private String updateUserName;
+	private String comments;
 
 }

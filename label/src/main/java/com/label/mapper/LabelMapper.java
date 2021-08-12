@@ -1172,4 +1172,41 @@ public interface LabelMapper {
 			  		" from label_own.ENVIRONMENT_PROPERTY ep " +
 			  		"where ep.TIER_TX= #{tier} and ep.NAME_TX= #{name}")
 			  EnvironmentProperty getEnvPropByTierAndName(String tier, String name);
+			  
+			  //QC47469-EnvProperty CRUD
+			  @Results(id = "getEnvProperty", value = {
+						@Result(property = "id", column = "EP_ID"),
+						@Result(property = "tier", column = "TIER_TX"),
+						@Result(property = "name", column = "NAME_TX"),
+						@Result(property = "value", column = "VALUE_TX"),
+						@Result(property = "createDt", column = "CREATE_DT"),
+						@Result(property = "updateDt", column = "UPDATE_DT"),
+						@Result(property = "comments", column = "COMMENTS"),
+						@Result(property = "updateUser.id", column = "UPDATE_USER_ID"),
+						@Result(property = "createUser.id", column = "CREATE_USER_ID"),
+						@Result(property = "createUserName", column = "CREATE_USER_NM"),
+						@Result(property = "updateUserName", column = "UPDATE_USER_NM")})
+			  @Select("select ep.EP_ID, ep.TIER_TX, ep.NAME_TX, ep.VALUE_TX, ep.CREATE_DT, "
+			  		+ "ep.UPDATE_DT, ep.UPDATE_USER_ID, ep.CREATE_USER_ID, ep.COMMENTS," + 
+					  "concat(concat(u1.FIRST_NM,' '),u1.LAST_NM) as CREATE_USER_NM ,concat(concat(u2.FIRST_NM,' '),u2.LAST_NM) as UPDATE_USER_NM" +
+			  		" from label_own.ENVIRONMENT_PROPERTY ep "+ 
+			  		"left outer join label_own.users u1 on ep.CREATE_USER_ID=u1.USER_ID\r\n" +
+					"left outer join label_own.users u2 on u2.user_id = ep.UPDATE_USER_ID order by ep.EP_ID")
+			  List<EnvironmentProperty> getEnvProperty();
+			  
+	
+			  @Update("update label_own.ENVIRONMENT_PROPERTY " +
+					  "set TIER_TX = #{tier}, NAME_TX = #{name}, VALUE_TX = #{value}, " +
+					  "UPDATE_USER_ID = #{updateUser.id}, UPDATE_DT = cast(sys_extract_utc(systimestamp) as DATE) ,COMMENTS = #{comments} "
+					  + "where EP_ID = #{id} ")
+			  	void updateEnvProperty(EnvironmentProperty environmentProperty);
+					  
+				@Insert("insert label_own.ENVIRONMENT_PROPERTY "
+						+ "(TIER_TX, NAME_TX, VALUE_TX, CREATE_DT,CREATE_USER_ID, UPDATE_DT, UPDATE_USER_ID) "
+						+ "values "
+						+ "(#{tier}, #{name}, #{value},  "
+						+ "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE),#{updateUser.id})")
+				@SelectKey(statement="select MAX(EP_ID) from LABEL_OWN.ENVIRONMENT_PROPERTY",keyProperty="id", before=false, resultType=int.class) 
+				int insertEnvProperty(EnvironmentProperty environmentProperty);
+				
 }

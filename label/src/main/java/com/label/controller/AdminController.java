@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.label.domain.CodeName;
+import com.label.domain.EnvironmentProperty;
 import com.label.domain.JobAudit;
 import com.label.domain.JobData;
 import com.label.domain.Label;
@@ -967,4 +968,54 @@ public class AdminController {
 			params.put("successMessages", successMessages);
 		return params;
 	  }
+	
+	//QC47469
+	@RequestMapping(value = "/admin/showEnvProperty")
+	public ModelAndView showEnvProperty(Model model) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> params = new HashMap<>();
+		params.put("themeTxPath", user.getThemeTxPath());
+		
+		//params.put("labelPrinters", labelDao.getLabelPrinterList());
+		
+		return new ModelAndView("admin/environmentProperty", params);
+	}
+	
+	@RequestMapping(value = "/admin/getEnvProperty")
+	@ResponseBody
+	public Map<String, Object> getEnvProperty() {
+		Map<String, Object> params = new HashMap<String,Object>();
+		params.put("envpropertyrecord", labelDao.getEnvProperty());
+		return params;
+	}
+	
+	@RequestMapping(value = "/admin/updateEnvProperty")
+	@ResponseBody
+	public Map<String, Object> updateEnvProperty(HttpServletRequest request,HttpServletResponse response) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		try {
+			String id = request.getParameter("id");
+			String tier = request.getParameter("tier");
+			String name = request.getParameter("name");
+			String value = request.getParameter("value");
+			String comments = request.getParameter("comments");
+			EnvironmentProperty environmentProperty=new EnvironmentProperty();
+			environmentProperty.setId(Integer.parseInt(id));
+			environmentProperty.setTier(tier);
+			environmentProperty.setName(name);
+			environmentProperty.setValue(value);
+			environmentProperty.setComments(comments);
+			environmentProperty.setUpdateUser(user);
+			labelDao.updateEnvProperty(environmentProperty);
+			map.put("message", "Record updated successfully");
+		} catch (Exception e) {
+			map.put("message","Error while updating ENVIRONMENT_PROPERTY table.");
+			log.info(e.getMessage());
+			e.printStackTrace();
+		}
+		return map;
+	}
+	
+	
 }
