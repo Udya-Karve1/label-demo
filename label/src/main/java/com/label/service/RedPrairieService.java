@@ -32,7 +32,6 @@ public class RedPrairieService {
 	private static final String NOTTXT = "nottxt";
 	private static final String BTCUST = "btcust";
 	private static final String STCUST = "stcust";
-	private static final String RTCUST = "rtcust";				// QC 47471 - ME: 07/13/2021
 	private static final String UC_SOLD_TO = "uc_sold_to";		// QC 47471 - ME: 07/13/2021
 	private static final String NOTLIN = "notlin";
 	private static final String NOTTYP = "nottyp";
@@ -75,7 +74,6 @@ public class RedPrairieService {
 				dateCode.setBillToCustomer(cleanNonAsciiAndTrim(results.getString(RedPrairieService.BTCUST)));
 				dateCode.setShipToCustomer(cleanNonAsciiAndTrim(results.getString(RedPrairieService.STCUST)));
 				// ME: 07/13/2021 - QC 47471 
-				dateCode.setRouteToCustomer(cleanNonAsciiAndTrim(results.getString(RedPrairieService.RTCUST)));
 				dateCode.setSoldToCustomer(cleanNonAsciiAndTrim(results.getString(RedPrairieService.UC_SOLD_TO)));
 				// ME: 08/07/2019 - Added for these 2 new attributes
 				dateCode.setCaseIdentifier(cleanNonAsciiAndTrim(results.getString(RedPrairieService.CASE_IDENTIFIER)));
@@ -310,10 +308,11 @@ public class RedPrairieService {
 	 * for that. Also added additional data in case we need it!<br>
 	 * ME: 07/13/2021 - Added o.rtcust (route to) to this SQL per QC 47471
 	 * AND o.uc_sold_to (sold to) as well.
+	 * ME: 08/12/2021 - Removed need for route to... no longer necessary!
 	 */
 	private static final String MOCA_GET_PICK_DETAILS_BY_DELIVERY = "[select p.ordnum, p.ordlin, p.wrkref, p.wrkref_dtl, p.wh_id, p.client_id, p.appqty"
 			+ ", d.inv_attr_str1, d.lotnum, d.dtlnum, d.subnum, d.orgcod, d.untqty, d.inv_attr_str13 as batchNo, s.lodnum, o.btcust, o.stcust"
-			+ ", d.inv_attr_int1 as multipleDCFlag , p.ship_line_id, o.rtcust, o.uc_sold_to "
+			+ ", d.inv_attr_int1 as multipleDCFlag , p.ship_line_id, o.uc_sold_to "
 			+ "from pckwrk_dtl p, invdtl d, invsub s, ord o "
 			+ "where p.ordnum = '@ordnum' and p.ordlin = '@ordlin' "
 			+ "and p.wrkref = d.wrkref and d.subnum = s.subnum " + "and o.ordnum = p.ordnum "

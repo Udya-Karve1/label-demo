@@ -17,7 +17,6 @@ public class DateCode {
 	private String shipToCustomer;
 	// ME: 07/13/2021 - QC 47471
 	private String soldToCustomer;
-	private String routeToCustomer;
 	// ME: 08/07/2019 - Added for these 2 new attributes
 	private String caseIdentifier;
 	private String pieceIdentifier;
