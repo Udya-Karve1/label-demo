@@ -73,6 +73,7 @@ public interface LabelMapper {
 
 	@Select("select warehouse_id as id, warehouse_cd as code, warehouse_nm as name, "
 			+ "address_tx_01 as addressTx01, address_tx_02 as addressTx02, address_tx_03 as addressTx03, address_tx_04 as addressTx04, shc_url_tx as shcUrl, send_to_lsc_fl as sendToLscFl, send_to_wms_fl as sendToWmsFl, wms_type_cd as wmsTypeCd, average_label_rate as averageLabelRate,DISPLAY_FC_INFO_FL as freightCarrierInfo "
+			+",active_fl as activeFlag "//QC45708-ALPS - Add an Active_FL column to the warehouse table
 			+ "from label_own.warehouse where warehouse_cd = #{code}")
 	Warehouse getWarehouseByCode(String code);
 
@@ -80,6 +81,11 @@ public interface LabelMapper {
 			+ "address_tx_01 as addressTx01, address_tx_02 as addressTx02, address_tx_03 as addressTx03, address_tx_04 as addressTx04, shc_url_tx as shcUrl, send_to_lsc_fl as sendToLscFl, send_to_wms_fl as sendToWmsFl, wms_type_cd as wmsTypeCd, average_label_rate as averageLabelRate,DISPLAY_FC_INFO_FL as freightCarrierInfo "
 			+ "from label_own.warehouse order by warehouse_cd")
 	List<Warehouse> getWarehouseList();
+	//QC45708-ALPS - Add an Active_FL column to the warehouse table
+	@Select("select warehouse_id as id, warehouse_cd || '-' || warehouse_nm as code,warehouse_nm as name, "
+			+ "address_tx_01 as addressTx01, address_tx_02 as addressTx02, address_tx_03 as addressTx03, address_tx_04 as addressTx04, shc_url_tx as shcUrl, send_to_lsc_fl as sendToLscFl, send_to_wms_fl as sendToWmsFl, wms_type_cd as wmsTypeCd, average_label_rate as averageLabelRate,DISPLAY_FC_INFO_FL as freightCarrierInfo "
+			+ "from label_own.warehouse where active_fl='Y' order by warehouse_cd")
+	List<Warehouse> getWarehouseListByActiveFlag();
 
 	@Select("select moisture_sensitivity_level_id as id, moisture_sensitivity_level_cd as code, moisture_sensitivity_level_nm as name, max_expose_hours_am as maxExposeHoursAm "
 			+ "from label_own.moisture_sensitivity_level where moisture_sensitivity_level_cd = #{code}")
@@ -382,19 +388,19 @@ public interface LabelMapper {
 
 	@SelectProvider(type = UserSqlBuilder.class, method = "buildWarehouseSearch")
 	List<Warehouse> searchWarehouse(UpdateWarehouseSearch updateWarehouseSearch);
-
+	//QC45708-ALPS - Add an Active_FL column to the warehouse table
 	@Insert("insert into label_own.warehouse "
-			+ "(warehouse_id, warehouse_cd, warehouse_nm, address_tx_01, address_tx_02, address_tx_03, address_tx_04, shc_url_tx, send_to_lsc_fl, send_to_wms_fl, wms_type_cd, average_label_rate, create_user_id, create_dt, update_user_id, update_dt, DISPLAY_FC_INFO_FL) "
+			+ "(warehouse_id, warehouse_cd, warehouse_nm, address_tx_01, address_tx_02, address_tx_03, address_tx_04, shc_url_tx, send_to_lsc_fl, send_to_wms_fl, wms_type_cd, average_label_rate, create_user_id, create_dt, update_user_id, update_dt, DISPLAY_FC_INFO_FL,active_fl) "
 			+ "values "
 			+ "(#{id}, #{code}, #{name}, #{addressTx01}, #{addressTx02}, #{addressTx03}, #{addressTx04}, #{shcUrl}, #{sendToLscFl}, #{sendToWmsFl}, #{wmsTypeCd}, #{averageLabelRate,jdbcType=DOUBLE}, #{createUser.id}, "
-			+ "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{freightCarrierInfo})")
+			+ "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{freightCarrierInfo},#{activeFlag})")
 	@SelectKey(statement = "select label_own.warehouse_id.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
 	int insertWarehouse(Warehouse warehouse);
 
 	@Update("update label_own.warehouse "
 			+ "set warehouse_cd = #{code}, warehouse_nm = #{name}, address_tx_01 = #{addressTx01}, address_tx_02 = #{addressTx02}, address_tx_03 = #{addressTx03}, address_tx_04 = #{addressTx04}, "
 			+ "shc_url_tx = #{shcUrl}, send_to_lsc_fl = #{sendToLscFl}, send_to_wms_fl = #{sendToWmsFl}, wms_type_cd = #{wmsTypeCd}, update_user_id = #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE),DISPLAY_FC_INFO_FL = #{freightCarrierInfo} "
-			+ "where warehouse_id = #{id}")
+			+ " ,active_fl=#{activeFlag} where warehouse_id = #{id}") 
 	void updateWarehouse(Warehouse warehouse);
 
 	/* ALPS Enhancements: query for getting all packaging types */

@@ -168,7 +168,7 @@ public class AdminController {
 		params.put("user", user);
 		params.put("themeTxPath", user.getThemeTxPath());
 		params.put("languageList", labelDao.getLanguageList());
-		params.put("warehouseList", labelDao.getWarehouseList());
+		params.put("warehouseList", labelDao.getWarehouseListByActiveFlag());//QC45708-ALPS - Add an Active_FL column to the warehouse table
 		params.put("labelPrinterList", labelDao.getActiveLabelPrinter());
 		if (user.getWarehouse() == null || user.getWarehouse().getId() == null) {
 			params.put("infoMessage", messageSource.getMessage("set.warehouse.before.print", null, user.getLocale()));
@@ -194,7 +194,7 @@ public class AdminController {
 		params.put("user", user);
 		params.put("themeTxPath", user.getThemeTxPath());
 		params.put("languageList", labelDao.getLanguageList());
-		params.put("warehouseList", labelDao.getWarehouseList());
+		params.put("warehouseList", labelDao.getWarehouseListByActiveFlag());//QC45708-ALPS - Add an Active_FL column to the warehouse table
 		params.put("labelPrinterList", labelDao.getLabelPrinterList());
 		params.put("successMessage", messageSource.getMessage("save.successful", null, user.getLocale()));
 		
