@@ -17,6 +17,7 @@ public class Warehouse extends CodeName {
 	private String sendToLscFl;
 	private String sendToWmsFl;
 	private String wmsTypeCd;
+	private String activeFlag;//QC45708-ALPS - Add an Active_FL column to the warehouse table
 	private Double averageLabelRate;
 	private String shcUrl;
 	private String freightCarrierInfo;

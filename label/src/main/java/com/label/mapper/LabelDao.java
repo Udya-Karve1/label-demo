@@ -92,6 +92,11 @@ public class LabelDao {
 	public List<Warehouse> getWarehouseList() {
 		return labelMapper.getWarehouseList();
 	}
+	//QC45708-ALPS - Add an Active_FL column to the warehouse table
+	public List<Warehouse> getWarehouseListByActiveFlag() {
+		return labelMapper.getWarehouseListByActiveFlag();
+	}
+
 
 	public MoistureSensitivityLevel getMoistureSensitivityLevelByCode(String code) {
 		return labelMapper.getMoistureSensitivityLevelByCode(code);

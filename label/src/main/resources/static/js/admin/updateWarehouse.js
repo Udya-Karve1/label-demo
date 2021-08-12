@@ -147,6 +147,7 @@ UpdateWarehouse = function() {
 		document.getElementById('updateWarehouseErrorMessageDiv').style.display = 'none';
 		document.getElementById("updateWarehouseForm").reset();
 		updateWarehouse.savedWarehouse = null;
+		document.getElementById('activeFl').checked = true;//QC45708-ALPS - Add an Active_FL column to the warehouse table
 		$("#updateWarehouseForm").removeClass('was-validated');
 		updateWarehouse.callUpdateWarehouse();
 		$('#updateWarehouseModalLabel').text("Add Warehouse");
@@ -174,7 +175,7 @@ UpdateWarehouse = function() {
 	    formData.append('addressTx04', document.getElementById('addressTx04').value.trim());
 	    formData.append('shcUrl', document.getElementById('shcUrl').value.trim());
 	    formData.append('sendToLscFl', (document.getElementById('sendToLscFl').checked)?'Y':'N');
-	   
+	    formData.append('activeFlag', document.getElementById('activeFl').checked ? 'Y' : 'N');//QC45708-ALPS - Add an Active_FL column to the warehouse table
 	    formData.append('sendToWmsFl', (document.getElementById('sendToWmsFl').checked)?'Y':'N');
 	    formData.append('freightCarrierInfo', (document.getElementById('displayFreightCarrierInfo').checked)?'Y':'N');
 	    if($('#searchWmsTypeCode').val() != null)
@@ -275,7 +276,8 @@ UpdateWarehouse = function() {
     			document.getElementById('addressTx04').value = updateWarehouse.savedWarehouse.addressTx04;
     			document.getElementById('shcUrl').value = updateWarehouse.savedWarehouse.shcUrl;
     		//	document.getElementById('sendToLscFl').checked
-    			
+    			//QC45708-ALPS - Add an Active_FL column to the warehouse table
+    			document.getElementById('activeFl').checked = (updateWarehouse.savedWarehouse.activeFlag == 'Y' ? true : false);
     			$('#sendToLscFl').prop( "checked", (updateWarehouse.savedWarehouse.sendToLscFl == 'Y'));
     			$('#sendToWmsFl').prop( "checked", (updateWarehouse.savedWarehouse.sendToWmsFl == 'Y'));
     			$('#displayFreightCarrierInfo').prop( "checked", (updateWarehouse.savedWarehouse.freightCarrierInfo == 'Y'));
