@@ -89,7 +89,9 @@ function getEnvPropertyData() {
 				render: function (data, type, row, meta) {
 //					return '<i class="fa fa-info-circle" data-toggle="tooltip">';
 					var comment=row.comments;
-					comment= comment.replace(/"/g, "'");
+					if(comment!=null){
+                		comment= comment.replace(/"/g, "'");
+                		}
 					return '<i class="fa fa-info-circle" title="' + comment + '" data-toggle="tooltip"/>';
 				}
 			
@@ -103,7 +105,9 @@ function getEnvPropertyData() {
                 render: function (data, type, row, meta) {
 //                	console.log(row);
                 	var comments=row.comments;
-					comments= comments.replace(/"/g, "'");
+                	if(comments!=null){
+                		comments= comments.replace(/"/g, "'");
+                		}
 	        		return '<i class="far fa-edit click-edit" data-toggle="modal" data-target="#edit_envProperty_modal" data-id="' +
 	        			row.id  + '" data-tier="' + row.tier + '" data-name="' + row.name + '" data-value="' + row.value + '" data-comments="' + comments + '"/>';
 	        		}
@@ -119,6 +123,8 @@ function getEnvPropertyData() {
 function editEnvPropertyRecord(){
 	$("#edit_envProperty_modal").on('show.bs.modal', function (e) {
 		document.getElementById('editEnvPropertyErrorMessageDiv').style.display = 'none';
+		document.getElementById('successMessageDiv').style.display = 'none';
+		document.getElementById('errorMessageDiv').style.display = 'none';
 	    var target = jq(e.relatedTarget);
 	    //console.log("target: "+target);
 	    var id = target.data("id");
@@ -127,22 +133,22 @@ function editEnvPropertyRecord(){
 	    var value=target.data("value");
 	    var comments=target.data("comments");
 	    
-        $(this).find('.modal-body #id').val(id);
-        $(this).find('.modal-body #tier').val(tier).attr('selected', 'selected');
-        $(this).find('.modal-body #name').val(name);
-        $(this).find('.modal-body #value').val(value);
-        $(this).find('.modal-body #comments').val(comments);
+        $(this).find('.modal-body #idForm').val(id);
+        $(this).find('.modal-body #tierForm').val(tier).attr('selected', 'selected');
+        $(this).find('.modal-body #nameForm').val(name);
+        $(this).find('.modal-body #valueForm').val(value);
+        $(this).find('.modal-body #commentsForm').val(comments);
        
 	});
 	
 	jq('#update_form').on("submit", function(event) {
 		event.preventDefault();
 		var edit_modal = jq('#edit_envProperty_modal');
-	    var id = edit_modal.find('#id').val();
-	    var tier = edit_modal.find('#tier').val();
-	    var name = edit_modal.find('#name').val();
-	    var value = edit_modal.find('#value').val();
-	    var comments = edit_modal.find('#comments').val();
+	    var id = edit_modal.find('#idForm').val();
+	    var tier = edit_modal.find('#tierForm').val();
+	    var name = edit_modal.find('#nameForm').val();
+	    var value = edit_modal.find('#valueForm').val();
+	    var comments = edit_modal.find('#commentsForm').val();
 	    if(name == ''){
 	    	document.getElementById('editEnvPropertyErrorMessage').innerHTML = 'Please enter Name!!';
 			document.getElementById('editEnvPropertyErrorMessageDiv').style.display = '';
@@ -176,14 +182,11 @@ function editEnvPropertyRecord(){
 						document.getElementById('successMessage').innerHTML = obj.message;
 						document.getElementById('successMessageDiv').style.display = '';
 					}
+					else{
+						document.getElementById('errorMessage').innerHTML = obj.errormessage;
+						document.getElementById('errorMessageDiv').style.display = '';
+					}
 					getEnvPropertyData();
-					return false;
-				},
-				error: function (jqXHR, textStatus, errorThrown)
-				{	
-					$('#edit_envProperty_modal').modal('hide');
-					document.getElementById('errorMessage').innerHTML =errorThrown;
-					document.getElementById('errorMessageDiv').style.display = '';
 					return false;
 				}
 			});}
@@ -192,3 +195,55 @@ function editEnvPropertyRecord(){
 
 }
 
+
+function addEnvPropertyRecord(){
+	
+	document.getElementById('successMessageDiv').style.display = 'none';
+	document.getElementById('errorMessageDiv').style.display = 'none';
+	//console.log(categoryId);
+	var name = $('#name').val().trim();
+	var value = $('#value').val().trim();
+	var comments = $('#comments').val().trim();
+	var envTier = document.getElementById("tier");
+	var tier = envTier.options[envTier.selectedIndex].text;
+	
+	
+	if(name == ''){
+		document.getElementById('errorMessage').innerHTML = "Please enter Name!!"
+		document.getElementById('errorMessageDiv').style.display = '';
+		return false;
+	}
+	if(value == ''){
+		document.getElementById('errorMessage').innerHTML = "Please enter Value!!"
+			document.getElementById('errorMessageDiv').style.display = '';
+		return false;
+	}
+	else{
+		$.ajax({
+			url : '/admin/insertEnvProperty',
+			type: "POST",
+			data : {
+				name:name,
+				value:value,
+				tier:tier,
+				comments:comments
+				},
+			dataType: "html",
+			success: function(data, textStatus, jqXHR)
+			{
+				var obj = JSON.parse(data);
+//				console.log(obj);
+				if(obj.message != null && obj.message != ""){
+					document.getElementById('successMessage').innerHTML = obj.message;
+					document.getElementById('successMessageDiv').style.display = '';
+				}
+				else{
+					document.getElementById('errorMessage').innerHTML = obj.errormessage;
+					document.getElementById('errorMessageDiv').style.display = '';
+				}
+				getEnvPropertyData();
+				return false;
+			}
+		});
+	}
+}

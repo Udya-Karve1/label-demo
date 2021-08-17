@@ -1201,10 +1201,10 @@ public interface LabelMapper {
 					  + "where EP_ID = #{id} ")
 			  	void updateEnvProperty(EnvironmentProperty environmentProperty);
 					  
-				@Insert("insert label_own.ENVIRONMENT_PROPERTY "
-						+ "(TIER_TX, NAME_TX, VALUE_TX, CREATE_DT,CREATE_USER_ID, UPDATE_DT, UPDATE_USER_ID) "
+				@Insert("insert into label_own.ENVIRONMENT_PROPERTY "
+						+ "(TIER_TX, NAME_TX, VALUE_TX,COMMENTS, CREATE_DT,CREATE_USER_ID, UPDATE_DT, UPDATE_USER_ID) "
 						+ "values "
-						+ "(#{tier}, #{name}, #{value},  "
+						+ "(#{tier}, #{name}, #{value},#{comments},  "
 						+ "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE),#{updateUser.id})")
 				@SelectKey(statement="select MAX(EP_ID) from LABEL_OWN.ENVIRONMENT_PROPERTY",keyProperty="id", before=false, resultType=int.class) 
 				int insertEnvProperty(EnvironmentProperty environmentProperty);
