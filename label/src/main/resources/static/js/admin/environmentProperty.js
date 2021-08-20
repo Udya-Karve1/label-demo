@@ -108,7 +108,7 @@ function getEnvPropertyData() {
                 	if(comments!=null){
                 		comments= comments.replace(/"/g, "'");
                 		}
-	        		return '<i class="far fa-edit click-edit" data-toggle="modal" data-target="#edit_envProperty_modal" data-id="' +
+	        		return '<i class="far fa-edit click-edit" style="cursor:pointer" data-toggle="modal" data-target="#edit_envProperty_modal" data-id="' +
 	        			row.id  + '" data-tier="' + row.tier + '" data-name="' + row.name + '" data-value="' + row.value + '" data-comments="' + comments + '"/>';
 	        		}
             }

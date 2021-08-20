@@ -1014,7 +1014,7 @@ public class AdminController {
 			map.put("message", message);
 		} catch (Exception e) {
 			System.err.println("Error while updating ENVIRONMENT_PROPERTY table. Error: "+e.getMessage());
-			errormessage = "Error occured. Please contact support.";
+			errormessage = "Error while updating ENVIRONMENT_PROPERTY table.";
 			map.put("errormessage",errormessage);
 		}
 		return map;
