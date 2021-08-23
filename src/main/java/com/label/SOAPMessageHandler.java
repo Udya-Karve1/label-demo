@@ -1,5 +1,6 @@
 package com.label;
 
+import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -44,7 +45,16 @@ public class SOAPMessageHandler  implements ClientInterceptor {
 	    		log.info("Inside SOAPMessageHandler.handleRequest, soapAction: "+soapAction);
 	    		connection.addRequestHeader("SOAPAction", soapAction);
 	    	}
-			
+	    	//Unauthorization 401 issue fix
+			String usernameForService=labelDao.getEnvPropByName(path+".username");
+			String passwordForService=labelDao.getEnvPropByName(path+".password");
+			log.info("service username and password: "+usernameForService+" :"+passwordForService);
+	    	String authorizationHeaderKey=null;
+	    	if(StringUtils.isNotBlank(usernameForService) && StringUtils.isNotBlank(passwordForService)) {
+		    	byte[] base64CredsBytes = Base64.encodeBase64((usernameForService+ ":" + passwordForService).getBytes());
+		        authorizationHeaderKey = new String(base64CredsBytes);
+		    	connection.addRequestHeader("Authorization", "Basic " +authorizationHeaderKey);
+	    	}
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
