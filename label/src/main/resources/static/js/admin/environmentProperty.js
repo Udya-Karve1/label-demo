@@ -8,6 +8,30 @@ function getEnvPropertyData() {
 	envTable.clear();
 	envTable.destroy();
 	envTable=  $('#envPropertyTable').DataTable({
+		initComplete: function () {
+		     this.api().columns().every(function () {
+		         var column = this;
+		 
+		         if (column.index() == 1) {  //Only for Tier column, if needed for others then we can add here
+		           $(column.header()).append("<br>")
+		           var select = $('<select><option value=""></option></select>')
+		                               .appendTo($(column.header()))
+		                               .on('change', function () {
+		                 var val = $.fn.dataTable.util.escapeRegex(
+		                     $(this).val()
+		                 );
+		 
+		                 column
+		                     .search(val ? '^' + val + '$' : '', true, false)
+		                     .draw();
+		             });
+		           column.data().unique().sort().each(function (d, j) {
+		             select.append('<option value="' + d + '">' + d + '</option>')
+		          } );
+		       }   //end of if
+		 
+		    } );
+		},
     	order:[],        
     	ajax:{
     		url:'/admin/getEnvProperty',
@@ -29,7 +53,8 @@ function getEnvPropertyData() {
 			{
 				targets : 1,
 				data : "tier",
-				title: "Tier"
+				title: "Tier",
+				orderable: false
 			},
 			{
 				targets : 2,
@@ -40,76 +65,34 @@ function getEnvPropertyData() {
 				targets : 3,
 				data : "value",
 				title: "Value",
-				render: function (data, type, full, meta) {
-                    return "<div style='width:150px;word-break: break-word;'>" + data + "</div>";
-                }
 
 			},
-			{
-				targets : 4,
-				data : "createDt",
-				orderable : false,
-				title : "Created On",
-				render : function ( data, type, row, meta ) {
-					if(data!=null)
-						return (moment(data).format('MM-DD-YYYY'));
-					else
-						return '';
-				}
-			},
-			{
-				targets : 5,
-				data : "createUserName",
-				orderable : false,
-				title : "Created By"
-			},
-			{
-				targets : 6,
-				data : "updateDt",
-				orderable : false,
-				title : "Updated On",
-				render : function ( data, type, row, meta ) {
-					if(data!=null)
-						return (moment(data).format('MM-DD-YYYY'));
-					else
-						return '';
-				}
-			},
-			{
-				targets : 7,
-				data : "updateUserName",
-				orderable : false,
-				title : "Updated By"
-			},
-			{
-				targets : 8,
-				data : "text",
-				orderable : false,
-				title : "Comments",
-				render: function (data, type, row, meta) {
-//					return '<i class="fa fa-info-circle" data-toggle="tooltip">';
-					var comment=row.comments;
-					if(comment!=null){
-                		comment= comment.replace(/"/g, "'");
-                		}
-					return '<i class="fa fa-info-circle" title="' + comment + '" data-toggle="tooltip"/>';
-				}
-			
-			},
             {
-                targets:9,
+                targets:4,
 				data: "text", 
 				className: "text-center",
                 orderable: false,
-                title:"Edit",
+                title:"Action",
                 render: function (data, type, row, meta) {
-//                	console.log(row);
+                	//console.log(row);
+                	var createDt;
+                	var updateDt;
                 	var comments=row.comments;
                 	if(comments!=null){
                 		comments= comments.replace(/"/g, "'");
                 		}
-	        		return '<i class="far fa-edit click-edit" style="cursor:pointer" data-toggle="modal" data-target="#edit_envProperty_modal" data-id="' +
-	        			row.id  + '" data-tier="' + row.tier + '" data-name="' + row.name + '" data-value="' + row.value + '" data-comments="' + comments + '"/>';
+                	if(row.createDt!=null){
+                		 createDt= moment(row.createDt).format('MM-DD-YYYY')
+                	}
+                	else{
+                		createDt='';
+                	}
+                	if(row.updateDt!=null){
+                		 updateDt=moment(row.updateDt).format('MM-DD-YYYY')
+                	}else{updateDt='';}
+	        		return '<i class="fa fa-info-circle" title="' + comments + '" data-toggle="tooltip"/> &nbsp&nbsp' + '<i class="far fa-edit click-edit"title="Edit" style="cursor:pointer" data-toggle="modal" data-target="#edit_envProperty_modal" data-id="' +
+	        			row.id  + '" data-tier="' + row.tier + '" data-name="' + row.name + '" data-value="' + row.value + '" data-comments="' + comments +
+	        			'" data-createDt="' + createDt + '" data-createUserName="' + row.createUserName + '" data-updateDt="' + updateDt + '" data-updateUserName="' + row.updateUserName + '"/>';
 	        		}
             }
             
@@ -132,12 +115,20 @@ function editEnvPropertyRecord(){
 	    var name=target.data("name");
 	    var value=target.data("value");
 	    var comments=target.data("comments");
+	    var createDt=target.data("createdt");
+	    var createUserName=target.data("createusername");
+	    var updateDt=target.data("updatedt");
+	    var updateUserName=target.data("updateusername");
 	    
         $(this).find('.modal-body #idForm').val(id);
         $(this).find('.modal-body #tierForm').val(tier).attr('selected', 'selected');
         $(this).find('.modal-body #nameForm').val(name);
         $(this).find('.modal-body #valueForm').val(value);
         $(this).find('.modal-body #commentsForm').val(comments);
+        $(this).find('.modal-body #createDtForm').val(createDt);
+        $(this).find('.modal-body #createUserNameForm').val(createUserName);
+        $(this).find('.modal-body #updateDtForm').val(updateDt);
+        $(this).find('.modal-body #updateUserNameForm').val(updateUserName);
        
 	});
 	
