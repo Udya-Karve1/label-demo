@@ -938,4 +938,20 @@ public class LabelDao {
 		log.info("Inside LabelDao.getEnvPropByName: property value: "+envPropertyVal);
 		return envPropertyVal;
 	}
+	
+	//QC47469
+	public List<EnvironmentProperty> getEnvProperty() {
+		return labelMapper.getEnvProperty();
+	}
+	
+	public void updateEnvProperty(EnvironmentProperty environmentProperty) {
+		labelMapper.updateEnvProperty(environmentProperty);
+	}
+	
+	public void insertEnvProperty(EnvironmentProperty environmentProperty) {
+		labelMapper.insertEnvProperty(environmentProperty);
+	}
+	public EnvironmentProperty getEnvPropByTierAndName(String tier, String name) {
+		return labelMapper.getEnvPropByTierAndName(tier, name);
+	}
 }
