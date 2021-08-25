@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.label.domain.CodeName;
+import com.label.domain.EnvironmentProperty;
 import com.label.domain.JobAudit;
 import com.label.domain.JobData;
 import com.label.domain.Label;
@@ -967,4 +968,127 @@ public class AdminController {
 			params.put("successMessages", successMessages);
 		return params;
 	  }
+	
+	//QC47469
+	@RequestMapping(value = "/admin/showEnvProperty")
+	public ModelAndView showEnvProperty(Model model) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> params = new HashMap<>();
+		params.put("themeTxPath", user.getThemeTxPath());
+		
+		//params.put("labelPrinters", labelDao.getLabelPrinterList());
+		
+		return new ModelAndView("admin/environmentProperty", params);
+	}
+	
+	@RequestMapping(value = "/admin/getEnvProperty")
+	@ResponseBody
+	public Map<String, Object> getEnvProperty() {
+		Map<String, Object> params = new HashMap<String,Object>();
+		params.put("envpropertyrecord", labelDao.getEnvProperty());
+		return params;
+	}
+	
+	@RequestMapping(value = "/admin/updateEnvProperty")
+	@ResponseBody
+	public Map<String, Object> updateEnvProperty(HttpServletRequest request,HttpServletResponse response) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		String message="";
+		String errormessage="";
+		try {
+			String id = request.getParameter("id");
+			String tier = request.getParameter("tier");
+			String name = request.getParameter("name");
+			String value = request.getParameter("value");
+			String comments = request.getParameter("comments");
+			EnvironmentProperty environmentProperty=new EnvironmentProperty();
+			environmentProperty.setId(Integer.parseInt(id));
+			environmentProperty.setTier(tier);
+			environmentProperty.setName(name);
+			environmentProperty.setValue(value);
+			environmentProperty.setComments(comments);
+			environmentProperty.setUpdateUser(user);
+			labelDao.updateEnvProperty(environmentProperty);
+			message="Record updated successfully";
+			map.put("message", message);
+		} catch (Exception e) {
+			System.err.println("Error while updating ENVIRONMENT_PROPERTY table. Error: "+e.getMessage());
+			errormessage = "Error while updating ENVIRONMENT_PROPERTY table.";
+			map.put("errormessage",errormessage);
+		}
+		return map;
+	}
+	
+	@RequestMapping(value = "/admin/insertEnvProperty")
+	@ResponseBody
+	public Map<String, Object> insertEnvProperty(HttpServletRequest request,HttpServletResponse response) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		EnvironmentProperty environmentProperty=null;
+		String message="";
+		String errormessage="";
+		String[] tiers=new String[] {"local", "test", "stage","dev","prod"};
+		try {
+			String tier = request.getParameter("tier");
+			String name = request.getParameter("name");
+			String value = request.getParameter("value");
+			String comments = request.getParameter("comments");
+			if(tier.equals("All")) {
+				String failedTiers = "";
+				for (String envtier : tiers) {
+					EnvironmentProperty property = labelDao.getEnvPropByTierAndName(envtier, name);
+					if(property==null) {
+						environmentProperty=new EnvironmentProperty();
+						environmentProperty.setTier(envtier);
+						environmentProperty.setName(name);
+						environmentProperty.setValue(value);
+						environmentProperty.setComments(comments);
+						environmentProperty.setCreateUser(user);
+						environmentProperty.setUpdateUser(user);
+						labelDao.insertEnvProperty(environmentProperty);
+					}
+					else{
+						if(StringUtils.isBlank(failedTiers)){
+							failedTiers = envtier;
+						}
+						else{
+							failedTiers += ","+envtier;
+						}
+					}
+				}
+				if(StringUtils.isNotBlank(failedTiers)){
+					errormessage = "For tiers: \""+failedTiers+"\" Name and Tier combo already exists in the Environment Property table";
+				}
+				else{
+					message = "Record added successfully";
+				}
+				
+			}else {
+				EnvironmentProperty property = labelDao.getEnvPropByTierAndName(tier, name);
+				if(property==null) {
+					environmentProperty=new EnvironmentProperty();
+					environmentProperty.setTier(tier);
+					environmentProperty.setName(name);
+					environmentProperty.setValue(value);
+					environmentProperty.setComments(comments);
+					environmentProperty.setCreateUser(user);
+					environmentProperty.setUpdateUser(user);
+					labelDao.insertEnvProperty(environmentProperty);
+					message = "Record added successfully";
+				}else{
+					errormessage = "Name and Tier combo already exists in the Environment Property table";
+				}
+				
+			}
+			
+			map.put("message",message);
+			map.put("errormessage",errormessage);
+		} catch (Exception e) {
+			System.err.println("Error while inserting to ENVIRONMENT_PROPERTY table. Error: "+e.getMessage());
+			errormessage = "Error occured. Please contact support.";
+			map.put("errormessage",errormessage);
+		}
+		return map;
+	}
 }
