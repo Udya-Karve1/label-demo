@@ -343,12 +343,15 @@ public class RedPrairieService {
 			+ "and nottyp in ('A','I') minus select notlin, nottyp, nottxt, decode(nottyp, 'I', 'LABELS', 'A', 'PACKING', 'OTHER') as short_desc "
 			+ "from ord_note where ordnum = '@ordnum' and nottyp in ('A','I') order by notlin]";
 	
+	/**
+	 * QC 46650 
+	 */
 	private static final String MOCA_GET_LABEL_NOTES_BY_DELIVERY_NO_NEW = "[select notlin, nottyp, '(H) '||nottxt as nottxt, decode(nottyp, 'I', 'LABELS', 'A', 'PACKING', 'OTHER') as short_desc "
-			+ "from ord_note where ordnum = '@ordnum' and nottyp in ('A','I') "
+			+ "from ord_note where ordnum = '@ordnum' and (nottyp like 'A%' or nottyp like 'I%') "
 			+ "union " 
 			+ "select notlin, nottyp, '(L) '||nottxt as nottxt, decode(nottyp, 'I', 'LABELS', 'A', 'PACKING', 'OTHER') as short_desc " 
 			+ "from ord_line_note where ordnum = '@ordnum' and ordlin = '@ordlin' " 
-			+ "and nottyp in ('A','I')]";
+			+ "and (nottyp like 'A%' or nottyp like 'I%')]";
 	
 	
 	/**
