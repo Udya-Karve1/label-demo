@@ -19,7 +19,7 @@ import com.label.domain.CodeName;
 import com.label.domain.User;
 import com.label.webservice.LdapPersonVSClient;
 
-import getLdapPersonVS.wsdl.Results;
+import getLdapPerson.wsdl.Results;
 
 @Component
 public class CustomAuthenticationProvider implements AuthenticationProvider {
@@ -41,6 +41,8 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
 		 * Either local or through WebSeal we assume the user is authenticated.
 		 */
 		String username = authentication.getName();
+//		Results res=ldapPersonVSClient.call(username);
+//		System.out.println(res.getFirstName());
 		User user = labelDao.getUserByAvnetGlobalUserId(username, CodeName.LANGUAGE_ENGLISH_ID);
 		
 		if (user == null) {

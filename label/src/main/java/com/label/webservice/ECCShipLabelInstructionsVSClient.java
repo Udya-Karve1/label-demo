@@ -4,8 +4,8 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.ws.client.core.support.WebServiceGatewaySupport;
 
-import getECCShipLabelInstructionsVS.wsdl.ZLOG301ECCTOWBSSHPINST;
-import getECCShipLabelInstructionsVS.wsdl.ZLOG301ECCTOWBSSHPINSTResponse;
+import getECCShipLabelInstructions.wsdl.ZLOG301ECCTOWBSSHPINST;
+import getECCShipLabelInstructions.wsdl.ZLOG301ECCTOWBSSHPINSTResponse;
 
 public class ECCShipLabelInstructionsVSClient extends WebServiceGatewaySupport {
 	

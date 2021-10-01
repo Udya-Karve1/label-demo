@@ -38,7 +38,7 @@ public class LdapPersonVSConfig  extends CustomSSLConfiguration{
 	public Jaxb2Marshaller LdapPersonVSMarshaller() {
 		Jaxb2Marshaller marshaller = new Jaxb2Marshaller();
 		// this is the package name specified in the <generatePackage> specified in pom.xml
-		marshaller.setContextPath("getLdapPersonVS.wsdl");
+		marshaller.setContextPath("getLdapPerson.wsdl");
 		return marshaller;
 	}
 

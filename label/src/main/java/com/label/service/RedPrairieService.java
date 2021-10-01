@@ -11,7 +11,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.label.domain.LabelNote;
-import com.label.domain.LabelType;
 import com.label.domain.User;
 import com.label.model.DateCode;
 import com.label.springconfig.YAMLConfig;
@@ -312,7 +311,8 @@ public class RedPrairieService {
 	 */
 	private static final String MOCA_GET_PICK_DETAILS_BY_DELIVERY = "[select p.ordnum, p.ordlin, p.wrkref, p.wrkref_dtl, p.wh_id, p.client_id, p.appqty"
 			+ ", d.inv_attr_str1, d.lotnum, d.dtlnum, d.subnum, d.orgcod, d.untqty, d.inv_attr_str13 as batchNo, s.lodnum, o.btcust, o.stcust"
-			+ ", d.inv_attr_int1 as multipleDCFlag , p.ship_line_id, o.uc_sold_to "
+			+ ", d.inv_attr_int1 as multipleDCFlag , p.ship_line_id "
+//			+", o.uc_sold_to "  //QC47600
 			+ "from pckwrk_dtl p, invdtl d, invsub s, ord o "
 			+ "where p.ordnum = '@ordnum' and p.ordlin = '@ordlin' "
 			+ "and p.wrkref = d.wrkref and d.subnum = s.subnum " + "and o.ordnum = p.ordnum "

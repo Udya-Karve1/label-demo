@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
-import com.label.fileUpload.FtpHelper;
+
 import com.label.domain.AvgCostPerLoad;
 import com.label.domain.CodeName;
 import com.label.domain.Country;
@@ -38,17 +38,10 @@ import com.label.domain.JobRequest;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
 import com.label.domain.LabelNote;
-import com.label.domain.LabelPackagingType;
 import com.label.domain.LabelPrintAudit;
 import com.label.domain.LabelPrintHistDelivery;
-import com.label.domain.LabelPrinter;
 import com.label.domain.LabelType;
 import com.label.domain.User;
-import com.label.domain.Job;
-import com.label.domain.JobAudit;
-import com.label.domain.JobLoad;
-import com.label.domain.JobLoadLabel;
-import com.label.domain.JobRequest;
 import com.label.fileUpload.FtpHelper;
 import com.label.form.PrintLabelSearch;
 import com.label.form.UpdateLabelSearch;
@@ -1120,6 +1113,13 @@ public class LabelController {
 						labelRequest.setDateCodeBoxData(dateCodeBoxData);
 						labelRequest.setTotalQuantity(labelPrintData.getDeliveryQty());
 						labelRequest.setTotalPackage(new Integer(totalPackages));
+						//QC47600
+						labelRequest.setProcStrategyCd(labelPrintData.getProcStrategyCd());
+						labelRequest.setSoldToAccNo(labelPrintData.getSoldToAccNo());
+						labelRequest.setShipToAccNo(labelPrintData.getShipToAccNo());
+						labelRequest.setBillToAccNo(labelPrintData.getBillToAccNo());
+						labelRequest.setVendorPartNo(labelPrintData.getVendorPartNo());
+						//QC47600
 						Map<String, String> namedSubStringMap = new HashMap<String, String>();
 						labelRequest.setNamedSubStringMap(namedSubStringMap);
 //						namedSubStringMap.put(LabelField.TOTAL_PACKAGES, Integer.toString(packageDataList.size()));
@@ -1157,6 +1157,11 @@ public class LabelController {
 								hist.setDeliveryNo(printLabelSearch.getDelivery());
 								hist.setLabel(labelRequest.getLabel());
 								hist.setJobId(jobId);
+								//QC47600
+								hist.setProcStrategyCd(labelRequest.getProcStrategyCd());
+								hist.setVendorPartNo(labelRequest.getVendorPartNo());
+								hist.setSoldToAccNo(labelRequest.getSoldToAccNo());
+								//QC47600
 								//System.out.println("jobid" + jobId + "pcid" +pieceIdentifier + "case" + caseIdentifier  + printLabelSearch.getLabelsPerPackage() );
 								if (pieceIdentifier != null) {
 									hist.setPieceIdentifier(pieceIdentifier);

@@ -19,9 +19,9 @@ import com.label.model.LabelPrintData;
 import com.label.webservice.ECCShipLabelInstructionsVSClient;
 import com.label.webservice.EvolveFreightCarrierVSClient;
 
-import getECCShipLabelInstructionsVS.wsdl.ZLOG301ECCTOWBSSHPINSTResponse;
-import getEvolveFreightCarrierVS.wsdl.ZPTPCARRIERFREIGHTResponse;
-import getEvolveFreightCarrierVS.wsdl.ZSPTPFRECARRIERITM;
+import getECCShipLabelInstructions.wsdl.ZLOG301ECCTOWBSSHPINSTResponse;
+import getEvolveFreightCarrier.wsdl.ZPTPCARRIERFREIGHTResponse;
+import getEvolveFreightCarrier.wsdl.ZSPTPFRECARRIERITM;
 
 @Component
 public class DeliveryDataService {
