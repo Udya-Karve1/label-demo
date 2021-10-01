@@ -47,7 +47,7 @@ public class LdapPersonVSClient extends WebServiceGatewaySupport {
 				}
 			});
 			GetLdapPersonResponse response = (GetLdapPersonResponse)obj.getValue();
-			result = response.getGetLdapPersonResponse().getResults().get(0);
+			result = response.getGetLdapPersonResponse().getValue().getResults().get(0);
 		} catch (Exception e) {
 			log.error("Inside LdapPersonVSClient.call error occurred for employee " + employeeId);
 			e.printStackTrace();
