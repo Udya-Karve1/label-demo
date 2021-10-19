@@ -363,7 +363,8 @@ public interface LabelMapper {
 			@Result(property = "createDt", column = "create_dt"),
 			@Result(property = "createUser.avnetGlobalUserId", column = "avnet_global_user_id"),
 			@Result(property = "createUser.firstNm", column = "first_nm"),
-			@Result(property = "createUser.lastNm", column = "last_nm") })
+			@Result(property = "createUser.lastNm", column = "last_nm"),
+			@Result(property = "createUser.warehouse.code", column = "whs_cd")}) //QC 47471 - Added Warehouse Code
 	@SelectProvider(type = UserSqlBuilder.class, method = "buildLabelPrintHistDeliverySearch")
 	List<LabelPrintHistDelivery> getLabelPrintHistDelivery(LabelPrintHistorySearch search);
 

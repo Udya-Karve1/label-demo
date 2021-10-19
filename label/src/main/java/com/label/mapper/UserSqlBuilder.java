@@ -52,12 +52,13 @@ public class UserSqlBuilder {
 		return new SQL() {
 			{
 				SELECT("lphd.label_print_hist_delivery_id, lphd.delivery_no, lphd.delivery_line_no, l.label_nm, lt.label_type_id, lt.label_type_cd, nvl(ltl.label_type_nm, lt.label_type_nm) as label_type_nm, u.user_id, " +
-						"u.avnet_global_user_id, u.last_nm, u.first_nm, (lphd.create_dt-#{timezoneOffest}/24) as create_dt ");
+						"u.avnet_global_user_id, u.last_nm, u.first_nm, (lphd.create_dt-#{timezoneOffest}/24) as create_dt,  w.WAREHOUSE_CD AS whs_cd"); //QC 47471 - Added Warehouse Code
 				FROM("label_own.label_print_hist_delivery lphd");
 				INNER_JOIN("label_own.label l on l.label_id = lphd.label_id");
 				INNER_JOIN("label_own.label_type lt on lt.label_type_id = l.label_type_id");
 				LEFT_OUTER_JOIN("label_own.label_type_lang ltl on ltl.label_type_id = lt.label_type_id and ltl.language_id = #{languageId}");
 				INNER_JOIN("label_own.users u on u.user_id = lphd.create_user_id");
+				LEFT_OUTER_JOIN("label_own.warehouse w ON w.WAREHOUSE_ID = u.WAREHOUSE_ID "); //QC 47471 - Added this join clause
 				if (search != null) {
 					WHERE("lphd.delivery_no = #{deliveryNo}");
 					if (StringUtils.isNotBlank(search.getDeliveryLineNo())) {
