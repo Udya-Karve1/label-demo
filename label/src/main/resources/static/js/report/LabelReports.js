@@ -34,6 +34,12 @@ $(document).ready(function(){
 						data : "userName",
 						orderable : false								
 					},
+					//QC 47471 Added below target to show warehouse code
+					{
+						targets : 2, className: "text-center",
+						data : "whsCd",
+						orderable : false								
+					},
 //					{
 //						targets : 2, className: "text-center",
 //						data : "packageType",
@@ -55,42 +61,42 @@ $(document).ready(function(){
 //						orderable : false								
 //					}
 					{
-						targets : 2, className: "text-center",
+						targets : 3, className: "text-center",
 						data : "totalInnerLabels",
 						orderable : false								
 					},
 					{
-						targets : 3, className: "text-center",
+						targets : 4, className: "text-center",
 						data : "totalOuterLabels",
 						orderable : false								
 					},
 					{
-						targets : 4, className: "text-center",
+						targets : 5, className: "text-center",
 						data : "totalDeviceLabel",
 						orderable : false								
 					},
 					{
-						targets : 5, className: "text-center",
+						targets : 6, className: "text-center",
 						data : "totalLabelPrinted",
 						orderable : false								
 					},
 					{
-						targets : 6, className: "text-center",
+						targets : 7, className: "text-center",
 						data : "innerTime",
 						orderable : false								
 					},
 					{
-						targets : 7, className: "text-center",
+						targets : 8, className: "text-center",
 						data : "outterTime",
 						orderable : false								
 					},
 					{
-						targets : 8, className: "text-center",
+						targets : 9, className: "text-center",
 						data : "deviceTime",
 						orderable : false								
 					},
 					{
-						targets : 9, className: "text-center",
+						targets : 10, className: "text-center",
 						data : "totalTimeInminutes",
 						orderable : false								
 					}
@@ -168,43 +174,55 @@ $(document).ready(function(){
 						data : "shcCode",
 						orderable : false								
 					},
+					//QC 47471 Added below target to show warehouse code
 					{
 						targets : 4, className: "text-center",
-						data : "billToAccNo",
+						data : "whsCd",
 						orderable : false								
 					},
 					{
 						targets : 5, className: "text-center",
-						data : "shipToAccNo",
+						data : "billToAccNo",
 						orderable : false								
 					},
 					{
 						targets : 6, className: "text-center",
-						data : "jobStartDate",
+						data : "shipToAccNo",
 						orderable : false								
 					},
+					//QC 47471 Added below target to show Sold To Account No
 					{
 						targets : 7, className: "text-center",
-						data : "jobCompleteDate",
+						data : "soldToAccNo",
 						orderable : false								
 					},
 					{
 						targets : 8, className: "text-center",
-						data : "totalJobMinute",
+						data : "jobStartDate",
 						orderable : false								
 					},
 					{
 						targets : 9, className: "text-center",
-						data : "labelName",
+						data : "jobCompleteDate",
 						orderable : false								
 					},
 					{
 						targets : 10, className: "text-center",
-						data : "packageType",
+						data : "totalJobMinute",
 						orderable : false								
 					},
 					{
 						targets : 11, className: "text-center",
+						data : "labelName",
+						orderable : false								
+					},
+					{
+						targets : 12, className: "text-center",
+						data : "packageType",
+						orderable : false								
+					},
+					{
+						targets : 13, className: "text-center",
 						data : "qtyPrinted",
 						orderable : false								
 					}

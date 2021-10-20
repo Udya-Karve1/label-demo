@@ -942,7 +942,8 @@ public interface LabelMapper {
 			  @Result(property = "totalDeviceLabel", column = "total_Device_Labels"),
 			  @Result(property = "innerTime", column = "inner_time"),
 			  @Result(property = "outterTime", column = "outer_time"),
-			  @Result(property = "deviceTime", column = "device_time")})
+			  @Result(property = "deviceTime", column = "device_time"),
+			  @Result(property = "whsCd", column = "whs_cd")}) //QC 47471 Added warehouse code
 			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportOneSearch")
 			  List<ReportData> getReportOne(LabelReportSearchFilter searchFilter); 
 			  
@@ -959,7 +960,8 @@ public interface LabelMapper {
 			  @Result(property = "totalDeviceLabel", column = "total_Device_Labels"),
 			  @Result(property = "innerTime", column = "inner_time"),
 			  @Result(property = "outterTime", column = "outer_time"),
-			  @Result(property = "deviceTime", column = "device_time")})
+			  @Result(property = "deviceTime", column = "device_time"),
+			  @Result(property = "whsCd", column = "whs_cd")}) //QC 47471 Added warehouse code
 			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportOneSearchNew")
 			  List<ReportData> getReportOneNew(LabelReportSearchFilter searchFilter); 
 			  
@@ -994,7 +996,9 @@ public interface LabelMapper {
 			  @Result(property = "jobStartDate", column = "job_start_dt"),
 			  @Result(property = "jobCompleteDate", column = "job_completion_dt"),
 			  @Result(property = "qtyPrinted", column = "qty_printed"),
-			  @Result(property = "totalJobMinute", column = "job_total_time_minutes")})
+			  @Result(property = "totalJobMinute", column = "job_total_time_minutes"),
+			  @Result(property = "whsCd", column = "whs_cd"), //QC 47471 Added warehouse code 
+			  @Result(property = "soldToAccNo", column = "sold_to_acct_no")}) //QC 47471 Added sold to account no
 			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportThreeSearch")
 			  List<ReportData> getReportThree(LabelReportSearchFilter searchFilter);
 			  
@@ -1011,7 +1015,9 @@ public interface LabelMapper {
 			  @Result(property = "jobStartDate", column = "job_start_dt"),
 			  @Result(property = "jobCompleteDate", column = "job_completion_dt"),
 			  @Result(property = "qtyPrinted", column = "qty_printed"),
-			  @Result(property = "totalJobMinute", column = "job_total_time_minutes")})
+			  @Result(property = "totalJobMinute", column = "job_total_time_minutes"),
+			  @Result(property = "whsCd", column = "whs_cd"), //QC 47471 Added warehouse code 
+			  @Result(property = "soldToAccNo", column = "sold_to_acct_no")}) //QC 47471 Added sold to account no
 			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportThreeSearchNew")
 			  List<ReportData> getReportThreeNew(LabelReportSearchFilter searchFilter);
 			  

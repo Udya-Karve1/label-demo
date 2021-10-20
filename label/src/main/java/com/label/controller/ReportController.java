@@ -101,15 +101,15 @@ public class ReportController {
 				CSVWriter.NO_QUOTE_CHARACTER, CSVWriter.DEFAULT_ESCAPE_CHARACTER, CSVWriter.DEFAULT_LINE_END);
 //		String[] CSV_HEADER = { "Date", "User Name", "Label Package Type", "Total Job(s) Completed", "Total Label(s) Printed",
 //				"Total Time(Minutes)" };
-		String[] CSV_HEADER = { "Date", "User Name", "Inner Labels", "Outer Labels", "Device Labels",
-		"Total Label(s) Printed","Inner Time","Outer Time","Device Time","Total Time" };
+		String[] CSV_HEADER = { "Date", "User Name", "WHS CD", "Inner Labels", "Outer Labels", "Device Labels",
+		"Total Label(s) Printed","Inner Time","Outer Time","Device Time","Total Time" }; //QC 47471 added WHS CD column
 		csvWriter.writeNext(CSV_HEADER);
 		for (ReportData user : reportDataList) {
 //			String[] data = { String.valueOf(user.getJobDate()), user.getUserName(), user.getPackageType(),
 //					user.getTotalJobCompleted(), user.getTotalLabelPrinted(), user.getTotalTimeInminutes() };
-			String[] data = { String.valueOf(user.getJobDate()), user.getUserName(), user.getTotalInnerLabels(),
+			String[] data = { String.valueOf(user.getJobDate()), user.getUserName(), user.getWhsCd(), user.getTotalInnerLabels(),
 					user.getTotalOuterLabels(), user.getTotalDeviceLabel(), user.getTotalLabelPrinted(),user.getInnerTime(),user.getOutterTime(),user.getDeviceTime()
-					,user.getTotalTimeInminutes()};
+					,user.getTotalTimeInminutes()};//QC 47471 added warehouse code
 			csvWriter.writeNext(data);
 		}
 		csvWriter.close();
@@ -173,16 +173,16 @@ public class ReportController {
 				CSVWriter.NO_QUOTE_CHARACTER, CSVWriter.DEFAULT_ESCAPE_CHARACTER, CSVWriter.DEFAULT_LINE_END);
 //		String[] CSV_HEADER = { "Label Name","Label Package Type","SHC Code","Job ID","Job Start Date","Job Completion Date","DO","DO Line","Total Minutes Worked"
 //				,"Bill to Account No","Ship to Account No","Qty Printed"};
-		String[] CSV_HEADER = { "Job ID","DO","DO Line","SHC Code","Bill to Account No","Ship to Account No","Job Start Date","Job Completion Date",
+		String[] CSV_HEADER = { "Job ID","DO","DO Line","SHC Code", "WHS CD", "Bill to Account No","Ship to Account No", "Sold to Account No", "Job Start Date","Job Completion Date",
 				"Job Minutes Worked","Label Name","Label Package Type"
-				,"Qty Printed"};
+				,"Qty Printed"}; //QC 47471 Added warehouse code and sold to account no
 		csvWriter.writeNext(CSV_HEADER);
 		for (ReportData user : reportDataList) {
 //			String[] data = { user.getLabelName(),user.getPackageType(), user.getShcCode(), user.getJobId(),user.getJobStartDate(),user.getJobCompleteDate(),
 //					          user.getDeliveryNo(),user.getDeliveryLineNo(),user.getTotalJobMinute(),user.getBillToAccNo(),user.getShipToAccNo(),user.getQtyPrinted()};
-			String[] data = { user.getJobId(),user.getDeliveryNo(),user.getDeliveryLineNo(),user.getShcCode(),user.getBillToAccNo(),user.getShipToAccNo(),
+			String[] data = { user.getJobId(),user.getDeliveryNo(),user.getDeliveryLineNo(),user.getShcCode(),user.getWhsCd(), user.getBillToAccNo(),user.getShipToAccNo(), user.getSoldToAccNo(),
 							  user.getJobStartDate(),user.getJobCompleteDate(),user.getTotalJobMinute(),user.getLabelName(),user.getPackageType(),  
-							  user.getQtyPrinted()};
+							  user.getQtyPrinted()}; //QC 47471 Added warehouse code and sold to account no
 			csvWriter.writeNext(data);
 		}
 		csvWriter.close();
