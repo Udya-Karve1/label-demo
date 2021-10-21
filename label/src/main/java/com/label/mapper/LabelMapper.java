@@ -970,7 +970,8 @@ public interface LabelMapper {
 			  @Result(property = "jobDate", column = "job_date"),
 			  @Result(property = "shcCode", column = "shc_cd"),
 			  @Result(property = "packageType", column = "package_type"),
-			  @Result(property = "totalLabelPrinted", column = "total_labels_printed")})
+			  @Result(property = "totalLabelPrinted", column = "total_labels_printed"),
+			  @Result(property = "whsCd", column = "whs_cd")}) //QC 47471 Added warehouse code
 			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportTwoSearch")
 			  List<ReportData> getReportTwo(LabelReportSearchFilter searchFilter);
 			  
@@ -979,7 +980,8 @@ public interface LabelMapper {
 			  @Result(property = "jobDate", column = "job_date"),
 			  @Result(property = "shcCode", column = "shc_cd"),
 			  @Result(property = "packageType", column = "package_type"),
-			  @Result(property = "totalLabelPrinted", column = "total_labels_printed")})
+			  @Result(property = "totalLabelPrinted", column = "total_labels_printed"),
+			  @Result(property = "whsCd", column = "whs_cd")}) //QC 47471 Added warehouse code
 			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportTwoSearchNew")
 			  List<ReportData> getReportTwoNew(LabelReportSearchFilter searchFilter);
 			  

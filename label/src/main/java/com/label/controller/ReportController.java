@@ -21,6 +21,7 @@ import com.label.domain.LabelPrintHistDelivery;
 import com.label.domain.LabelType;
 import com.label.domain.ReportData;
 import com.label.domain.User;
+import com.label.domain.Warehouse;
 import com.label.form.LabelPrintHistorySearch;
 import com.label.form.LabelReportSearchFilter;
 import com.label.mapper.LabelDao;
@@ -138,11 +139,11 @@ public class ReportController {
 		List<ReportData> reportDataList = labelDao.getReportTwo(searchFilter);
 		CSVWriter csvWriter = new CSVWriter(response.getWriter(), CSVWriter.DEFAULT_SEPARATOR,
 				CSVWriter.NO_QUOTE_CHARACTER, CSVWriter.DEFAULT_ESCAPE_CHARACTER, CSVWriter.DEFAULT_LINE_END);
-		String[] CSV_HEADER = { "Date", "SHC Code", "Label Package Type", "Total Label(s) Printed"};
+		String[] CSV_HEADER = { "Date", "WHS CD", "SHC Code", "Label Package Type", "Total Label(s) Printed"}; //QC 47471 added WHS CD column
 		csvWriter.writeNext(CSV_HEADER);
 		for (ReportData user : reportDataList) {
-			String[] data = { String.valueOf(user.getJobDate()), user.getShcCode(), user.getPackageType(),
-					          user.getTotalLabelPrinted()};
+			String[] data = { String.valueOf(user.getJobDate()),user.getWhsCd(), user.getShcCode(), user.getPackageType(),
+					          user.getTotalLabelPrinted()};//QC 47471 added warehouse code
 			csvWriter.writeNext(data);
 		}
 		csvWriter.close();
@@ -224,6 +225,17 @@ public class ReportController {
 		csvWriter.close();
 
 	}
-	 
+	  
+	  //QC 47471 Added to fetch all warehouses
+	  @RequestMapping(value = "/report/getAllWarehouses")
+	  @ResponseBody 
+	  public Map<String, Object> getAllWarehouses() {
+		Map<String, Object> params = new HashMap<String, Object>();
+		List<Warehouse> warehouseList = labelDao.getWarehouseList();
+		if (null != warehouseList && warehouseList.size() > 0) {
+			params.put("warehouseList", warehouseList);
+		} 
+		return params;
+	} 
 
 }

@@ -1,5 +1,6 @@
+var warehouses = [];
 $(document).ready(function(){
-	
+	labelPrintHistory.getAllWarehouses();
 //	general.addEnterEvent('deliveryNo', labelPrintHistory.search);
 //	general.addEnterEvent('deliveryLineNo', labelPrintHistory.search);
 	$('#processingModal').modal({
@@ -122,18 +123,24 @@ $(document).ready(function(){
 						targets : 0, className: "text-center",
 						data : "jobDate"
 					},
+					//QC 47471 Added below target to show warehouse code
 					{
 						targets : 1, className: "text-center",
-						data : "shcCode",
+						data : "whsCd",
 						orderable : false								
 					},
 					{
 						targets : 2, className: "text-center",
-						data : "packageType",
+						data : "shcCode",
 						orderable : false								
 					},
 					{
 						targets : 3, className: "text-center",
+						data : "packageType",
+						orderable : false								
+					},
+					{
+						targets : 4, className: "text-center",
 						data : "totalLabelPrinted",
 						orderable : false								
 					}
@@ -295,19 +302,19 @@ function changeSearchFilter(){
 		$('#showfilter').html(html);
 		document.getElementById('useractivityGo').addEventListener('click', labelPrintHistory.userActivityGo);
 	}else if(searchLabelReportName == 'actsumshc'){
-
-		html +='<div class="card col-md-10 p-1"><div class="card-body p-1">';
+//		labelPrintHistory.getAllWarehouses();
+		html +='<div class="card"><div class="form-row"><div class="col-md-6 p-1"><div class="card-body p-1">';
 		// Package Type & SHC Code
-		html +='<div class="form-row mb-1"> <div class="form-group col-md-4 mb-1"> <label for="searchLabelTypeCode" class="font-weight-bold" th:text="#{label.type}">Label Package Type</label> ';
+		html +='<div class="form-row mb-1"> <div class="form-group col-md-6 mb-1"> <label for="searchLabelTypeCode" class="font-weight-bold" th:text="#{label.type}">Label Package Type</label> ';
 		html +='<select class="form-control" id="searchLabelTypeCode" style="width:90%">'+searchLabelTypeIdHtml;
 		html +='</select> </div>';
-		html +='<div class="form-group col-md-4 mb-1"><label for="shccode" class="font-weight-bold" >SHC Code</label>';
+		html +='<div class="form-group col-md-6 mb-1"><label for="shccode" class="font-weight-bold" >SHC Code</label>';
 		html +='<input type="text" class="form-control col-md-6 mr-3" id="shccode" ></div></div>';
 		// Job Start and End Date
 		html +='<div class="form-row mb-2">';
-		html +='<div class="col-md-4 col-sm-4 col-xs-12"><label for="fromdatepicker" class="font-weight-bold">Job Start Date</label>';
+		html +='<div class="col-md-6 col-sm-4 col-xs-12"><label for="fromdatepicker" class="font-weight-bold">Job Start Date</label>';
 		html +='<input type="text" name="fromdatepicker" class="form-control" style="width:90%;display:inline !important" id="fromdatepicker" ng-required="true" placeholder="MM/DD/YYYY">';
-		html +='<i id="fromdatepicker" class="fas fa-calendar-alt fromdatepicker" style="font-size:28px; margin-left: 5px"></i></div><div class="col-md-4 col-sm-4 col-xs-12">';
+		html +='<i id="fromdatepicker" class="fas fa-calendar-alt fromdatepicker" style="font-size:28px; margin-left: 5px"></i></div><div class="col-md-6 col-sm-4 col-xs-12">';
 		html +='<label for="todatepicker" class="font-weight-bold">Job End Date</label>';
 		html +='<input type="text" name="todatepicker" class="form-control" style="width:90%; display:inline !important" id="todatepicker" ng-required="true" placeholder="MM/DD/YYYY" >';
 		html +='<span id="todatepicker" class="fas fa-calendar-alt todatepicker" style="font-size:28px; margin-left: 5px"></span></div></div>';
@@ -317,7 +324,15 @@ function changeSearchFilter(){
 		// Go Button 
 		html +='<div class="form-row mb-2" id="DOSHCDiv"><div class="form-group col-md-6 mb-0"><div class="form-group row mb-1 pl-3">';
 		html +='<button type="button" class="btn btn-primary" id="activeSummaryShcGO">Go</button>';
-		html +='</div></div></div></div></div>';
+		html +='</div></div></div></div></div>'; 
+		// Multi Select dropdown
+		html +='<div class="col-md-4 p-1">';
+		html +='<div class="form-row"><label for="whsCd" class="font-weight-bold" style="background: #DFDFE5;padding-top: 73px;">Warehouse Code';
+		html +='<br><br> (Hold &lt;Ctrl&gt; key <br> to select multiple)</label><select id="whsCd" multiple class="form-control col-md-6 mr-3" size="11"><option></option>';
+		for (const whs of warehouses[0]){
+			html +='<option id="'+whs.id+'">'+whs.code+'</option>' 
+		}
+		html +='</select></div></div> </div></div>';
 		$('#showfilter').html(html);
 		document.getElementById('activeSummaryShcGO').addEventListener('click', labelPrintHistory.activeSummaryShcGO);
 	}else if(searchLabelReportName == 'lblsumm'){
@@ -465,6 +480,7 @@ function generateCSV(xhr,url){
 	    }}
 	};
 }
+
 LabelReports = function() {
 	
 	//var labelPrintHistoryTable;
@@ -573,6 +589,15 @@ LabelReports = function() {
 		formData.append('fromdatepicker', document.getElementById('fromdatepicker').value.trim());
 		formData.append('todatepicker', document.getElementById('todatepicker').value.trim());
 		formData.append('datatoshow', action);
+		var selectedWhs = '';
+		$('#whsCd :selected').each(function() {
+			if(selectedWhs != '')
+				selectedWhs +=','+ $(this)[0].id;
+			else
+				selectedWhs += $(this)[0].id;
+		});
+		formData.append('selectedWarehouses', selectedWhs);
+		//console.log(selectedWhs);
 		$('#processingModal').modal('show');
 		labelPrintHistory.report2Table.clear();
 		var xhr = new XMLHttpRequest();
@@ -681,6 +706,25 @@ LabelReports = function() {
 	    		}
 			};
 		}
+		xhr.send(formData);
+		return false;
+	}
+	//QC 47471 Added to fetch all warehouses
+	this.getAllWarehouses =function() {
+	//function getAllWarehouses() {
+		$('#processingModal').modal('show');
+		warehouses = [];
+		var formData = new FormData();
+		var xhr = new XMLHttpRequest();
+		xhr.open('POST', '/report/getAllWarehouses', true);
+		xhr.onload = function () {
+			$('#processingModal').modal('hide');
+			var result = JSON.parse(xhr.response);
+			/*for(var warehouse : result.warehouseList){
+				whsCds.push(warehouse);
+			}*/
+			warehouses.push(result.warehouseList);
+		};
 		xhr.send(formData);
 		return false;
 	}

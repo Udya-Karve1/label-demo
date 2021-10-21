@@ -250,7 +250,7 @@ public class UserSqlBuilder {
 		return new SQL() {
 			{
 				SELECT("TO_CHAR(jh.completed_dt, 'MM/DD/YYYY') AS job_date, jh.shc_cd,pt.name_tx AS package_type,"
-						+ "COUNT(phd.label_id) AS total_labels_printed ");
+						+ "COUNT(phd.label_id) AS total_labels_printed, label_own.users u, label_own.warehouse w"); //QC 47471 Added users and warehouse table
 				
 				FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label_packaging_xref px,"
 						+ "label_own.label_packaging_type pt ");
@@ -258,6 +258,8 @@ public class UserSqlBuilder {
 				WHERE("jh.job_id = phd.job_id");
 				WHERE("phd.label_id = px.label_id");
 				WHERE("px.packaging_type_id = pt.packaging_type_id");
+				WHERE("phd.create_user_id = u.user_id"); //QC 47471 Added this clause
+				WHERE("u.warehouse_id = w. warehouse_id"); //QC 47471 Added this clause
 				
 				if (searchFilter != null) {
 					if(searchFilter.getSearchPackageTypeId()!=null && !searchFilter.getSearchPackageTypeId().equalsIgnoreCase("ALL")) {
@@ -272,8 +274,12 @@ public class UserSqlBuilder {
 					if(searchFilter.getShccode()!=null && !searchFilter.getShccode().equalsIgnoreCase("")) {
 						WHERE("jh.shc_cd="+searchFilter.getShccode());
 					}
+					//QC 47471 Added below clause
+					if(searchFilter.getSelectedWarehouses()!=null && !searchFilter.getSelectedWarehouses().equalsIgnoreCase("")) {
+						WHERE("w.warehouse_id in ("+searchFilter.getSelectedWarehouses() +")");
+					}
 				}
-				GROUP_BY("TO_CHAR(jh.completed_dt, 'MM/DD/YYYY'),jh.shc_cd,pt.name_tx ");
+				GROUP_BY("TO_CHAR(jh.completed_dt, 'MM/DD/YYYY'),jh.shc_cd,pt.name_tx, w.warehouse_cd "); //QC 47471 Added warehouse code
 				ORDER_BY("1, 2, 3");
 			}
 		}.toString();
@@ -284,14 +290,16 @@ public class UserSqlBuilder {
 		return new SQL() {
 			{
 				SELECT("TO_CHAR(jh.completed_dt, 'MM/DD/YYYY') AS job_date, jh.shc_cd,pt.name_tx AS package_type,"
-						+ "sum(phd.LABEL_QT) AS total_labels_printed ");
+						+ "sum(phd.LABEL_QT) AS total_labels_printed, w.warehouse_cd as whs_cd ");
 				
 				FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label_packaging_xref px,"
-						+ "label_own.label_packaging_type pt ");
+						+ "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w"); //QC 47471 Added users and warehouse table
 				
 				WHERE("jh.job_id = phd.job_id");
 				WHERE("phd.label_id = px.label_id");
 				WHERE("px.packaging_type_id = pt.packaging_type_id");
+				WHERE("phd.create_user_id = u.user_id"); //QC 47471 Added this clause
+				WHERE("u.warehouse_id = w. warehouse_id"); //QC 47471 Added this clause
 				
 				if (searchFilter != null) {
 					if(searchFilter.getSearchPackageTypeId()!=null && !searchFilter.getSearchPackageTypeId().equalsIgnoreCase("ALL")) {
@@ -306,8 +314,12 @@ public class UserSqlBuilder {
 					if(searchFilter.getShccode()!=null && !searchFilter.getShccode().equalsIgnoreCase("")) {
 						WHERE("jh.shc_cd="+searchFilter.getShccode());
 					}
+					//QC 47471 Added below clause
+					if(searchFilter.getSelectedWarehouses()!=null && !searchFilter.getSelectedWarehouses().equalsIgnoreCase("")) {
+						WHERE("w.warehouse_id in ("+searchFilter.getSelectedWarehouses() +")");
+					}
 				}
-				GROUP_BY("TO_CHAR(jh.completed_dt, 'MM/DD/YYYY'),jh.shc_cd,pt.name_tx ");
+				GROUP_BY("TO_CHAR(jh.completed_dt, 'MM/DD/YYYY'),jh.shc_cd,pt.name_tx, w.warehouse_cd "); //QC 47471 Added warehouse code
 				ORDER_BY("1, 2, 3");
 			}
 		}.toString();
