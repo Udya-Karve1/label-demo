@@ -774,7 +774,7 @@ public class LabelDao {
 	
 	// DC :41084 
 	// Modified this method as a part of QC #44840
-	public List<ReportData> getReportFour(Date fromdate,Date todate) {
+	public List<ReportData> getReportFour(Date fromdate,Date todate, String selectedWarehouses) {
 		
 		//return labelMapper.getReportFour(fromdate,todate); 
 		
@@ -800,20 +800,20 @@ public class LabelDao {
 					
 					if (fromdate.before(checkDate) && todate.before(checkDate)) {
 						//System.out.println("1st");
-						return labelMapper.getReportFour(fromdate,todate); 
+						return labelMapper.getReportFour(fromdate,todate,selectedWarehouses); 
 					}
 					
 					else if (fromdate.after(checkDate) && todate.after(checkDate)) {
 						//System.out.println("2nd");
 						
-						return labelMapper.getReportFourNew(fromdate,todate);
+						return labelMapper.getReportFourNew(fromdate,todate,selectedWarehouses);
 					}
 					
 					else if (fromdate.before(checkDate) && todate.after(checkDate)) {
 						
 						//System.out.println("3rd");
-						reportData = labelMapper.getReportFour(fromdate,checkDate);
-						List<ReportData> newReportData = labelMapper.getReportFourNew(checkDate,todate);
+						reportData = labelMapper.getReportFour(fromdate,checkDate,selectedWarehouses);
+						List<ReportData> newReportData = labelMapper.getReportFourNew(checkDate,todate,selectedWarehouses);
 						if (reportData == null || reportData.size()<1) {
 							reportData.addAll(newReportData);
 							return reportData;

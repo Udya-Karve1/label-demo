@@ -176,7 +176,7 @@ public class ReportController {
 //				,"Bill to Account No","Ship to Account No","Qty Printed"};
 		String[] CSV_HEADER = { "Job ID","DO","DO Line","SHC Code", "WHS CD", "Bill to Account No","Ship to Account No", "Sold to Account No", "Job Start Date","Job Completion Date",
 				"Job Minutes Worked","Label Name","Label Package Type"
-				,"Qty Printed"}; //QC 47471 Added warehouse code and sold to account no
+				,"Qty Printed"}; //QC 47471 Added warehouse code and sold to account no columns
 		csvWriter.writeNext(CSV_HEADER);
 		for (ReportData user : reportDataList) {
 //			String[] data = { user.getLabelName(),user.getPackageType(), user.getShcCode(), user.getJobId(),user.getJobStartDate(),user.getJobCompleteDate(),
@@ -195,7 +195,7 @@ public class ReportController {
 		Map<String, Object> params = new HashMap<String, Object>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<ReportData> reportDataList = labelDao.getReportFour(searchFilter.getFromdatepicker(),
-				searchFilter.getTodatepicker());
+				searchFilter.getTodatepicker(),searchFilter.getSelectedWarehouses());
 		if (null != reportDataList && reportDataList.size() > 0) {
 			params.put("report4", reportDataList);
 		} else {
@@ -213,13 +213,13 @@ public class ReportController {
 		String reportName = "Label Summary Report.csv";
 		response.setHeader("Content-disposition", "attachment;filename=" + reportName);
 		List<ReportData> reportDataList = labelDao.getReportFour(searchFilter.getFromdatepicker(),
-				searchFilter.getTodatepicker());
+				searchFilter.getTodatepicker(),searchFilter.getSelectedWarehouses());
 		CSVWriter csvWriter = new CSVWriter(response.getWriter(), CSVWriter.DEFAULT_SEPARATOR,
 				CSVWriter.NO_QUOTE_CHARACTER, CSVWriter.DEFAULT_ESCAPE_CHARACTER, CSVWriter.DEFAULT_LINE_END);
-		String[] CSV_HEADER = { "Label", "Last Print Date", "Total Print Count" };
+		String[] CSV_HEADER = { "WHS CD", "Label", "Last Print Date", "Total Print Count" }; //QC 47471 Added warehouse code column
 		csvWriter.writeNext(CSV_HEADER);
 		for (ReportData user : reportDataList) {
-			String[] data = { String.valueOf(user.getLabelName()), user.getLastPrintDate(), user.getTotalPrintCount() };
+			String[] data = { user.getWhsCd(), String.valueOf(user.getLabelName()), user.getLastPrintDate(), user.getTotalPrintCount() };//QC 47471 Added warehouse code 
 			csvWriter.writeNext(data);
 		}
 		csvWriter.close();

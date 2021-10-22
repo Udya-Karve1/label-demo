@@ -250,16 +250,16 @@ public class UserSqlBuilder {
 		return new SQL() {
 			{
 				SELECT("TO_CHAR(jh.completed_dt, 'MM/DD/YYYY') AS job_date, jh.shc_cd,pt.name_tx AS package_type,"
-						+ "COUNT(phd.label_id) AS total_labels_printed, label_own.users u, label_own.warehouse w"); //QC 47471 Added users and warehouse table
+						+ "COUNT(phd.label_id) AS total_labels_printed, w.warehouse_cd as whs_cd ");//QC 47471 Added warehouse code
 				
 				FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label_packaging_xref px,"
-						+ "label_own.label_packaging_type pt ");
+						+ "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w"); //QC 47471 Added users and warehouse table
 				
 				WHERE("jh.job_id = phd.job_id");
 				WHERE("phd.label_id = px.label_id");
 				WHERE("px.packaging_type_id = pt.packaging_type_id");
 				WHERE("phd.create_user_id = u.user_id"); //QC 47471 Added this clause
-				WHERE("u.warehouse_id = w. warehouse_id"); //QC 47471 Added this clause
+				WHERE("u.warehouse_id = w.warehouse_id"); //QC 47471 Added this clause
 				
 				if (searchFilter != null) {
 					if(searchFilter.getSearchPackageTypeId()!=null && !searchFilter.getSearchPackageTypeId().equalsIgnoreCase("ALL")) {
@@ -290,7 +290,7 @@ public class UserSqlBuilder {
 		return new SQL() {
 			{
 				SELECT("TO_CHAR(jh.completed_dt, 'MM/DD/YYYY') AS job_date, jh.shc_cd,pt.name_tx AS package_type,"
-						+ "sum(phd.LABEL_QT) AS total_labels_printed, w.warehouse_cd as whs_cd ");
+						+ "sum(phd.LABEL_QT) AS total_labels_printed, w.warehouse_cd as whs_cd ");//QC 47471 Added warehouse code
 				
 				FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label_packaging_xref px,"
 						+ "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w"); //QC 47471 Added users and warehouse table
@@ -299,7 +299,7 @@ public class UserSqlBuilder {
 				WHERE("phd.label_id = px.label_id");
 				WHERE("px.packaging_type_id = pt.packaging_type_id");
 				WHERE("phd.create_user_id = u.user_id"); //QC 47471 Added this clause
-				WHERE("u.warehouse_id = w. warehouse_id"); //QC 47471 Added this clause
+				WHERE("u.warehouse_id = w.warehouse_id"); //QC 47471 Added this clause
 				
 				if (searchFilter != null) {
 					if(searchFilter.getSearchPackageTypeId()!=null && !searchFilter.getSearchPackageTypeId().equalsIgnoreCase("ALL")) {
@@ -352,7 +352,7 @@ public class UserSqlBuilder {
 				WHERE("l.label_id = px.label_id");
 				WHERE("px.packaging_type_id = pt.packaging_type_id");
 				WHERE("phd.create_user_id = u.user_id"); //QC 47471 Added this clause
-				WHERE("u.warehouse_id = w. warehouse_id"); //QC 47471 Added this clause
+				WHERE("u.warehouse_id = w.warehouse_id"); //QC 47471 Added this clause
 				
 				if (searchFilter != null) {
 					if(searchFilter.getFromdatepicker() != null && searchFilter.getTodatepicker()!=null) {
@@ -407,7 +407,7 @@ public class UserSqlBuilder {
 				WHERE("l.label_id = px.label_id");
 				WHERE("px.packaging_type_id = pt.packaging_type_id");
 				WHERE("phd.create_user_id = u.user_id"); //QC 47471 Added this clause
-				WHERE("u.warehouse_id = w. warehouse_id"); //QC 47471 Added this clause
+				WHERE("u.warehouse_id = w.warehouse_id"); //QC 47471 Added this clause
 				
 				if (searchFilter != null) {
 					if(searchFilter.getFromdatepicker() != null && searchFilter.getTodatepicker()!=null) {
@@ -436,17 +436,19 @@ public class UserSqlBuilder {
 	}
 	
 	//QC #44840
-	public static String buildreportFourSearchNew(final Date fromdate, final Date todate) {
+	public static String buildreportFourSearchNew(final Date fromdate, final Date todate, final String selectedWarehouses) {
 		return new SQL() {
 			{
 				SELECT("l.label_nm as label_name"
 						+", max(to_char(FROM_TZ((CAST(phd.create_dt AS TIMESTAMP)), 'UTC') AT TIME ZONE 'America/Phoenix','MM/DD/YYYY HH:MI:SS AM')) as date_last_printed"
-						+", sum(phd.label_qt) as total_times_printed");
+						+", sum(phd.label_qt) as total_times_printed, w.warehouse_cd as whs_cd "); //QC 47471 Added warehouse code
 				
 				
-				FROM("label_own.label_print_hist_delivery phd, label_own.label l");
+				FROM("label_own.label_print_hist_delivery phd, label_own.label l, label_own.users u, label_own.warehouse w"); //QC 47471 Added users and warehouse table
 				
 				WHERE("phd.label_id = l.label_id");
+				WHERE("phd.create_user_id = u.user_id"); //QC 47471 Added this clause
+				WHERE("u.warehouse_id = w.warehouse_id"); //QC 47471 Added this clause
 				
 				if(fromdate != null && todate!=null) {
 					DateFormat dateFormat = new SimpleDateFormat("MM/dd/yyyy"); 
@@ -454,8 +456,45 @@ public class UserSqlBuilder {
 					String toDate=dateFormat.format(todate);
 					WHERE("phd.create_dt between TO_DATE('"+fromDate+" 00:00:01','MM/DD/YYYY HH24:MI:SS') AND TO_DATE('"+toDate+" 23:59:59','MM/DD/YYYY HH24:MI:SS') ");
 				}
+				//QC 47471 Added below clause
+				if(selectedWarehouses!=null && !selectedWarehouses.equalsIgnoreCase("")) {
+					WHERE("w.warehouse_id in ("+selectedWarehouses +")");
+				}
 				
-				GROUP_BY("l.label_nm");
+				GROUP_BY("l.label_nm, w.warehouse_cd "); //QC 47471 Added warehouse code
+				
+				ORDER_BY("l.label_nm");
+			}
+		}.toString();
+	}
+	
+	//QC 47471 Created this below method
+	public static String buildreportFourSearch(final Date fromdate, final Date todate, final String selectedWarehouses) {
+		return new SQL() {
+			{
+				SELECT("l.label_nm as label_name"
+						+", max(to_char(FROM_TZ((CAST(phd.create_dt AS TIMESTAMP)), 'UTC') AT TIME ZONE 'America/Phoenix','MM/DD/YYYY HH:MI:SS AM')) as date_last_printed"
+						+", count(phd.label_id) as total_times_printed, w.warehouse_cd as whs_cd "); 
+				
+				
+				FROM("label_own.label_print_hist_delivery phd, label_own.label l, label_own.users u, label_own.warehouse w"); //QC 47471 Added users and warehouse table
+				
+				WHERE("phd.label_id = l.label_id");
+				WHERE("phd.create_user_id = u.user_id"); 
+				WHERE("u.warehouse_id = w.warehouse_id"); 
+				
+				if(fromdate != null && todate!=null) {
+					DateFormat dateFormat = new SimpleDateFormat("MM/dd/yyyy"); 
+					String fromDate=dateFormat.format(fromdate);
+					String toDate=dateFormat.format(todate);
+					WHERE("phd.create_dt between TO_DATE('"+fromDate+" 00:00:01','MM/DD/YYYY HH24:MI:SS') AND TO_DATE('"+toDate+" 23:59:59','MM/DD/YYYY HH24:MI:SS') ");
+				}
+				//QC 47471 Added below clause
+				if(selectedWarehouses!=null && !selectedWarehouses.equalsIgnoreCase("")) {
+					WHERE("w.warehouse_id in ("+selectedWarehouses +")");
+				}
+				
+				GROUP_BY("l.label_nm, w.warehouse_cd "); 
 				
 				ORDER_BY("l.label_nm");
 			}

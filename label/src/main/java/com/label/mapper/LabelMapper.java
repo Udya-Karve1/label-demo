@@ -1027,25 +1027,30 @@ public interface LabelMapper {
 			  @Results(id = "searchReport4", value = {
 			  @Result(property = "labelName", column = "label_name"),
 			  @Result(property = "lastPrintDate", column = "date_last_printed"),
-			  @Result(property = "totalPrintCount", column = "total_times_printed")})
-			  @Select("select l.label_nm as label_name"
-			 // +" , max(to_char(phd.create_dt,'MM/DD/YYYY')) as date_last_printed"
-			  +" , max(to_char(FROM_TZ((CAST(phd.create_dt AS TIMESTAMP)), 'UTC') AT TIME ZONE 'America/Phoenix','MM/DD/YYYY HH:MI:SS AM')) as date_last_printed"
-			  +" , count(phd.label_id) as total_times_printed"
-			  +" from label_own.label_print_hist_delivery phd, label_own.label l"
-			  +" where phd.label_id = l.label_id"
-			  +" and phd.create_dt between #{fromdate} AND #{todate}"
-			  +" group by l.label_nm order by 1") 
+			  @Result(property = "totalPrintCount", column = "total_times_printed"),
+			  @Result(property = "whsCd", column = "whs_cd")}) //QC 47471 Added warehouse code 
+			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportFourSearch")
+				/* QC 47471 Moved the query on UserSqlBuilder
+				 * @Select("select l.label_nm as label_name" //
+				 * +" , max(to_char(phd.create_dt,'MM/DD/YYYY')) as date_last_printed"
+				 * +" , max(to_char(FROM_TZ((CAST(phd.create_dt AS TIMESTAMP)), 'UTC') AT TIME ZONE 'America/Phoenix','MM/DD/YYYY HH:MI:SS AM')) as date_last_printed"
+				 * +" , count(phd.label_id) as total_times_printed"
+				 * +" from label_own.label_print_hist_delivery phd, label_own.label l"
+				 * +" where phd.label_id = l.label_id"
+				 * +" and phd.create_dt between #{fromdate} AND #{todate}"
+				 * +" group by l.label_nm order by 1")
+				 */
 
-			  List<ReportData> getReportFour(Date fromdate, Date todate);
+			  List<ReportData> getReportFour(Date fromdate, Date todate, String selectedWarehouses);
 			  
 			  //QC #44840
 			  @Results(id = "searchReport4New", value = {
 			  @Result(property = "labelName", column = "label_name"),
 			  @Result(property = "lastPrintDate", column = "date_last_printed"),
-			  @Result(property = "totalPrintCount", column = "total_times_printed")})
+			  @Result(property = "totalPrintCount", column = "total_times_printed"),
+			  @Result(property = "whsCd", column = "whs_cd")}) //QC 47471 Added warehouse code 
 			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportFourSearchNew")
-			  List<ReportData> getReportFourNew(Date fromdate, Date todate);
+			  List<ReportData> getReportFourNew(Date fromdate, Date todate, String selectedWarehouses);
 			  
 			  // DC : 41084
 			  @Results(id = "getPackageName", value = {
