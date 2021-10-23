@@ -334,7 +334,7 @@ function changeSearchFilter(){
 		html +='</div></div></div></div></div>'; 
 		// Multi Select dropdown
 		html +='<div class="col-md-4 p-1">';
-		html +='<div class="form-row"><label for="whsCd" class="font-weight-bold" style="background: #DFDFE5;padding-top: 73px;margin-bottom: inherit;">Warehouse Code';
+		html +='<div class="form-row"><label for="whsCd" class="font-weight-bold" style="background: #DFDFE5;padding-top: 73px;margin-bottom: inherit;text-align: center;">WHS CD';
 		html +='<br><br> (Hold &lt;Ctrl&gt; key <br> to select multiple)</label><select id="whsCd" multiple class="form-control col-md-6 mr-3" size="11"><option></option>';
 		for (const whs of warehouses[0]){
 			html +='<option id="'+whs.id+'">'+whs.code+'</option>' 
@@ -362,7 +362,7 @@ function changeSearchFilter(){
 		html +='</div></div></div></div></div>';
 		// Multi Select dropdown
 		html +='<div class="col-md-4 p-1">';
-		html +='<div class="form-row"><label for="warehouseCd" class="font-weight-bold" style="background: #DFDFE5;padding-top: 46px;margin-bottom: inherit;">Warehouse Code';
+		html +='<div class="form-row"><label for="warehouseCd" class="font-weight-bold" style="background: #DFDFE5;padding-top: 46px;margin-bottom: inherit;text-align: center;">WHS CD';
 		html +='<br><br> (Hold &lt;Ctrl&gt; key <br> to select multiple)</label><select id="warehouseCd" multiple class="form-control col-md-6 mr-3" size="8"><option></option>';
 		for (const whs of warehouses[0]){
 			html +='<option id="'+whs.id+'">'+whs.code+'</option>' 

@@ -161,7 +161,7 @@ public class UserSqlBuilder {
 							+"sum(nvl(round(((round(((jh.completed_dt - jh.create_dt)*24*60),2))*nvl(("
 							+"(nvl((select count(phd.label_id) from label_own.label_print_hist_delivery phd, label_own.label_packaging_xref px "
 							+"where job_id = jh.job_id and phd.label_id = px.label_id and px.packaging_type_id = 3),0))"
-							+"/(nvl((select count(label_id) from label_own.label_print_hist_delivery where job_id = jh.job_id),0))),0)),4),0)) as device_time"
+							+"/(nvl((select count(label_id) from label_own.label_print_hist_delivery where job_id = jh.job_id),0))),0)),4),0)) as device_time,"
 							+"w.warehouse_cd as whs_cd");//QC 47471 added warehouse code
 					
 					FROM("label_own.job_hist jh, label_own.users u, label_own.warehouse w"); //QC 47471 added warehouse table to fetch warehouse code
@@ -373,7 +373,7 @@ public class UserSqlBuilder {
 				}
 				GROUP_BY("jh.job_id, jh.delivery_no, jh.delivery_line_no, jh.shc_cd,"
 						 +"phd.bill_to_acct_no, phd.ship_to_acct_no, jh.create_dt, jh.completed_dt"
-						 +", round(((jh.completed_dt - jh.create_dt)*24*60),2), l.label_nm, pt.name_tx");
+						 +", round(((jh.completed_dt - jh.create_dt)*24*60),2), l.label_nm, pt.name_tx, w.warehouse_cd,phd.sold_to_acct_no ");//QC 47471 Added warehouse code and sold to account no
 				
 				ORDER_BY("jh.job_id");
 			}
