@@ -83,7 +83,7 @@ public class DeliveryDataService {
 		LabelPrintData labelPrintData = new LabelPrintData();
 		String pbFree = "";
 		//redPrairieService.getRPdata(deliveryNo, deliveryLineNo);
-		log.info(" 1 - START RP12 processing...");
+		log.info(" 1 - START LOG301 processing...");
 		ZLOG301ECCTOWBSSHPINSTResponse deliveryBySHC = shipLabelClient.call(deliveryNo, deliveryLineNo);
 		if (deliveryBySHC == null || StringUtils.isBlank(deliveryBySHC.getEOUTPUT().getVBELN())) {
 			return null;

@@ -1171,9 +1171,13 @@ public class LabelController {
 								}
 								if (billToCustomer != null) {
 									hist.setBillToCustomer(billToCustomer);
+								} else {
+									hist.setBillToCustomer(labelRequest.getBillToAccNo());
 								}
 								if (shipToCustomer != null) {
 									hist.setShipToCustomer(shipToCustomer);
+								} else {
+									hist.setShipToCustomer(labelRequest.getShipToAccNo());
 								}
 
 								labelDao.insertLabelPrintHistoryDelivery(hist);
