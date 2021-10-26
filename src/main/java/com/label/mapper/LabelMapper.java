@@ -344,13 +344,14 @@ public interface LabelMapper {
 	@Delete("delete from label_own.label_map where label_map_id = #{labelMapId}")
 	int deleteLabelMap(Integer labelMapId);
 
+	//QC47600
 	@Insert("insert into label_own.label_print_hist_delivery "
-			+ "(label_print_hist_delivery_id, delivery_no, delivery_line_no, label_id, create_user_id, create_dt, CASE_IDENTIFIER, PIECE_IDENTIFIER, JOB_ID, LABEL_QT, LABEL_XML, bill_to_acct_no, ship_to_acct_no) "
+			+ "(label_print_hist_delivery_id, delivery_no, delivery_line_no, label_id, create_user_id, create_dt, CASE_IDENTIFIER, PIECE_IDENTIFIER, JOB_ID, LABEL_QT, LABEL_XML, bill_to_acct_no, ship_to_acct_no, PROC_STRATEGY_CD, SOLD_TO_ACCT_NO, VENDOR_PART_NO) "
 			+ "values "
-			+ "(#{id}, #{deliveryNo}, #{deliveryLineNo}, #{label.id}, #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE),#{caseIdentifier, jdbcType=VARCHAR},#{pieceIdentifier, jdbcType=VARCHAR},#{jobId},#{labelQty},#{xml}, #{billToCustomer, jdbcType=VARCHAR}, #{shipToCustomer, jdbcType=VARCHAR})")
+			+ "(#{id}, #{deliveryNo}, #{deliveryLineNo}, #{label.id}, #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE),#{caseIdentifier, jdbcType=VARCHAR},#{pieceIdentifier, jdbcType=VARCHAR},#{jobId},#{labelQty},#{xml}, #{billToCustomer, jdbcType=VARCHAR}, #{shipToCustomer, jdbcType=VARCHAR}, #{procStrategyCd, jdbcType=VARCHAR}, #{soldToAccNo, jdbcType=VARCHAR}, #{vendorPartNo, jdbcType=VARCHAR})")
 	@SelectKey(statement = "select label_own.label_print_hist_delivery_id.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
 	int insertLabelPrintHistoryDelivery(LabelPrintHistDelivery labelPrintHistDelivery);
-
+	
 	@Results(id = "getLabelPrintHistDeliveryResult", value = {
 			@Result(property = "id", column = "label_print_hist_delivery_id", id = true),
 			@Result(property = "deliveryNo", column = "delivery_no"),
@@ -362,7 +363,8 @@ public interface LabelMapper {
 			@Result(property = "createDt", column = "create_dt"),
 			@Result(property = "createUser.avnetGlobalUserId", column = "avnet_global_user_id"),
 			@Result(property = "createUser.firstNm", column = "first_nm"),
-			@Result(property = "createUser.lastNm", column = "last_nm") })
+			@Result(property = "createUser.lastNm", column = "last_nm"),
+			@Result(property = "createUser.warehouse.code", column = "whs_cd")}) //QC 47471 - Added Warehouse Code
 	@SelectProvider(type = UserSqlBuilder.class, method = "buildLabelPrintHistDeliverySearch")
 	List<LabelPrintHistDelivery> getLabelPrintHistDelivery(LabelPrintHistorySearch search);
 
@@ -940,7 +942,8 @@ public interface LabelMapper {
 			  @Result(property = "totalDeviceLabel", column = "total_Device_Labels"),
 			  @Result(property = "innerTime", column = "inner_time"),
 			  @Result(property = "outterTime", column = "outer_time"),
-			  @Result(property = "deviceTime", column = "device_time")})
+			  @Result(property = "deviceTime", column = "device_time"),
+			  @Result(property = "whsCd", column = "whs_cd")}) //QC 47471 Added warehouse code
 			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportOneSearch")
 			  List<ReportData> getReportOne(LabelReportSearchFilter searchFilter); 
 			  
@@ -957,7 +960,8 @@ public interface LabelMapper {
 			  @Result(property = "totalDeviceLabel", column = "total_Device_Labels"),
 			  @Result(property = "innerTime", column = "inner_time"),
 			  @Result(property = "outterTime", column = "outer_time"),
-			  @Result(property = "deviceTime", column = "device_time")})
+			  @Result(property = "deviceTime", column = "device_time"),
+			  @Result(property = "whsCd", column = "whs_cd")}) //QC 47471 Added warehouse code
 			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportOneSearchNew")
 			  List<ReportData> getReportOneNew(LabelReportSearchFilter searchFilter); 
 			  
@@ -966,7 +970,8 @@ public interface LabelMapper {
 			  @Result(property = "jobDate", column = "job_date"),
 			  @Result(property = "shcCode", column = "shc_cd"),
 			  @Result(property = "packageType", column = "package_type"),
-			  @Result(property = "totalLabelPrinted", column = "total_labels_printed")})
+			  @Result(property = "totalLabelPrinted", column = "total_labels_printed"),
+			  @Result(property = "whsCd", column = "whs_cd")}) //QC 47471 Added warehouse code
 			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportTwoSearch")
 			  List<ReportData> getReportTwo(LabelReportSearchFilter searchFilter);
 			  
@@ -975,7 +980,8 @@ public interface LabelMapper {
 			  @Result(property = "jobDate", column = "job_date"),
 			  @Result(property = "shcCode", column = "shc_cd"),
 			  @Result(property = "packageType", column = "package_type"),
-			  @Result(property = "totalLabelPrinted", column = "total_labels_printed")})
+			  @Result(property = "totalLabelPrinted", column = "total_labels_printed"),
+			  @Result(property = "whsCd", column = "whs_cd")}) //QC 47471 Added warehouse code
 			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportTwoSearchNew")
 			  List<ReportData> getReportTwoNew(LabelReportSearchFilter searchFilter);
 			  
@@ -992,7 +998,9 @@ public interface LabelMapper {
 			  @Result(property = "jobStartDate", column = "job_start_dt"),
 			  @Result(property = "jobCompleteDate", column = "job_completion_dt"),
 			  @Result(property = "qtyPrinted", column = "qty_printed"),
-			  @Result(property = "totalJobMinute", column = "job_total_time_minutes")})
+			  @Result(property = "totalJobMinute", column = "job_total_time_minutes"),
+			  @Result(property = "whsCd", column = "whs_cd"), //QC 47471 Added warehouse code 
+			  @Result(property = "soldToAccNo", column = "sold_to_acct_no")}) //QC 47471 Added sold to account no
 			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportThreeSearch")
 			  List<ReportData> getReportThree(LabelReportSearchFilter searchFilter);
 			  
@@ -1009,7 +1017,9 @@ public interface LabelMapper {
 			  @Result(property = "jobStartDate", column = "job_start_dt"),
 			  @Result(property = "jobCompleteDate", column = "job_completion_dt"),
 			  @Result(property = "qtyPrinted", column = "qty_printed"),
-			  @Result(property = "totalJobMinute", column = "job_total_time_minutes")})
+			  @Result(property = "totalJobMinute", column = "job_total_time_minutes"),
+			  @Result(property = "whsCd", column = "whs_cd"), //QC 47471 Added warehouse code 
+			  @Result(property = "soldToAccNo", column = "sold_to_acct_no")}) //QC 47471 Added sold to account no
 			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportThreeSearchNew")
 			  List<ReportData> getReportThreeNew(LabelReportSearchFilter searchFilter);
 			  
@@ -1017,25 +1027,30 @@ public interface LabelMapper {
 			  @Results(id = "searchReport4", value = {
 			  @Result(property = "labelName", column = "label_name"),
 			  @Result(property = "lastPrintDate", column = "date_last_printed"),
-			  @Result(property = "totalPrintCount", column = "total_times_printed")})
-			  @Select("select l.label_nm as label_name"
-			 // +" , max(to_char(phd.create_dt,'MM/DD/YYYY')) as date_last_printed"
-			  +" , max(to_char(FROM_TZ((CAST(phd.create_dt AS TIMESTAMP)), 'UTC') AT TIME ZONE 'America/Phoenix','MM/DD/YYYY HH:MI:SS AM')) as date_last_printed"
-			  +" , count(phd.label_id) as total_times_printed"
-			  +" from label_own.label_print_hist_delivery phd, label_own.label l"
-			  +" where phd.label_id = l.label_id"
-			  +" and phd.create_dt between #{fromdate} AND #{todate}"
-			  +" group by l.label_nm order by 1") 
+			  @Result(property = "totalPrintCount", column = "total_times_printed"),
+			  @Result(property = "whsCd", column = "whs_cd")}) //QC 47471 Added warehouse code 
+			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportFourSearch")
+				/* QC 47471 Moved the query on UserSqlBuilder
+				 * @Select("select l.label_nm as label_name" //
+				 * +" , max(to_char(phd.create_dt,'MM/DD/YYYY')) as date_last_printed"
+				 * +" , max(to_char(FROM_TZ((CAST(phd.create_dt AS TIMESTAMP)), 'UTC') AT TIME ZONE 'America/Phoenix','MM/DD/YYYY HH:MI:SS AM')) as date_last_printed"
+				 * +" , count(phd.label_id) as total_times_printed"
+				 * +" from label_own.label_print_hist_delivery phd, label_own.label l"
+				 * +" where phd.label_id = l.label_id"
+				 * +" and phd.create_dt between #{fromdate} AND #{todate}"
+				 * +" group by l.label_nm order by 1")
+				 */
 
-			  List<ReportData> getReportFour(Date fromdate, Date todate);
+			  List<ReportData> getReportFour(Date fromdate, Date todate, String selectedWarehouses);
 			  
 			  //QC #44840
 			  @Results(id = "searchReport4New", value = {
 			  @Result(property = "labelName", column = "label_name"),
 			  @Result(property = "lastPrintDate", column = "date_last_printed"),
-			  @Result(property = "totalPrintCount", column = "total_times_printed")})
+			  @Result(property = "totalPrintCount", column = "total_times_printed"),
+			  @Result(property = "whsCd", column = "whs_cd")}) //QC 47471 Added warehouse code 
 			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportFourSearchNew")
-			  List<ReportData> getReportFourNew(Date fromdate, Date todate);
+			  List<ReportData> getReportFourNew(Date fromdate, Date todate, String selectedWarehouses);
 			  
 			  // DC : 41084
 			  @Results(id = "getPackageName", value = {

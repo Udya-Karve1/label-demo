@@ -5,7 +5,10 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 
-@Data @NoArgsConstructor @EqualsAndHashCode(callSuper=false) @ToString(callSuper=true)
+@Data
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper = false)
+@ToString(callSuper = true)
 public class LabelPrintHistDelivery extends LabelPrintHist {
 	private Integer labelQty;
 	private String deliveryNo;
@@ -16,4 +19,9 @@ public class LabelPrintHistDelivery extends LabelPrintHist {
 	private Integer jobId;
 	private String pieceIdentifier;
 	private String caseIdentifier;
+	// QC47600
+	private String procStrategyCd;
+	private String soldToAccNo;
+	private String vendorPartNo;
+	// QC47600
 }

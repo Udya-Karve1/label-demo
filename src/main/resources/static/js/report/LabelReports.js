@@ -1,5 +1,6 @@
+var warehouses = []; //QC 47471 Added this to store all warehouse details
 $(document).ready(function(){
-	
+	labelPrintHistory.getAllWarehouses();//QC 47471
 //	general.addEnterEvent('deliveryNo', labelPrintHistory.search);
 //	general.addEnterEvent('deliveryLineNo', labelPrintHistory.search);
 	$('#processingModal').modal({
@@ -34,6 +35,12 @@ $(document).ready(function(){
 						data : "userName",
 						orderable : false								
 					},
+					//QC 47471 Added below target to show warehouse code
+					{
+						targets : 2, className: "text-center",
+						data : "whsCd",
+						orderable : false								
+					},
 //					{
 //						targets : 2, className: "text-center",
 //						data : "packageType",
@@ -55,42 +62,42 @@ $(document).ready(function(){
 //						orderable : false								
 //					}
 					{
-						targets : 2, className: "text-center",
+						targets : 3, className: "text-center",
 						data : "totalInnerLabels",
 						orderable : false								
 					},
 					{
-						targets : 3, className: "text-center",
+						targets : 4, className: "text-center",
 						data : "totalOuterLabels",
 						orderable : false								
 					},
 					{
-						targets : 4, className: "text-center",
+						targets : 5, className: "text-center",
 						data : "totalDeviceLabel",
 						orderable : false								
 					},
 					{
-						targets : 5, className: "text-center",
+						targets : 6, className: "text-center",
 						data : "totalLabelPrinted",
 						orderable : false								
 					},
 					{
-						targets : 6, className: "text-center",
+						targets : 7, className: "text-center",
 						data : "innerTime",
 						orderable : false								
 					},
 					{
-						targets : 7, className: "text-center",
+						targets : 8, className: "text-center",
 						data : "outterTime",
 						orderable : false								
 					},
 					{
-						targets : 8, className: "text-center",
+						targets : 9, className: "text-center",
 						data : "deviceTime",
 						orderable : false								
 					},
 					{
-						targets : 9, className: "text-center",
+						targets : 10, className: "text-center",
 						data : "totalTimeInminutes",
 						orderable : false								
 					}
@@ -116,18 +123,24 @@ $(document).ready(function(){
 						targets : 0, className: "text-center",
 						data : "jobDate"
 					},
+					//QC 47471 Added below target to show warehouse code
 					{
 						targets : 1, className: "text-center",
-						data : "shcCode",
+						data : "whsCd",
 						orderable : false								
 					},
 					{
 						targets : 2, className: "text-center",
-						data : "packageType",
+						data : "shcCode",
 						orderable : false								
 					},
 					{
 						targets : 3, className: "text-center",
+						data : "packageType",
+						orderable : false								
+					},
+					{
+						targets : 4, className: "text-center",
 						data : "totalLabelPrinted",
 						orderable : false								
 					}
@@ -168,43 +181,55 @@ $(document).ready(function(){
 						data : "shcCode",
 						orderable : false								
 					},
+					//QC 47471 Added below target to show warehouse code
 					{
 						targets : 4, className: "text-center",
-						data : "billToAccNo",
+						data : "whsCd",
 						orderable : false								
 					},
 					{
 						targets : 5, className: "text-center",
-						data : "shipToAccNo",
+						data : "billToAccNo",
 						orderable : false								
 					},
 					{
 						targets : 6, className: "text-center",
-						data : "jobStartDate",
+						data : "shipToAccNo",
 						orderable : false								
 					},
+					//QC 47471 Added below target to show Sold To Account No
 					{
 						targets : 7, className: "text-center",
-						data : "jobCompleteDate",
+						data : "soldToAccNo",
 						orderable : false								
 					},
 					{
 						targets : 8, className: "text-center",
-						data : "totalJobMinute",
+						data : "jobStartDate",
 						orderable : false								
 					},
 					{
 						targets : 9, className: "text-center",
-						data : "labelName",
+						data : "jobCompleteDate",
 						orderable : false								
 					},
 					{
 						targets : 10, className: "text-center",
-						data : "packageType",
+						data : "totalJobMinute",
 						orderable : false								
 					},
 					{
 						targets : 11, className: "text-center",
+						data : "labelName",
+						orderable : false								
+					},
+					{
+						targets : 12, className: "text-center",
+						data : "packageType",
+						orderable : false								
+					},
+					{
+						targets : 13, className: "text-center",
 						data : "qtyPrinted",
 						orderable : false								
 					}
@@ -226,17 +251,24 @@ $(document).ready(function(){
 				},
 				order : [ [ 0, "asc" ] ],
 				columnDefs : [
+					
+						//QC 47471 Added below target to show warehouse code
 						{
 							targets : 0, className: "text-center",
-							data : "labelName"
+							data : "whsCd",
+							orderable : false								
 						},
 						{
 							targets : 1, className: "text-center",
+							data : "labelName"
+						},
+						{
+							targets : 2, className: "text-center",
 							data : "lastPrintDate",
 							orderable : false								
 						},
 						{
-							targets : 2, className: "text-center",
+							targets : 3, className: "text-center",
 							data : "totalPrintCount",
 							orderable : false								
 						}
@@ -276,20 +308,20 @@ function changeSearchFilter(){
 		html +='</div></div></div></div></div>';
 		$('#showfilter').html(html);
 		document.getElementById('useractivityGo').addEventListener('click', labelPrintHistory.userActivityGo);
-	}else if(searchLabelReportName == 'actsumshc'){
-
-		html +='<div class="card col-md-10 p-1"><div class="card-body p-1">';
+	}else if(searchLabelReportName == 'actsumshc'){	
+		//QC 47471 Made design changes to add warehouse filter
+		html +='<div class="card"><div class="form-row"><div class="col-md-6 p-1"><div class="card-body p-1">';
 		// Package Type & SHC Code
-		html +='<div class="form-row mb-1"> <div class="form-group col-md-4 mb-1"> <label for="searchLabelTypeCode" class="font-weight-bold" th:text="#{label.type}">Label Package Type</label> ';
+		html +='<div class="form-row mb-1"> <div class="form-group col-md-6 mb-1"> <label for="searchLabelTypeCode" class="font-weight-bold" th:text="#{label.type}">Label Package Type</label> ';
 		html +='<select class="form-control" id="searchLabelTypeCode" style="width:90%">'+searchLabelTypeIdHtml;
 		html +='</select> </div>';
-		html +='<div class="form-group col-md-4 mb-1"><label for="shccode" class="font-weight-bold" >SHC Code</label>';
+		html +='<div class="form-group col-md-6 mb-1"><label for="shccode" class="font-weight-bold" >SHC Code</label>';
 		html +='<input type="text" class="form-control col-md-6 mr-3" id="shccode" ></div></div>';
 		// Job Start and End Date
 		html +='<div class="form-row mb-2">';
-		html +='<div class="col-md-4 col-sm-4 col-xs-12"><label for="fromdatepicker" class="font-weight-bold">Job Start Date</label>';
+		html +='<div class="col-md-6 col-sm-4 col-xs-12"><label for="fromdatepicker" class="font-weight-bold">Job Start Date</label>';
 		html +='<input type="text" name="fromdatepicker" class="form-control" style="width:90%;display:inline !important" id="fromdatepicker" ng-required="true" placeholder="MM/DD/YYYY">';
-		html +='<i id="fromdatepicker" class="fas fa-calendar-alt fromdatepicker" style="font-size:28px; margin-left: 5px"></i></div><div class="col-md-4 col-sm-4 col-xs-12">';
+		html +='<i id="fromdatepicker" class="fas fa-calendar-alt fromdatepicker" style="font-size:28px; margin-left: 5px"></i></div><div class="col-md-6 col-sm-4 col-xs-12">';
 		html +='<label for="todatepicker" class="font-weight-bold">Job End Date</label>';
 		html +='<input type="text" name="todatepicker" class="form-control" style="width:90%; display:inline !important" id="todatepicker" ng-required="true" placeholder="MM/DD/YYYY" >';
 		html +='<span id="todatepicker" class="fas fa-calendar-alt todatepicker" style="font-size:28px; margin-left: 5px"></span></div></div>';
@@ -299,17 +331,25 @@ function changeSearchFilter(){
 		// Go Button 
 		html +='<div class="form-row mb-2" id="DOSHCDiv"><div class="form-group col-md-6 mb-0"><div class="form-group row mb-1 pl-3">';
 		html +='<button type="button" class="btn btn-primary" id="activeSummaryShcGO">Go</button>';
-		html +='</div></div></div></div></div>';
+		html +='</div></div></div></div></div>'; 
+		// Multi Select dropdown
+		html +='<div class="col-md-4 p-1">';
+		html +='<div class="form-row"><label for="whsCd" class="font-weight-bold" style="background: #DFDFE5;padding-top: 73px;margin-bottom: inherit;text-align: center;">WHS CD';
+		html +='<br><br> (Hold &lt;Ctrl&gt; key <br> to select multiple)</label><select id="whsCd" multiple class="form-control col-md-6 mr-3" size="11"><option></option>';
+		for (const whs of warehouses[0]){
+			html +='<option id="'+whs.id+'">'+whs.code+'</option>' 
+		}
+		html +='</select></div></div> </div></div>';
 		$('#showfilter').html(html);
 		document.getElementById('activeSummaryShcGO').addEventListener('click', labelPrintHistory.activeSummaryShcGO);
 	}else if(searchLabelReportName == 'lblsumm'){
-
-		html +='<div class="card col-md-10 p-1"><div class="card-body p-1">';
+		//QC 47471 Made design changes to add warehouse filter
+		html +='<div class="card"><div class="form-row"><div class="card col-md-6 p-1"><div class="card-body p-1">';
 		// Job Start and End Date
 		html +='<div class="form-row mb-2">';
-		html +='<div class="col-md-4 col-sm-4 col-xs-12"><label for="fromdatepicker" class="font-weight-bold">Start Date</label>';
+		html +='<div class="col-md-6 col-sm-4 col-xs-12"><label for="fromdatepicker" class="font-weight-bold">Start Date</label>';
 		html +='<input type="text" name="fromdatepicker" class="form-control" style="width:90%;display:inline !important" id="fromdatepicker" ng-required="true" placeholder="MM/DD/YYYY">';
-		html +='<i id="fromdatepicker" class="fas fa-calendar-alt fromdatepicker" style="font-size:28px; margin-left: 5px"></i></div><div class="col-md-4 col-sm-4 col-xs-12">';
+		html +='<i id="fromdatepicker" class="fas fa-calendar-alt fromdatepicker" style="font-size:28px; margin-left: 5px"></i></div><div class="col-md-6 col-sm-4 col-xs-12">';
 		html +='<label for="todatepicker" class="font-weight-bold">End Date</label>';
 		html +='<input type="text" name="todatepicker" class="form-control" style="width:90%; display:inline !important" id="todatepicker" ng-required="true" placeholder="MM/DD/YYYY" >';
 		html +='<span id="todatepicker" class="fas fa-calendar-alt todatepicker" style="font-size:28px; margin-left: 5px"></span></div></div>';
@@ -320,10 +360,18 @@ function changeSearchFilter(){
 		html +='<div class="form-row mb-2" id="DOSHCDiv"><div class="form-group col-md-6 mb-0"><div class="form-group row mb-1 pl-3">';
 		html +='<button type="button" class="btn btn-primary" id="labelSummaryGO">Go</button>';
 		html +='</div></div></div></div></div>';
+		// Multi Select dropdown
+		html +='<div class="col-md-4 p-1">';
+		html +='<div class="form-row"><label for="warehouseCd" class="font-weight-bold" style="background: #DFDFE5;padding-top: 46px;margin-bottom: inherit;text-align: center;">WHS CD';
+		html +='<br><br> (Hold &lt;Ctrl&gt; key <br> to select multiple)</label><select id="warehouseCd" multiple class="form-control col-md-6 mr-3" size="8"><option></option>';
+		for (const whs of warehouses[0]){
+			html +='<option id="'+whs.id+'">'+whs.code+'</option>' 
+		}
+		html +='</select></div></div> </div></div>';
 		$('#showfilter').html(html);
 		document.getElementById('labelSummaryGO').addEventListener('click', labelPrintHistory.labelSummaryGO);
 	}else if(searchLabelReportName == 'actdtl'){
-
+		
 		html +='<div class="card col-md-10 p-1"><div class="card-body p-1">';
 		// Delivery , SHC Code and Label Name
 		html +='<div class="form-row mb-1"><div class="form-group col-md-4 mb-0">';
@@ -447,6 +495,7 @@ function generateCSV(xhr,url){
 	    }}
 	};
 }
+
 LabelReports = function() {
 	
 	//var labelPrintHistoryTable;
@@ -555,6 +604,15 @@ LabelReports = function() {
 		formData.append('fromdatepicker', document.getElementById('fromdatepicker').value.trim());
 		formData.append('todatepicker', document.getElementById('todatepicker').value.trim());
 		formData.append('datatoshow', action);
+		// QC 47471 Passed selected warehouses on the Controller 
+		var selectedWhs = '';
+		$('#whsCd :selected').each(function() {
+			if(selectedWhs != '')
+				selectedWhs +=','+ $(this)[0].id;
+			else
+				selectedWhs += $(this)[0].id;
+		});
+		formData.append('selectedWarehouses', selectedWhs);
 		$('#processingModal').modal('show');
 		labelPrintHistory.report2Table.clear();
 		var xhr = new XMLHttpRequest();
@@ -636,6 +694,15 @@ LabelReports = function() {
 		formData.append('fromdatepicker', document.getElementById('fromdatepicker').value.trim());
 		formData.append('todatepicker', document.getElementById('todatepicker').value.trim());
 		formData.append('datatoshow', action);
+		// QC 47471 Passed selected warehouses on the Controller 
+		var selectedWhs = '';
+		$('#warehouseCd :selected').each(function() {
+			if(selectedWhs != '')
+				selectedWhs +=','+ $(this)[0].id;
+			else
+				selectedWhs += $(this)[0].id;
+		});
+		formData.append('selectedWarehouses', selectedWhs);
 		$('#processingModal').modal('show');
 		labelPrintHistory.report4Table.clear();
 		var xhr = new XMLHttpRequest();
@@ -663,6 +730,25 @@ LabelReports = function() {
 	    		}
 			};
 		}
+		xhr.send(formData);
+		return false;
+	}
+	//QC 47471 Added to fetch all warehouses
+	this.getAllWarehouses =function() {
+	//function getAllWarehouses() {
+		$('#processingModal').modal('show');
+		warehouses = [];
+		var formData = new FormData();
+		var xhr = new XMLHttpRequest();
+		xhr.open('POST', '/report/getAllWarehouses', true);
+		xhr.onload = function () {
+			$('#processingModal').modal('hide');
+			var result = JSON.parse(xhr.response);
+			/*for(var warehouse : result.warehouseList){
+				whsCds.push(warehouse);
+			}*/
+			warehouses.push(result.warehouseList);
+		};
 		xhr.send(formData);
 		return false;
 	}

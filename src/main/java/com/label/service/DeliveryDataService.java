@@ -19,9 +19,9 @@ import com.label.model.LabelPrintData;
 import com.label.webservice.ECCShipLabelInstructionsVSClient;
 import com.label.webservice.EvolveFreightCarrierVSClient;
 
-import getECCShipLabelInstructionsVS.wsdl.ZLOG301ECCTOWBSSHPINSTResponse;
-import getEvolveFreightCarrierVS.wsdl.ZPTPCARRIERFREIGHTResponse;
-import getEvolveFreightCarrierVS.wsdl.ZSPTPFRECARRIERITM;
+import getECCShipLabelInstructions.wsdl.ZLOG301ECCTOWBSSHPINSTResponse;
+import getEvolveFreightCarrier.wsdl.ZPTPCARRIERFREIGHTResponse;
+import getEvolveFreightCarrier.wsdl.ZSPTPFRECARRIERITM;
 
 @Component
 public class DeliveryDataService {
@@ -83,7 +83,7 @@ public class DeliveryDataService {
 		LabelPrintData labelPrintData = new LabelPrintData();
 		String pbFree = "";
 		//redPrairieService.getRPdata(deliveryNo, deliveryLineNo);
-		log.info(" 1 - START RP12 processing...");
+		log.info(" 1 - START LOG301 processing...");
 		ZLOG301ECCTOWBSSHPINSTResponse deliveryBySHC = shipLabelClient.call(deliveryNo, deliveryLineNo);
 		if (deliveryBySHC == null || StringUtils.isBlank(deliveryBySHC.getEOUTPUT().getVBELN())) {
 			return null;
@@ -108,6 +108,13 @@ public class DeliveryDataService {
 		labelPrintData.setMfgPartNumber(deliveryBySHC.getEOUTPUT().getMFRPN());
 		labelPrintData.setOrderType(deliveryBySHC.getEOUTPUT().getAUART());
 		labelPrintData.setPartDesc(deliveryBySHC.getEOUTPUT().getCSTD1());
+		//QC47600
+		labelPrintData.setProcStrategyCd(deliveryBySHC.getEOUTPUT().getPRCCODE());
+		labelPrintData.setSoldToAccNo(deliveryBySHC.getEOUTPUT().getSOLDTO());
+		labelPrintData.setShipToAccNo(deliveryBySHC.getEOUTPUT().getSHIPTO());
+		labelPrintData.setBillToAccNo(deliveryBySHC.getEOUTPUT().getBILLTO());
+		labelPrintData.setVendorPartNo(deliveryBySHC.getEOUTPUT().getVENDPARTNO());
+		//QC47600
 		pbFree = (String)deliveryBySHC.getEOUTPUT().getMATPBFREE();
 		log.info("SAP Values - pbFree: "+(pbFree != null ? pbFree : "null from SAP")+" | green: "+(deliveryBySHC.getEOUTPUT().getMATGREEN() != null ? deliveryBySHC.getEOUTPUT().getMATGREEN() : "null from SAP")+" | rohs: "+(deliveryBySHC.getEOUTPUT().getMATROHS() != null ? deliveryBySHC.getEOUTPUT().getMATROHS() : "null from SAP"));
 		labelPrintData.setPbfree(pbfreeMap.get(deliveryBySHC.getEOUTPUT().getMATPBFREE()));

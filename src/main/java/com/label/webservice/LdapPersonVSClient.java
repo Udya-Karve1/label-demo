@@ -15,10 +15,10 @@ import org.springframework.ws.client.core.support.WebServiceGatewaySupport;
 import org.springframework.ws.soap.saaj.SaajSoapMessage;
 import org.springframework.ws.transport.TransportConstants;
 
-import getLdapPersonVS.wsdl.GetLdapPerson;
-import getLdapPersonVS.wsdl.GetLdapPersonRequest;
-import getLdapPersonVS.wsdl.GetLdapPersonResponse;
-import getLdapPersonVS.wsdl.Results;
+import getLdapPerson.wsdl.GetLdapPerson;
+import getLdapPerson.wsdl.GetLdapPersonRequest;
+import getLdapPerson.wsdl.GetLdapPersonResponse;
+import getLdapPerson.wsdl.Results;
 
 public class LdapPersonVSClient extends WebServiceGatewaySupport {
 
@@ -31,7 +31,7 @@ public class LdapPersonVSClient extends WebServiceGatewaySupport {
 		request.getId().add(employeeId);
 		ldapPerson.setGetLdapPersonRequest(request);
 		
-		getLdapPersonVS.wsdl.ObjectFactory of = new getLdapPersonVS.wsdl.ObjectFactory();
+		getLdapPerson.wsdl.ObjectFactory of = new getLdapPerson.wsdl.ObjectFactory();
 		Results result = null;
 		try {
 			JAXBElement<GetLdapPersonResponse> obj = (JAXBElement<GetLdapPersonResponse>)getWebServiceTemplate().marshalSendAndReceive(of.createGetLdapPerson(ldapPerson), new WebServiceMessageCallback() {

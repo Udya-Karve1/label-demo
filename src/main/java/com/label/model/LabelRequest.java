@@ -21,6 +21,13 @@ public class LabelRequest {
 	private Integer printQty;
 	private List<PackageData> packageDataList;
 	private TreeMap<Integer, List<DateCode>> dateCodeBoxData;
+	//QC47600
+	private String procStrategyCd;
+	private String soldToAccNo;
+	private String shipToAccNo;
+	private String billToAccNo;
+	private String vendorPartNo;
+	//QC47600
 	
 	public Integer getTotalQuantityAcrossAllBoxes() {
 		int total = 0;

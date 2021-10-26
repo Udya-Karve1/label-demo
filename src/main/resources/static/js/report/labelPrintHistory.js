@@ -28,7 +28,16 @@ $(document).ready(function(){
 	        		}
 	        	}
 	        },
-    		{targets: 2, data: "createDt", 
+	        /*QC 47471 - Added below target to fetch warehouse code*/
+	        {targets: 2, data: "createUser", 
+	        	render: function (data, type, row, meta) {
+	        		if(data && data != null && data.warehouse && data.warehouse != null)
+	        			return data.warehouse.code;
+	        		else
+	        			return "";
+	        	}
+	        },
+    		{targets: 3, data: "createDt", 
 	        	render: function (data, type, row, meta) {
 	        		if (type === 'display' || type === 'filter') {
 	        			try {
@@ -40,7 +49,7 @@ $(document).ready(function(){
         			return general.dateStringToDate(data);
 	        	}
 	        },
-    		{targets: 3, data: "createUser", 
+    		{targets: 4, data: "createUser", 
 	        	render: function (data, type, row, meta) {
 	        		return data.avnetGlobalUserId + '-' + data.firstNm + ' ' + data.lastNm;
 	        	}

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions name="getLdapPerson_Wsd" targetNamespace="http://www.avnet.com/AvAsapIdentityManagementSystem/Public/getLdapPerson_Wsd" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soapjms="http://www.w3.org/2008/07/soap/bindings/JMS/" xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/" xmlns:tns="http://carob1/AvAsapIdentityManagementSystem/Public/getLdapPerson_Wsd" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns1="http://www.avnet.com/AvAsapIdentityManagementSystem/Public/getLdapPerson_Wsd">
+  <wsdl:types>
+    <xsd:schema targetNamespace="http://www.avnet.com/AvAsapIdentityManagementSystem/Public/getLdapPerson_Wsd" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:tns="http://www.avnet.com/AvAsapIdentityManagementSystem/Public/getLdapPerson_Wsd">
+          <xsd:complexType name="getLdapPerson">
+            <xsd:sequence>
+              <xsd:element name="debug" nillable="true" type="xsd:string"/>
+              <xsd:element name="getLdapPersonRequest" nillable="true" type="tns:getLdapPersonRequest"/>
+            </xsd:sequence>
+          </xsd:complexType>
+          <xsd:complexType name="getLdapPersonRequest">
+            <xsd:sequence>
+              <xsd:element name="id" nillable="true" type="xsd:string" minOccurs="0" maxOccurs="unbounded"/>
+              <xsd:element name="firstName" nillable="true" type="xsd:string" minOccurs="0"/>
+              <xsd:element name="lastName" nillable="true" type="xsd:string" minOccurs="0"/>
+              <xsd:element name="email" nillable="true" type="xsd:string" minOccurs="0"/>
+              <xsd:element name="retrieveRoles" nillable="true" type="xsd:boolean" minOccurs="0"/>
+              <xsd:element name="location" nillable="true" type="tns:location" minOccurs="0"/>
+            </xsd:sequence>
+          </xsd:complexType>
+          <xsd:simpleType name="location">
+            <xsd:restriction base="xsd:string">
+              <xsd:whiteSpace value="preserve"/>
+              <xsd:enumeration value="INTERNAL"/>
+              <xsd:enumeration value="EXTERNAL"/>
+            </xsd:restriction>
+          </xsd:simpleType>
+          <xsd:complexType name="getLdapPersonResponse">
+            <xsd:sequence>
+              <xsd:element name="getLdapPersonResponse" nillable="true" type="tns:getLdapPersonResponse2" minOccurs="0"/>
+            </xsd:sequence>
+          </xsd:complexType>
+          <xsd:complexType name="getLdapPersonResponse2">
+            <xsd:sequence>
+              <xsd:element name="results" nillable="true" type="tns:results" minOccurs="0" maxOccurs="unbounded"/>
+            </xsd:sequence>
+          </xsd:complexType>
+          <xsd:complexType name="results">
+            <xsd:sequence>
+              <xsd:element name="id" nillable="true" type="xsd:string"/>
+              <xsd:element name="firstName" nillable="true" type="xsd:string" minOccurs="0"/>
+              <xsd:element name="lastName" nillable="true" type="xsd:string" minOccurs="0"/>
+              <xsd:element name="email" nillable="true" type="xsd:string" minOccurs="0"/>
+              <xsd:element name="title" nillable="true" type="xsd:string" minOccurs="0"/>
+              <xsd:element name="manager" nillable="true" type="xsd:string" minOccurs="0"/>
+              <xsd:element name="phoneNumber" nillable="true" type="xsd:string" minOccurs="0"/>
+              <xsd:element name="address" nillable="true" type="tns:address" minOccurs="0"/>
+              <xsd:element name="avnetStatusCode" nillable="true" type="xsd:string" minOccurs="0"/>
+              <xsd:element name="roles" nillable="true" type="tns:roles" minOccurs="0" maxOccurs="unbounded"/>
+            </xsd:sequence>
+          </xsd:complexType>
+          <xsd:complexType name="address">
+            <xsd:sequence>
+              <xsd:element name="street" nillable="true" type="xsd:string" minOccurs="0"/>
+              <xsd:element name="state" nillable="true" type="xsd:string" minOccurs="0"/>
+              <xsd:element name="postalCode" nillable="true" type="xsd:string" minOccurs="0"/>
+            </xsd:sequence>
+          </xsd:complexType>
+          <xsd:complexType name="roles">
+            <xsd:sequence>
+              <xsd:element name="name" nillable="true" type="xsd:string"/>
+              <xsd:element name="description" nillable="true" type="xsd:string" minOccurs="0"/>
+            </xsd:sequence>
+          </xsd:complexType>
+        			<xsd:element name="getLdapPerson" type="tns1:getLdapPerson"/>
+			<xsd:element name="getLdapPersonResponse" type="tns1:getLdapPersonResponse"/>
+	</xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="getLdapPerson_Wsd_PortType_getLdapPersonResponse">
+    <wsdl:part name="parameters" element="tns1:getLdapPersonResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getLdapPerson_Wsd_PortType_getLdapPerson">
+    <wsdl:part name="parameters" element="tns1:getLdapPerson">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:portType name="getLdapPerson_Wsd_PortType">
+    <wsdl:operation name="getLdapPerson">
+      <wsdl:input message="tns1:getLdapPerson_Wsd_PortType_getLdapPerson">
+    </wsdl:input>
+      <wsdl:output message="tns1:getLdapPerson_Wsd_PortType_getLdapPersonResponse">
+    </wsdl:output>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="AvAsapIdentityManagementSystem_Public_getLdapPerson_Wsd_Binder" type="tns1:getLdapPerson_Wsd_PortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="getLdapPerson">
+      <soap:operation soapAction="AvAsapIdentityManagementSystem_Public_getLdapPerson_Wsd_Binder_getLdapPerson" style="document"/>
+      <wsdl:input>
+        <soap:body parts="parameters" use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body parts="parameters" use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="getLdapPerson_Wsd">
+    <wsdl:port name="AvAsapIdentityManagementSystem_Public_getLdapPerson_Wsd_Port" binding="tns1:AvAsapIdentityManagementSystem_Public_getLdapPerson_Wsd_Binder">
+      <soap:address location="http://europa2p.avnet.com:5555/ws/AvIdentityManagementSystem.Public:getLdapPerson_Wsd/AvAsapIdentityManagementSystem_Public_getLdapPerson_Wsd_Port"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

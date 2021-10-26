@@ -4,8 +4,8 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.ws.client.core.support.WebServiceGatewaySupport;
 
-import getEvolveFreightCarrierVS.wsdl.ZPTPCARRIERFREIGHT;
-import getEvolveFreightCarrierVS.wsdl.ZPTPCARRIERFREIGHTResponse;
+import getEvolveFreightCarrier.wsdl.ZPTPCARRIERFREIGHT;
+import getEvolveFreightCarrier.wsdl.ZPTPCARRIERFREIGHTResponse;
 
 public class EvolveFreightCarrierVSClient extends WebServiceGatewaySupport {
 	

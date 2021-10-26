@@ -34,4 +34,6 @@ public class ReportData {
 	private String innerTime;
 	private String outterTime;
 	private String deviceTime;
+	private String whsCd; //QC 47471 Added warehouse code
+	private String soldToAccNo; //QC 47471 Added Sold To Account No
 }

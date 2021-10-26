@@ -65,6 +65,13 @@ public class LabelPrintData {
 	private List<LabelNote> labelNoteList;
 	private boolean rpmOrderFl;
 	private String multiDateCodeFl;
+	//QC47600
+	private String procStrategyCd;
+	private String soldToAccNo;
+	private String shipToAccNo;
+	private String billToAccNo;
+	private String vendorPartNo;
+	// QC47600
 	
 	/**
 	 * Dumps the values contained within this object. Not all of them but most.
@@ -120,6 +127,13 @@ public class LabelPrintData {
 			"dateCodeQty1: "+(this.getDateCodeQty1() != null ? this.getDateCodeQty1().intValue() : "null")+"\n"+
 			"lotCode1: "+this.getLotCode1()+"\n"+
 			"coo1: "+this.getCoo1()+"\n"+
+			//QC47600
+			"procurementStrategyCode: "+this.getProcStrategyCd()+"\n"+
+			"shipToAccountNo: "+this.getShipToAccNo()+"\n"+
+			"billToAccountNo: "+this.getBillToAccNo()+"\n"+
+			"soldToAccountNo: "+this.getSoldToAccNo()+"\n"+
+			"vendorPartNo: "+this.getVendorPartNo()+"\n"+
+			//QC47600
 			"END ***\n"
 		//	"dateCodeList: "+this.getDateCodeList().size()+"\n"+
 		//	"warehouse: "+this.getShipToCity()+"\n"+
