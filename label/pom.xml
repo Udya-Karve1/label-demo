@@ -164,11 +164,11 @@
 						</goals>
 						<configuration>
 							<schemaLanguage>WSDL</schemaLanguage>
-							<generatePackage>getECCShipLabelInstructionsVS.wsdl</generatePackage>
+							<generatePackage>getECCShipLabelInstructions.wsdl</generatePackage>
 							<generateDirectory>${project.build.directory}/generated-sources/getECC</generateDirectory>
 							<schemas>
 								<schema>
-									<url>http://wmx-svs-prod.avnet.com:5555/ws/getECCShipLabelInstructionsVS?wsdl</url>
+									<url>src/main/resources/wsdl/getECCShipLabelInstructions.wsdl</url>
 								</schema>
 							</schemas>
 						</configuration>
@@ -195,12 +195,11 @@
 						</goals>
 						<configuration>
 							<schemaLanguage>WSDL</schemaLanguage>
-							<generatePackage>getLdapPersonVS.wsdl</generatePackage>
+							<generatePackage>getLdapPerson.wsdl</generatePackage>
 							<generateDirectory>${project.build.directory}/generated-sources/ldap</generateDirectory>
 							<schemas>
 								<schema>
-									<!-- <url>http://wmx-svs-prod.avnet.com:5555/ws/getLdapPersonVS?wsdl</url> -->
-									<url>http://wm10-svs-stage.avnet.com:5555/ws/AvIdentityManagementSystem.Public:getLdapPerson_Wsd/AvAsapIdentityManagementSystem_Public_getLdapPerson_Wsd_Port?wsdl</url>
+									<url>src/main/resources/wsdl/getLdapPerson.wsdl</url>
 								</schema>
 							</schemas>
 						</configuration>
@@ -212,11 +211,11 @@
 						</goals>
 						<configuration>
 							<schemaLanguage>WSDL</schemaLanguage>
-							<generatePackage>getEvolveFreightCarrierVS.wsdl</generatePackage>
+							<generatePackage>getEvolveFreightCarrier.wsdl</generatePackage>
 							<generateDirectory>${project.build.directory}/generated-sources/evolve</generateDirectory>
 					<schemas>
 						<schema>
-							<url>http://wmx-svs-prod.avnet.com:5555/ws/getEvolveFreightCarrierVS?wsdl</url>
+							<url>src/main/resources/wsdl/getEvolveFreightCarrier.wsdl</url>
 						</schema>
 					</schemas>
 				</configuration>

@@ -21,6 +21,7 @@ import com.label.domain.LabelPrintHistDelivery;
 import com.label.domain.LabelType;
 import com.label.domain.ReportData;
 import com.label.domain.User;
+import com.label.domain.Warehouse;
 import com.label.form.LabelPrintHistorySearch;
 import com.label.form.LabelReportSearchFilter;
 import com.label.mapper.LabelDao;
@@ -101,15 +102,15 @@ public class ReportController {
 				CSVWriter.NO_QUOTE_CHARACTER, CSVWriter.DEFAULT_ESCAPE_CHARACTER, CSVWriter.DEFAULT_LINE_END);
 //		String[] CSV_HEADER = { "Date", "User Name", "Label Package Type", "Total Job(s) Completed", "Total Label(s) Printed",
 //				"Total Time(Minutes)" };
-		String[] CSV_HEADER = { "Date", "User Name", "Inner Labels", "Outer Labels", "Device Labels",
-		"Total Label(s) Printed","Inner Time","Outer Time","Device Time","Total Time" };
+		String[] CSV_HEADER = { "Date", "User Name", "WHS CD", "Inner Labels", "Outer Labels", "Device Labels",
+		"Total Label(s) Printed","Inner Time","Outer Time","Device Time","Total Time" }; //QC 47471 added WHS CD column
 		csvWriter.writeNext(CSV_HEADER);
 		for (ReportData user : reportDataList) {
 //			String[] data = { String.valueOf(user.getJobDate()), user.getUserName(), user.getPackageType(),
 //					user.getTotalJobCompleted(), user.getTotalLabelPrinted(), user.getTotalTimeInminutes() };
-			String[] data = { String.valueOf(user.getJobDate()), user.getUserName(), user.getTotalInnerLabels(),
+			String[] data = { String.valueOf(user.getJobDate()), user.getUserName(), user.getWhsCd(), user.getTotalInnerLabels(),
 					user.getTotalOuterLabels(), user.getTotalDeviceLabel(), user.getTotalLabelPrinted(),user.getInnerTime(),user.getOutterTime(),user.getDeviceTime()
-					,user.getTotalTimeInminutes()};
+					,user.getTotalTimeInminutes()};//QC 47471 added warehouse code
 			csvWriter.writeNext(data);
 		}
 		csvWriter.close();
@@ -138,11 +139,11 @@ public class ReportController {
 		List<ReportData> reportDataList = labelDao.getReportTwo(searchFilter);
 		CSVWriter csvWriter = new CSVWriter(response.getWriter(), CSVWriter.DEFAULT_SEPARATOR,
 				CSVWriter.NO_QUOTE_CHARACTER, CSVWriter.DEFAULT_ESCAPE_CHARACTER, CSVWriter.DEFAULT_LINE_END);
-		String[] CSV_HEADER = { "Date", "SHC Code", "Label Package Type", "Total Label(s) Printed"};
+		String[] CSV_HEADER = { "Date", "WHS CD", "SHC Code", "Label Package Type", "Total Label(s) Printed"}; //QC 47471 added WHS CD column
 		csvWriter.writeNext(CSV_HEADER);
 		for (ReportData user : reportDataList) {
-			String[] data = { String.valueOf(user.getJobDate()), user.getShcCode(), user.getPackageType(),
-					          user.getTotalLabelPrinted()};
+			String[] data = { String.valueOf(user.getJobDate()),user.getWhsCd(), user.getShcCode(), user.getPackageType(),
+					          user.getTotalLabelPrinted()};//QC 47471 added warehouse code
 			csvWriter.writeNext(data);
 		}
 		csvWriter.close();
@@ -173,16 +174,16 @@ public class ReportController {
 				CSVWriter.NO_QUOTE_CHARACTER, CSVWriter.DEFAULT_ESCAPE_CHARACTER, CSVWriter.DEFAULT_LINE_END);
 //		String[] CSV_HEADER = { "Label Name","Label Package Type","SHC Code","Job ID","Job Start Date","Job Completion Date","DO","DO Line","Total Minutes Worked"
 //				,"Bill to Account No","Ship to Account No","Qty Printed"};
-		String[] CSV_HEADER = { "Job ID","DO","DO Line","SHC Code","Bill to Account No","Ship to Account No","Job Start Date","Job Completion Date",
+		String[] CSV_HEADER = { "Job ID","DO","DO Line","SHC Code", "WHS CD", "Bill to Account No","Ship to Account No", "Sold to Account No", "Job Start Date","Job Completion Date",
 				"Job Minutes Worked","Label Name","Label Package Type"
-				,"Qty Printed"};
+				,"Qty Printed"}; //QC 47471 Added warehouse code and sold to account no columns
 		csvWriter.writeNext(CSV_HEADER);
 		for (ReportData user : reportDataList) {
 //			String[] data = { user.getLabelName(),user.getPackageType(), user.getShcCode(), user.getJobId(),user.getJobStartDate(),user.getJobCompleteDate(),
 //					          user.getDeliveryNo(),user.getDeliveryLineNo(),user.getTotalJobMinute(),user.getBillToAccNo(),user.getShipToAccNo(),user.getQtyPrinted()};
-			String[] data = { user.getJobId(),user.getDeliveryNo(),user.getDeliveryLineNo(),user.getShcCode(),user.getBillToAccNo(),user.getShipToAccNo(),
+			String[] data = { user.getJobId(),user.getDeliveryNo(),user.getDeliveryLineNo(),user.getShcCode(),user.getWhsCd(), user.getBillToAccNo(),user.getShipToAccNo(), user.getSoldToAccNo(),
 							  user.getJobStartDate(),user.getJobCompleteDate(),user.getTotalJobMinute(),user.getLabelName(),user.getPackageType(),  
-							  user.getQtyPrinted()};
+							  user.getQtyPrinted()}; //QC 47471 Added warehouse code and sold to account no
 			csvWriter.writeNext(data);
 		}
 		csvWriter.close();
@@ -194,7 +195,7 @@ public class ReportController {
 		Map<String, Object> params = new HashMap<String, Object>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<ReportData> reportDataList = labelDao.getReportFour(searchFilter.getFromdatepicker(),
-				searchFilter.getTodatepicker());
+				searchFilter.getTodatepicker(),searchFilter.getSelectedWarehouses());
 		if (null != reportDataList && reportDataList.size() > 0) {
 			params.put("report4", reportDataList);
 		} else {
@@ -212,18 +213,29 @@ public class ReportController {
 		String reportName = "Label Summary Report.csv";
 		response.setHeader("Content-disposition", "attachment;filename=" + reportName);
 		List<ReportData> reportDataList = labelDao.getReportFour(searchFilter.getFromdatepicker(),
-				searchFilter.getTodatepicker());
+				searchFilter.getTodatepicker(),searchFilter.getSelectedWarehouses());
 		CSVWriter csvWriter = new CSVWriter(response.getWriter(), CSVWriter.DEFAULT_SEPARATOR,
 				CSVWriter.NO_QUOTE_CHARACTER, CSVWriter.DEFAULT_ESCAPE_CHARACTER, CSVWriter.DEFAULT_LINE_END);
-		String[] CSV_HEADER = { "Label", "Last Print Date", "Total Print Count" };
+		String[] CSV_HEADER = { "WHS CD", "Label", "Last Print Date", "Total Print Count" }; //QC 47471 Added warehouse code column
 		csvWriter.writeNext(CSV_HEADER);
 		for (ReportData user : reportDataList) {
-			String[] data = { String.valueOf(user.getLabelName()), user.getLastPrintDate(), user.getTotalPrintCount() };
+			String[] data = { user.getWhsCd(), String.valueOf(user.getLabelName()), user.getLastPrintDate(), user.getTotalPrintCount() };//QC 47471 Added warehouse code 
 			csvWriter.writeNext(data);
 		}
 		csvWriter.close();
 
 	}
-	 
+	  
+	  //QC 47471 Added to fetch all warehouses
+	  @RequestMapping(value = "/report/getAllWarehouses")
+	  @ResponseBody 
+	  public Map<String, Object> getAllWarehouses() {
+		Map<String, Object> params = new HashMap<String, Object>();
+		List<Warehouse> warehouseList = labelDao.getWarehouseList();
+		if (null != warehouseList && warehouseList.size() > 0) {
+			params.put("warehouseList", warehouseList);
+		} 
+		return params;
+	} 
 
 }

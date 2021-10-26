@@ -41,7 +41,7 @@ public class EvolveFreightCarrierVSConfig  extends CustomSSLConfiguration{
 	public Jaxb2Marshaller EvolveFreightCarrierVSMarshaller() {
 		Jaxb2Marshaller marshaller = new Jaxb2Marshaller();
 		// this is the package name specified in the <generatePackage> specified in pom.xml
-		marshaller.setContextPath("getEvolveFreightCarrierVS.wsdl");
+		marshaller.setContextPath("getEvolveFreightCarrier.wsdl");
 		return marshaller;
 	}
 

@@ -14,4 +14,5 @@ public class LabelReportSearchFilter {
 	private String shccode;
 	private String deliveryNo;
 	private String lblname;
+	private String selectedWarehouses;
 }

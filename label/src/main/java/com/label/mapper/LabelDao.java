@@ -1,10 +1,8 @@
 package com.label.mapper;
 
-import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -20,8 +18,6 @@ import com.label.domain.AvgCostXref;
 import com.label.domain.CodeName;
 import com.label.domain.Country;
 import com.label.domain.EnvironmentProperty;
-import com.label.domain.Label;
-import com.label.domain.LabelField;
 import com.label.domain.Job;
 import com.label.domain.JobAudit;
 import com.label.domain.JobData;
@@ -778,7 +774,7 @@ public class LabelDao {
 	
 	// DC :41084 
 	// Modified this method as a part of QC #44840
-	public List<ReportData> getReportFour(Date fromdate,Date todate) {
+	public List<ReportData> getReportFour(Date fromdate,Date todate, String selectedWarehouses) {
 		
 		//return labelMapper.getReportFour(fromdate,todate); 
 		
@@ -804,20 +800,20 @@ public class LabelDao {
 					
 					if (fromdate.before(checkDate) && todate.before(checkDate)) {
 						//System.out.println("1st");
-						return labelMapper.getReportFour(fromdate,todate); 
+						return labelMapper.getReportFour(fromdate,todate,selectedWarehouses); 
 					}
 					
 					else if (fromdate.after(checkDate) && todate.after(checkDate)) {
 						//System.out.println("2nd");
 						
-						return labelMapper.getReportFourNew(fromdate,todate);
+						return labelMapper.getReportFourNew(fromdate,todate,selectedWarehouses);
 					}
 					
 					else if (fromdate.before(checkDate) && todate.after(checkDate)) {
 						
 						//System.out.println("3rd");
-						reportData = labelMapper.getReportFour(fromdate,checkDate);
-						List<ReportData> newReportData = labelMapper.getReportFourNew(checkDate,todate);
+						reportData = labelMapper.getReportFour(fromdate,checkDate,selectedWarehouses);
+						List<ReportData> newReportData = labelMapper.getReportFourNew(checkDate,todate,selectedWarehouses);
 						if (reportData == null || reportData.size()<1) {
 							reportData.addAll(newReportData);
 							return reportData;

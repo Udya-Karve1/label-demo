@@ -9,6 +9,6 @@ public class LabelPrintHistorySearch {
 	private String searchLabelTypeCode;
 	private String deliveryNo;
 	private String deliveryLineNo;
-	private Integer timezoneOffest;
+	private Double timezoneOffest; // Changed the datatype to Double
 	private Integer languageId;
 }
