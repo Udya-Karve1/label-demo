@@ -70,10 +70,11 @@ public class RedPrairieService {
 				dateCode.setCoo(cleanNonAsciiAndTrim(results.getString(RedPrairieService.ORGCOD)));
 				// dateCode.setLoadId(cleanNonAsciiAndTrim(results.getString(RedPrairieService.INV_ATTR_STR2)));
 				dateCode.setLoadId(cleanNonAsciiAndTrim(results.getString(RedPrairieService.LODNUM)));
-				dateCode.setBillToCustomer(cleanNonAsciiAndTrim(results.getString(RedPrairieService.BTCUST)));
+				//QC 47600 - Commented Bill To, Ship To and Sold To. This will comes from IN_LOG301 service
+				/*dateCode.setBillToCustomer(cleanNonAsciiAndTrim(results.getString(RedPrairieService.BTCUST)));
 				dateCode.setShipToCustomer(cleanNonAsciiAndTrim(results.getString(RedPrairieService.STCUST)));
 				// ME: 07/13/2021 - QC 47471 
-				dateCode.setSoldToCustomer(cleanNonAsciiAndTrim(results.getString(RedPrairieService.UC_SOLD_TO)));
+				dateCode.setSoldToCustomer(cleanNonAsciiAndTrim(results.getString(RedPrairieService.UC_SOLD_TO)));*/
 				// ME: 08/07/2019 - Added for these 2 new attributes
 				dateCode.setCaseIdentifier(cleanNonAsciiAndTrim(results.getString(RedPrairieService.CASE_IDENTIFIER)));
 				dateCode.setPieceIdentifier(
@@ -310,9 +311,9 @@ public class RedPrairieService {
 	 * ME: 08/12/2021 - Removed need for route to... no longer necessary!
 	 */
 	private static final String MOCA_GET_PICK_DETAILS_BY_DELIVERY = "[select p.ordnum, p.ordlin, p.wrkref, p.wrkref_dtl, p.wh_id, p.client_id, p.appqty"
-			+ ", d.inv_attr_str1, d.lotnum, d.dtlnum, d.subnum, d.orgcod, d.untqty, d.inv_attr_str13 as batchNo, s.lodnum, o.btcust, o.stcust"
+			+ ", d.inv_attr_str1, d.lotnum, d.dtlnum, d.subnum, d.orgcod, d.untqty, d.inv_attr_str13 as batchNo, s.lodnum " // , o.btcust, o.stcust" // QC 47600 - removed two columns
 			+ ", d.inv_attr_int1 as multipleDCFlag , p.ship_line_id "
-//			+", o.uc_sold_to "  //QC47600
+//			+", o.uc_sold_to "  //QC47600 - Removed Sold to
 			+ "from pckwrk_dtl p, invdtl d, invsub s, ord o "
 			+ "where p.ordnum = '@ordnum' and p.ordlin = '@ordlin' "
 			+ "and p.wrkref = d.wrkref and d.subnum = s.subnum " + "and o.ordnum = p.ordnum "
