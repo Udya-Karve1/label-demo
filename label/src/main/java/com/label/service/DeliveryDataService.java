@@ -105,7 +105,10 @@ public class DeliveryDataService {
 		labelPrintData.setInventoryPartNumber(deliveryBySHC.getEOUTPUT().getMATNR());
 		labelPrintData.setMfgCode(deliveryBySHC.getEOUTPUT().getMFGCODE());
 		labelPrintData.setMfgName(deliveryBySHC.getEOUTPUT().getMFGSNAME());
-		labelPrintData.setMfgPartNumber(deliveryBySHC.getEOUTPUT().getMFRPN());
+		//QC 48398
+		//labelPrintData.setMfgPartNumber(deliveryBySHC.getEOUTPUT().getMFRPN());
+		labelPrintData.setOrgMfgPartNumber(deliveryBySHC.getEOUTPUT().getMFRPN());
+		//
 		labelPrintData.setOrderType(deliveryBySHC.getEOUTPUT().getAUART());
 		labelPrintData.setPartDesc(deliveryBySHC.getEOUTPUT().getCSTD1());
 		//QC47600
@@ -115,6 +118,15 @@ public class DeliveryDataService {
 		labelPrintData.setBillToAccNo(deliveryBySHC.getEOUTPUT().getBILLTO());
 		labelPrintData.setVendorPartNo(deliveryBySHC.getEOUTPUT().getVENDPARTNO());
 		//QC47600
+		//QC 48398
+		if(StringUtils.isNotBlank(labelPrintData.getProcStrategyCd()) && "ONP".equals(labelPrintData.getProcStrategyCd()) && StringUtils.isNotBlank(labelPrintData.getOrgMfgPartNumber())
+				&& labelPrintData.getOrgMfgPartNumber().length()>3) {
+			labelPrintData.setMfgPartNumber(labelPrintData.getOrgMfgPartNumber().substring(3));
+		}
+		else {
+			labelPrintData.setMfgPartNumber(labelPrintData.getOrgMfgPartNumber());
+		}
+		//
 		pbFree = (String)deliveryBySHC.getEOUTPUT().getMATPBFREE();
 		log.info("SAP Values - pbFree: "+(pbFree != null ? pbFree : "null from SAP")+" | green: "+(deliveryBySHC.getEOUTPUT().getMATGREEN() != null ? deliveryBySHC.getEOUTPUT().getMATGREEN() : "null from SAP")+" | rohs: "+(deliveryBySHC.getEOUTPUT().getMATROHS() != null ? deliveryBySHC.getEOUTPUT().getMATROHS() : "null from SAP"));
 		labelPrintData.setPbfree(pbfreeMap.get(deliveryBySHC.getEOUTPUT().getMATPBFREE()));

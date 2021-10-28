@@ -72,6 +72,7 @@ public class LabelPrintData {
 	private String billToAccNo;
 	private String vendorPartNo;
 	// QC47600
+	private String orgMfgPartNumber; //QC 48398
 	
 	/**
 	 * Dumps the values contained within this object. Not all of them but most.
