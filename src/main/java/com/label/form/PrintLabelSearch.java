@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 public class PrintLabelSearch {
 
 	private String searchLabelTypeCode;
+	private String loadNumber;//QC48068
 	private String delivery;
 	private String deliveryLine;
 	private String printer;

@@ -9,7 +9,7 @@ var totalQuatity = '';
 $(document)
 .ready(
 		function() {
-
+			getWmsType();//QC48068
 			document.getElementById('DOSHCSearchButton')
 			.addEventListener('click', printLabel.search);
 			document.getElementById('cancelprintButton')
@@ -270,6 +270,34 @@ $(document)
 
 		});
 
+//QC48068 start
+function getWmsType(){
+	document.getElementById('LoadNumberDiv1').style.display = 'none';
+	document.getElementById('LoadNumberDiv2').style.display = 'none';
+	document.getElementById('LoadNumberDiv3').style.display = 'none';
+	var xhr = new XMLHttpRequest();
+	xhr.open('POST', '/label/getUserWarehouseCode', true);
+	xhr.onload = function() {
+		var result = JSON.parse(xhr.response);
+	        if(result.warehouseCode=='RP2012')
+	    	{	
+	        	document.getElementById('wmsTypeCode').value='RP2012';
+	        	$('#LoadNumberDiv1').show();
+				$('#LoadNumberDiv2').show();
+				$('#LoadNumberDiv3').show();
+	    	}
+	        else{
+	        	document.getElementById('wmsTypeCode').value='';
+	        	$('#LoadNumberDiv1').hide();
+				$('#LoadNumberDiv2').hide();
+				$('#LoadNumberDiv3').hide();
+	        }
+	};
+	xhr.send();
+	return false;
+}
+//QC48068 end
+
 PrintLabel = function() {
 	var dateCodeListTable;
 	var labelListTable;
@@ -302,6 +330,7 @@ PrintLabel = function() {
 		document.getElementById('printErrorMessageDiv').style.display = 'none';
 		document.getElementById('delivery').value = '';
 		document.getElementById('deliveryLine').value = '';
+		document.getElementById('loadNumber').value = '';//QC48068
 		$('#delivery').focus();
 	}
 
@@ -309,7 +338,7 @@ PrintLabel = function() {
 		if(openJobData != null) {
 			document.getElementById('delivery').value = openJobData.deliveryNo;
 			document.getElementById('deliveryLine').value = openJobData.deliveryLineNo;
-
+			document.getElementById('loadNumber').value = '';//QC48068
 		}
 		$('#errorMessageDiv').hide();
 	}
@@ -1241,12 +1270,36 @@ PrintLabel = function() {
 			var delivery = document.getElementById('delivery').value.trim();
 			var deliveryLine = document.getElementById('deliveryLine').value
 			.trim();
-			if (delivery == '' || deliveryLine == '') {
-				valid = false;
-			} else {
-				formData.append('delivery', delivery);
-				formData.append('deliveryLine', deliveryLine);
+			//QC48068 start
+			var loadNumber=document.getElementById('loadNumber').value
+			.trim();
+			if(document.getElementById('wmsTypeCode').value=='RP2012'){
+				if (loadNumber == '' && delivery == '' ) {
+					valid = false;
+				}
+				else if(loadNumber == ''){
+					if(delivery == '' || deliveryLine == ''){
+						valid = false;
+					}
+					else {
+						formData.append('delivery', delivery);
+						formData.append('deliveryLine', deliveryLine);
+					}
+				}
+				else {
+					formData.append('delivery', delivery);
+					formData.append('deliveryLine', deliveryLine);
+					formData.append('loadNumber',loadNumber);
+				}
 			}
+			else{
+				if (delivery == '' || deliveryLine == '') {
+					valid = false;
+				} else {
+					formData.append('delivery', delivery);
+					formData.append('deliveryLine', deliveryLine);
+				}
+			}//QC48068 end
 			// document.getElementById('RECWYSearchButton').visible
 			$('#RECWYSearchButton').hide();
 
@@ -1408,6 +1461,12 @@ PrintLabel = function() {
 		printLabel.dateCodeListTable.clear();
 	}
 	this.searchResultDOSHC = function(result) {
+		if(typeof(result.deliveryNumber)!= 'undefined' && result.deliveryNumber != null){
+			console.log(result.deliveryNumber);
+			console.log(result.deliveryLineNumber);
+			document.getElementById("delivery").value=result.deliveryNumber;
+			document.getElementById("deliveryLine").value=result.deliveryLineNumber;
+		}
 		$("#printButtonfreightCarrier").hide();
 //		document.getElementById('shcUrl').href = result.shcUrl + result.shc;
 //		document.getElementById('shcUrl').innerHTML = result.shc;

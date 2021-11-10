@@ -2,7 +2,9 @@ package com.label.service;
 
 import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
@@ -11,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.label.domain.LabelNote;
+import com.label.domain.LabelType;
 import com.label.domain.User;
 import com.label.model.DateCode;
 import com.label.springconfig.YAMLConfig;
@@ -155,7 +158,28 @@ public class RedPrairieService {
 		return retVal;
 	}
 	
-	
+	//QC48068 start
+	public Map<String,String> getDoByLoadNumberRP2021(String loadNo) {
+		MocaConnection conn = null;
+		Map<String,String> map= new HashMap<>();
+		try {
+			conn = this.getNewRedPrairieConnection();
+			MocaResults results = conn.executeCommandWithArgs(MOCA_GET_DO_BY_LOADNUMBER.replaceAll("@subnum", loadNo));
+			while (results.next()) {
+				map.put("do", cleanNonAsciiAndTrim(results.getString("DO")));
+				map.put("line", cleanNonAsciiAndTrim(results.getString("DOLine")));
+			}
+		} catch (com.redprairie.moca.NotFoundException nfe) {
+			// No need log an error this is expected for non RPM orders
+		} catch (Exception e) {
+			log.error(" | Problem getting do from RP12 for loadNo:" + loadNo , e);
+		} finally {
+			this.closeRedPrairieConnection(conn);
+		}
+		System.out.println("MAP***"+map);
+		return map;
+	}
+	//QC48068 end 
 	/*
 	 * MocaResults results =
 	 * conn.executeCommandWithArgs(MOCA_GET_LABEL_NOTES_BY_DELIVERY
@@ -335,7 +359,11 @@ public class RedPrairieService {
 	 * "inner join inventory_view iv on iv.wrkref = pd.wrkref " +
 	 * "where pd.ordnum = '@ordnum' and pd.ordlin = '@ordlin']";
 	 */
-
+	//QC48068 start
+	private static final String MOCA_GET_DO_BY_LOADNUMBER = "[select p.ordnum as DO, p.ordlin as DOLine from invdtl d, pckwrk_dtl p "
+			+ " where d.wrkref_dtl = p.wrkref_dtl and d.subnum ='@subnum']";
+	//QC48068 end
+	
 	private static final String MOCA_GET_LABEL_NOTES_BY_DELIVERY = "[select distinct n.notlin, n.nottxt "
 			+ "from ord_line_note n where n.wh_id = 'USMC' and n.nottyp in ('I') "
 			+ "and n.ordnum = '@ordnum' and n.ordlin = '@ordlin' order by n.notlin]";
