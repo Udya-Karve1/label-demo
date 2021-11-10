@@ -11,7 +11,7 @@
 </head>
 <body class="screenshot">
 	<header th:replace="fragments/general.html :: header"></header>
-
+<input type="hidden" id="wmsTypeCode" value="" ><!-- QC48068 -->
 	<div class='ui-main'>
 		<div class="form-row mb-2">
 			<div class="col-md-6 mb-4">
@@ -66,6 +66,18 @@
 	</div>
 	
 	<div class="form-row mb-2 ml-3" id="DOSHCDiv">
+		<!--QC48068 start -->
+		 
+		<div class="col-md-1 p-1" id="LoadNumberDiv1" style="display:none;">
+			<label for="loadNumber" class="font-weight-bold"
+				th:text="#{load.number}">Load Number</label>
+		</div>
+		<div class="col-md-1" id="LoadNumberDiv2" style="display:none;">
+			<input type="text" class="form-control" id="loadNumber" maxlength="12"
+				th:value="${loadNumber}">
+		</div>
+		<div class="col-md-1.5 p-1" id="LoadNumberDiv3" style="display:none;"> <label class="font-weight-bold">OR</label> </div>
+		<!--QC48068 end -->
 		<div class="col-md-1.5 p-1">
 			<label for="delivery" class="font-weight-bold"
 				th:text="#{delivery.line}">Delivery Line</label>
@@ -74,11 +86,12 @@
 			<input type="text" class="form-control" id="delivery" maxlength="12"
 				th:value="${delivery}">
 		</div>
-		<div class="col-md-1.5 p-1">
+		<!--QC48068 shortened the length of line item -->
+		<div class="col-md-1 p-1">
 			<label for="deliveryLine" class="font-weight-bold"
 				th:text="#{line.item}">Line Item</label>
 		</div>
-		<div class="col-md-2">
+		<div class="col-md-1">
 			<input type="text" class="form-control" id="deliveryLine"
 				maxlength="4" th:value="${deliveryLine}">
 		</div>

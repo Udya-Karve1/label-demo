@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
-
+import com.label.fileUpload.FtpHelper;
 import com.label.domain.AvgCostPerLoad;
 import com.label.domain.CodeName;
 import com.label.domain.Country;
@@ -38,10 +38,17 @@ import com.label.domain.JobRequest;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
 import com.label.domain.LabelNote;
+import com.label.domain.LabelPackagingType;
 import com.label.domain.LabelPrintAudit;
 import com.label.domain.LabelPrintHistDelivery;
+import com.label.domain.LabelPrinter;
 import com.label.domain.LabelType;
 import com.label.domain.User;
+import com.label.domain.Job;
+import com.label.domain.JobAudit;
+import com.label.domain.JobLoad;
+import com.label.domain.JobLoadLabel;
+import com.label.domain.JobRequest;
 import com.label.fileUpload.FtpHelper;
 import com.label.form.PrintLabelSearch;
 import com.label.form.UpdateLabelSearch;
@@ -99,7 +106,16 @@ public class LabelController {
 		params.put("themeTxPath", user.getThemeTxPath());
 		return new ModelAndView("label/history", params);
 	}
-
+	//QC48068 start
+	@RequestMapping(value = "/label/getUserWarehouseCode")
+	@ResponseBody
+	public Map<String, String> getUserWarehouseCode() {
+		Map<String, String> map = new HashMap<>();
+		User user = labelDao.getAuthenticatedlUser();
+		map.put("warehouseCode", user.getWarehouse().getWmsTypeCd());
+		return map;
+	}
+	//QC48068 end
 	@RequestMapping(value = "/label/printScreen")
 	public ModelAndView printScreen(ModelMap model) {
 		User user = labelDao.getAuthenticatedlUser();
@@ -141,6 +157,7 @@ public class LabelController {
 	@RequestMapping(value = "/label/printSearch")
 	@ResponseBody
 	public Map<String, Object> printSearch(@ModelAttribute PrintLabelSearch printLabelSearch) {
+		System.out.println("printLabelSearch before call:"+printLabelSearch);
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> map = new HashMap<String,Object>();
 		List<String> errorMessages = new ArrayList<String>();
@@ -152,6 +169,30 @@ public class LabelController {
 		List<JobLoad> printedLoads=null;
 		List<JobLoad> printedLoads1=null;
 		List<JobLoad> printedLoads2=new ArrayList<>();
+		//QC48068 start
+		if(StringUtils.isNotBlank(printLabelSearch.getLoadNumber()) && 
+				!StringUtils.isNotBlank(printLabelSearch.getDelivery()) &&
+				!StringUtils.isNotBlank(printLabelSearch.getDeliveryLine())) {
+			 Map<String,String> doMap= new HashMap<>();
+			 String delivery=null;
+			 String line=null;
+			 doMap=redPrairieService.getDoByLoadNumberRP2021(printLabelSearch.getLoadNumber());
+			 if(doMap.isEmpty()) {
+				 printLabelSearch.setDelivery("");
+				 printLabelSearch.setDeliveryLine("");
+			 }else {
+				 delivery= doMap.get("do");
+				 line=doMap.get("line");
+				 printLabelSearch.setDelivery(delivery);
+				 printLabelSearch.setDeliveryLine(line);
+				
+			 }
+			 
+			 map.put("deliveryNumber",delivery );
+			 map.put("deliveryLineNumber",line );
+		}
+		//QC48068 end
+		 System.out.println("printLabelSearch final:"+printLabelSearch);
 		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())) {
 			Job openJob = labelDao.getOpenJobByUser(user);
 			if(openJob != null) {
