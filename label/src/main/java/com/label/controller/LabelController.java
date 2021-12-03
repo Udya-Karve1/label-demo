@@ -1044,6 +1044,7 @@ public class LabelController {
 						// If not in the object just set the weight to blank.
 						try {
 							String packageWeight = (String)obj.getString("packageWeight");
+							//String packageWeight = obj.get("packageWeight").toString(); //QC47682
 							if(packageWeight != null && !"".equalsIgnoreCase(packageWeight.trim())) {
 								packageData.setWeight(obj.getString("packageWeight"));
 							} else {

@@ -7,6 +7,9 @@
 .table-striped tbody tr:visible:nth-of-type(odd) {
 	background: rgba(0, 0, 0, 0.05);
 }
+.checkboxAlignment{
+    min-height: 1.5rem;
+}
 </style>
 </head>
 <body class="screenshot">
@@ -171,7 +174,7 @@
 		style="display: none">
 		<div class="col-md-7 m-0 float-left p-0 pr-1 pb-4">
 			<form id="printForm" class="mb-2" novalidate>
-				<div class="card">
+				<div class="card" style="width:50%;">
 					<div class="card-header p-2" th:text="#{labels.checked.print}">Labels
 						That Are Checked Will Print</div>
 					<div id="labelListDiv" class="card-body p-2">
@@ -182,6 +185,7 @@
 								<tr>
 									<th th:text="#{label}">Label</th>
 									<th th:text="#{type}">Type</th>
+									<th th:text="Select">Select</th>
 								</tr>
 							</thead>
 						</table>

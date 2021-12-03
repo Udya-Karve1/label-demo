@@ -6,6 +6,9 @@ var labeldataValues = [];
 var lastfiveSearchVal = [];
 var lastfiveDeliveryLinechVal = [];
 var totalQuatity = '';
+var checkedLabels=[]; //QC47682
+var checkedLabelsCount=0;
+var globalUId=0;
 $(document)
 .ready(
 		function() {
@@ -92,11 +95,18 @@ $(document)
 						columnDefs : [
 							{
 								targets : 0,
+								className: "text-center",
 								data : "name"
 							},
 							{
 								targets : 1,className: "text-center",
 								data : "packagingTypeName",
+								orderable : false
+							},
+							{
+								targets : 2,
+								className: "text-center",
+								data : "selectCheck",
 								orderable : false
 							}
 							]
@@ -421,6 +431,7 @@ PrintLabel = function() {
 	}
 
 	this.printPage = function(uid) {
+		globalUId=uid;
 		$('#dateCodeListDiv').hide();
 		document.getElementById('printSuccessMessageDiv').style.display = 'none';
 		document.getElementById('printErrorMessageDiv').style.display = 'none';
@@ -459,9 +470,44 @@ PrintLabel = function() {
 				"fieldHelp" : '',
 				"printLabelByLoad" : []
 		}
+		
+		//QC47682 loop to find checked Labels with label type
+		
+		if(checkedLabelsCount == 0){
+		
+			$.each($('.labelChecked:checked'),function() {
+				var id = $(this).attr("id");
+				var labelName=id.split('-')[0];
+				var labelId=id.split('-')[1];
+				var labelTypeId=id.split('-')[2];
+				var labelTypeName = $("label[for='"+id+"']").text();
+				
+				checkedLabels.push({
+					'labelId' : labelId,
+					'labelName' : labelName,
+					'labelTypeId' : labelTypeId,
+					'labelTypeName' :labelTypeName
+				});
+	
+			});
+		}
+		
+		var quantVal = 1;
+		checkedLabels[checkedLabelsCount].quantity = quantVal;
+		
+		labelNamePrint=checkedLabels[checkedLabelsCount].labelName;
+		printLabel.labelDetailsPerPackageGrp.labelName = checkedLabels[checkedLabelsCount].labelName;
+		printLabel.labelDetailsPerPackageGrp.noOfLabel = checkedLabels[checkedLabelsCount].quantity;
+		nooflabeltoprintperpackage = checkedLabels[checkedLabelsCount].quantity;
+		printLabel.dataset.labelId = checkedLabels[checkedLabelsCount].labelId;
+		printLabel.dataset.labelQt = nooflabeltoprintperpackage;
+		//QC47682
+		
+		
+		
 		// loop over checked radio button
 
-		$.each($('.radiochecked:checked'),function() {
+		/*$.each($('.radiochecked:checked'),function() {
 			idVal = $(this).attr("id");
 			labelNamePrint = $("label[for='"+idVal+"']").text();
 			printLabel.selectedLabelId = idVal;
@@ -479,7 +525,7 @@ PrintLabel = function() {
 			printLabel.dataset.labelId = printLabel.selectedLabelId;
 			printLabel.dataset.labelQt = nooflabeltoprintperpackage;
 
-		});
+		});*/
 
 		printLabel.labelFieldsForSelectedLabel = printLabel.labelFieldsByLabel[printLabel.labelDetailsPerPackageGrp.labelName];
 		//loadIdData = [];
@@ -1548,14 +1594,14 @@ PrintLabel = function() {
 
 				});
 			}
-			labeldataValues.push({
+			/*labeldataValues.push({
 				id: result.labelList[l].id,
 				name: result.labelList[l].name,
 				packagingTypeName: result.labelList[l].packagingTypeList[0].packagingTypeName,
 				//quantity: quantity
-			})
+			})*/  //QC47682
 
-			if (flag) {
+			/*if (flag) {
 
 				labelData
 				.push({
@@ -1574,7 +1620,37 @@ PrintLabel = function() {
 					packagingTypeName : result.labelList[l].packagingTypeList[0].packagingTypeName,
 					id: result.labelList[l].id
 				});
+			}*/
+			
+			//QC47682
+			for (var k = 0; k < result.labelList[l].packagingTypeList.length; k++) {
+				if (flag) {
+	
+					labelData
+					.push({
+						name : '<label class="font-weight-bold" >'+result.labelList[l].name.substring(0, result.labelList[l].name.length-4)+'</label>',
+						//packagingTypeName : result.labelList[l].packagingTypeList[0].packagingTypeName,
+						packagingTypeName : '<label  class="font-weight-bold" for="'+result.labelList[l].packagingTypeList[k].id+'">'+result.labelList[l].packagingTypeList[k].packagingTypeName+'</label>',
+						selectCheck : '<input type="checkbox" class="labelChecked checkboxAlignment" checked="true" name="packagingTypeName" onclick = "printLabel.getSelectedId(\''+result.labelList[l].id+'\')"  id="'+result.labelList[l].packagingTypeList[k].id+'"/>',
+						id: result.labelList[l].id
+					});
+					selectedLabelDataId = result.labelList[l].id;
+				}
+				else{
+					labelData
+					.push({
+						name :'<label class="font-weight-bold" >'+result.labelList[l].name.substring(0, result.labelList[l].name.length-4)+'</label>',
+						//packagingTypeName : result.labelList[l].packagingTypeList[0].packagingTypeName,
+						packagingTypeName : '<label class="font-weight-bold" for="'+result.labelList[l].name+'-'+result.labelList[l].id+'-'+result.labelList[l].packagingTypeList[k].id+'">'+result.labelList[l].packagingTypeList[k].packagingTypeName+'</label>',
+						
+						//selectCheck :'<div class="custom-control custom-checkbox"><input type="checkbox" name="packagingTypeName" onclick = "printLabel.getSelectedId(\''+result.labelList[l].id+'\')" class="custom-control-input radiochecked" id="'+result.labelList[l].packagingTypeList[k].id+'"/></div>',
+						selectCheck :'<input type="checkbox" class="labelChecked checkboxAlignment" name="packagingTypeName" onclick = "printLabel.getSelectedId(\''+result.labelList[l].id+'\')"  id="'+result.labelList[l].name+'-'+result.labelList[l].id+'-'+result.labelList[l].packagingTypeList[k].id+'"/>'
+						
+						//id: result.labelList[l].name+'-'+result.labelList[l].id+'-'+result.labelList[l].packagingTypeList[k].id
+					});
+				}
 			}
+			//QC47682
 		}
 		// printLabel.drawlabelDataTable(labeldataValues);
 		if (result.labelList) {
@@ -1938,280 +2014,291 @@ PrintLabel = function() {
 	
 	this.print = function(val) {
 		
-		var searchLabelTypeCode = document
-		.getElementById('searchLabelTypeCode').options[document
-			.getElementById('searchLabelTypeCode').selectedIndex].value;
+		for(var itr=0;itr<checkedLabels.length;itr++){
 		
-		if(val=='true'){
-			var fields=document.getElementById("lbDiv").querySelectorAll("[required]");
-			for (var i = 0; i < fields.length; i++) {
-				var e = fields[i];
-				if(e.value.length==0)
-				{
-					alert("Please fill the mandatory fields");
-					document.getElementById(e.id).focus();
-					return false;
-				}
-			}
-			//QC 42725 Start
-			var returnFlag=true;
-			var zeroLabelFlag = true;
-			var numberLabelObj = $(".numberLabel"); 
-			$(".loadQuantities").each(function(){
-				numberLabelObj=$(this).parent().parent().find(".numberLabel");
-				var packageCountPerLabel=numberLabelObj.val();
-				if(packageCountPerLabel==''){
-					packageCountPerLabel=0;
-				}
-				if(packageCountPerLabel > 100){
-					returnFlag= false;
-					return false;
-					
-				}
-				if(packageCountPerLabel <= 0){
-					zeroLabelFlag= false;
-				}
-			});
-			if(!returnFlag){
-				alert("Number Of Label(S) cannot be more that 100");
-				numberLabelObj.focus();
-				return false;
-			}
-			//QC 42725 End
+			var searchLabelTypeCode = document
+			.getElementById('searchLabelTypeCode').options[document
+				.getElementById('searchLabelTypeCode').selectedIndex].value;
 			
-			if(!zeroLabelFlag){
-				alert("Label(s) cannot be print as the # Of Labels should not be Zero (0) Or Blank Or Negetive");
-				numberLabelObj.focus();
-				return false;
-			}
-		}else{
-			if($('#totalPackages').val()>100){
-				alert("Total Packages cannot be more that 100");
-				document.getElementById("totalPackages").focus();
-				return false;
-			}else if($('#totalPackages').val() <= 0 || $('#totalPackages').val() == ''){
-				alert("Label(s) cannot be print as Total Packages should not be Zero (0) Or Blank Or Negetive");
-				document.getElementById("totalPackages").focus();
-				return false;
-			}
-		}
-		
-		var cnt = 0;
-		if (searchLabelTypeCode == 'DOSHC') {
-			if($('#calcTotal').val() != $("#loadOty").val()){
-				if(confirm("Calculated Quantity does not match the Total Quantity. Do you want to print the labels anyway?")){
-				}else{
-					cnt++;
-				}
-			}
-		}
-		if(cnt ==0){
-			$("#printButton").attr("disabled","disabled");	
-			document.getElementById('errorMessageDiv').style.display = 'none';
-			document.getElementById('successMessageDiv').style.display = 'none';
-			// document.getElementById('dcErrorMessageDiv').style.display = 'none';
-			document.getElementById('printErrorMessageDiv').style.display = 'none';
-			document.getElementById('printSuccessMessageDiv').style.display = 'none';
-			document.getElementById('labelsCheckedErrorDiv').style.display = 'none';
-
-//			var searchLabelTypeCode = document
-//			.getElementById('searchLabelTypeCode').options[document
-//				.getElementById('searchLabelTypeCode').selectedIndex].value;
-			var labelIdList = [];
-			var formData = new FormData();
-			formData.append('searchLabelTypeCode', searchLabelTypeCode);
-			if (searchLabelTypeCode == 'DOSHC') {
-				formData.append('delivery',document.getElementById('delivery').value.trim());
-				formData.append('deliveryLine', document.getElementById('deliveryLine').value.trim());
-			} else if (searchLabelTypeCode == 'RECWY') {
-				// No additional data is required
-			} else if (searchLabelTypeCode == 'INBND') {
-				// No additional data is required
-			} else {
-				document.getElementById('printErrorMessage').innerHTML = 'Print is not ready yet for label type ' + searchLabelTypeCode;
-				document.getElementById('printErrorMessageDiv').style.display = '';
-				return;
-			}
-
-			var dcPackageList = [];
-			var userInputList = [];
-			var multiLabelRowQty = [],
-			multiNoLabel = [];
-			var packWt=$("#PACKAGE_WEIGHT").length==0 ? 0 : $("#PACKAGE_WEIGHT").val();
-			var curPackNumber=$("#PACKAGE_NUMBER").length==0 ? 0 :$("#PACKAGE_NUMBER").val();
-			var qtyPerPack=	  $("#QTY_PER_PACKAGE").length==0 ? 0 : $("#QTY_PER_PACKAGE").val();
-			var pckgQtyList = [];
-			if (searchLabelTypeCode == 'DOSHC') {
-				if(printLabel.metaData != null) {
-				dcPackageList
-				.push({
-					"packageNumber" : 1,
-					"dateCode" : printLabel.metaData[0].DateCode,
-					"lotCode" : printLabel.metaData[0].LotCode,
-					"coo" : printLabel.metaData[0].COO,
-					"quantity" : printLabel.labelDetailsPerPackageGrp.printLabelByLoad[0].printLabelByLoadHeader['loadQty'],
-					"loadId": printLabel.metaData[0].LoadId
-				});
-				}
-				pckgQtyList
-				.push({
-					"packageNumber" : qtyPerPack,
-					"packageQuantity" : curPackNumber,
-					"packageWeight": packWt
-				});
-			}
-			formData.append('printer',
-					document.getElementById('labelPrinter').value.trim());
-
-			// may need changes based on discussion
-			/*formData.append('labelsPerPackage', nooflabeltoprintperpackage);*/
-			var totalLabelCnt=0;
-			$(".loadQuantities").each(function(){
-				multiLabelRowQty.push($(this).val());
-				multiNoLabel.push($(this).parent().parent().find(".numberLabel").val());
-				var number=$(this).parent().parent().find(".numberLabel").val();
-
-				if(number==''){
-					number=0;
-				}
-				if(totalLabelCnt==0){
-					totalLabelCnt=parseInt(number,10);
-				}else{
-					totalLabelCnt+= parseInt(number,10);
-				}
-			})
-			//alert(totalLabelCnt);
-			formData.append('multiLabelRowQty', multiLabelRowQty);
-			formData.append('multiNoLabel', multiNoLabel);
-			formData.append('packageWeight', packWt);
-			formData.append('currentPackageNumber', curPackNumber);
-			formData.append('quantityPerPackage', qtyPerPack);
-			formData.append('dcPackageListJSON', JSON.stringify(dcPackageList));
-			formData.append('packageQuantityListJSON', JSON.stringify(pckgQtyList));
-			/*var labelName = $('#labelname').value;
-		var eachitem = labeldataValues.filter(function(eachrow) {
-			return (labelName == eachrow.name);
-		});*/
-			var noToPrint = $('#totalPackages').val();
-			var nooflabeltoprintperpackageVal = $("#nooflabeltoprintperpackage").val();
-			var waybill = $('#wayBill').val();
-			if (searchLabelTypeCode == 'DOSHC') {
-				formData.append('labelsPerPackage', nooflabeltoprintperpackageVal);
-				formData.append('totalPackages', 1);
-				labelIdList.push(printLabel.selectedLabelId);
-			} else if (searchLabelTypeCode == 'RECWY') {
-				formData.append('waybill', waybill);
-				formData.append('labelsPerPackage', 1);
-				formData.append('totalPackages', noToPrint);
-				labelIdList.push(printLabel.labelListWaybill);
-
-			}
-			// No additional data is required
-			else if (searchLabelTypeCode == 'INBND') {
-				formData.append('labelsPerPackage', 1);
-				formData.append('totalPackages', noToPrint);
-				labelIdList.push(printLabel.labelListInbnd);
-			}
-			else{
-				console.log("No Labels");
-			}
-			//labelIdList.push(printLabel.selectedLabelId);
-			formData.append('labelIdListJSON', JSON.stringify(labelIdList));
-			var elements = document.querySelectorAll('.user-input');
-			Array.prototype.forEach.call(elements, function(el, i) {
-
-				userInputList.push({
-					"name" : el.id,
-					"value" : el.value
-				});
-
-			});
-
-			formData.append('userInputListJSON', JSON.stringify(userInputList));
-
-			general.setCookie('labelPrinter', document
-					.getElementById('labelPrinter').value.trim(), 365);
-			general.setCookie('labelTypeCode', searchLabelTypeCode, 365);
-
-			var xhr = new XMLHttpRequest();
-			xhr.open('POST', '/label/print', true);
-			xhr.onload = function() {
-				$('#processingModal').modal('hide');
-
-				var result = JSON.parse(xhr.response);
-
-				if (result.errorMessages) {
-					var errorMessage = '';
-					for (var i = 0; i < result.errorMessages.length; i++) {
-						errorMessage += result.errorMessages[i] + "<br/>";
+			if(val=='true'){
+				var fields=document.getElementById("lbDiv").querySelectorAll("[required]");
+				for (var i = 0; i < fields.length; i++) {
+					var e = fields[i];
+					if(e.value.length==0)
+					{
+						alert("Please fill the mandatory fields");
+						document.getElementById(e.id).focus();
+						return false;
 					}
-					document.getElementById('printErrorMessage').innerHTML = errorMessage;
-					document.getElementById('printErrorMessageDiv').style.display = '';
-				} else {
-					var successMessage = '';
-					for (var i = 0; i < result.successMessages.length; i++) {
-						successMessage += result.successMessages[i] + "<br/>";
+				}
+				//QC 42725 Start
+				var returnFlag=true;
+				var zeroLabelFlag = true;
+				var numberLabelObj = $(".numberLabel"); 
+				$(".loadQuantities").each(function(){
+					numberLabelObj=$(this).parent().parent().find(".numberLabel");
+					var packageCountPerLabel=numberLabelObj.val();
+					if(packageCountPerLabel==''){
+						packageCountPerLabel=0;
 					}
-					document.getElementById('printSuccessMessage').innerHTML = successMessage;
-					document.getElementById('printSuccessMessageDiv').style.display = '';
-
-					var searchLabelTypeCode = document
-					.getElementById('searchLabelTypeCode').options[document
-						.getElementById('searchLabelTypeCode').selectedIndex].value;
-
-					if (searchLabelTypeCode == 'RECWY' || searchLabelTypeCode == 'INBND') {
-						document.getElementById('totalPackages').value = 1;
-						$('#labelFieldDiv').hide();
-						printLabel.ShowHideCompleteCancel();
-						// clear input fields
-						var elements = document.querySelectorAll('.user-input');
-						Array.prototype.forEach.call(elements, function(el, i) {
-							el.value = '';
-						});
-					}
-					else{
-						$('#labelPrintDiv').hide();
-						$('#labelFieldDiv').show();
-						$("#delivery").prop("readonly", false);
-						$("#deliveryLine").prop("readonly", false);
-						$("#labelPrinter").prop("readonly", false);
-						//	$("#searchLabelTypeCode").prop("readonly", false);
-						$('#searchLabelTypeCode').attr("disabled", false); 
-						$('#DOSHCSearchButton').show();
-						$('#DOSHCClearButton').show();
-						$('.chckbody').prop("checked", false);
-						if(printLabel.metaData != null) {
-						printLabel.printedValue(printLabel.metaData[0].uid);
-						printLabel.dataset[0].labelPrintAuditList = printLabel.printLoadList;
-						$("#printButtonfreightCarrier").hide();
-						printLabel.dataset[0].totalLabelCnt=totalLabelCnt;
+					if(packageCountPerLabel > 100){
+						returnFlag= false;
+						return false;
 						
-						$('#dateCodeListDiv,.CompleteCancelbutton').show();
-						printLabel.dateCodeListTable.clear();
-						printLabel.dateCodeListTable.rows.add(printLabelResult);
-						printLabel.dateCodeListTable.draw();
+					}
+					if(packageCountPerLabel <= 0){
+						zeroLabelFlag= false;
+					}
+				});
+				if(!returnFlag){
+					alert("Number Of Label(S) cannot be more that 100");
+					numberLabelObj.focus();
+					return false;
+				}
+				//QC 42725 End
+				
+				if(!zeroLabelFlag){
+					alert("Label(s) cannot be print as the # Of Labels should not be Zero (0) Or Blank Or Negetive");
+					numberLabelObj.focus();
+					return false;
+				}
+			}else{
+				if($('#totalPackages').val()>100){
+					alert("Total Packages cannot be more that 100");
+					document.getElementById("totalPackages").focus();
+					return false;
+				}else if($('#totalPackages').val() <= 0 || $('#totalPackages').val() == ''){
+					alert("Label(s) cannot be print as Total Packages should not be Zero (0) Or Blank Or Negetive");
+					document.getElementById("totalPackages").focus();
+					return false;
+				}
+			}
+			
+			var cnt = 0;
+			if (searchLabelTypeCode == 'DOSHC') {
+				if($('#calcTotal').val() != $("#loadOty").val()){
+					if(confirm("Calculated Quantity does not match the Total Quantity. Do you want to print the labels anyway?")){
+					}else{
+						cnt++;
+					}
+				}
+			}
+			if(cnt ==0){
+				$("#printButton").attr("disabled","disabled");	
+				document.getElementById('errorMessageDiv').style.display = 'none';
+				document.getElementById('successMessageDiv').style.display = 'none';
+				// document.getElementById('dcErrorMessageDiv').style.display = 'none';
+				document.getElementById('printErrorMessageDiv').style.display = 'none';
+				document.getElementById('printSuccessMessageDiv').style.display = 'none';
+				document.getElementById('labelsCheckedErrorDiv').style.display = 'none';
+	
+	//			var searchLabelTypeCode = document
+	//			.getElementById('searchLabelTypeCode').options[document
+	//				.getElementById('searchLabelTypeCode').selectedIndex].value;
+				var labelIdList = [];
+				var formData = new FormData();
+				formData.append('searchLabelTypeCode', searchLabelTypeCode);
+				if (searchLabelTypeCode == 'DOSHC') {
+					formData.append('delivery',document.getElementById('delivery').value.trim());
+					formData.append('deliveryLine', document.getElementById('deliveryLine').value.trim());
+				} else if (searchLabelTypeCode == 'RECWY') {
+					// No additional data is required
+				} else if (searchLabelTypeCode == 'INBND') {
+					// No additional data is required
+				} else {
+					document.getElementById('printErrorMessage').innerHTML = 'Print is not ready yet for label type ' + searchLabelTypeCode;
+					document.getElementById('printErrorMessageDiv').style.display = '';
+					return;
+				}
+	
+				var dcPackageList = [];
+				var userInputList = [];
+				var multiLabelRowQty = [],
+				multiNoLabel = [];
+				var packWt=$("#PACKAGE_WEIGHT").length==0 ? 0 : $("#PACKAGE_WEIGHT").val();
+				var curPackNumber=$("#PACKAGE_NUMBER").length==0 ? 0 :$("#PACKAGE_NUMBER").val();
+				var qtyPerPack=	  $("#QTY_PER_PACKAGE").length==0 ? 0 : $("#QTY_PER_PACKAGE").val();
+				var pckgQtyList = [];
+				if (searchLabelTypeCode == 'DOSHC') {
+					if(printLabel.metaData != null) {
+					dcPackageList
+					.push({
+						"packageNumber" : 1,
+						"dateCode" : printLabel.metaData[0].DateCode,
+						"lotCode" : printLabel.metaData[0].LotCode,
+						"coo" : printLabel.metaData[0].COO,
+						"quantity" : printLabel.labelDetailsPerPackageGrp.printLabelByLoad[0].printLabelByLoadHeader['loadQty'],
+						"loadId": printLabel.metaData[0].LoadId
+					});
+					}
+					pckgQtyList
+					.push({
+						"packageNumber" : qtyPerPack,
+						"packageQuantity" : curPackNumber,
+						"packageWeight": packWt
+					});
+				}
+				formData.append('printer',
+						document.getElementById('labelPrinter').value.trim());
+	
+				// may need changes based on discussion
+				/*formData.append('labelsPerPackage', nooflabeltoprintperpackage);*/
+				var totalLabelCnt=0;
+				$(".loadQuantities").each(function(){
+					multiLabelRowQty.push($(this).val());
+					multiNoLabel.push($(this).parent().parent().find(".numberLabel").val());
+					var number=$(this).parent().parent().find(".numberLabel").val();
+	
+					if(number==''){
+						number=0;
+					}
+					if(totalLabelCnt==0){
+						totalLabelCnt=parseInt(number,10);
+					}else{
+						totalLabelCnt+= parseInt(number,10);
+					}
+				})
+				//alert(totalLabelCnt);
+				formData.append('multiLabelRowQty', multiLabelRowQty);
+				formData.append('multiNoLabel', multiNoLabel);
+				formData.append('packageWeight', packWt);
+				formData.append('currentPackageNumber', curPackNumber);
+				formData.append('quantityPerPackage', qtyPerPack);
+				formData.append('dcPackageListJSON', JSON.stringify(dcPackageList));
+				formData.append('packageQuantityListJSON', JSON.stringify(pckgQtyList));
+				/*var labelName = $('#labelname').value;
+			var eachitem = labeldataValues.filter(function(eachrow) {
+				return (labelName == eachrow.name);
+			});*/
+				var noToPrint = $('#totalPackages').val();
+				var nooflabeltoprintperpackageVal = $("#nooflabeltoprintperpackage").val();
+				var waybill = $('#wayBill').val();
+				if (searchLabelTypeCode == 'DOSHC') {
+					formData.append('labelsPerPackage', nooflabeltoprintperpackageVal);
+					formData.append('totalPackages', 1);
+					labelIdList.push(printLabel.selectedLabelId);
+				} else if (searchLabelTypeCode == 'RECWY') {
+					formData.append('waybill', waybill);
+					formData.append('labelsPerPackage', 1);
+					formData.append('totalPackages', noToPrint);
+					labelIdList.push(printLabel.labelListWaybill);
+	
+				}
+				// No additional data is required
+				else if (searchLabelTypeCode == 'INBND') {
+					formData.append('labelsPerPackage', 1);
+					formData.append('totalPackages', noToPrint);
+					labelIdList.push(printLabel.labelListInbnd);
+				}
+				else{
+					console.log("No Labels");
+				}
+				//labelIdList.push(printLabel.selectedLabelId);
+				formData.append('labelIdListJSON', JSON.stringify(labelIdList));
+				var elements = document.querySelectorAll('.user-input');
+				Array.prototype.forEach.call(elements, function(el, i) {
+	
+					userInputList.push({
+						"name" : el.id,
+						"value" : el.value
+					});
+	
+				});
+	
+				formData.append('userInputListJSON', JSON.stringify(userInputList));
+	
+				general.setCookie('labelPrinter', document
+						.getElementById('labelPrinter').value.trim(), 365);
+				general.setCookie('labelTypeCode', searchLabelTypeCode, 365);
+	
+				var xhr = new XMLHttpRequest();
+				xhr.open('POST', '/label/print', true);
+				xhr.onload = function() {
+					$('#processingModal').modal('hide');
+	
+					var result = JSON.parse(xhr.response);
+	
+					if (result.errorMessages) {
+						var errorMessage = '';
+						for (var i = 0; i < result.errorMessages.length; i++) {
+							errorMessage += result.errorMessages[i] + "<br/>";
+						}
+						document.getElementById('printErrorMessage').innerHTML = errorMessage;
+						document.getElementById('printErrorMessageDiv').style.display = '';
+					} else {
+						var successMessage = '';
+						for (var i = 0; i < result.successMessages.length; i++) {
+							successMessage += result.successMessages[i] + "<br/>";
+						}
+						document.getElementById('printSuccessMessage').innerHTML = successMessage;
+						document.getElementById('printSuccessMessageDiv').style.display = '';
+	
+						var searchLabelTypeCode = document
+						.getElementById('searchLabelTypeCode').options[document
+							.getElementById('searchLabelTypeCode').selectedIndex].value;
+	
+						if (searchLabelTypeCode == 'RECWY' || searchLabelTypeCode == 'INBND') {
+							document.getElementById('totalPackages').value = 1;
+							$('#labelFieldDiv').hide();
+							printLabel.ShowHideCompleteCancel();
+							// clear input fields
+							var elements = document.querySelectorAll('.user-input');
+							Array.prototype.forEach.call(elements, function(el, i) {
+								el.value = '';
+							});
 						}
 						else{
-							$('#dateCodeListDiv').hide();
-							$("#printButtonfreightCarrier").prop('disabled', false);
-							$(".CompleteCancelbutton").show();
+							if(confirm("Do you want to continue printing the next selected labels ?")){
+								checkedLabelsCount++;
+								printLabel.printPage(globalUId);
+								
+							}
+							else{
+
+								$('#labelPrintDiv').hide();
+								$('#labelFieldDiv').show();
+								$("#delivery").prop("readonly", false);
+								$("#deliveryLine").prop("readonly", false);
+								$("#labelPrinter").prop("readonly", false);
+								//	$("#searchLabelTypeCode").prop("readonly", false);
+								$('#searchLabelTypeCode').attr("disabled", false); 
+								$('#DOSHCSearchButton').show();
+								$('#DOSHCClearButton').show();
+								$('.chckbody').prop("checked", false);
+								if(printLabel.metaData != null) {
+								printLabel.printedValue(printLabel.metaData[0].uid);
+								printLabel.dataset[0].labelPrintAuditList = printLabel.printLoadList;
+								$("#printButtonfreightCarrier").hide();
+								printLabel.dataset[0].totalLabelCnt=totalLabelCnt;
+								
+								$('#dateCodeListDiv,.CompleteCancelbutton').show();
+								printLabel.dateCodeListTable.clear();
+								printLabel.dateCodeListTable.rows.add(printLabelResult);
+								printLabel.dateCodeListTable.draw();
+								}
+								else{
+									$('#dateCodeListDiv').hide();
+									$("#printButtonfreightCarrier").prop('disabled', false);
+									$(".CompleteCancelbutton").show();
+								}
+								printLabel.fillJobLoad(printLabel.dataset);
+								printLabel.printLoadList = [];
+							//	printLabel.ShowHideCompleteCancel();
+							
+							}
 						}
-						printLabel.fillJobLoad(printLabel.dataset);
-						printLabel.printLoadList = [];
-					//	printLabel.ShowHideCompleteCancel();
 					}
-				}
-			};
-			$('#processingModal').modal('show');
-			xhr.send(formData);
+				};
+				$('#processingModal').modal('show');
+				xhr.send(formData);
+				$("#printButton").removeAttr("disabled");
+	
+				//printLabel.search;
+				return false;
+	
+			}
 			$("#printButton").removeAttr("disabled");
-
-			//printLabel.search;
-			return false;
-
 		}
-		$("#printButton").removeAttr("disabled");
-
 	}
 	this.printedValue = function(firstData) {
 		for(var i = 0 ; i < printLabelResult.length ; i++)
