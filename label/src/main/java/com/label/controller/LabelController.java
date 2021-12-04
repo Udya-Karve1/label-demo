@@ -1146,6 +1146,15 @@ public class LabelController {
 			//		System.out.println(" | Inside the labelIdListArray loop.  I'm guessing this will be 1...  "+(i+1));
 					
 					Label label = labelDao.getLabel(labelIdListArray.getInt(i), user.getLanguage().getId());
+					//QC#47682 - Get the Pckg Type details
+					List<LabelPackagingType> labelPckgTypeList = new ArrayList<LabelPackagingType>();
+					for(LabelPackagingType labelPckgType : label.getPackagingTypeList()) {
+						if(labelPckgType.getId() == printLabelSearch.getLabelPckgTypeId()) {
+							labelPckgTypeList.add(labelPckgType);
+						}
+					}
+					label.setPackagingTypeList(labelPckgTypeList);
+					//
 					if (label != null) {
 						LabelRequest labelRequest = new LabelRequest();
 						labelRequest.setLabel(label);
@@ -1204,6 +1213,7 @@ public class LabelController {
 								hist.setVendorPartNo(labelRequest.getVendorPartNo());
 								hist.setSoldToAccNo(labelRequest.getSoldToAccNo());
 								//QC47600
+								hist.setLabelPckgTypeId(labelRequest.getLabel().getPackagingTypeList().get(0).getId()); //QC#47682
 								//System.out.println("jobid" + jobId + "pcid" +pieceIdentifier + "case" + caseIdentifier  + printLabelSearch.getLabelsPerPackage() );
 								if (pieceIdentifier != null) {
 									hist.setPieceIdentifier(pieceIdentifier);

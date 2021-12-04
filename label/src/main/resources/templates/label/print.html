@@ -256,11 +256,21 @@
 										</div>
 										<div class="col-md-2">
 											<input type="text" class="form-control" id="labelname"
-												maxlength="12" style="height: 30px;">
+												maxlength="12" style="height: 30px;color: limegreen;font-weight: bold;">
 										</div>
-										<div class="col-md-6 p-1">
+										<!-- QC#47682 changes start -->
+										<div class="col-md-1.5 p-1">
+											<label for="printLabelPckgType" class="font-weight-bold"
+												th:text="#{print.label.type}">Label Type :</label>
+										</div>
+										<div class="col-md-3">
+											<input type="text" class="form-control" id="printLabelPckgType"
+												style="height: 30px;color: limegreen;font-weight: bold;">
+										</div>
+										<div class="col-md-3 p-1"></div>
+										<!-- <div class="col-md-3 p-1">
 											<label for="nooflabeltoprintperpackage" style="display: none"
-												class="font-weight-bold col-md-12 text-right"
+												class="font-weight-bold text-right"
 												th:text="#{no.of.label.to.print.per.package}">No of
 												label to print per package</label>
 										</div>
@@ -268,7 +278,8 @@
 											<input type="text" class="form-control"
 												id="nooflabeltoprintperpackage" maxlength="4"
 												style="height: 30px; display: none">
-										</div>
+										</div> -->
+										<!-- QC#47682 changes end -->
 										<div class="col-md-1">
 											<input type="button" value="Auto Calc"
 												class="btn btn-primary ml-2"
@@ -323,8 +334,18 @@
 					type="hidden" id="total.packages.cannot.be.zero"
 					th:value="#{total.packages.cannot.be.zero}"> <input
 					type="hidden" id="rpm.label.note" th:value="#{rpm.label.note}">
-
-				<div th:replace="fragments/general.html :: processingModal"></div>
+				<div class="col-md-3 p-1">
+					<label for="nooflabeltoprintperpackage" style="display: none"
+						class="font-weight-bold text-right"
+						th:text="#{no.of.label.to.print.per.package}">No of label to
+						print per package</label>
+				</div>
+				<div class="col-md-1">
+					<input type="text" class="form-control"
+						id="nooflabeltoprintperpackage" maxlength="4"
+						style="height: 30px; display: none">
+				</div>
+	<div th:replace="fragments/general.html :: processingModal"></div>
 				<div th:replace="fragments/general.html :: createIncModalDiv"></div>
 				<th:block th:include="fragments/general.html :: jsScripts"></th:block>
 				<script th:src="@{/js/label/print.js}"></script>
