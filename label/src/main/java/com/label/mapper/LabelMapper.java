@@ -345,10 +345,11 @@ public interface LabelMapper {
 	int deleteLabelMap(Integer labelMapId);
 
 	//QC47600
+	//QC#47682 - Added new column Label_Pckg_Type_Id
 	@Insert("insert into label_own.label_print_hist_delivery "
-			+ "(label_print_hist_delivery_id, delivery_no, delivery_line_no, label_id, create_user_id, create_dt, CASE_IDENTIFIER, PIECE_IDENTIFIER, JOB_ID, LABEL_QT, LABEL_XML, bill_to_acct_no, ship_to_acct_no, PROC_STRATEGY_CD, SOLD_TO_ACCT_NO, VENDOR_PART_NO) "
+			+ "(label_print_hist_delivery_id, delivery_no, delivery_line_no, label_id, create_user_id, create_dt, CASE_IDENTIFIER, PIECE_IDENTIFIER, JOB_ID, LABEL_QT, LABEL_XML, bill_to_acct_no, ship_to_acct_no, PROC_STRATEGY_CD, SOLD_TO_ACCT_NO, VENDOR_PART_NO, LABEL_PCKG_TYPE_ID ) "
 			+ "values "
-			+ "(#{id}, #{deliveryNo}, #{deliveryLineNo}, #{label.id}, #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE),#{caseIdentifier, jdbcType=VARCHAR},#{pieceIdentifier, jdbcType=VARCHAR},#{jobId},#{labelQty},#{xml}, #{billToCustomer, jdbcType=VARCHAR}, #{shipToCustomer, jdbcType=VARCHAR}, #{procStrategyCd, jdbcType=VARCHAR}, #{soldToAccNo, jdbcType=VARCHAR}, #{vendorPartNo, jdbcType=VARCHAR})")
+			+ "(#{id}, #{deliveryNo}, #{deliveryLineNo}, #{label.id}, #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE),#{caseIdentifier, jdbcType=VARCHAR},#{pieceIdentifier, jdbcType=VARCHAR},#{jobId},#{labelQty},#{xml}, #{billToCustomer, jdbcType=VARCHAR}, #{shipToCustomer, jdbcType=VARCHAR}, #{procStrategyCd, jdbcType=VARCHAR}, #{soldToAccNo, jdbcType=VARCHAR}, #{vendorPartNo, jdbcType=VARCHAR}, #{labelPckgTypeId})")
 	@SelectKey(statement = "select label_own.label_print_hist_delivery_id.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
 	int insertLabelPrintHistoryDelivery(LabelPrintHistDelivery labelPrintHistDelivery);
 	
