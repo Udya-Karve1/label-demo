@@ -631,6 +631,35 @@ PrintLabel = function() {
 	}
 	
 	this.printfreightData = function(){
+		
+		//QC#47682 start
+		//loop to find checked Labels with label type
+		//globalUId=uid;
+		if(checkedLabelsCount == 0){
+			
+			$.each($('.labelChecked:checked'),function() {
+				var id = $(this).attr("id");
+				var labelName=id.split('-')[0];
+				var labelId=id.split('-')[1];
+				var labelTypeId=id.split('-')[2];
+				var labelTypeName = $("label[for='"+id+"']").text();
+				
+				checkedLabels.push({
+					'labelId' : labelId,
+					'labelName' : labelName,
+					'labelTypeId' : labelTypeId,
+					'labelTypeName' :labelTypeName
+				});
+	
+			});
+		}
+		if(checkedLabels.length == 0){
+			$('#labelsCheckedErrorDiv').show();
+			return false;
+		}
+		$('#labelsCheckedErrorDiv').hide();
+		//QC#47682 end
+		
 		$('#dateCodeListDiv').hide();
 		document.getElementById('printSuccessMessageDiv').style.display = 'none';
 		document.getElementById('printErrorMessageDiv').style.display = 'none';
@@ -670,9 +699,25 @@ PrintLabel = function() {
 				"fieldHelp" : '',
 				"printLabelByLoad" : []
 		}
+		
+		//QC47682 start
+		var quantVal = 1;
+		checkedLabels[checkedLabelsCount].quantity = quantVal;
+		
+		labelNamePrint=checkedLabels[checkedLabelsCount].labelName;
+		printLabel.labelDetailsPerPackageGrp.labelName = checkedLabels[checkedLabelsCount].labelName;
+		printLabel.labelDetailsPerPackageGrp.noOfLabel = checkedLabels[checkedLabelsCount].quantity;
+		nooflabeltoprintperpackage = checkedLabels[checkedLabelsCount].quantity;
+		printLabel.dataset.labelId = checkedLabels[checkedLabelsCount].labelId;
+		printLabel.dataset.labelQt = nooflabeltoprintperpackage;
+		$('#printLabelPckgType').val(checkedLabels[checkedLabelsCount].labelTypeName);
+		printLabel.selectedLabelId = checkedLabels[checkedLabelsCount].labelId;
+		//QC47682 end
+		
+		
 		// loop over checked radio button
 
-		$.each($('.radiochecked:checked'),function() {
+		/*$.each($('.radiochecked:checked'),function() {
 			idVal = $(this).attr("id");
 			labelNamePrint = $("label[for='"+idVal+"']").text();
 			printLabel.selectedLabelId = idVal;
@@ -690,7 +735,7 @@ PrintLabel = function() {
 			printLabel.dataset.labelId = printLabel.selectedLabelId;
 			printLabel.dataset.labelQt = nooflabeltoprintperpackage;
 
-		});
+		});*/
 
 		printLabel.labelFieldsForSelectedLabel = printLabel.labelFieldsByLabel[printLabel.labelDetailsPerPackageGrp.labelName];
 		//loadIdData = [];
@@ -1639,9 +1684,9 @@ PrintLabel = function() {
 					.push({
 						name : '<label class="font-weight-bold" >'+result.labelList[l].name.substring(0, result.labelList[l].name.length-4)+'</label>',
 						//packagingTypeName : result.labelList[l].packagingTypeList[0].packagingTypeName,
-						packagingTypeName : '<label  class="font-weight-bold" for="'+result.labelList[l].packagingTypeList[k].id+'">'+result.labelList[l].packagingTypeList[k].packagingTypeName+'</label>',
-						selectCheck : '<input type="checkbox" class="labelChecked checkboxAlignment" checked="true" name="packagingTypeName" onclick = "printLabel.getSelectedId(\''+result.labelList[l].id+'\')"  id="'+result.labelList[l].packagingTypeList[k].id+'"/>',
-						id: result.labelList[l].id
+						packagingTypeName : '<label class="font-weight-bold" for="'+result.labelList[l].name+'-'+result.labelList[l].id+'-'+result.labelList[l].packagingTypeList[k].id+'">'+result.labelList[l].packagingTypeList[k].packagingTypeName+'</label>',
+						selectCheck : '<input type="checkbox" checked="true" class="labelChecked checkboxAlignment" name="packagingTypeName" onclick = "printLabel.getSelectedId(\''+result.labelList[l].id+'\')"  id="'+result.labelList[l].name+'-'+result.labelList[l].id+'-'+result.labelList[l].packagingTypeList[k].id+'"/>'
+						//id: result.labelList[l].id
 					});
 					selectedLabelDataId = result.labelList[l].id;
 				}
