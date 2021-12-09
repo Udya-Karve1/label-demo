@@ -6,9 +6,13 @@ var labeldataValues = [];
 var lastfiveSearchVal = [];
 var lastfiveDeliveryLinechVal = [];
 var totalQuatity = '';
-var checkedLabels=[]; //QC47682
+//QC#47682 
+var checkedLabels=[]; 
 var checkedLabelsCount=0;
 var globalUId=0;
+var changedLabelFieldList = [];
+var isPrintPageCalled = 'N';
+//
 $(document)
 .ready(
 		function() {
@@ -377,6 +381,12 @@ PrintLabel = function() {
 		$('#searchLabelTypeCode').attr("disabled", false); 
 		$('.chckbody').prop("checked", false);
 		$(".CompleteCancelbutton").show();
+		//QC#47682
+		checkedLabelsCount = 0; 
+		checkedLabels = []; 
+		changedLabelFieldList = [];
+		isPrintPageCalled = 'N';
+		//
 
 	}
 
@@ -433,6 +443,7 @@ PrintLabel = function() {
 	this.printPage = function(uid) {
 		
 		//QC#47682 start
+		isPrintPageCalled ='Y';
 		//loop to find checked Labels with label type
 		globalUId=uid;
 		if(checkedLabelsCount == 0){
@@ -854,6 +865,13 @@ PrintLabel = function() {
 				    var userInputStartValue=fieldValueArr[k];
 					//if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm =="COO_CODE1")
 				    var userInputStartValue=fieldValueArr[k];
+				    //QC#47682
+				    var eachitem = changedLabelFieldList.filter(function(eachrow) {
+						return (fieldToDisp[k] == eachrow.fieldNm);
+					});
+				    if(eachitem && eachitem!=null && eachitem.length>0)
+				    	userInputStartValue = eachitem[0].value;
+				    //
 					//if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm =="COO_CODE1")
 				   /* if(fieldToDisp[k] =="COO_CODE1")
 						{
@@ -1105,6 +1123,13 @@ PrintLabel = function() {
 			 for (var k = 0; k < printLabel.labelFieldsForSelectedLabel.length; k++) {
 					//var userInputStartValue = printLabel.labelFieldsForSelectedLabel[k].userInputStartValue;
 				    var userInputStartValue=fieldValueArr[k];
+				    //QC#47682
+				    var eachitem = changedLabelFieldList.filter(function(eachrow) {
+						return (fieldToDisp[k] == eachrow.fieldNm);
+					});
+				    if(eachitem && eachitem!=null && eachitem.length>0)
+				    	userInputStartValue = eachitem[0].value;
+				    //
 					//if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm =="COO_CODE1")
 					if(fieldToDisp[k] =="COO_CODE1")
 						{
@@ -1337,8 +1362,23 @@ PrintLabel = function() {
 			},
                    'originalValueTx' : oldVal,
                    'newValueTx' : newVal
-     });
+            });
+            //QC#47682
+            if(changedLabelFieldList && changedLabelFieldList.length >0 && changedLabelFieldList.some(row => row.fieldNm == fieldName)){
+            	for(var i=0;i<changedLabelFieldList.length;i++){
+            		if(changedLabelFieldList[i].fieldNm == fieldName){
+            			changedLabelFieldList[i].value = newVal;
+            		}
+            	}
             }
+            else{
+	            changedLabelFieldList.push({
+	            	'fieldNm':fieldName,
+	            	'value':newVal
+	            });
+            }
+            //
+		}
 
 		
 	}
@@ -2258,7 +2298,6 @@ PrintLabel = function() {
 				});
 
 			});
-
 			formData.append('userInputListJSON', JSON.stringify(userInputList));
 
 			general.setCookie('labelPrinter', document
@@ -2302,11 +2341,18 @@ PrintLabel = function() {
 						});
 					}
 					else{
+						//QC#47682
 						checkedLabelsCount += 1;
 						if((checkedLabelsCount < checkedLabels.length) && confirm("Do you want to continue printing the next selected labels ?")){
-							printLabel.printPage(globalUId);
+							if(isPrintPageCalled == 'Y')
+								printLabel.printPage(globalUId);
+							else
+								printLabel.printfreightData();
+							document.getElementById('printSuccessMessage').innerHTML = successMessage;
+							document.getElementById('printSuccessMessageDiv').style.display = '';
 							//printLabel.print('true');
 						}
+						//
 						else{
 							$('#labelPrintDiv').hide();
 							$('#labelFieldDiv').show();
@@ -2337,6 +2383,12 @@ PrintLabel = function() {
 							printLabel.fillJobLoad(printLabel.dataset);
 							printLabel.printLoadList = [];
 						//	printLabel.ShowHideCompleteCancel();
+							//QC#47682
+							checkedLabelsCount = 0; 
+							checkedLabels = []; 
+							changedLabelFieldList = [];
+							isPrintPageCalled = 'N';
+							//
 						
 						}
 					}
