@@ -1081,7 +1081,8 @@ public interface LabelMapper {
 						@Result(property = "caseIdentifierCd", column = "CASE_IDENTIFIER"),
 						@Result(property = "pieceIdentifierCd", column = "PIECE_IDENTIFIER_CD")})
 			  @Select("SELECT DISTINCT ( jl.case_identifier ),jl.LOAD_ID,jl.piece_identifier_cd from label_own.job_hist jh,label_own.job_load jl "
-						+ "WHERE jh.job_id = jl.job_id AND jh.delivery_no =#{deliveryNo} AND not exists ( select null from label_own.job_load_label jll where jl.job_load_id =jll.job_load_id)")
+						/*+ "WHERE jh.job_id = jl.job_id AND jh.delivery_no =#{deliveryNo} AND not exists ( select null from label_own.job_load_label jll where jl.job_load_id =jll.job_load_id)")*/
+					  + "WHERE jh.job_id = jl.job_id AND jh.delivery_no =#{deliveryNo} ") //QC#47682
 			  List<JobLoad> getPrintedLoadInfo(String deliveryNo);
 			
 			  @Results(id = "printedLoadInfoByJob", value = {
@@ -1089,7 +1090,8 @@ public interface LabelMapper {
 						@Result(property = "caseIdentifierCd", column = "CASE_IDENTIFIER"),
 						@Result(property = "pieceIdentifierCd", column = "PIECE_IDENTIFIER_CD")})
 			  @Select("SELECT DISTINCT ( jl.case_identifier ),jl.piece_identifier_cd,jl.LOAD_ID from label_own.job j,label_own.job_load jl "
-						+ "WHERE j.job_id = jl.job_id AND j.delivery_no =#{deliveryNo} AND not exists ( select null from label_own.job_load_label jll where jl.job_load_id =jll.job_load_id)")
+						/*+ "WHERE j.job_id = jl.job_id AND j.delivery_no =#{deliveryNo} AND not exists ( select null from label_own.job_load_label jll where jl.job_load_id =jll.job_load_id)")*/
+					  + "WHERE j.job_id = jl.job_id AND j.delivery_no =#{deliveryNo} ") //QC#47682
 			  List<JobLoad> getPrintedLoadInfoByJob(String deliveryNo);
 			  //PR : 41345
 			   @Results(id = "shccode0000", value = {

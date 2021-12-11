@@ -163,9 +163,9 @@ public class LabelController {
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
 		boolean existingJob = false;
-		List<JobLoadLabel> printedLabels=null;
+		/*List<JobLoadLabel> printedLabels=null;
 		List<JobLoadLabel> printedLabels1=null;
-		List<JobLoadLabel> printedLabels2=new ArrayList<>();
+		List<JobLoadLabel> printedLabels2=new ArrayList<>();*/
 		List<JobLoad> printedLoads=null;
 		List<JobLoad> printedLoads1=null;
 		List<JobLoad> printedLoads2=new ArrayList<>();
@@ -198,7 +198,7 @@ public class LabelController {
 			if(openJob != null) {
 				map.put("openJob",openJob);
 				 // QC 41341
-				 printedLabels=labelDao.getPrintedLabelInfoByJob(printLabelSearch.getDelivery());
+				 /*printedLabels=labelDao.getPrintedLabelInfoByJob(printLabelSearch.getDelivery());
 				 printedLabels1=labelDao.getPrintedLabelInfo(printLabelSearch.getDelivery());
 				 if(printedLabels1!=null && printedLabels1.size()>0) {
 					 printedLabels2.addAll(printedLabels1);
@@ -211,7 +211,7 @@ public class LabelController {
 					if(printedLabels != null && printedLabels.size()>0) {
 						map.put("printedLabels",printedLabels);
 					}
-				}
+				}*/
 				 printedLoads=labelDao.getPrintedLoadInfoByJob(printLabelSearch.getDelivery());
 				 printedLoads1=labelDao.getPrintedLoadInfo(printLabelSearch.getDelivery());
 				 if(printedLoads1!=null && printedLoads1.size()>0) {
@@ -228,10 +228,10 @@ public class LabelController {
 				}
 			}else {
 				// QC 41341
-				printedLabels=labelDao.getPrintedLabelInfo(printLabelSearch.getDelivery());
+				/*printedLabels=labelDao.getPrintedLabelInfo(printLabelSearch.getDelivery());
 				if(printedLabels != null) {
 					map.put("printedLabels",printedLabels);
-				}
+				}*/
 				//pr:qc:42585
 				printedLoads = labelDao.getPrintedLoadInfo(printLabelSearch.getDelivery());
 				if(printedLoads != null) {

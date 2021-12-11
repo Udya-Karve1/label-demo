@@ -323,7 +323,7 @@ PrintLabel = function() {
 	var labelDetailsPerPackageGrp;
 	var metadata;
 	var openJob;
-	var printedLabels;
+	//var printedLabels;
 	var printedLoadsVal;
 	var labelFieldsByLabel;
 	var labelFieldsForSelectedLabel;
@@ -450,9 +450,10 @@ PrintLabel = function() {
 			
 			$.each($('.labelChecked:checked'),function() {
 				var id = $(this).attr("id");
-				var labelName=id.split('-')[0];
-				var labelId=id.split('-')[1];
-				var labelTypeId=id.split('-')[2];
+				var splitId = id.split('--//--');
+				var labelName=splitId[0];
+				var labelId=splitId[1];
+				var labelTypeId=splitId[2];
 				var labelTypeName = $("label[for='"+id+"']").text();
 				
 				checkedLabels.push({
@@ -650,9 +651,10 @@ PrintLabel = function() {
 			
 			$.each($('.labelChecked:checked'),function() {
 				var id = $(this).attr("id");
-				var labelName=id.split('-')[0];
-				var labelId=id.split('-')[1];
-				var labelTypeId=id.split('-')[2];
+				var splitId = id.split('--//--');
+				var labelName=splitId[0];
+				var labelId=splitId[1];
+				var labelTypeId=splitId[2];
 				var labelTypeName = $("label[for='"+id+"']").text();
 				
 				checkedLabels.push({
@@ -1618,7 +1620,7 @@ PrintLabel = function() {
 		var shcText = '';
 		printLabel.noLabel = result.noLabel;
 		openJob = result.openJob;
-		printedLabels=result.printedLabels;
+		//printedLabels=result.printedLabels;
 		printedLoadsVal=result.printedLoads;
 		//	printLabel.selectedLabelDataId = "";
 		if (result.labelNoteList) {
@@ -1724,8 +1726,8 @@ PrintLabel = function() {
 					.push({
 						name : '<label class="font-weight-bold" >'+result.labelList[l].name.substring(0, result.labelList[l].name.length-4)+'</label>',
 						//packagingTypeName : result.labelList[l].packagingTypeList[0].packagingTypeName,
-						packagingTypeName : '<label class="font-weight-bold" for="'+result.labelList[l].name+'-'+result.labelList[l].id+'-'+result.labelList[l].packagingTypeList[k].id+'">'+result.labelList[l].packagingTypeList[k].packagingTypeName+'</label>',
-						selectCheck : '<input type="checkbox" checked="true" class="labelChecked checkboxAlignment" name="packagingTypeName" onclick = "printLabel.getSelectedId(\''+result.labelList[l].id+'\')"  id="'+result.labelList[l].name+'-'+result.labelList[l].id+'-'+result.labelList[l].packagingTypeList[k].id+'"/>'
+						packagingTypeName : '<label class="font-weight-bold" for="'+result.labelList[l].name+'--//--'+result.labelList[l].id+'--//--'+result.labelList[l].packagingTypeList[k].id+'">'+result.labelList[l].packagingTypeList[k].packagingTypeName+'</label>',
+						selectCheck : '<input type="checkbox" checked="true" class="labelChecked checkboxAlignment" name="packagingTypeName" id="'+result.labelList[l].name+'--//--'+result.labelList[l].id+'--//--'+result.labelList[l].packagingTypeList[k].id+'"/>'
 						//id: result.labelList[l].id
 					});
 					selectedLabelDataId = result.labelList[l].id;
@@ -1735,10 +1737,10 @@ PrintLabel = function() {
 					.push({
 						name :'<label class="font-weight-bold" >'+result.labelList[l].name.substring(0, result.labelList[l].name.length-4)+'</label>',
 						//packagingTypeName : result.labelList[l].packagingTypeList[0].packagingTypeName,
-						packagingTypeName : '<label class="font-weight-bold" for="'+result.labelList[l].name+'-'+result.labelList[l].id+'-'+result.labelList[l].packagingTypeList[k].id+'">'+result.labelList[l].packagingTypeList[k].packagingTypeName+'</label>',
+						packagingTypeName : '<label class="font-weight-bold" for="'+result.labelList[l].name+'--//--'+result.labelList[l].id+'--//--'+result.labelList[l].packagingTypeList[k].id+'">'+result.labelList[l].packagingTypeList[k].packagingTypeName+'</label>',
 						
 						//selectCheck :'<div class="custom-control custom-checkbox"><input type="checkbox" name="packagingTypeName" onclick = "printLabel.getSelectedId(\''+result.labelList[l].id+'\')" class="custom-control-input radiochecked" id="'+result.labelList[l].packagingTypeList[k].id+'"/></div>',
-						selectCheck :'<input type="checkbox" class="labelChecked checkboxAlignment" name="packagingTypeName" onclick = "printLabel.getSelectedId(\''+result.labelList[l].id+'\')"  id="'+result.labelList[l].name+'-'+result.labelList[l].id+'-'+result.labelList[l].packagingTypeList[k].id+'"/>'
+						selectCheck :'<input type="checkbox" class="labelChecked checkboxAlignment" name="packagingTypeName" id="'+result.labelList[l].name+'--//--'+result.labelList[l].id+'--//--'+result.labelList[l].packagingTypeList[k].id+'"/>'
 						
 						//id: result.labelList[l].name+'-'+result.labelList[l].id+'-'+result.labelList[l].packagingTypeList[k].id
 					});
@@ -1768,8 +1770,9 @@ PrintLabel = function() {
 				var printedLoads = [];
 				for(var i = 0 ; i < printLabelResult.length ; i++)
 				{
-					if(printedLabels != null){
-						for(var j = 0; j < printedLabels.length; j++ ) {
+					//QC#47682 - Commented the below If statement
+					/*if(printedLabels != null){
+						for(var j = 0; j < k.length; j++ ) {
 
 							if(printedLabels[j].caseIdentifierCd == printLabelResult[i].caseIdentifier && printedLabels[j].pieceIdentifierCd == printLabelResult[i].pieceIdentifier){
 								if(selectedLabelDataId != null && printedLabels[j].labelId == selectedLabelDataId) {
@@ -1777,7 +1780,8 @@ PrintLabel = function() {
 								}
 							}
 						}
-					}else if(printedLabels == null && printedLoadsVal != null){
+					}else if(printedLabels == null && printedLoadsVal != null){*/
+					if(printedLoadsVal != null){ //QC#47682 - Added this If statement
 						for(var p = 0; p < printedLoadsVal.length; p++ ) {
 
 							if(printedLoadsVal[p].caseIdentifierCd == printLabelResult[i].caseIdentifier && printedLoadsVal[p].pieceIdentifierCd == printLabelResult[i].pieceIdentifier){
