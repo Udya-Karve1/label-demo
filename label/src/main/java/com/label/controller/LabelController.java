@@ -163,9 +163,9 @@ public class LabelController {
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
 		boolean existingJob = false;
-		List<JobLoadLabel> printedLabels=null;
+		/*List<JobLoadLabel> printedLabels=null;
 		List<JobLoadLabel> printedLabels1=null;
-		List<JobLoadLabel> printedLabels2=new ArrayList<>();
+		List<JobLoadLabel> printedLabels2=new ArrayList<>();*/
 		List<JobLoad> printedLoads=null;
 		List<JobLoad> printedLoads1=null;
 		List<JobLoad> printedLoads2=new ArrayList<>();
@@ -198,7 +198,7 @@ public class LabelController {
 			if(openJob != null) {
 				map.put("openJob",openJob);
 				 // QC 41341
-				 printedLabels=labelDao.getPrintedLabelInfoByJob(printLabelSearch.getDelivery());
+				 /*printedLabels=labelDao.getPrintedLabelInfoByJob(printLabelSearch.getDelivery());
 				 printedLabels1=labelDao.getPrintedLabelInfo(printLabelSearch.getDelivery());
 				 if(printedLabels1!=null && printedLabels1.size()>0) {
 					 printedLabels2.addAll(printedLabels1);
@@ -211,7 +211,7 @@ public class LabelController {
 					if(printedLabels != null && printedLabels.size()>0) {
 						map.put("printedLabels",printedLabels);
 					}
-				}
+				}*/
 				 printedLoads=labelDao.getPrintedLoadInfoByJob(printLabelSearch.getDelivery());
 				 printedLoads1=labelDao.getPrintedLoadInfo(printLabelSearch.getDelivery());
 				 if(printedLoads1!=null && printedLoads1.size()>0) {
@@ -228,10 +228,10 @@ public class LabelController {
 				}
 			}else {
 				// QC 41341
-				printedLabels=labelDao.getPrintedLabelInfo(printLabelSearch.getDelivery());
+				/*printedLabels=labelDao.getPrintedLabelInfo(printLabelSearch.getDelivery());
 				if(printedLabels != null) {
 					map.put("printedLabels",printedLabels);
-				}
+				}*/
 				//pr:qc:42585
 				printedLoads = labelDao.getPrintedLoadInfo(printLabelSearch.getDelivery());
 				if(printedLoads != null) {
@@ -1044,6 +1044,7 @@ public class LabelController {
 						// If not in the object just set the weight to blank.
 						try {
 							String packageWeight = (String)obj.getString("packageWeight");
+							//String packageWeight = obj.get("packageWeight").toString(); //QC47682
 							if(packageWeight != null && !"".equalsIgnoreCase(packageWeight.trim())) {
 								packageData.setWeight(obj.getString("packageWeight"));
 							} else {
@@ -1145,6 +1146,15 @@ public class LabelController {
 			//		System.out.println(" | Inside the labelIdListArray loop.  I'm guessing this will be 1...  "+(i+1));
 					
 					Label label = labelDao.getLabel(labelIdListArray.getInt(i), user.getLanguage().getId());
+					//QC#47682 - Get the Pckg Type details
+					List<LabelPackagingType> labelPckgTypeList = new ArrayList<LabelPackagingType>();
+					for(LabelPackagingType labelPckgType : label.getPackagingTypeList()) {
+						if(labelPckgType.getId() == printLabelSearch.getLabelPckgTypeId()) {
+							labelPckgTypeList.add(labelPckgType);
+						}
+					}
+					label.setPackagingTypeList(labelPckgTypeList);
+					//
 					if (label != null) {
 						LabelRequest labelRequest = new LabelRequest();
 						labelRequest.setLabel(label);
@@ -1203,6 +1213,7 @@ public class LabelController {
 								hist.setVendorPartNo(labelRequest.getVendorPartNo());
 								hist.setSoldToAccNo(labelRequest.getSoldToAccNo());
 								//QC47600
+								hist.setLabelPckgTypeId(labelRequest.getLabel().getPackagingTypeList().get(0).getId()); //QC#47682
 								//System.out.println("jobid" + jobId + "pcid" +pieceIdentifier + "case" + caseIdentifier  + printLabelSearch.getLabelsPerPackage() );
 								if (pieceIdentifier != null) {
 									hist.setPieceIdentifier(pieceIdentifier);

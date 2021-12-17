@@ -18,5 +18,6 @@ public class PrintLabelSearch {
 	private String currentPackageNumber;
 	private String quantityPerPackage;
 	private String[] multiNoLabel; 
+	private Integer labelPckgTypeId;
 	 
 }

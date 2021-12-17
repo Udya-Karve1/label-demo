@@ -139,30 +139,32 @@ public class UserSqlBuilder {
 		public static String buildreportOneSearch(final LabelReportSearchFilter searchFilter) {
 			return new SQL() {
 				{
+				//47682
 					SELECT("to_char(jh.completed_dt,'MM/DD/YYYY') as job_date, u.first_nm||' '||u.last_nm as user_name,"
 							//+ " pt.name_tx as package_type, count( distinct jh.job_id) as total_jobs_completed, "
 							+ "sum(nvl((select count(label_id) from label_own.label_print_hist_delivery where job_id = jh.job_id),0)) as total_labels_printed,"
 							+ "sum(round(((jh.completed_dt - jh.create_dt)*24*60),2)) as total_time_minutes, "
 							//Adding new columns
-							+"sum(nvl((select count(phd.label_id) from label_own.label_print_hist_delivery phd, label_own.label_packaging_xref px "
-							+"where job_id = jh.job_id and phd.label_id = px.label_id and px.packaging_type_id = 1),0)) as total_Inner_Labels,"
-							+"sum(nvl((select count(phd.label_id) from label_own.label_print_hist_delivery phd, label_own.label_packaging_xref px "
-							+"where job_id = jh.job_id and phd.label_id = px.label_id and px.packaging_type_id = 2),0)) as total_Outer_Labels,"
-							+"sum(nvl((select count(phd.label_id) from label_own.label_print_hist_delivery phd, label_own.label_packaging_xref px "
-							+"where job_id = jh.job_id and phd.label_id = px.label_id and px.packaging_type_id = 3),0)) as total_Device_Labels,"
+							+"sum(nvl((select count(phd.label_id) from label_own.label_print_hist_delivery phd "
+							+"where job_id = jh.job_id  and phd.LABEL_PCKG_TYPE_ID = 1),0)) as total_Inner_Labels,"
+							+"sum(nvl((select count(phd.label_id) from label_own.label_print_hist_delivery phd "
+							+"where job_id = jh.job_id  and phd.LABEL_PCKG_TYPE_ID = 2),0)) as total_Outer_Labels,"
+							+"sum(nvl((select count(phd.label_id) from label_own.label_print_hist_delivery phd "
+							+"where job_id = jh.job_id  and phd.LABEL_PCKG_TYPE_ID = 3),0)) as total_Device_Labels,"
 							+"sum(nvl(round(((round(((jh.completed_dt - jh.create_dt)*24*60),2))*nvl(((nvl((select count(phd.label_id) "
-							+"from label_own.label_print_hist_delivery phd, label_own.label_packaging_xref px "
-							+"where job_id = jh.job_id and phd.label_id = px.label_id and px.packaging_type_id = 1),0)) "
+							+"from label_own.label_print_hist_delivery phd "
+							+"where job_id = jh.job_id  and phd.LABEL_PCKG_TYPE_ID = 1),0)) "
 							+"/(nvl((select count(label_id) from label_own.label_print_hist_delivery where job_id = jh.job_id),0))),0)),4),0)) as inner_time,"
 							+"sum(nvl(round(((round(((jh.completed_dt - jh.create_dt)*24*60),2))*nvl(("
-							+"(nvl((select count(phd.label_id) from label_own.label_print_hist_delivery phd, label_own.label_packaging_xref px "
-							+"where job_id = jh.job_id and phd.label_id = px.label_id and px.packaging_type_id = 2),0)) "
+							+"(nvl((select count(phd.label_id) from label_own.label_print_hist_delivery phd "
+							+"where job_id = jh.job_id  and phd.LABEL_PCKG_TYPE_ID = 2),0)) "
 							+"/(nvl((select count(label_id) from label_own.label_print_hist_delivery where job_id = jh.job_id),0))),0)),4),0)) as outer_time,"
 							+"sum(nvl(round(((round(((jh.completed_dt - jh.create_dt)*24*60),2))*nvl(("
-							+"(nvl((select count(phd.label_id) from label_own.label_print_hist_delivery phd, label_own.label_packaging_xref px "
-							+"where job_id = jh.job_id and phd.label_id = px.label_id and px.packaging_type_id = 3),0))"
+							+"(nvl((select count(phd.label_id) from label_own.label_print_hist_delivery phd "
+							+"where job_id = jh.job_id  and phd.LABEL_PCKG_TYPE_ID = 3),0))"
 							+"/(nvl((select count(label_id) from label_own.label_print_hist_delivery where job_id = jh.job_id),0))),0)),4),0)) as device_time,"
 							+"w.warehouse_cd as whs_cd");//QC 47471 added warehouse code
+					//47682 end
 					
 					FROM("label_own.job_hist jh, label_own.users u, label_own.warehouse w"); //QC 47471 added warehouse table to fetch warehouse code
 					
@@ -194,31 +196,32 @@ public class UserSqlBuilder {
 		public static String buildreportOneSearchNew(final LabelReportSearchFilter searchFilter) {
 			return new SQL() {
 				{
+					//QC47682
 					SELECT("to_char(jh.completed_dt,'MM/DD/YYYY') as job_date, u.first_nm||' '||u.last_nm as user_name,"
 							//+ " pt.name_tx as package_type, count( distinct jh.job_id) as total_jobs_completed, "
 							+ "sum(nvl((select sum(label_qt) from label_own.label_print_hist_delivery where job_id = jh.job_id),0)) as total_labels_printed,"
 							+ "sum(round(((jh.completed_dt - jh.create_dt)*24*60),2)) as total_time_minutes, "
 							//Adding new columns
-							+"sum(nvl((select sum(phd.label_qt) from label_own.label_print_hist_delivery phd, label_own.label_packaging_xref px "
-							+"where job_id = jh.job_id and phd.label_id = px.label_id and px.packaging_type_id = 1),0)) as total_Inner_Labels,"
-							+"sum(nvl((select sum(phd.label_qt) from label_own.label_print_hist_delivery phd, label_own.label_packaging_xref px "
-							+"where job_id = jh.job_id and phd.label_id = px.label_id and px.packaging_type_id = 2),0)) as total_Outer_Labels,"
-							+"sum(nvl((select sum(phd.label_qt) from label_own.label_print_hist_delivery phd, label_own.label_packaging_xref px "
-							+"where job_id = jh.job_id and phd.label_id = px.label_id and px.packaging_type_id = 3),0)) as total_Device_Labels,"
+							+"sum(nvl((select sum(phd.label_qt) from label_own.label_print_hist_delivery phd "
+							+"where job_id = jh.job_id  and phd.LABEL_PCKG_TYPE_ID = 1),0)) as total_Inner_Labels,"
+							+"sum(nvl((select sum(phd.label_qt) from label_own.label_print_hist_delivery phd "
+							+"where job_id = jh.job_id  and phd.LABEL_PCKG_TYPE_ID = 2),0)) as total_Outer_Labels,"
+							+"sum(nvl((select sum(phd.label_qt) from label_own.label_print_hist_delivery phd "
+							+"where job_id = jh.job_id  and phd.LABEL_PCKG_TYPE_ID = 3),0)) as total_Device_Labels,"
 							+"sum(nvl(round(((round(((jh.completed_dt - jh.create_dt)*24*60),2))*nvl(((nvl((select count(phd.label_id) "
-							+"from label_own.label_print_hist_delivery phd, label_own.label_packaging_xref px "
-							+"where job_id = jh.job_id and phd.label_id = px.label_id and px.packaging_type_id = 1),0)) "
+							+"from label_own.label_print_hist_delivery phd "
+							+"where job_id = jh.job_id  and phd.LABEL_PCKG_TYPE_ID = 1),0)) "
 							+"/(nvl((select count(label_id) from label_own.label_print_hist_delivery where job_id = jh.job_id),0))),0)),4),0)) as inner_time,"
 							+"sum(nvl(round(((round(((jh.completed_dt - jh.create_dt)*24*60),2))*nvl(("
-							+"(nvl((select count(phd.label_id) from label_own.label_print_hist_delivery phd, label_own.label_packaging_xref px "
-							+"where job_id = jh.job_id and phd.label_id = px.label_id and px.packaging_type_id = 2),0)) "
+							+"(nvl((select count(phd.label_id) from label_own.label_print_hist_delivery phd "
+							+"where job_id = jh.job_id  and phd.LABEL_PCKG_TYPE_ID = 2),0)) "
 							+"/(nvl((select count(label_id) from label_own.label_print_hist_delivery where job_id = jh.job_id),0))),0)),4),0)) as outer_time,"
 							+"sum(nvl(round(((round(((jh.completed_dt - jh.create_dt)*24*60),2))*nvl(("
-							+"(nvl((select count(phd.label_id) from label_own.label_print_hist_delivery phd, label_own.label_packaging_xref px "
-							+"where job_id = jh.job_id and phd.label_id = px.label_id and px.packaging_type_id = 3),0))"
+							+"(nvl((select count(phd.label_id) from label_own.label_print_hist_delivery phd "
+							+"where job_id = jh.job_id  and phd.LABEL_PCKG_TYPE_ID = 3),0))"
 							+"/(nvl((select count(label_id) from label_own.label_print_hist_delivery where job_id = jh.job_id),0))),0)),4),0)) as device_time,"
 							+"w.warehouse_cd as whs_cd");//QC 47471 added warehouse code
-					
+					//QC47682 end
 					FROM("label_own.job_hist jh, label_own.users u, label_own.warehouse w"); //QC 47471 added warehouse table to fetch warehouse code
 					
 					WHERE("jh.completed_user_id = u.user_id");
@@ -252,12 +255,22 @@ public class UserSqlBuilder {
 				SELECT("TO_CHAR(jh.completed_dt, 'MM/DD/YYYY') AS job_date, jh.shc_cd,pt.name_tx AS package_type,"
 						+ "COUNT(phd.label_id) AS total_labels_printed, w.warehouse_cd as whs_cd ");//QC 47471 Added warehouse code
 				
-				FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label_packaging_xref px,"
-						+ "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w"); //QC 47471 Added users and warehouse table
+				/*
+				 * FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label_packaging_xref px,"
+				 * +
+				 * "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w"
+				 * );
+				 */ //QC 47471 Added users and warehouse table
+				
+				FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,"
+						+ "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w"); //QC47682
 				
 				WHERE("jh.job_id = phd.job_id");
-				WHERE("phd.label_id = px.label_id");
-				WHERE("px.packaging_type_id = pt.packaging_type_id");
+				//QC47682
+				//WHERE("phd.label_id = px.label_id");
+				//WHERE("px.packaging_type_id = pt.packaging_type_id");
+				WHERE("phd.LABEL_PCKG_TYPE_ID = pt.packaging_type_id"); 
+				//QC47682 end
 				WHERE("phd.create_user_id = u.user_id"); //QC 47471 Added this clause
 				WHERE("u.warehouse_id = w.warehouse_id"); //QC 47471 Added this clause
 				
@@ -292,12 +305,15 @@ public class UserSqlBuilder {
 				SELECT("TO_CHAR(jh.completed_dt, 'MM/DD/YYYY') AS job_date, jh.shc_cd,pt.name_tx AS package_type,"
 						+ "sum(phd.LABEL_QT) AS total_labels_printed, w.warehouse_cd as whs_cd ");//QC 47471 Added warehouse code
 				
-				FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label_packaging_xref px,"
+				FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,"
 						+ "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w"); //QC 47471 Added users and warehouse table
 				
 				WHERE("jh.job_id = phd.job_id");
-				WHERE("phd.label_id = px.label_id");
-				WHERE("px.packaging_type_id = pt.packaging_type_id");
+				//QC47682
+				//WHERE("phd.label_id = px.label_id");
+				//WHERE("px.packaging_type_id = pt.packaging_type_id");
+				WHERE("phd.LABEL_PCKG_TYPE_ID = pt.packaging_type_id"); 
+				//QC47682 end
 				WHERE("phd.create_user_id = u.user_id"); //QC 47471 Added this clause
 				WHERE("u.warehouse_id = w.warehouse_id"); //QC 47471 Added this clause
 				
@@ -344,13 +360,23 @@ public class UserSqlBuilder {
 						+", w.warehouse_cd as whs_cd, phd.sold_to_acct_no"); //QC 47471 Added warehouse code and sold to account no
 				
 				
-				FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label l,label_own.label_packaging_xref px,"
-						+ "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w"); //QC 47471 Added users and warehouse table
+				/*
+				 * FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label l,label_own.label_packaging_xref px,"
+				 * +
+				 * "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w"
+				 * );
+				 */ //QC 47471 Added users and warehouse table
+				
+				FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label l,"
+						+ "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w"); //QC47682
 				
 				WHERE("jh.job_id = phd.job_id");
 				WHERE("phd.label_id = l.label_id");
-				WHERE("l.label_id = px.label_id");
-				WHERE("px.packaging_type_id = pt.packaging_type_id");
+				//QC47682
+				//WHERE("l.label_id = px.label_id");
+				//WHERE("px.packaging_type_id = pt.packaging_type_id");
+				WHERE("phd.LABEL_PCKG_TYPE_ID = pt.packaging_type_id"); 
+				// QC47682 end
 				WHERE("phd.create_user_id = u.user_id"); //QC 47471 Added this clause
 				WHERE("u.warehouse_id = w.warehouse_id"); //QC 47471 Added this clause
 				
@@ -399,13 +425,23 @@ public class UserSqlBuilder {
 						+", w.warehouse_cd as whs_cd, phd.sold_to_acct_no"); //QC 47471 Added warehouse code and sold to account no
 				
 				
-				FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label l,label_own.label_packaging_xref px,"
-						+ "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w"); //QC 47471 Added users and warehouse table
+				/*
+				 * FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label l,label_own.label_packaging_xref px,"
+				 * +
+				 * "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w"
+				 * );
+				 */ //QC 47471 Added users and warehouse table
+				
+				FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label l,"
+						+ "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w");
 				
 				WHERE("jh.job_id = phd.job_id");
 				WHERE("phd.label_id = l.label_id");
-				WHERE("l.label_id = px.label_id");
-				WHERE("px.packaging_type_id = pt.packaging_type_id");
+				//QC47682
+				//WHERE("l.label_id = px.label_id");
+				//WHERE("px.packaging_type_id = pt.packaging_type_id");
+				WHERE("phd.LABEL_PCKG_TYPE_ID = pt.packaging_type_id"); 
+				// QC47682 end
 				WHERE("phd.create_user_id = u.user_id"); //QC 47471 Added this clause
 				WHERE("u.warehouse_id = w.warehouse_id"); //QC 47471 Added this clause
 				
