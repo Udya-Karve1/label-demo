@@ -612,9 +612,10 @@ public class LabelController {
 		try {
 			System.out.println(" | jobReq.getNoLabel(): "+jobReq.getNoLabel());
 			if(StringUtils.equals(jobReq.getNoLabel(),("N"))) {
-				if(user.getWarehouse().getSendToLscFl() != null && user.getWarehouse().getSendToLscFl().equals("Y") && user.getWarehouse().getWmsTypeCd().equals("RP2012")) {
+				//QC#47682 - Commenting LSC FTP process
+				/*if(user.getWarehouse().getSendToLscFl() != null && user.getWarehouse().getSendToLscFl().equals("Y") && user.getWarehouse().getWmsTypeCd().equals("RP2012")) {
 					FtpHelper.createFile(mapData,avgCostloadperLabel); 
-				}
+				}*/
 				if(user.getWarehouse().getSendToWmsFl() != null && user.getWarehouse().getSendToWmsFl().equals("Y") && user.getWarehouse().getWmsTypeCd().equals("RP2012")) {
 					//deliveryDataService.updateWMS(loadIds, user.getWarehouse().getName());
 					//  deliveryDataService.updateWMS(caseIdentifiers, "USMC");
@@ -646,7 +647,7 @@ public class LabelController {
 				System.out.println(" | getNoLabel = Y - B4 RP call...");
 				deliveryDataService.updateWMS3(loadIds, "USMC", user);
 			}
-		} catch (IOException e) {
+		} catch (Exception e) {
 			e.printStackTrace();
 		}
 //		labelDao.insertJobHist(job);
