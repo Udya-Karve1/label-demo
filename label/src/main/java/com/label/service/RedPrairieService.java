@@ -170,7 +170,7 @@ public class RedPrairieService {
 				map.put("line", cleanNonAsciiAndTrim(results.getString("DOLine")));
 			}
 		} catch (com.redprairie.moca.NotFoundException nfe) {
-			// No need log an error this is expected for non RPM orders
+			log.error(" | No Data returned from RP for loadNo: " + loadNo , nfe);
 		} catch (Exception e) {
 			log.error(" | Problem getting do from RP12 for loadNo:" + loadNo , e);
 		} finally {
@@ -375,10 +375,10 @@ public class RedPrairieService {
 	/**
 	 * QC 46650 
 	 */
-	private static final String MOCA_GET_LABEL_NOTES_BY_DELIVERY_NO_NEW = "[select notlin, nottyp, '(H) '||nottxt as nottxt, decode(nottyp, 'I', 'LABELS', 'A', 'PACKING', 'OTHER') as short_desc "
+	private static final String MOCA_GET_LABEL_NOTES_BY_DELIVERY_NO_NEW = "[select notlin, nottyp, '(H) '||nottxt as nottxt, decode(substr(nottyp,1,1), 'I', 'LABELS', 'A', 'PACKING', 'OTHER') as short_desc "
 			+ "from ord_note where ordnum = '@ordnum' and (nottyp like 'A%' or nottyp like 'I%') "
 			+ "union " 
-			+ "select notlin, nottyp, '(L) '||nottxt as nottxt, decode(nottyp, 'I', 'LABELS', 'A', 'PACKING', 'OTHER') as short_desc " 
+			+ "select notlin, nottyp, '(L) '||nottxt as nottxt, decode(substr(nottyp,1,1), 'I', 'LABELS', 'A', 'PACKING', 'OTHER') as short_desc " 
 			+ "from ord_line_note where ordnum = '@ordnum' and ordlin = '@ordlin' " 
 			+ "and (nottyp like 'A%' or nottyp like 'I%')]";
 	
