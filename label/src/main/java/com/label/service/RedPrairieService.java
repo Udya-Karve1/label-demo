@@ -170,7 +170,7 @@ public class RedPrairieService {
 				map.put("line", cleanNonAsciiAndTrim(results.getString("DOLine")));
 			}
 		} catch (com.redprairie.moca.NotFoundException nfe) {
-			// No need log an error this is expected for non RPM orders
+			log.error(" | No Data returned from RP for loadNo: " + loadNo , nfe);
 		} catch (Exception e) {
 			log.error(" | Problem getting do from RP12 for loadNo:" + loadNo , e);
 		} finally {
