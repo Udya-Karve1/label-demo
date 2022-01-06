@@ -24,4 +24,5 @@ public class LabelPrintHistDelivery extends LabelPrintHist {
 	private String soldToAccNo;
 	private String vendorPartNo;
 	// QC47600
+	private Integer labelPckgTypeId; //QC#47682 
 }

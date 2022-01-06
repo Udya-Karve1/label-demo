@@ -251,8 +251,13 @@ UpdateLabel = function() {
     			updateLabel.activePackagingTypes = result.packagingTypes;
     			var packagingTypeOptions = '<label class="font-weight-bold">Label Packaging Type</label>';
     			for(var i=0;i < result.packagingTypes.length; i++){
-    				packagingTypeOptions +=  "<div class='custom-control custom-radio'>" +
+    				//QC#47682 - Changed Label Packaging types to checkbox
+    				/*packagingTypeOptions +=  "<div class='custom-control custom-radio'>" +
         			"<input type='radio'  name='labelRadio' value='Y' class='custom-control-input editor-selected' id='packagingType-" + result.packagingTypes[i].id + "'>" +
+        			"<label class='custom-control-label' for='packagingType-" + result.packagingTypes[i].id + "'>" + result.packagingTypes[i].packagingTypeName + "</label>" +
+        			"</div>" ;*/
+    				packagingTypeOptions +=  "<div class='custom-control custom-checkbox'>" +
+        			"<input type='checkbox'  name='labelCheckbox' value='Y' class='custom-control-input editor-selected' id='packagingType-" + result.packagingTypes[i].id + "'>" +
         			"<label class='custom-control-label' for='packagingType-" + result.packagingTypes[i].id + "'>" + result.packagingTypes[i].packagingTypeName + "</label>" +
         			"</div>" ;
     			}
@@ -452,16 +457,25 @@ UpdateLabel = function() {
     				
     				if(checkedFlag){
     					
-    	    			
-    	    				packagingTypeOptions +=  "<div class='custom-control custom-radio'>" +
+    						//QC#47682 - Changed Label Packaging types to checkbox
+    	    				/*packagingTypeOptions +=  "<div class='custom-control custom-radio'>" +
     	        			"<input type='radio' value='Y' name='labelRadio1' checked=true class='custom-control-input editor-selected' id='packagingType-" + updateLabel.activePackagingTypes[i].id + "'>" +
+    	        			"<label class='custom-control-label' for='packagingType-" + updateLabel.activePackagingTypes[i].id + "'>" + updateLabel.activePackagingTypes[i].packagingTypeName + "</label>" +
+    	        			"</div>" ;*/
+    	    				packagingTypeOptions +=  "<div class='custom-control custom-checkbox'>" +
+    	        			"<input type='checkbox' value='Y' name='labelCheckbox1' checked=true class='custom-control-input editor-selected' id='packagingType-" + updateLabel.activePackagingTypes[i].id + "'>" +
     	        			"<label class='custom-control-label' for='packagingType-" + updateLabel.activePackagingTypes[i].id + "'>" + updateLabel.activePackagingTypes[i].packagingTypeName + "</label>" +
     	        			"</div>" ;
     	    			
     	    			
     				} else {
-    					packagingTypeOptions +=  "<div class='custom-control custom-radio'>" +
+    					//QC#47682 - Changed Label Packaging types to checkbox
+    					/*packagingTypeOptions +=  "<div class='custom-control custom-radio'>" +
 	        			"<input type='radio' name='labelRadio1' value='Y'  class='custom-control-input editor-selected' id='packagingType-" + updateLabel.activePackagingTypes[i].id + "'>" +
+	        			"<label class='custom-control-label' for='packagingType-" + updateLabel.activePackagingTypes[i].id + "'>" + updateLabel.activePackagingTypes[i].packagingTypeName + "</label>" +
+	        			"</div>" ;*/
+    					packagingTypeOptions +=  "<div class='custom-control custom-checkbox'>" +
+	        			"<input type='checkbox' name='labelCheckbox1' value='Y' class='custom-control-input editor-selected' id='packagingType-" + updateLabel.activePackagingTypes[i].id + "'>" +
 	        			"<label class='custom-control-label' for='packagingType-" + updateLabel.activePackagingTypes[i].id + "'>" + updateLabel.activePackagingTypes[i].packagingTypeName + "</label>" +
 	        			"</div>" ;
     				}
