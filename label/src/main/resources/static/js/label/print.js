@@ -925,14 +925,14 @@ PrintLabel = function() {
 			
 		html += '<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" style="height: 23px;" title="'+helpFieldArr[k] +'" class="control-label form-control form-control-sm user-input" id="'
 		+ fieldToDisp[k]
-		+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"  required onfocus="printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"></div></div></td>'									
+		+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"  required onfocus="printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')" onBlur="printLabel.newTextboVal(\''+idArr[k]+'\',\''+userInputStartValue+'\',\''+fieldToDisp[k]+'\')"></div></div></td>'									
 		+ '<td class="text-center"><i style="color: #2FA4E7;text-decoration: none;background-color: transparent;cursor:pointer" class="far fa-edit click-edit editButton" ' + onclick + '"></td>'
 		+ '</tr>';
 		}
 		else {
 			html +=	'<input type="text" data-toggle="tooltip" data-placement="top" style="height: 23px;" title="'+helpFieldArr[k] +'" class="form-control form-control-sm user-input" id="'
 				+ fieldToDisp[k]
-				+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')" required onfocus="printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"/></td>'
+				+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')" required onfocus="printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')" onBlur="printLabel.newTextboVal(\''+idArr[k]+'\',\''+userInputStartValue+'\',\''+fieldToDisp[k]+'\')"/></td>'
 				+ '<td class="text-center"><i class="far fa-edit click-edit editButton" ></td>'
 				+ '</tr>';
 		}
@@ -1187,14 +1187,14 @@ PrintLabel = function() {
 			
 		html += '<input type="text" readonly="readonly" data-toggle="tooltip" data-placement="top" style="height: 23px;" title="'+helpFieldArr[k] +'" class="control-label form-control form-control-sm user-input" id="'
 		+ fieldToDisp[k]
-		+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"  required onfocus="printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"></div></div></td>'									
+		+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"  required onfocus="printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')" onBlur="printLabel.newTextboVal(\''+idArr[k]+'\',\''+userInputStartValue+'\',\''+fieldToDisp[k]+'\')"></div></div></td>'									
 		+ '<td class="text-center"><i style="color: #2FA4E7;text-decoration: none;background-color: transparent;cursor:pointer" class="far fa-edit click-edit editButton" ' + onclick + '"></td>'
 		+ '</tr>';
 		}
 		else {
 			html +=	'<input type="text" data-toggle="tooltip" data-placement="top" style="height: 23px;" title="'+helpFieldArr[k] +'" class="form-control form-control-sm user-input" id="'
 				+ fieldToDisp[k]
-				+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')" required onfocus="printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')"/></td>'
+				+ '" value="' + userInputStartValue + '" onClick = "printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')" required onfocus="printLabel.fieldLabelInput(\''+helpFieldArr[k]+'\')" onBlur="printLabel.newTextboVal(\''+idArr[k]+'\',\''+userInputStartValue+'\',\''+fieldToDisp[k]+'\')"/></td>'
 				+ '<td class="text-center"><i class="far fa-edit click-edit editButton" ></td>'
 				+ '</tr>';
 		}
@@ -1365,22 +1365,25 @@ PrintLabel = function() {
                    'originalValueTx' : oldVal,
                    'newValueTx' : newVal
             });
-            //QC#47682
-            if(changedLabelFieldList && changedLabelFieldList.length >0 && changedLabelFieldList.some(row => row.fieldNm == fieldName)){
-            	for(var i=0;i<changedLabelFieldList.length;i++){
-            		if(changedLabelFieldList[i].fieldNm == fieldName){
-            			changedLabelFieldList[i].value = newVal;
-            		}
-            	}
-            }
-            else{
+		}
+		
+		//QC#47682
+		if(newVal != oldVal){
+	        if(changedLabelFieldList && changedLabelFieldList.length >0 && changedLabelFieldList.some(row => row.fieldNm == fieldName)){
+	        	for(var i=0;i<changedLabelFieldList.length;i++){
+	        		if(changedLabelFieldList[i].fieldNm == fieldName){
+	        			changedLabelFieldList[i].value = newVal;
+	        		}
+	        	}
+	        }
+	        else{
 	            changedLabelFieldList.push({
 	            	'fieldNm':fieldName,
 	            	'value':newVal
 	            });
-            }
-            //
+	        }
 		}
+        //
 
 		
 	}
