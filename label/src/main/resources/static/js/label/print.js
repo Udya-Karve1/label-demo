@@ -299,6 +299,7 @@ function getWmsType(){
 	        	$('#LoadNumberDiv1').show();
 				$('#LoadNumberDiv2').show();
 				$('#LoadNumberDiv3').show();
+				document.getElementById('loadNumber').focus();
 	    	}
 	        else{
 	        	document.getElementById('wmsTypeCode').value='';
@@ -345,7 +346,14 @@ PrintLabel = function() {
 		document.getElementById('delivery').value = '';
 		document.getElementById('deliveryLine').value = '';
 		document.getElementById('loadNumber').value = '';//QC48068
-		$('#delivery').focus();
+		//QC#48068 - If LoadNumber field is present then focus on to that field
+		var loadNumberDiv = document.getElementById("LoadNumberDiv2");
+		if (window.getComputedStyle(loadNumberDiv).display === "none") {
+			$('#delivery').focus();
+		}
+		else{
+			$('#loadNumber').focus();
+		}
 	}
 
 	this.autoFillDeliveryData = function() {
