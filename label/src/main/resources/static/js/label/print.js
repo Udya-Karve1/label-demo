@@ -2274,7 +2274,6 @@ PrintLabel = function() {
 			formData.append('quantityPerPackage', qtyPerPack);
 			formData.append('dcPackageListJSON', JSON.stringify(dcPackageList));
 			formData.append('packageQuantityListJSON', JSON.stringify(pckgQtyList));
-			formData.append('labelPckgTypeId', checkedLabels[checkedLabelsCount].labelTypeId); //QC#47682
 			/*var labelName = $('#labelname').value;
 		var eachitem = labeldataValues.filter(function(eachrow) {
 			return (labelName == eachrow.name);
@@ -2283,6 +2282,7 @@ PrintLabel = function() {
 			var nooflabeltoprintperpackageVal = $("#nooflabeltoprintperpackage").val();
 			var waybill = $('#wayBill').val();
 			if (searchLabelTypeCode == 'DOSHC') {
+				formData.append('labelPckgTypeId', checkedLabels[checkedLabelsCount].labelTypeId); //QC#47682
 				formData.append('labelsPerPackage', nooflabeltoprintperpackageVal);
 				formData.append('totalPackages', 1);
 				labelIdList.push(printLabel.selectedLabelId);
