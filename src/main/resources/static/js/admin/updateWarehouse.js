@@ -69,8 +69,8 @@ $(document).ready(function(){
 							orderable : false,
 							render: function (data, type, row, meta) {
 				        		dispVal = data;
-				        		//if (type === 'display' || type === 'filter') {
-				        				return "<input type='text' id='averageCost-" + row.id + "' value='" + data + "' maxlength='90' class='form-control col-md-5 form-control-sm editor-averageCost'>";
+				        		//if (type === 'display' || type === 'filter') {//QC48715
+				        				return "<input type='text' id='averageCost-" + row.id + "' value='" + data + "' maxlength='90' class='form-control col-md-10 form-control-sm editor-averageCost'>";
 				        			/*} else {
 				        				return '';
 				        			}*/
