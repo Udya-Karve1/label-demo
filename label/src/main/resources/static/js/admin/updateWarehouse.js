@@ -252,14 +252,14 @@ UpdateWarehouse = function() {
 			var result = JSON.parse(xhr.response);
 			
     		if (result.errorMessages) {
-    			$('#updateWarehouseModal').modal('hide');
+    			$('#updateWarehouseModal').modal('hide');//QC- 48067 
     			var errorMessage = '';
     			
     			for (var i=0;i<result.errorMessages.length;i++) {
     				errorMessage += result.errorMessages[i] + "<br/>";
     			}
-				document.getElementById('errorMessage').innerHTML = errorMessage;
-				document.getElementById('errorMessageDiv').style.display = '';
+				document.getElementById('errorMessage').innerHTML = errorMessage;// QC- 48067
+				document.getElementById('errorMessageDiv').style.display = ''; //QC- 48067
     		}
     		if (result.successMessages) {
     			$('#updateWarehouseModal').modal('hide');
@@ -303,7 +303,7 @@ UpdateWarehouse = function() {
     			}
 				document.getElementById('successMessage').innerHTML = successMessage;
 				document.getElementById('successMessageDiv').style.display = '';
-    			updateWarehouse.callUpdatedWarehouses();
+    			updateWarehouse.search();
     		}
 		};
 		xhr.send(formData);
