@@ -402,6 +402,12 @@ public class LabelDao {
 	{
 	labelMapper.deleteLabelPrinter(labelPrinterId);
 	}
+//	QC- 48067
+	public void deleteWarehouse(Integer id) {
+		labelMapper.deleteAvgCostXref(id);
+		labelMapper.deleteWarehouseFromUsers(id);
+		labelMapper.deleteWarehouse(id);
+	}
 	
 	/*apls enhancement for label job history***/
 	public List<Job> getJobHistList()

@@ -43,7 +43,7 @@
 				        	render: function (data, type, row, meta) {
 				        		return '<i class="far fa-edit click-edit" onClick= "displayEditPrinterModal('+data+')"/>';
 				        	}
-				        } ,
+				        },
 				        {targets: 6, className: "text-center", orderable: false, data: "labelPrinterId", 
 				        	render: function (data, type, row, meta) {
 				        		return '<i class="fas fa-trash-alt" onClick = "confirmDelete('+data+')"/>';

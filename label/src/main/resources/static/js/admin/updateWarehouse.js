@@ -18,6 +18,7 @@ $(document).ready(function(){
 		show: false, // do not show modal in this call
 		backdrop: 'static' // do not hide modal when warehouse clicks screen
 	});
+
 	
 	// warehouseTable - START
 	updateWarehouse.warehouseTable = $('#warehouseTable').DataTable( {
@@ -30,6 +31,12 @@ $(document).ready(function(){
 	        	render: function (data, type, row, meta) {
 	        		return "<i class='far fa-edit click-edit' style='cursor: pointer;' />";
 	        	}
+    		},
+//    		QC- 48067 start
+	        {targets: 3, className: "text-center", orderable: false, data: "id", 
+	        	render: function (data, type, row, meta) {
+	        		return '<i class="fas fa-trash-alt" onClick = "confirmDelete('+data+')"/>';
+	        	}//QC - 48067 end
 	        }
         ]
     } );
@@ -86,7 +93,34 @@ $(document).ready(function(){
 		
     } );
 });
+//QC- 48067 start
+function confirmDelete(id)
+{
+  var x = confirm("Are you sure you want to delete warehouse?");
+  if (x)
+	  updateWarehouse.deleteWarehouse(id);
+  else
+    return false;
+}
+function fillData(resultnew){
+	updateWarehouse.warehouseTable.clear();
+	dataset = [];
+	
+	for(var i = 0; i<resultnew.warehouse.length;i++){
+		dataset
+		.push({
+			id : resultnew.warehouse[i].id,
+			code : resultnew.warehouse[i].code,
+			name : resultnew.warehouse[i].name
+		});
+	}
 
+	updateWarehouse.warehouseTable.rows.add(dataset);
+	
+	updateWarehouse.warehouseTable.order([ 0, "asc" ]);
+	updateWarehouse.warehouseTable.draw();
+
+}// QC- 48067 end
 UpdateWarehouse = function() {
 	
 	var warehouseTable;
@@ -218,13 +252,14 @@ UpdateWarehouse = function() {
 			var result = JSON.parse(xhr.response);
 			
     		if (result.errorMessages) {
+    			$('#updateWarehouseModal').modal('hide');
     			var errorMessage = '';
     			
     			for (var i=0;i<result.errorMessages.length;i++) {
     				errorMessage += result.errorMessages[i] + "<br/>";
     			}
-				document.getElementById('updateWarehouseErrorMessage').innerHTML = errorMessage;
-				document.getElementById('updateWarehouseErrorMessageDiv').style.display = '';
+				document.getElementById('errorMessage').innerHTML = errorMessage;
+				document.getElementById('errorMessageDiv').style.display = '';
     		}
     		if (result.successMessages) {
     			$('#updateWarehouseModal').modal('hide');
@@ -239,6 +274,42 @@ UpdateWarehouse = function() {
 		xhr.send(formData);
 		return false;
 	}
+//	QC- 48067 start
+	this.deleteWarehouse = function(id){
+		$('#errorWarehouseMessage').hide();
+		document.getElementById('errorMessageDiv').style.display = 'none';
+		document.getElementById('successMessageDiv').style.display = 'none';
+		$('#processingModal').modal('show');
+		var formData = new FormData();
+		formData.append('id', id);
+		var xhr = new XMLHttpRequest();
+		xhr.open('POST', '/admin/deleteWarehouse', true);
+		xhr.onload = function () {
+			$('#processingModal').modal('hide');
+			var result = JSON.parse(xhr.response);
+			
+    		if (result.errorMessages) {
+    			var errorMessage = '';
+    			for (var i=0;i<result.errorMessages.length;i++) {
+    				errorMessage += result.errorMessages[i] + "<br/>";
+    			}
+				document.getElementById('errorMessage').innerHTML = errorMessage;
+				document.getElementById('errorMessageDiv').style.display = '';
+    		}
+    		else{
+    			var successMessage = '';
+    			for (var i=0;i<result.successMessages.length;i++) {
+    				successMessage += result.successMessages[i] + "<br/>";
+    			}
+				document.getElementById('successMessage').innerHTML = successMessage;
+				document.getElementById('successMessageDiv').style.display = '';
+    			updateWarehouse.callUpdatedWarehouses();
+    		}
+		};
+		xhr.send(formData);
+		return false;
+		
+	}//QC-48067 end
 	
 	this.getWarehouse = function(warehouseCd) {
 		$('#errorWarehouseMessage').hide();
@@ -331,6 +402,28 @@ UpdateWarehouse = function() {
 			});
 
 	}
+//	QC- 48067 start
+	this.callUpdatedWarehouses = function(){
+		$.ajax({
+			  url: '/admin/getUpdatedWarehouses',
+			  method: 'POST'
+
+			}).done(function(response) {
+				
+
+				resultnew = response;
+				
+				fillData(resultnew);
+			
+			  
+			}).fail(function( jqXHR, textStatus ) {
+				  console.log( "Request failed: " + textStatus );
+			}).catch(function( e ) {
+				  console.log( e );
+			});
+
+	}
+//	QC- 48067 end
 this.displayFreightCarrier = function(){
 var options = document.getElementById('searchWmsTypeCode');
 	for (var i=0; i < options.length; i++) {
