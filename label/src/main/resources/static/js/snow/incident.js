@@ -80,7 +80,7 @@ function createIncidents() {
         "category": "Applications",
         "subcategory": "EM Applications-MS",
         "business_service": "Logistics-ALPS-AMER",
-        "assignment_group": "ALPS-AVNET-LABEL-PRINTING-SYSTEM-AMER",
+        "assignment_group": "LOGISTICS-CUSTOM-APPS-SUPPORT-AMER",
         "description": description,
         "contact_type":"Self-service",
         "u_escalate_to_support":"true"
