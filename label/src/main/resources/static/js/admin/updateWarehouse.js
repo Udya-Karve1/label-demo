@@ -301,9 +301,10 @@ UpdateWarehouse = function() {
     			for (var i=0;i<result.successMessages.length;i++) {
     				successMessage += result.successMessages[i] + "<br/>";
     			}
+    			updateWarehouse.search();
 				document.getElementById('successMessage').innerHTML = successMessage;
 				document.getElementById('successMessageDiv').style.display = '';
-    			updateWarehouse.search();
+    			
     		}
 		};
 		xhr.send(formData);

@@ -90,10 +90,11 @@ public interface LabelMapper {
 	@Select("select moisture_sensitivity_level_id as id, moisture_sensitivity_level_cd as code, moisture_sensitivity_level_nm as name, max_expose_hours_am as maxExposeHoursAm "
 			+ "from label_own.moisture_sensitivity_level where moisture_sensitivity_level_cd = #{code}")
 	MoistureSensitivityLevel getMoistureSensitivityLevelByCode(String code);
-//	QC- 48067 - delete warehouse
-	 @Delete("delete from label_own.users where WAREHOUSE_ID = #{id}") int deleteWarehouseFromUsers(Integer id);
+
 //QC- 48067 - delete warehouse
 	 @Delete("delete from LABEL_OWN.WAREHOUSE where WAREHOUSE_ID = #{id}") int deleteWarehouse(Integer id);
+//QC 48067
+	 @Select("SELECT count(*) FROM LABEL_OWN.USERS u WHERE WAREHOUSE_ID = #{id}") Integer getUsersCountByWarehouseId(Integer id);
 	 
 	@Select("select moisture_sensitivity_level_id as id, moisture_sensitivity_level_cd as code, moisture_sensitivity_level_nm as name, max_expose_hours_am as maxExposeHoursAm "
 			+ "from label_own.moisture_sensitivity_level order by moisture_sensitivity_level_nm")

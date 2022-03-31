@@ -530,8 +530,14 @@ public class AdminController {
 			errorMessages.add("Warehouse Id cannot be null");
 			
 		} else {
+			Integer usersCount=labelDao.getUsersCountByWarehouseId(id);
+			if(usersCount != null && usersCount > 0 ) {
+				errorMessages.add("Warehouse can’t be deleted as there are valid user(s) associated with this Warehouse");
+			}else {
 				labelDao.deleteWarehouse(id);
 				successMessages.add(messageSource.getMessage("delete.successful", null, user.getLocale()));
+			}
+				
 			}
 
 		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
