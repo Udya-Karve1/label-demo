@@ -516,7 +516,34 @@ public class AdminController {
 		map.put("warehouseList", labelDao.searchWarehouse(updateWarehouseSearch));
 		return map;
 	}
-	
+//	QC- 48067 start
+	@RequestMapping(value = "/admin/deleteWarehouse")
+	@ResponseBody
+	public Map<String,Object> deleteWarehouse(@RequestParam(name="id") Integer id) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+		
+		if(id == null) {
+			errorMessages.add("Warehouse Id cannot be null");
+			
+		} else {
+			Integer usersCount=labelDao.getUsersCountByWarehouseId(id);
+			if(usersCount != null && usersCount > 0 ) {
+				errorMessages.add("Warehouse can’t be deleted as there are valid user(s) associated with this Warehouse");
+			}else {
+				labelDao.deleteWarehouse(id);
+				successMessages.add(messageSource.getMessage("delete.successful", null, user.getLocale()));
+			}
+				
+			}
+
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+		return map;
+	}// QC- 48067 end
 	@RequestMapping(value = "/admin/getWarehouse")
 	@ResponseBody
 	public Map<String, Object> getWarehouse(@RequestParam(name="warehouseCd") String warehouseCd) {
@@ -578,12 +605,12 @@ public class AdminController {
 						e.printStackTrace();
 					}
 				}
+			}else {
+				
+				errorMessages.add(messageSource.getMessage("error.warehouse.already.exists", new Object []{warehouse.getCode()}, user.getLocale()));
 			}
-						else {
 					
-					errorMessages.add(messageSource.getMessage("error.warehouse.already.exists", new Object []{warehouse.getCode()}, user.getLocale()));
-				}
-			} else {
+		} else {
 				warehouse.setUpdateUser(user);
 				warehouse.setCreateUser(user);
 			 labelDao.updateWarehouse(warehouse);
@@ -736,6 +763,17 @@ public class AdminController {
 		
 		return new ModelAndView("admin/printerManagement", params);
 	}
+//	QC- 48067 start
+	@RequestMapping(value = "/admin/getUpdatedWarehouses")
+	@ResponseBody
+	public Map<String, Object> getUpdatedWarehouse() {
+		//User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> params = new HashMap<String,Object>();
+		
+		params.put("warehouse", labelDao.getWarehouseList());
+		return params;
+	}
+//	QC- 48067 end
 	@RequestMapping(value = "/admin/getUpdatedLabelPrinter")
 	@ResponseBody
 	public Map<String, Object> getUpdatedLabelPrinter() {
