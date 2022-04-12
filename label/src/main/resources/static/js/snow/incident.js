@@ -70,18 +70,22 @@ function createIncidents() {
         return false;
     }
     jq("#alert_error").hide();
+    
     var post_data = {
         "short_description": short_description,
         "impact": impact,
         "urgency": urgency,
         "caller_id": user_id,
-        "u_category": "Applications",
-        "u_subcategory": "Managed Apps - Gold 8x5",
-        "u_business_service": "AMER-Logistics-ALPS - Avnet Label Printing System",
-        "assignment_group": "AMER-Logistics-ALPS - Avnet Label Printing System",
-        "description": description
+//      QC48864 Start
+        "category": "Applications",
+        "subcategory": "EM Applications-MS",
+        "business_service": "Logistics-ALPS-AMER",
+        "assignment_group": "LOGISTICS-CUSTOM-APPS-SUPPORT-AMER",
+        "description": description,
+        "contact_type":"Self-service",
+        "u_escalate_to_support":"true"
     };
-
+// QC48864 END
     jq.ajax({
         url: API_URL + "api/now/table/incident",
         type: "POST",
