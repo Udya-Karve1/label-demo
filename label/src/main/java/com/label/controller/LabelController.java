@@ -1574,5 +1574,16 @@ public class LabelController {
 //		return new ModelAndView(ApplicationConstants.getJsonView(map));
 		
 	}
+	//QC#49325
+	@RequestMapping(value = "/label/getLabelWHS")
+	@ResponseBody
+	public Map<String, Object> getLabelWHS(){
+	Map<String, Object> map = new HashMap<>();
+		User user = labelDao.getAuthenticatedlUser();
+		List<Label> labelsListWHS= labelDao.getLabelWHS(user.getWarehouse().getCode());
+		map.put("labelsListWHS", labelsListWHS);
+		return map;
+	}
+	
 	
 }

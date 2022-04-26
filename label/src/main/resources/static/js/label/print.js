@@ -12,6 +12,9 @@ var checkedLabelsCount=0;
 var globalUId=0;
 var changedLabelFieldList = [];
 var isPrintPageCalled = 'N';
+var staticWHSLabelList=''; //QC#49325
+var whsLabelStatic='';//QC#49325
+var labelStaticWHSId='';//QC#49325
 //
 $(document)
 .ready(
@@ -32,7 +35,7 @@ $(document)
 			if(localStorage.getItem("deliverLineitem") != null){
 				lastfiveDeliveryLinechVal = localStorage.getItem("deliverLineitem").split(",");
 			}
-
+			printLabel.staticWHSLabel(); //QC#49325
 
 			document.getElementById('searchLabelTypeCode').addEventListener("change", printLabel.searchLabelTypeCodeChange);
 
@@ -1959,6 +1962,9 @@ PrintLabel = function() {
 		$('#labelFieldDiv').hide();
 		$('#labelPrintDiv').hide();
 		$('#inbndLabel').show();
+		//QC#49325 start
+		$('#StaticWHSLabel').hide();
+		//QC#49325 end
 		$('#waybilldiv').show();
 		printLabel.ShowHideCompleteCancel();
 		//	printLabel.labelList = result.labelList;
@@ -1992,6 +1998,9 @@ PrintLabel = function() {
 		}
 
 		$('#inbndLabel').show();
+		//QC#49325 start
+		$('#StaticWHSLabel').show();
+		//QC#49325 end
 		$('#waybilldiv').hide();
 		$("#printForm").removeClass('was-validated');
 	}
@@ -2298,7 +2307,11 @@ PrintLabel = function() {
 			else if (searchLabelTypeCode == 'INBND') {
 				formData.append('labelsPerPackage', 1);
 				formData.append('totalPackages', noToPrint);
-				labelIdList.push(printLabel.labelListInbnd);
+				//QC#49325 start
+				var staticLabelSelected = document.getElementById('staticLabelWHS').options[document.getElementById('staticLabelWHS').selectedIndex].id;				
+				printLabel.labelListInbnd= staticLabelSelected;
+				//QC#49325 end
+				labelIdList.push(printLabel.labelListInbnd);				 					 
 			}
 			else{
 				console.log("No Labels");
@@ -2465,11 +2478,17 @@ PrintLabel = function() {
 						$('#DOSHCinbndSearchButton').hide();
 					}
 					$('#inbndLabel').hide();
+					//QC#49325 start
+					$('#StaticWHSLabel').hide();
+					//QC#49325 end
 					$('#DOSHCDiv').show();
 				}
 				else {
 					$('#DOSHCinbndSearchButton').show();
 					$('#inbndLabel').hide();
+					//QC#49325 start
+					$('#StaticWHSLabel').hide();
+					//QC#49325 end
 					$('#DOSHCDiv').hide();
 				}}
 
@@ -2481,9 +2500,15 @@ PrintLabel = function() {
 		if (searchLabelTypeCode == 'INBND')
 		{
 			//$('#wayBill').hide();
+			//QC#49325 start
+			$('#StaticWHSLabel').show();
+			//QC#49325 end
 			$('#waybilldiv').hide();
 		}
 		else {
+			//QC#49325 start
+			$('#StaticWHSLabel').hide();
+			//QC#49325 end
 			$('#waybilldiv').show();
 		}
 
@@ -2544,7 +2569,31 @@ PrintLabel = function() {
 			printLabel.calculateTotalQty();
 		} 
 	}
-
+	//QC#49325
+	this.staticWHSLabel = function(){
+		$('#processingModal').modal('show');
+		staticWHSLabelList = [];
+		var formData = new FormData();
+		var xhr = new XMLHttpRequest();
+		xhr.open('POST', '/label/getLabelWHS', true);
+		xhr.onload = function () {
+			$('#processingModal').modal('hide');
+			var result = JSON.parse(xhr.response);			
+			staticWHSLabelList.push(result.labelsListWHS);
+			whsLabelStatic +='<div class="card-body p-2">';
+			whsLabelStatic +='<div class="form-group row m-0 mb-1">';
+			whsLabelStatic +='<label for="staticLabelWHS" class="font-weight-bold col-md-6 text-right" >Label';
+			whsLabelStatic +='</label><select id="staticLabelWHS" class="form-control col-md-5">';
+			for (const label of staticWHSLabelList[0]){
+				whsLabelStatic +='<option id="'+label.id+'">'+label.name+'</option>' 		
+				}			
+			whsLabelStatic +='</select></div></div> </div></div>';
+			$('#StaticWHSLabel').html(whsLabelStatic);			
+		};	
+		xhr.send(formData);				
+		return false;		
+	}
+	
 }
 var printLabel = new PrintLabel();
 
