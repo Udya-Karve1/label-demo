@@ -746,8 +746,7 @@ UpdateLabel = function() {
 	 		xhr.open('POST', '/admin/insertLabelMap', true);
 	 		xhr.onload = function () {
 	 			$('#processingModal').modal('hide');	 			
-	 			var result = JSON.parse(xhr.response);
-	 			console.log("Testing "+xhr.response);
+	 			var result = JSON.parse(xhr.response);	 			
 	     		if (result.errorMessages) {
 	     			var errorMessage = '';
 	     			for (var i=0;i<result.errorMessages.length;i++) {

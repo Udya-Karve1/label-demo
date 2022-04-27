@@ -2289,6 +2289,7 @@ PrintLabel = function() {
 			return (labelName == eachrow.name);
 		});*/
 			var noToPrint = $('#totalPackages').val();
+			
 			var nooflabeltoprintperpackageVal = $("#nooflabeltoprintperpackage").val();
 			var waybill = $('#wayBill').val();
 			if (searchLabelTypeCode == 'DOSHC') {
@@ -2309,6 +2310,11 @@ PrintLabel = function() {
 				formData.append('totalPackages', noToPrint);
 				//QC#49325 start
 				var staticLabelSelected = document.getElementById('staticLabelWHS').options[document.getElementById('staticLabelWHS').selectedIndex].id;				
+				if(staticLabelSelected==""){
+					alert("Please select a Label");
+					document.getElementById("staticLabelWHS").focus();
+					return false;
+				}
 				printLabel.labelListInbnd= staticLabelSelected;
 				//QC#49325 end
 				labelIdList.push(printLabel.labelListInbnd);				 					 
@@ -2583,11 +2589,12 @@ PrintLabel = function() {
 			whsLabelStatic +='<div class="card-body p-2">';
 			whsLabelStatic +='<div class="form-group row m-0 mb-1">';
 			whsLabelStatic +='<label for="staticLabelWHS" class="font-weight-bold col-md-6 text-right" >Label';
-			whsLabelStatic +='</label><select id="staticLabelWHS" class="form-control col-md-5">';
+			whsLabelStatic +='</label><select id="staticLabelWHS" class="form-control col-md-5" required>';
+			whsLabelStatic +='<option>Select a Label</option>';
 			for (const label of staticWHSLabelList[0]){
 				whsLabelStatic +='<option id="'+label.id+'">'+label.name+'</option>' 		
 				}			
-			whsLabelStatic +='</select></div></div> </div></div>';
+			whsLabelStatic +='</select><div class="invalid-feedback alert alert-danger" th:text="#{select.value}">Please select a label.</div></div></div> </div></div>';
 			$('#StaticWHSLabel').html(whsLabelStatic);			
 		};	
 		xhr.send(formData);				
