@@ -1,11 +1,15 @@
 var dispVal = '';
 var newDispVal = '';
+var warehouses = []; //QC#49325
+var labelStaticWHSId = ''; //QC#49325
 $(document).ready(function(){
+	updateLabel.getAllWarehouses(); //QC#49325
 	document.getElementById('searchButton').addEventListener('click', updateLabel.search);
 	document.getElementById('addNewLabelButton').addEventListener('click', updateLabel.displayAddNewLabelModal);
 	
 	document.getElementById('saveUpdateLabelButton').addEventListener('click', updateLabel.saveUpdateLabel);
 	document.getElementById('updateLabelTypeId').addEventListener("change", updateLabel.loadLabelTypeFields);
+	document.getElementById('labelMapTypeId').addEventListener("change", updateLabel.loadLabelMapTypeFields); //QC#49325
 	
 	document.getElementById('addLabelMapButton').addEventListener('click', updateLabel.addLabelMap);
 	
@@ -322,11 +326,19 @@ UpdateLabel = function() {
 			}
 		}
 		// QC 41372
-		if(packagingTypeList.length==0){
+		if(document.getElementById('updateLabelTypeId').options[document.getElementById('updateLabelTypeId').selectedIndex].value!='41' && packagingTypeList.length==0){ //added condition for QC#49325
 			alert("Please Select Label Packaging Type");
 	    	return false;
 		}
 		// End QC 41372
+		
+		//QC#49325 start
+		var selectedWhs = [];
+		$('#whsCdId :selected').each(function() {			
+			selectedWhs.push($(this)[0].id);
+		});
+		//QC#49325 end
+		
 		formData.append('packagingTypeListJSON', JSON.stringify(packagingTypeList));
 		$('#processingModal').modal('show');
 		var xhr = new XMLHttpRequest();
@@ -351,6 +363,11 @@ UpdateLabel = function() {
     			}
 				document.getElementById('successMessage').innerHTML = successMessage;
 				document.getElementById('successMessageDiv').style.display = '';
+				//QC#49325 start
+				if(selectedWhs!=null){
+					updateLabel.getLabelIdAndInsertLabelMap(labelName,selectedWhs);					
+				}
+				//QC#49325 end
     		}
 		};
 		xhr.send(formData);
@@ -359,11 +376,33 @@ UpdateLabel = function() {
 	
 	this.loadLabelTypeFields = function() {
 		var labelTypeId = document.getElementById('updateLabelTypeId').options[document.getElementById('updateLabelTypeId').selectedIndex].value;
+		var ware = ''; // QC#49325
 		if (labelTypeId == '') {
 			updateLabel.labelTypeFieldTable.clear().draw();
-		} else {
+			$('#packagingTypes').show(); // QC#49325
+			$('#warehouseMultipledrop').hide(); // QC#49325
+		} // QC#49325 start
+		else { 
+			if (labelTypeId == '41'){			
+				$('#packagingTypes').hide();
+				ware +='<div class="col-md-4 p-1">';
+				ware +='<div class="form-row"><label for="whsCdId" class="font-weight-bold" style="background: #DFDFE5;padding-top: 73px;margin-bottom: inherit;text-align: center;">WHS CD';
+				ware +='<br><br> (Hold &lt;Ctrl&gt; key <br> to select multiple)</label><select id="whsCdId" multiple class="form-control col-md-6 mr-3" size="11"><option></option>';
+				for (const whs of warehouses[0]){
+					ware +='<option id="'+whs.code+'">'+whs.code+'</option>' 
+				}
+				ware +='</select></div></div> </div></div>';
+				$('#warehouseMultipledrop').html(ware);
+				$('#warehouseMultipledrop').show();
+			}
+			else
+			{
+				$('#packagingTypes').show(); // QC#49325
+				$('#warehouseMultipledrop').hide(); // QC#49325
+			}
 			var formData = new FormData();
 			formData.append('labelTypeId', labelTypeId);
+
 			var xhr = new XMLHttpRequest();
 			xhr.open('POST', '/admin/loadLabelTypeFields', true);
 			xhr.onload = function () {
@@ -371,12 +410,14 @@ UpdateLabel = function() {
 				var result = JSON.parse(xhr.response);
 				updateLabel.processLabelTypeFields(result.labelTypeFieldList);
 			};
+
 			xhr.send(formData);
+
 			return false;
-		}
+		}  // QC#49325 end
 		return false;
 	}
-	
+		
 	this.processLabelTypeFields = function(labelTypeFieldList) {
 		updateLabel.labelTypeFieldTable.clear();
 		for (var i = 0; i < labelTypeFieldList.length; i++) {
@@ -532,6 +573,28 @@ UpdateLabel = function() {
 		if (labelMapList) updateLabel.labelMapTable.rows.add(labelMapList);
 		updateLabel.labelMapTable.draw();
 	}
+	//QC#49325 start
+	this.loadLabelMapTypeFields = function() {
+		var warehouselists='';
+		if(document.getElementById('labelMapTypeId').options[document.getElementById('labelMapTypeId').selectedIndex].value == '2'){
+			$('#labelMapValueText').hide();
+			warehouselists +='<label for="whsCd" class="font-weight-bold" >Warehouse';
+			warehouselists +='</label><select id="whsCd" class="form-control ">';
+			for (const whs of warehouses[0]){
+				warehouselists +='<option id="'+whs.id+'">'+whs.code+'</option>' 
+			}
+			warehouselists +='</select></div></div> ';
+			$('#warehousedropdown').html(warehouselists);
+			$('#warehousedropdown').show();
+		}
+		else {
+			$('#labelMapValueText').show();	
+			$('#warehousedropdown').hide();
+		}
+
+		
+	}
+	//QC#49325 end
 	
 	this.addLabelMap = function() {
 		document.getElementById('labelMapErrorMessageDiv').style.display = 'none';
@@ -546,8 +609,12 @@ UpdateLabel = function() {
 	    var formData = new FormData();
 	    formData.append('label.id', updateLabel.savedLabelId);
 	    formData.append('labelMapType.id', document.getElementById('labelMapTypeId').options[document.getElementById('labelMapTypeId').selectedIndex].value);
-	    formData.append('labelMapValueTx', document.getElementById('labelMapValueTx').value.trim());
-		
+	    //QC#49325 start
+	    if(document.getElementById('labelMapTypeId').options[document.getElementById('labelMapTypeId').selectedIndex].value=='1')
+	    	formData.append('labelMapValueTx', document.getElementById('labelMapValueTx').value.trim());
+	    else
+	    	formData.append('labelMapValueTx', document.getElementById('whsCd').value.trim());    
+	    //QC#49325 end			
 		$('#processingModal').modal('show');
 		
 		var xhr = new XMLHttpRequest();
@@ -617,5 +684,94 @@ UpdateLabel = function() {
 		xhr.send(formData);
 		return false;
 	}
+	//QC#49325 start
+	this.getAllWarehouses =function() {
+			$('#processingModal').modal('show');
+			var formData = new FormData();
+			var xhr = new XMLHttpRequest();
+			xhr.open('POST', '/admin/getAllWarehouses', true);
+			xhr.onload = function () {
+				$('#processingModal').modal('hide');
+				var result = JSON.parse(xhr.response);
+				warehouses.push(result.warehouseList);
+			};
+			xhr.send(formData);
+			return false;
+		}
+	this.getLabelIdAndInsertLabelMap =function(labelName,selectedWhs) {
+
+			$('#processingModal').modal('show');			
+			var formData = new FormData();
+			formData.append('labelName', labelName);
+			var xhr = new XMLHttpRequest();
+			xhr.open('POST', '/admin/getWHSLabelId', true);
+			xhr.onload = function () {
+				$('#processingModal').modal('hide');
+				var result = JSON.parse(xhr.response);
+				if (result.errorMessages) {
+	     			var errorMessage = '';
+	     			for (var i=0;i<result.errorMessages.length;i++) {
+	     				errorMessage += result.errorMessages[i] + "<br/>";
+	     			}
+	 				document.getElementById('labelMapErrorMessage').innerHTML = errorMessage;
+	 				document.getElementById('labelMapErrorMessageDiv').style.display = '';
+	     		}
+				if (result.successMessages) {
+	     			$('#updateLabelModal').modal('hide');
+	     			var successMessage = '';
+	     			for (var i=0;i<result.successMessages.length;i++) {
+	     				successMessage += result.successMessages[i] + "<br/>";
+	     			}
+	 				document.getElementById('labelMapSuccessMessage').innerHTML = successMessage;
+	 				document.getElementById('labelMapSuccessMessageDiv').style.display = '';
+	 				labelStaticWHSId=result.staticWHSLabelId;
+					updateLabel.insertWarehouseInMap(selectedWhs,labelStaticWHSId);
+	     		}
+				
+			};
+			xhr.send(formData);
+			return false;
+		}
+	this.insertWarehouseInMap = function(selectedWhs,labelStaticWHSId) {
+
+		document.getElementById('labelMapErrorMessageDiv').style.display = 'none';
+		document.getElementById('labelMapSuccessMessageDiv').style.display = 'none';
+	    for (const whs of selectedWhs){
+	    	$('#processingModal').modal('show');
+	    	   var formData = new FormData();
+	   	    formData.append('label.id', labelStaticWHSId);
+	   	    formData.append('labelMapType.id','2');
+	    	 formData.append('labelMapValueTx', whs);
+	    	 var xhr = new XMLHttpRequest();
+	 		xhr.open('POST', '/admin/insertLabelMap', true);
+	 		xhr.onload = function () {
+	 			$('#processingModal').modal('hide');	 			
+	 			var result = JSON.parse(xhr.response);	 			
+	     		if (result.errorMessages) {
+	     			var errorMessage = '';
+	     			for (var i=0;i<result.errorMessages.length;i++) {
+	     				errorMessage += result.errorMessages[i] + "<br/>";
+	     			}
+	 				document.getElementById('labelMapErrorMessage').innerHTML = errorMessage;
+	 				document.getElementById('labelMapErrorMessageDiv').style.display = '';
+	     		}
+	     		if (result.successMessages) {
+	     			$('#updateLabelModal').modal('hide');
+	     			var successMessage = '';
+	     			for (var i=0;i<result.successMessages.length;i++) {
+	     				successMessage += result.successMessages[i] + "<br/>";
+	     			}
+	 				document.getElementById('labelMapSuccessMessage').innerHTML = successMessage;
+	 				document.getElementById('labelMapSuccessMessageDiv').style.display = '';
+	 				updateLabel.processLabelMapList(result.labelMapList);
+	     		}
+	 		};
+	 		xhr.send(formData);
+		}		
+		return false;	
+	}
+		
+	
+	//QC#49325 end
 }
 var updateLabel = new UpdateLabel();
