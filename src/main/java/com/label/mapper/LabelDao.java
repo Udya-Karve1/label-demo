@@ -958,4 +958,11 @@ public class LabelDao {
 	public EnvironmentProperty getEnvPropByTierAndName(String tier, String name) {
 		return labelMapper.getEnvPropByTierAndName(tier, name);
 	}
+	//QC#49325
+	public List<Label> getLabelWHS(String userWarehouse){
+		return labelMapper.getLabelWHS(userWarehouse);
+	}
+	public Integer getWHSLabelId(String labelName){
+		return labelMapper.getWHSLabelId(labelName);
+	}
 }

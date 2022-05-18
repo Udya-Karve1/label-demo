@@ -177,7 +177,8 @@ function editEnvPropertyRecord(){
 						document.getElementById('errorMessage').innerHTML = obj.errormessage;
 						document.getElementById('errorMessageDiv').style.display = '';
 					}
-					getEnvPropertyData();
+					//getEnvPropertyData(); //Commented  as apart of CR QC48867
+					envTable.ajax.reload( null, false ); //Added as apart of CR QC48867
 					return false;
 				}
 			});}
@@ -232,7 +233,8 @@ function addEnvPropertyRecord(){
 					document.getElementById('errorMessage').innerHTML = obj.errormessage;
 					document.getElementById('errorMessageDiv').style.display = '';
 				}
-				getEnvPropertyData();
+				//getEnvPropertyData(); //Commented  as apart of CR QC48867
+				envTable.ajax.reload( null, false ); //Added as apart of CR QC48867
 				return false;
 			}
 		});

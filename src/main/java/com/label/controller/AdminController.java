@@ -1129,4 +1129,35 @@ public class AdminController {
 		}
 		return map;
 	}
+	//QC#49325 Added to fetch all warehouses
+	  @RequestMapping(value = "/admin/getAllWarehouses")
+	  @ResponseBody 
+	  public Map<String, Object> getAllWarehouses() {
+		Map<String, Object> params = new HashMap<String, Object>();
+		List<Warehouse> warehouseList = labelDao.getWarehouseList();
+		if (null != warehouseList && warehouseList.size() > 0) {
+			params.put("warehouseList", warehouseList);
+		} 
+		return params;
+	} 
+	  @RequestMapping(value = "/admin/getWHSLabelId")
+	  @ResponseBody 
+	  public Map<String, Object> getWHSLabelId(HttpServletRequest request) {
+		Map<String, Object> map = new HashMap<String, Object>();
+		User user = labelDao.getAuthenticatedlUser();
+		Integer staticWHSLabelId = labelDao.getWHSLabelId(request.getParameter("labelName"));
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+		if (null != staticWHSLabelId ) {
+			map.put("staticWHSLabelId", staticWHSLabelId);
+			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+		} 
+		else
+		{
+			errorMessages.add(messageSource.getMessage("error.label.id.notfound", null, user.getLocale()));
+		}
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+		return map;
+	} 
 }

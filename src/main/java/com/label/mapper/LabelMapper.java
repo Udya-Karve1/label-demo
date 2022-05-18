@@ -1238,4 +1238,17 @@ public interface LabelMapper {
 				@SelectKey(statement="select MAX(EP_ID) from LABEL_OWN.ENVIRONMENT_PROPERTY",keyProperty="id", before=false, resultType=int.class) 
 				int insertEnvProperty(EnvironmentProperty environmentProperty);
 				
+				//QC#49325
+				@Results(id = "getLabelWHSId", value = { @Result(property = "id", column = "label_id", id = true),
+						@Result(property = "name", column = "label_nm"),						
+						@Result(property = "id", column = "LABEL_ID")})
+				@Select("SELECT DISTINCT label_nm,lm.LABEL_ID FROM LABEL_OWN.LABEL l INNER JOIN LABEL_OWN.LABEL_MAP lm ON lm.LABEL_ID =l.LABEL_ID "
+						+ "WHERE lm.LABEL_MAP_TYPE_ID='2' AND lm.LABEL_MAP_VALUE_TX =#{userWarehouse}")
+				List<Label> getLabelWHS( String userWarehouse);
+				
+				@Select("SELECT label_id FROM LABEL_OWN.LABEL l WHERE l.LABEL_NM  =#{labelName}")
+				int getWHSLabelId(String labelName);
+				
+				
+				
 }
