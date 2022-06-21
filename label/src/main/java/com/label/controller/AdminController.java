@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
+import com.label.domain.ApprovedPart;
 import com.label.domain.CodeName;
 import com.label.domain.EnvironmentProperty;
 import com.label.domain.JobAudit;
@@ -763,6 +764,92 @@ public class AdminController {
 		
 		return new ModelAndView("admin/printerManagement", params);
 	}
+	//QC#44423 start
+	@RequestMapping(value = "/admin/getApprovedPart")
+	public ModelAndView getApprovedParts(Model model) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> params = new HashMap<>();
+		params.put("themeTxPath", user.getThemeTxPath());
+		params.put("approvedParts", labelDao.getApprovedPartsList());
+		return new ModelAndView("admin/approvedPart", params);
+	}
+
+	@RequestMapping(value = "/admin/getUpdatedApprovedPart")
+	@ResponseBody
+	public Map<String, Object> getUpdatedApprovedPart() {
+		// User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> params = new HashMap<String, Object>();
+
+		params.put("approvedParts", labelDao.getApprovedPartsList());
+		return params;
+	}
+	@RequestMapping(value = "/admin/getApprovedPartById")
+	@ResponseBody
+	public Map<String, Object> getApprovedPartById(@RequestParam(name="approvedPartId") Integer approvedPartId) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		
+		map.put("approvedPart", labelDao.getApprovedPartById(approvedPartId));
+		
+		return map;
+	}
+	@RequestMapping(value = "/admin/saveApprovedPart")
+	@ResponseBody
+	public Map<String,Object> saveApprovedPart(@ModelAttribute ApprovedPart approvedPart,  HttpServletRequest request) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+		if(approvedPart.getPartNumber() == null || 
+				approvedPart.getApprovedPartTypeId()==null || 
+				approvedPart.getCustPartNo()==null ||
+				approvedPart.getPartMfgId()==null || 
+				approvedPart.getSupplierCode()==null) {
+			errorMessages.add(messageSource.getMessage("blank.empty.package.name", new Object []{}, user.getLocale()));
+		}
+		
+		
+		if(approvedPart.getApprovedPartId()== null) {
+			approvedPart.setCreateUser(user);
+			approvedPart.setUpdateUser(user);
+			labelDao.insertApprovedPart(approvedPart);
+			
+			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+		} else {
+			
+			approvedPart.setUpdateUser(user);
+			labelDao.updateApprovedPart(approvedPart);
+			
+			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+		}
+
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+		return map;
+	}
+	@RequestMapping(value = "/admin/deleteApprovedPart")
+	@ResponseBody
+	public Map<String,Object> deleteApprovedPart(@RequestParam(name="approvedPartId") Integer approvedPartId) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+		
+		if(approvedPartId == null) {
+			errorMessages.add("ApprovedPart Id cannot be null");
+			
+		} else {
+				labelDao.deleteApprovedPart(approvedPartId);
+				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+			}
+
+		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+		return map;
+	}
+	//QC#44423 end
 //	QC- 48067 start
 	@RequestMapping(value = "/admin/getUpdatedWarehouses")
 	@ResponseBody

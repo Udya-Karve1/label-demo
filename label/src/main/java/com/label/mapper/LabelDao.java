@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
+import com.label.domain.ApprovedPart;
 import com.label.domain.AvgCostPerLoad;
 import com.label.domain.AvgCostXref;
 import com.label.domain.CodeName;
@@ -402,6 +403,7 @@ public class LabelDao {
 	{
 	labelMapper.deleteLabelPrinter(labelPrinterId);
 	}
+
 //	QC- 48067
 	public void deleteWarehouse(Integer id) {
 		labelMapper.deleteAvgCostXref(id);
@@ -964,5 +966,25 @@ public class LabelDao {
 	}
 	public Integer getWHSLabelId(String labelName){
 		return labelMapper.getWHSLabelId(labelName);
+	}
+	//QC#44423
+	public List<ApprovedPart> getApprovedPartsList()
+	{ 
+		return labelMapper.getApprovedParts();
+	} 
+	public ApprovedPart getApprovedPartById(Integer approvedPartId) {
+		return labelMapper.getApprovedPartById(approvedPartId);
+	}
+	public void insertApprovedPart(ApprovedPart approvedPart)
+	{
+		labelMapper.insertApprovedPart(approvedPart);
+	}
+	public void updateApprovedPart(ApprovedPart approvedPart) 
+	{
+	labelMapper.updateApprovedPart(approvedPart);
+	}
+	public void deleteApprovedPart(Integer approvedPart) 
+	{
+	labelMapper.deleteApprovedPart(approvedPart);
 	}
 }

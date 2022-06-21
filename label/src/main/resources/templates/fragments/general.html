@@ -46,6 +46,7 @@
 	          <a class="dropdown-item" href="/admin/updateUser" th:text="#{user.management}">User Management</a>
 	          <a class="dropdown-item" href="/admin/updateWarehouse" th:text="#{warehouse.maintenance}" sec:authorize="hasAuthority('EDWAR')">Warehouse Maintenance</a>
 	          <a class="dropdown-item" href="/admin/getPackagingTypes" th:text="#{packagingType.maintanance}" >Packaging Type Maintenance</a>
+	           <a class="dropdown-item" href="/admin/getApprovedPart" th:text="#{approved.part}" >Approved Part</a>  <!--QC#44423  -->
 	          <a class="dropdown-item" href="/admin/getlabelPrinter" th:text="#{printer.maintanance}" >Printer Maintenance</a>
 				<a class="dropdown-item" href="/admin/getlabeltypefield" th:text="#{label.field.maintanance}">Label Field Maintanance</a>
 				<a class="dropdown-item" href="/admin/updateJob" th:text="#{job.maintenance}" sec:authorize="hasAuthority('JOBMT')">Job Maintenance</a>

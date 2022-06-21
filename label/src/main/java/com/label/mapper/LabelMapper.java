@@ -14,6 +14,7 @@ import org.apache.ibatis.annotations.SelectProvider;
 import org.apache.ibatis.annotations.Update;
 import org.springframework.cache.annotation.CacheEvict;
 
+import com.label.domain.ApprovedPart;
 import com.label.domain.AvgCostPerLoad;
 import com.label.domain.AvgCostXref;
 import com.label.domain.CodeName;
@@ -1248,6 +1249,45 @@ public interface LabelMapper {
 				
 				@Select("SELECT label_id FROM LABEL_OWN.LABEL l WHERE l.LABEL_NM  =#{labelName}")
 				int getWHSLabelId(String labelName);
+				
+				//QC#44423
+				 @Results(id = "approvedPartsId", value = {
+							@Result(property = "approvedPartId", column = "APPROVED_PART_ID"),
+							@Result(property = "approvedPartTypeId", column = "APPROVED_PART_TYPE_ID"),
+							@Result(property = "partNumber", column = "PART_NUMBER"),
+							@Result(property = "partMfgId", column = "PART_MFG_ID"),
+							@Result(property = "custPartNo", column = "CUST_PART_NO"),
+							@Result(property = "supplierCode", column = "SUPPLIER_CODE"),
+							@Result(property = "activeFl", column = "ACTIVE_FL") })
+				@Select("SELECT APPROVED_PART_ID,APPROVED_PART_TYPE_ID,PART_NUMBER,PART_MFG_ID,CUST_PART_NO,SUPPLIER_CODE,ACTIVE_FL"
+						+ " FROM LABEL_OWN.APPROVED_PART") List<ApprovedPart>
+						 getApprovedParts();
+				 
+				 @Results(id = "approvedPartsById", value = {
+							@Result(property = "approvedPartId", column = "APPROVED_PART_ID"),
+							@Result(property = "approvedPartTypeId", column = "APPROVED_PART_TYPE_ID"),
+							@Result(property = "partNumber", column = "PART_NUMBER"),
+							@Result(property = "partMfgId", column = "PART_MFG_ID"),
+							@Result(property = "custPartNo", column = "CUST_PART_NO"),
+							@Result(property = "supplierCode", column = "SUPPLIER_CODE"),
+							@Result(property = "activeFl", column = "ACTIVE_FL") })						  
+						 @Select(" SELECT APPROVED_PART_ID,APPROVED_PART_TYPE_ID,PART_NUMBER,PART_MFG_ID,CUST_PART_NO,SUPPLIER_CODE,ACTIVE_FL FROM LABEL_OWN.APPROVED_PART where APPROVED_PART_ID = #{approvedPartId} "
+						 ) ApprovedPart getApprovedPartById(Integer approvedPartId);
+				 
+				 @Insert("insert into LABEL_OWN.APPROVED_PART " +
+						  "(APPROVED_PART_ID,APPROVED_PART_TYPE_ID,PART_NUMBER,PART_MFG_ID,CUST_PART_NO,SUPPLIER_CODE,ACTIVE_FL,CREATE_DT,CREATE_USER_ID,UPDATE_DT,UPDATE_USER_ID) "
+						  + "values " +
+						  "(#{approvedPartId}+1, #{approvedPartTypeId}, #{partNumber}, #{partMfgId},#{custPartNo},#{supplierCode}, #{activeFl}, "
+						  +
+						  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
+						  )
+						  @SelectKey(statement="select MAX(APPROVED_PART_ID) from LABEL_OWN.APPROVED_PART",
+						  keyProperty="approvedPartId", before=true, resultType=int.class) 
+						  int insertApprovedPart(ApprovedPart approvedPart);
+				 
+				 @Update("update label_own.APPROVED_PART set APPROVED_PART_TYPE_ID = #{approvedPartTypeId}, PART_NUMBER = #{partNumber}, PART_MFG_ID = #{partMfgId}, CUST_PART_NO = #{custPartNo},SUPPLIER_CODE = #{supplierCode}, active_fl = #{activeFl} "
+						 + "where APPROVED_PART_ID = #{approvedPartId}") void updateApprovedPart(ApprovedPart approvedPart);
+				 @Update("update label_own.APPROVED_PART set active_fl ='N' where APPROVED_PART_ID = #{approvedPartId}") void deleteApprovedPart(Integer approvedPartId);
 				
 				
 				
