@@ -115,7 +115,7 @@ ApprovedPart = function(){
 		
 	}
 	this.saveUpdatePart = function() {
-		document.getElementById('AddNewPartErrorMessageDiv').style.display = 'none';
+		document.getElementById('errorMessageDiv').style.display = 'none';
 		
 	    var form = $("#AddNewPartForm");
 	    if (form[0].checkValidity() === false) {
@@ -147,8 +147,8 @@ ApprovedPart = function(){
     			for (var i=0;i<result.errorMessages.length;i++) {
     				errorMessage += result.errorMessages[i] + "<br/>";
     			}
-				document.getElementById('AddNewPartErrorMessage').innerHTML = errorMessage;
-				document.getElementById('AddNewPartErrorMessageDiv').style.display = '';
+				document.getElementById('errorMessage').innerHTML = errorMessage;
+				document.getElementById('errorMessageDiv').style.display = '';
     		}
     		if (result.successMessages) {
     			$('#AddNewPartModal').modal('hide');
