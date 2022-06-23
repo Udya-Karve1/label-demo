@@ -15,6 +15,7 @@ import org.apache.ibatis.annotations.Update;
 import org.springframework.cache.annotation.CacheEvict;
 
 import com.label.domain.ApprovedPart;
+import com.label.domain.ApprovedPartType;
 import com.label.domain.AvgCostPerLoad;
 import com.label.domain.AvgCostXref;
 import com.label.domain.CodeName;
@@ -37,6 +38,7 @@ import com.label.domain.JobAudit;
 import com.label.domain.JobData;
 import com.label.domain.JobLoad;
 import com.label.domain.JobLoadLabel;
+import com.label.domain.JobProcessAuditType;
 import com.label.domain.Warehouse;
 import com.label.domain.WmsType;
 import com.label.form.LabelPrintHistorySearch;
@@ -1289,6 +1291,79 @@ public interface LabelMapper {
 						 + "where APPROVED_PART_ID = #{approvedPartId}") void updateApprovedPart(ApprovedPart approvedPart);
 				 @Update("update label_own.APPROVED_PART set active_fl ='N' where APPROVED_PART_ID = #{approvedPartId}") void deleteApprovedPart(Integer approvedPartId);
 				
-				
-				
+				 @Results(id = "JobProcessAuditTypeIds", value = {
+							@Result(property = "processAuditTypeId", column = "PROCESS_AUDIT_TYPE_ID"),
+							@Result(property = "nameTx", column = "NAME_TX"),
+							@Result(property = "activeFl", column = "ACTIVE_FL") })
+				@Select("SELECT PROCESS_AUDIT_TYPE_ID,NAME_TX,ACTIVE_FL"
+						+ " FROM LABEL_OWN.JOB_PROCESS_AUDIT_TYPE") List<JobProcessAuditType>
+						 getJobProcessAuditType();
+				 
+				 @Results(id = "JobProcessAuditTypeById", value = {
+							@Result(property = "processAuditTypeId", column = "PROCESS_AUDIT_TYPE_ID"),
+							@Result(property = "nameTx", column = "NAME_TX"),
+							@Result(property = "activeFl", column = "ACTIVE_FL") })						  
+						 @Select(" SELECT PROCESS_AUDIT_TYPE_ID,NAME_TX,ACTIVE_FL FROM LABEL_OWN.JOB_PROCESS_AUDIT_TYPE where PROCESS_AUDIT_TYPE_ID = #{processAuditTypeId} "
+						 ) JobProcessAuditType getAuditTypeById(Integer processAuditTypeId);
+				 
+				 @Insert("insert into LABEL_OWN.JOB_PROCESS_AUDIT_TYPE " +
+						  "(PROCESS_AUDIT_TYPE_ID,NAME_TX,ACTIVE_FL,CREATE_DT,CREATE_USER_ID,UPDATE_DT,UPDATE_USER_ID) "
+						  + "values " +
+						  "(#{processAuditTypeId}+1, #{nameTx}, #{activeFl}, "
+						  +
+						  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
+						  )
+						  @SelectKey(statement="select MAX(PROCESS_AUDIT_TYPE_ID) from LABEL_OWN.JOB_PROCESS_AUDIT_TYPE",
+						  keyProperty="processAuditTypeId", before=true, resultType=int.class) 
+						  int insertAuditType(JobProcessAuditType jobProcessAuditType);
+				 
+				 @Update("update label_own.JOB_PROCESS_AUDIT_TYPE set PROCESS_AUDIT_TYPE_ID = #{processAuditTypeId}, NAME_TX =  #{nameTx}, active_fl = #{activeFl},UPDATE_USER_ID = #{updateUser.id}, UPDATE_DT = cast(sys_extract_utc(systimestamp) as DATE) "
+						 + " where PROCESS_AUDIT_TYPE_ID = #{processAuditTypeId} ") void updateAuditType(JobProcessAuditType jobProcessAuditType);
+				 
+				 @Delete("delete from LABEL_OWN.JOB_PROCESS_AUDIT_TYPE where PROCESS_AUDIT_TYPE_ID = #{processAuditTypeId}") int deleteAuditType(Integer id);
+				 
+				//QC 44423
+				 @Results(id = "ApprovedPartTypeIds", value = {
+				 @Result(property = "approvedPartTypeId", column = "APPROVED_PART_TYPE_ID"),
+				 @Result(property = "partTypeName", column = "NAME_TX"),
+				 @Result(property = "activeFl", column = "ACTIVE_FL")
+				 /*
+				 * @Result(property = "createDt", column = "CREATE_DT"),
+				 *
+				 * @Result(property = "createUser.id", column = "CREATE_USER_ID"),
+				 *
+				 * @Result(property = "updateDt", column = "UPDATE_DT"),
+				 *
+				 * @Result(property = "updateUser.id", column = "UPDATE_USER_ID")
+				 */ })
+				 @Select("SELECT APPROVED_PART_TYPE_ID,NAME_TX,ACTIVE_FL"
+				 + " FROM LABEL_OWN.APPROVED_PART_TYPE") List<ApprovedPartType>
+				 getApprovedPartTypeList();
+
+
+
+				 @Results(id = "ApprovedPartTypeResult", value = {
+				 @Result(property = "approvedPartTypeId", column = "APPROVED_PART_TYPE_ID"),
+				 @Result(property = "partTypeName", column = "NAME_TX"),
+				 @Result(property = "activeFl", column = "ACTIVE_FL")
+				 })
+				 @Select("SELECT APPROVED_PART_TYPE_ID,NAME_TX,ACTIVE_FL"
+				 + " FROM LABEL_OWN.APPROVED_PART_TYPE where APPROVED_PART_TYPE_ID = #{approvedPartTypeId}")
+				 ApprovedPartType getApprovedbyId(Integer approvedPartTypeId);
+
+				 @Update("update label_own.APPROVED_PART_TYPE set NAME_TX = #{partTypeName}, active_fl = #{activeFl} "
+				 + "where APPROVED_PART_TYPE_ID = #{approvedPartTypeId}") void updateApprovedPartType(ApprovedPartType approvedPartType);
+
+				 @Delete("delete from label_own.APPROVED_PART_TYPE where APPROVED_PART_TYPE_ID = #{approvedPartTypeId}") void deleteApprovedPartType(Integer approvedPartTypeId);
+
+				 @Insert("insert into LABEL_OWN.APPROVED_PART_TYPE " +
+				 "(APPROVED_PART_TYPE_ID,NAME_TX,ACTIVE_FL,CREATE_DT,CREATE_USER_ID,UPDATE_DT,UPDATE_USER_ID) "
+				 + "values " +
+				 "(#{approvedPartTypeId}+1,#{partTypeName}, #{activeFl}, "
+				 +
+				 "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
+				 )
+				 @SelectKey(statement="select MAX(APPROVED_PART_TYPE_ID) from LABEL_OWN.APPROVED_PART_TYPE",
+				 keyProperty="approvedPartTypeId", before=true, resultType=int.class)
+				 int insertApprovedPartType(ApprovedPartType approvedPartType);
 }

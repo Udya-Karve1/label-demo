@@ -14,6 +14,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 import com.label.domain.ApprovedPart;
+import com.label.domain.ApprovedPartType;
 import com.label.domain.AvgCostPerLoad;
 import com.label.domain.AvgCostXref;
 import com.label.domain.CodeName;
@@ -24,6 +25,7 @@ import com.label.domain.JobAudit;
 import com.label.domain.JobData;
 import com.label.domain.JobLoad;
 import com.label.domain.JobLoadLabel;
+import com.label.domain.JobProcessAuditType;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
 import com.label.domain.LabelMap;
@@ -987,4 +989,44 @@ public class LabelDao {
 	{
 	labelMapper.deleteApprovedPart(approvedPart);
 	}
+	public List<JobProcessAuditType> getJobProcessAuditType()
+	{ 
+		return labelMapper.getJobProcessAuditType();
+	}
+	public JobProcessAuditType getAuditTypeById(Integer processAuditTypeId) {
+		return labelMapper.getAuditTypeById(processAuditTypeId);
+	}
+	public void insertAuditType(JobProcessAuditType jobProcessAuditType)
+	{
+		labelMapper.insertAuditType(jobProcessAuditType);
+	}
+	public void updateAuditType(JobProcessAuditType jobProcessAuditType) 
+	{
+	labelMapper.updateAuditType(jobProcessAuditType);
+	}
+	public void deleteAuditType(Integer processAuditTypeId) 
+	{
+	labelMapper.deleteAuditType(processAuditTypeId);
+	}
+	public List<ApprovedPartType> getApprovedPartTypeList()
+	{
+	return labelMapper.getApprovedPartTypeList();
+	}
+	public void insertApprovedPartType(ApprovedPartType approvedPartType)
+	{
+	labelMapper.insertApprovedPartType(approvedPartType);
+	}
+	public void updateApprovedPartType(ApprovedPartType approvedPartType)
+	{
+	labelMapper.updateApprovedPartType(approvedPartType);
+	}
+
+	public void deleteApprovedPartType(Integer approvedPartTypeId)
+	{
+	labelMapper.deleteApprovedPartType(approvedPartTypeId);
+	}
+	public ApprovedPartType getApprovedbyId(Integer approvedPartTypeId) {
+	return labelMapper.getApprovedbyId(approvedPartTypeId);
+	}
+	
 }
