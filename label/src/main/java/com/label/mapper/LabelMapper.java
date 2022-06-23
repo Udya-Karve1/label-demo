@@ -1287,8 +1287,8 @@ public interface LabelMapper {
 						  keyProperty="approvedPartId", before=true, resultType=int.class) 
 						  int insertApprovedPart(ApprovedPart approvedPart);
 				 
-				 @Update("update label_own.APPROVED_PART set APPROVED_PART_TYPE_ID = #{approvedPartTypeId}, PART_NUMBER = #{partNumber}, PART_MFG_ID = #{partMfgId}, CUST_PART_NO = #{custPartNo},SUPPLIER_CODE = #{supplierCode}, active_fl = #{activeFl} "
-						 + "where APPROVED_PART_ID = #{approvedPartId}") void updateApprovedPart(ApprovedPart approvedPart);
+				 @Update("update label_own.APPROVED_PART set APPROVED_PART_TYPE_ID = #{approvedPartTypeId}, PART_NUMBER = #{partNumber}, PART_MFG_ID = #{partMfgId}, CUST_PART_NO = #{custPartNo},SUPPLIER_CODE = #{supplierCode}, active_fl = #{activeFl}, "
+						 + "UPDATE_USER_ID = #{updateUser.id}, UPDATE_DT = cast(sys_extract_utc(systimestamp) as DATE) where APPROVED_PART_ID = #{approvedPartId}") void updateApprovedPart(ApprovedPart approvedPart);
 				 @Update("update label_own.APPROVED_PART set active_fl ='N' where APPROVED_PART_ID = #{approvedPartId}") void deleteApprovedPart(Integer approvedPartId);
 				
 				 @Results(id = "JobProcessAuditTypeIds", value = {
@@ -1351,7 +1351,7 @@ public interface LabelMapper {
 				 + " FROM LABEL_OWN.APPROVED_PART_TYPE where APPROVED_PART_TYPE_ID = #{approvedPartTypeId}")
 				 ApprovedPartType getApprovedbyId(Integer approvedPartTypeId);
 
-				 @Update("update label_own.APPROVED_PART_TYPE set NAME_TX = #{partTypeName}, active_fl = #{activeFl} "
+				 @Update("update label_own.APPROVED_PART_TYPE set NAME_TX = #{partTypeName}, active_fl = #{activeFl},UPDATE_USER_ID = #{updateUser.id}, UPDATE_DT = cast(sys_extract_utc(systimestamp) as DATE) "
 				 + "where APPROVED_PART_TYPE_ID = #{approvedPartTypeId}") void updateApprovedPartType(ApprovedPartType approvedPartType);
 
 				 @Delete("delete from label_own.APPROVED_PART_TYPE where APPROVED_PART_TYPE_ID = #{approvedPartTypeId}") void deleteApprovedPartType(Integer approvedPartTypeId);

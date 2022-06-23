@@ -115,6 +115,7 @@ ApprovedPartType = function(){
 	}
 	this.saveUpdateApprovedPartType = function() {
 		document.getElementById('errorMessageDiv').style.display = 'none';
+		document.getElementById('successMessageDiv').style.display = 'none';
 
 		var form = $("#AddNewApprovedForm");
 		if (form[0].checkValidity() === false) {
@@ -201,6 +202,8 @@ ApprovedPartType = function(){
 	}
 
 	this.deleteApprovedPartType = function(approvedPartTypeId){
+		document.getElementById('errorMessageDiv').style.display = 'none';
+		document.getElementById('successMessageDiv').style.display = 'none';
 		$('#processingModal').modal('show');
 		var formData = new FormData();
 		formData.append('approvedPartTypeId', approvedPartTypeId);
@@ -219,6 +222,13 @@ ApprovedPartType = function(){
 				document.getElementById('errorMessageDiv').style.display = '';
 			}
 			else{
+				$('#AddNewApprovedModal').modal('hide');
+    			var successMessage = '';
+    			for (var i=0;i<result.successMessages.length;i++) {
+    				successMessage += result.successMessages[i] + "<br/>";
+    			}
+				document.getElementById('successMessage').innerHTML = successMessage;
+				document.getElementById('successMessageDiv').style.display = '';
 				ApprovedPartType.callUpdateApproved();
 			}
 		};

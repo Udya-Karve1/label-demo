@@ -116,7 +116,7 @@ ApprovedPart = function(){
 	}
 	this.saveUpdatePart = function() {
 		document.getElementById('errorMessageDiv').style.display = 'none';
-		
+		document.getElementById('successMessageDiv').style.display = 'none';
 	    var form = $("#AddNewPartForm");
 	    if (form[0].checkValidity() === false) {
 	    	form.addClass('was-validated');
@@ -209,6 +209,8 @@ ApprovedPart = function(){
 	}
 	
 	this.deleteApprovedPart = function(approvedPartId){
+		document.getElementById('successMessageDiv').style.display = 'none';
+		document.getElementById('errorMessageDiv').style.display = 'none';
 		$('#processingModal').modal('show');
 		var formData = new FormData();
 		formData.append('approvedPartId', approvedPartId);
@@ -227,6 +229,13 @@ ApprovedPart = function(){
 				document.getElementById('errorMessageDiv').style.display = '';
     		}
     		else{
+    			$('#AddNewPartModal').modal('hide');
+    			var successMessage = '';
+    			for (var i=0;i<result.successMessages.length;i++) {
+    				successMessage += result.successMessages[i] + "<br/>";
+    			}
+				document.getElementById('successMessage').innerHTML = successMessage;
+				document.getElementById('successMessageDiv').style.display = '';
     			ApprovedPart.callUpdateApprovedPart();
     		}
 		};
