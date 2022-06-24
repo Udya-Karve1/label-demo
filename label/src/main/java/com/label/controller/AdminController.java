@@ -38,6 +38,7 @@ import com.label.domain.LabelMap;
 import com.label.domain.LabelPackagingType;
 import com.label.domain.LabelPrinter;
 import com.label.domain.LabelTypeField;
+import com.label.domain.SHCType;
 import com.label.domain.User;
 import com.label.domain.Warehouse;
 import com.label.form.UpdateLabelSearch;
@@ -1514,4 +1515,106 @@ public class AdminController {
 		}
 
 		// QC#44423 end
+//		QC#44423 start SHC Type CRUD
+		@RequestMapping(value = "/admin/getSHCTypeCode")
+		public ModelAndView getVeoneerCode(Model model) {
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> params = new HashMap<>();
+			params.put("themeTxPath", user.getThemeTxPath());
+			
+			params.put("shcTypes", labelDao.getSHCTypeList());
+			
+			return new ModelAndView("admin/shcType", params);
+		} 
+		@RequestMapping(value = "/admin/getUpdatedSHCType")
+		@ResponseBody
+		public Map<String, Object> getUpdatedSHCType() {
+			// User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> params = new HashMap<String, Object>();
+
+			params.put("shcTypes", labelDao.getSHCTypeList());
+			return params;
+		}
+		@RequestMapping(value = "/admin/saveSHCType")
+		@ResponseBody
+		public Map<String,Object> saveSHCType(@ModelAttribute SHCType shcType,  HttpServletRequest request) {
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> map = new HashMap<>();
+			
+			List<String> errorMessages = new ArrayList<String>();
+			List<String> successMessages = new ArrayList<String>();
+			if(shcType.getNameTx() == null) {
+				errorMessages.add(messageSource.getMessage("blank.empty.package.name", new Object []{}, user.getLocale()));
+			}
+			
+			try {
+				if(shcType.getShcTypeId() == null) {
+					shcType.setCreateUser(user);
+					shcType.setUpdateUser(user);
+					labelDao.insertSHCType(shcType);
+					
+					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+				} else {
+					
+					shcType.setUpdateUser(user);
+					labelDao.updateSHCType(shcType);
+					
+					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+				}
+			} catch (Exception e) {
+				log.error("Problem in saving SHC Type", e);
+				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+			}
+			if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+			if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+			return map;
+		}
+		@RequestMapping(value = "/admin/getSHCTypeById")
+		@ResponseBody
+		public Map<String, Object> getSHCTypeById(@RequestParam(name = "shcTypeId") Integer shcTypeId) {
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> map = new HashMap<>();
+			List<String> errorMessages = new ArrayList<String>();
+			List<String> successMessages = new ArrayList<String>();
+			try {
+				map.put("shcType", labelDao.getSHCTypeById(shcTypeId));
+			} catch (Exception e) {
+				log.error("Problem in getting SHC Type", e);
+				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+			}
+			if (!errorMessages.isEmpty())
+				map.put("errorMessages", errorMessages);
+			if (!successMessages.isEmpty())
+				map.put("successMessages", successMessages);
+
+			return map;
+		}
+		@RequestMapping(value = "/admin/deleteSCHTpye")
+		@ResponseBody
+		public Map<String, Object> deleteSCHTpye(@RequestParam(name = "shcTypeId") Integer shcTypeId) {
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> map = new HashMap<>();
+
+			List<String> errorMessages = new ArrayList<String>();
+			List<String> successMessages = new ArrayList<String>();
+			try {
+				if (shcTypeId == null) {
+					errorMessages.add("SHC Type Id cannot be null");
+
+				} else {
+					labelDao.deleteSHCType(shcTypeId);
+					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+				}
+			} catch (Exception e) {
+				log.error("Problem in deleting SHC Type", e);
+				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+			}
+
+			if (!errorMessages.isEmpty())
+				map.put("errorMessages", errorMessages);
+			if (!successMessages.isEmpty())
+				map.put("successMessages", successMessages);
+			return map;
+		}
+//			QC#44423 end SHC Type CRUD
 }

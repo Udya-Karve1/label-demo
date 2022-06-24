@@ -32,6 +32,7 @@ import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
 import com.label.domain.ReportData;
+import com.label.domain.SHCType;
 import com.label.domain.User;
 import com.label.domain.Job;
 import com.label.domain.JobAudit;
@@ -1366,4 +1367,36 @@ public interface LabelMapper {
 				 @SelectKey(statement="select MAX(APPROVED_PART_TYPE_ID) from LABEL_OWN.APPROVED_PART_TYPE",
 				 keyProperty="approvedPartTypeId", before=true, resultType=int.class)
 				 int insertApprovedPartType(ApprovedPartType approvedPartType);
+				 
+//					QC44423 SHC Type
+					 @Results(id = "shcTypesId", value = {
+								@Result(property = "shcTypeId", column = "SHC_TYPE_ID"),
+								@Result(property = "nameTx", column = "NAME_TX"),
+								@Result(property = "activeFl", column = "ACTIVE_FL") })
+					@Select("SELECT SHC_TYPE_ID,NAME_TX,ACTIVE_FL"
+							+ " FROM LABEL_OWN.SHC_TYPE") List<SHCType>
+					 getSHCTypeList();
+					 
+					 @Insert("insert into label_own.SHC_TYPE " +
+							  "(shc_type_id,name_tx, active_fl, create_dt, create_user_id, update_dt, update_user_id ) "
+							  + "values " +
+							  "(#{shcTypeId}+1, #{nameTx}, #{activeFl}, "
+							  +
+							  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
+							  )
+							  @SelectKey(statement="select MAX(SHC_TYPE_ID) from LABEL_OWN.SHC_TYPE",
+							  keyProperty="shcTypeId", before=true, resultType=int.class) 
+							  int insertSHCType(SHCType shcType);
+					 
+					 @Update("update label_own.SHC_TYPE set name_tx = #{nameTx}, active_fl = #{activeFl}, update_user_id = #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE) "
+							 + "where shc_type_id = #{shcTypeId}") void updateSHCType(SHCType shcType);
+					 
+					 @Results(id = "shcTypesById", value = {
+								@Result(property = "shcTypeId", column = "SHC_TYPE_ID"),
+								@Result(property = "nameTx", column = "NAME_TX"),
+								@Result(property = "activeFl", column = "ACTIVE_FL") })						  
+							 @Select(" SELECT SHC_TYPE_ID,NAME_TX,ACTIVE_FL FROM LABEL_OWN.SHC_TYPE where SHC_TYPE_ID = #{shcTypeId} "
+							 ) SHCType getSHCTypeById(Integer shcTypeId);
+					 
+					 @Delete("delete from LABEL_OWN.SHC_TYPE where SHC_TYPE_ID = #{shcTypeId}") int deleteSHCType(Integer shcTypeId);
 }

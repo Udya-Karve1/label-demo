@@ -37,6 +37,7 @@ import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
 import com.label.domain.ReportData;
+import com.label.domain.SHCType;
 import com.label.domain.User;
 import com.label.domain.Warehouse;
 import com.label.domain.WmsType;
@@ -1028,5 +1029,25 @@ public class LabelDao {
 	public ApprovedPartType getApprovedbyId(Integer approvedPartTypeId) {
 	return labelMapper.getApprovedbyId(approvedPartTypeId);
 	}
-	
+//	QC44423 start SHC Type CRUD
+	public List<SHCType> getSHCTypeList()
+	{ 
+		return labelMapper.getSHCTypeList();
+	}
+	public void insertSHCType(SHCType shcType)
+	{
+		labelMapper.insertSHCType(shcType);
+	}
+	public void updateSHCType(SHCType shcType) 
+	{
+	labelMapper.updateSHCType(shcType);
+	}
+	public SHCType getSHCTypeById(Integer shcTypeId) {
+		return labelMapper.getSHCTypeById(shcTypeId);
+	}
+	public void deleteSHCType(Integer shcTypeId) 
+	{
+	labelMapper.deleteSHCType(shcTypeId);
+	}
+//	QC44423 end SHC Type CRUD
 }
