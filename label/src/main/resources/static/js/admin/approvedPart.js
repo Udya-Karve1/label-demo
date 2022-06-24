@@ -110,6 +110,7 @@ ApprovedPart = function(){
 		document.getElementById('successMessageDiv').style.display = 'none';
 		$('#AddNewPartModal').modal('show');
 		$('#AddNewPartModal').trigger("reset");
+		$('#AddNewPartModalLabel').text("Add Part");
 		document.getElementById('activeFl').checked = true;
 		$("#AddNewPartModal").removeClass('was-validated');
 		

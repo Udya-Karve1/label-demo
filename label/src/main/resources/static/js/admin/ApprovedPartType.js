@@ -108,6 +108,7 @@ ApprovedPartType = function(){
 		document.getElementById('successMessageDiv').style.display = 'none';
 		$('#AddNewApprovedModal').modal('show');
 		$('#AddNewApprovedModal').trigger("reset");
+		$('#AddNewApprovedModalLabel').text("Add Approved Part Type");
 //		$('#AddNewApprovedModal').text("Edit Approved");
 		document.getElementById('activeFl').checked = true;
 		$("#AddNewApprovedModal").removeClass('was-validated');
