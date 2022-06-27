@@ -32,6 +32,7 @@ import com.label.domain.EnvironmentProperty;
 import com.label.domain.JobAudit;
 import com.label.domain.JobData;
 import com.label.domain.JobProcessAuditType;
+import com.label.domain.JobStatusType;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
 import com.label.domain.LabelMap;
@@ -1617,4 +1618,107 @@ public class AdminController {
 			return map;
 		}
 //			QC#44423 end SHC Type CRUD
+		
+//		QC#44423 start Job Status Type CRUD
+		@RequestMapping(value = "/admin/getJobStatusType")
+		public ModelAndView getJobStatusType(Model model) {
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> params = new HashMap<>();
+			params.put("themeTxPath", user.getThemeTxPath());
+			
+			params.put("jobStatusTypes", labelDao.getJobStatusTypeList());
+			
+			return new ModelAndView("admin/jobStatusType", params);
+		} 
+		@RequestMapping(value = "/admin/getUpdatedJobStatusType")
+		@ResponseBody
+		public Map<String, Object> getUpdatedJobStatusType() {
+			// User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> params = new HashMap<String, Object>();
+
+			params.put("jobStatusTypes", labelDao.getJobStatusTypeList());
+			return params;
+		}
+		@RequestMapping(value = "/admin/saveJobStatusType")
+		@ResponseBody
+		public Map<String,Object> saveJobStatusType(@ModelAttribute JobStatusType jobStatusType,  HttpServletRequest request) {
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> map = new HashMap<>();
+			
+			List<String> errorMessages = new ArrayList<String>();
+			List<String> successMessages = new ArrayList<String>();
+			if(jobStatusType.getNameTx() == null) {
+				errorMessages.add(messageSource.getMessage("blank.empty.package.name", new Object []{}, user.getLocale()));
+			}
+			
+			try {
+				if(jobStatusType.getJobStatusId() == null) {
+					jobStatusType.setCreateUser(user);
+					jobStatusType.setUpdateUser(user);
+					labelDao.insertJobStatusType(jobStatusType);
+					
+					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+				} else {
+					
+					jobStatusType.setUpdateUser(user);
+					labelDao.updateJobStatusType(jobStatusType);
+					
+					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+				}
+			} catch (Exception e) {
+				log.error("Problem in saving Job Status Type", e);
+				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+			}
+			if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+			if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+			return map;
+		}
+		@RequestMapping(value = "/admin/getJobStatusTypeById")
+		@ResponseBody
+		public Map<String, Object> getJobStatusTypeById(@RequestParam(name = "jobStatusId") Integer jobStatusId) {
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> map = new HashMap<>();
+			List<String> errorMessages = new ArrayList<String>();
+			List<String> successMessages = new ArrayList<String>();
+			try {
+				map.put("jobStatusType", labelDao.getJobStatusTypeById(jobStatusId));
+			} catch (Exception e) {
+				log.error("Problem in getting Job Status Type", e);
+				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+			}
+			if (!errorMessages.isEmpty())
+				map.put("errorMessages", errorMessages);
+			if (!successMessages.isEmpty())
+				map.put("successMessages", successMessages);
+
+			return map;
+		}
+		@RequestMapping(value = "/admin/deleteJobStatusTpye")
+		@ResponseBody
+		public Map<String, Object> deleteJobStatusTpye(@RequestParam(name = "jobStatusId") Integer jobStatusId) {
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> map = new HashMap<>();
+
+			List<String> errorMessages = new ArrayList<String>();
+			List<String> successMessages = new ArrayList<String>();
+			try {
+				if (jobStatusId == null) {
+					errorMessages.add("Job Status Id cannot be null");
+
+				} else {
+					labelDao.deleteJobStatusType(jobStatusId);
+					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+				}
+			} catch (Exception e) {
+				log.error("Problem in deleting Job Status Type", e);
+				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+			}
+
+			if (!errorMessages.isEmpty())
+				map.put("errorMessages", errorMessages);
+			if (!successMessages.isEmpty())
+				map.put("successMessages", successMessages);
+			return map;
+		}
+//			QC#44423 end Job Status Type CRUD
 }

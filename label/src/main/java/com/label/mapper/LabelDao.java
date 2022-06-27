@@ -26,6 +26,7 @@ import com.label.domain.JobData;
 import com.label.domain.JobLoad;
 import com.label.domain.JobLoadLabel;
 import com.label.domain.JobProcessAuditType;
+import com.label.domain.JobStatusType;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
 import com.label.domain.LabelMap;
@@ -1048,6 +1049,27 @@ public class LabelDao {
 	public void deleteSHCType(Integer shcTypeId) 
 	{
 	labelMapper.deleteSHCType(shcTypeId);
+	}
+//	QC44423 end SHC Type CRUD
+//	QC44423 start Job Status Type CRUD
+	public List<JobStatusType> getJobStatusTypeList()
+	{ 
+		return labelMapper.getJobStatusTypeList();
+	}
+	public void insertJobStatusType(JobStatusType jobStatusType)
+	{
+		labelMapper.insertJobStatusType(jobStatusType);
+	}
+	public void updateJobStatusType(JobStatusType jobStatusType) 
+	{
+	labelMapper.updateJobStatusType(jobStatusType);
+	}
+	public JobStatusType getJobStatusTypeById(Integer jobStatusId) {
+		return labelMapper.getJobStatusTypeById(jobStatusId);
+	}
+	public void deleteJobStatusType(Integer jobStatusId) 
+	{
+	labelMapper.deleteJobStatusType(jobStatusId);
 	}
 //	QC44423 end SHC Type CRUD
 }
