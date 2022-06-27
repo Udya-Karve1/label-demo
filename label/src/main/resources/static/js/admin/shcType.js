@@ -89,6 +89,7 @@ SHCType = function(){
 		$('#AddNewSHCTypeModal').find('form').trigger('reset');
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
+		$('#AddNewSHCTypeModalLabel').text("Add SHC Type");
 		$('#AddNewSHCTypeModal').modal('show');
 		$('#AddNewSHCTypeModal').trigger("reset");
 		document.getElementById('activeFl').checked = true;
