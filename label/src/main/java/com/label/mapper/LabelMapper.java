@@ -20,6 +20,7 @@ import com.label.domain.AvgCostPerLoad;
 import com.label.domain.AvgCostXref;
 import com.label.domain.CodeName;
 import com.label.domain.Country;
+import com.label.domain.CustomerSHC;
 import com.label.domain.EnvironmentProperty;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
@@ -1432,5 +1433,36 @@ public interface LabelMapper {
 								 ) SHCType getSHCTypeById(Integer shcTypeId);
 						 
 						 @Delete("delete from LABEL_OWN.SHC_TYPE where SHC_TYPE_ID = #{shcTypeId}") int deleteSHCType(Integer shcTypeId);
+						 
+						//#QC44423 CustomerSHC
+		                 @Results(id = "CustomerSHCId", value = {
+		                            @Result(property = "customerSHCID", column = "SHC_ID"),
+		                            @Result(property = "customerSHCTypeID", column = "SHC_TYPE_ID"),
+		                            @Result(property = "customerSHCCode", column = "SHC_CODE") })
+		                @Select("SELECT SHC_ID,SHC_TYPE_ID,SHC_CODE"
+		                        + " FROM LABEL_OWN.CUSTOMER_SHC") List<CustomerSHC>
+		                         getCustomerSHCs();
+
+		                 @Update("update label_own.CUSTOMER_SHC set SHC_TYPE_ID = #{customerSHCTypeID}, SHC_CODE = #{customerSHCCode},UPDATE_USER_ID = #{updateUser.id}, UPDATE_DT = cast(sys_extract_utc(systimestamp) as DATE) "
+		                         + "where SHC_ID = #{customerSHCID}") void updateCustomerSHC(CustomerSHC customerSHC);
+
+		                 @Results(id = "customerSHCsById", value = {
+		                            @Result(property = "customerSHCID", column = "SHC_ID"),
+		                            @Result(property = "customerSHCTypeID", column = "SHC_TYPE_ID"),
+		                            @Result(property = "customerSHCCode", column = "SHC_CODE") })                        
+		                         @Select(" SELECT SHC_ID,SHC_TYPE_ID,SHC_CODE FROM LABEL_OWN.CUSTOMER_SHC where SHC_ID = #{customerSHCID} "
+		                         ) CustomerSHC getCustomerSHCByID(Integer customerSHCID);
+
+		                 @Insert("insert into LABEL_OWN.CUSTOMER_SHC " +
+		                          "(SHC_ID,SHC_TYPE_ID,SHC_CODE,CREATE_DT,CREATE_USER_ID,UPDATE_DT,UPDATE_USER_ID) "
+		                          + "values " +
+		                          "(#{customerSHCID}+1, #{customerSHCTypeID}, #{customerSHCCode}, "
+		                          +
+		                          "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
+		                          )
+		                          @SelectKey(statement="select MAX(SHC_ID) from LABEL_OWN.CUSTOMER_SHC",
+		                          keyProperty="customerSHCID", before=true, resultType=int.class)
+		                          int insertCustomerSHC(CustomerSHC customerSHC);
+		                 @Delete("delete from label_own.CUSTOMER_SHC where SHC_ID = #{customerSHCID}") void deleteCustomerSHC(Integer customerSHCID);
 						 
 }

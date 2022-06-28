@@ -144,6 +144,7 @@ ApprovedPart = function(){
 			
 			var result = JSON.parse(xhr.response);
     		if (result.errorMessages) {
+    			$('#AddNewPartModal').modal('hide');
     			var errorMessage = '';
     			for (var i=0;i<result.errorMessages.length;i++) {
     				errorMessage += result.errorMessages[i] + "<br/>";

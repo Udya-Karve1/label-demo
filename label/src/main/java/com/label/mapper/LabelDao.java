@@ -19,6 +19,7 @@ import com.label.domain.AvgCostPerLoad;
 import com.label.domain.AvgCostXref;
 import com.label.domain.CodeName;
 import com.label.domain.Country;
+import com.label.domain.CustomerSHC;
 import com.label.domain.EnvironmentProperty;
 import com.label.domain.Job;
 import com.label.domain.JobAudit;
@@ -1071,5 +1072,27 @@ public class LabelDao {
 	{
 	labelMapper.deleteJobStatusType(jobStatusId);
 	}
+	public List<CustomerSHC> getCustomerSHCsList()
+    {
+        return labelMapper.getCustomerSHCs();
+    }
+    public void updateCustomerSHC(CustomerSHC customerSHC)
+    {
+    labelMapper.updateCustomerSHC(customerSHC);
+    }
+    public CustomerSHC getCustomerSHCByID(Integer customerSHCID) {
+        return labelMapper.getCustomerSHCByID(customerSHCID);
+    }
+    public void insertCustomerSHC(CustomerSHC customerSHC)
+    {
+        labelMapper.insertCustomerSHC(customerSHC);
+    }
+    public void deleteCustomerSHC(Integer customerSHCID)
+    {
+    labelMapper.deleteCustomerSHC(customerSHCID);
+    }
+	
+
+
 //	QC44423 end SHC Type CRUD
 }

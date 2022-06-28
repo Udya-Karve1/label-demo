@@ -28,6 +28,7 @@ import org.springframework.web.servlet.ModelAndView;
 import com.label.domain.ApprovedPart;
 import com.label.domain.ApprovedPartType;
 import com.label.domain.CodeName;
+import com.label.domain.CustomerSHC;
 import com.label.domain.EnvironmentProperty;
 import com.label.domain.JobAudit;
 import com.label.domain.JobData;
@@ -1721,4 +1722,104 @@ public class AdminController {
 			return map;
 		}
 //			QC#44423 end Job Status Type CRUD
+		 @RequestMapping(value = "/admin/getcustomerSHC")
+	        public ModelAndView getCustomerSHCs(Model model) {
+	            User user = labelDao.getAuthenticatedlUser();
+	            Map<String, Object> params = new HashMap<>();
+	            params.put("themeTxPath", user.getThemeTxPath());
+	            params.put("customerSHCs", labelDao.getCustomerSHCsList());
+	            return new ModelAndView("admin/customerSHC", params);
+	        }
+	        @RequestMapping(value = "/admin/getUpdatedCustomerSHC")
+	        @ResponseBody
+	        public Map<String, Object> getUpdatedCustomerSHC() {
+	            // User user = labelDao.getAuthenticatedlUser();
+	            Map<String, Object> params = new HashMap<String, Object>();
+	            params.put("customerSHCs", labelDao.getCustomerSHCsList());
+	            return params;
+	        }
+	        @RequestMapping(value = "/admin/getCustomerSHCByID")
+	        @ResponseBody
+	        public Map<String, Object> getCustomerSHCByID(@RequestParam(name = "customerSHCID") Integer customerSHCID) {
+	            User user = labelDao.getAuthenticatedlUser();
+	            Map<String, Object> map = new HashMap<>();
+	            List<String> errorMessages = new ArrayList<String>();
+	            List<String> successMessages = new ArrayList<String>();
+	            try {
+	                map.put("customerSHC", labelDao.getCustomerSHCByID(customerSHCID));
+	            } catch (Exception e) {
+	                log.error("Problem in getting Customer SHC", e);
+	                errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+	            }
+	            if (!errorMessages.isEmpty())
+	                map.put("errorMessages", errorMessages);
+	            if (!successMessages.isEmpty())
+	                map.put("successMessages", successMessages);
+
+	            return map;
+	        }
+	        @RequestMapping(value = "/admin/saveCustomerSHC")
+	        @ResponseBody
+	        public Map<String, Object> saveCustomerSHC(@ModelAttribute CustomerSHC customerSHC, HttpServletRequest request) {
+	            User user = labelDao.getAuthenticatedlUser();
+	            Map<String, Object> map = new HashMap<>();
+
+	            List<String> errorMessages = new ArrayList<String>();
+	            List<String> successMessages = new ArrayList<String>();
+	            if (customerSHC.getCustomerSHCCode() == null || customerSHC.getCustomerSHCTypeID() == null) {
+	                errorMessages.add(messageSource.getMessage("blank.empty.package.name", new Object[] {}, user.getLocale()));
+	            }
+	            try {
+
+	                if (customerSHC.getCustomerSHCID() == null) {
+	                    customerSHC.setCreateUser(user);
+	                    customerSHC.setUpdateUser(user);
+	                    labelDao.insertCustomerSHC(customerSHC);
+
+	                    successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+	                } else {
+
+	                    customerSHC.setUpdateUser(user);
+	                    labelDao.updateCustomerSHC(customerSHC);
+
+	                    successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+	                }
+	            } catch (Exception e) {
+	                log.error("Problem in saving Customer SHC", e);
+	                errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+	            }
+
+	            if (!errorMessages.isEmpty())
+	                map.put("errorMessages", errorMessages);
+	            if (!successMessages.isEmpty())
+	                map.put("successMessages", successMessages);
+	            return map;
+	        }
+	        @RequestMapping(value = "/admin/deleteCustomerSHC")
+	        @ResponseBody
+	        public Map<String, Object> deleteCustomerSHC(@RequestParam(name = "customerSHCID") Integer customerSHCID) {
+	            User user = labelDao.getAuthenticatedlUser();
+	            Map<String, Object> map = new HashMap<>();
+
+	            List<String> errorMessages = new ArrayList<String>();
+	            List<String> successMessages = new ArrayList<String>();
+	            try {
+	                if (customerSHCID == null) {
+	                    errorMessages.add("CustomerSHC ID cannot be null");
+
+	                } else {
+	                    labelDao.deleteCustomerSHC(customerSHCID);
+	                    successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+	                }
+	            } catch (Exception e) {
+	                log.error("Problem in deleting Customer SHC", e);
+	                errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+	            }
+
+	            if (!errorMessages.isEmpty())
+	                map.put("errorMessages", errorMessages);
+	            if (!successMessages.isEmpty())
+	                map.put("successMessages", successMessages);
+	            return map;
+	        }
 }

@@ -121,6 +121,7 @@ JobStatusType = function(){
 			
 			var result = JSON.parse(xhr.response);
     		if (result.errorMessages) {
+    			$('#AddNewJobStatusTypeModal').modal('hide');
     			var errorMessage = '';
     			for (var i=0;i<result.errorMessages.length;i++) {
     				errorMessage += result.errorMessages[i] + "<br/>";
