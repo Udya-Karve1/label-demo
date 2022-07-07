@@ -89,7 +89,7 @@ function displayEditApprovedModal(id){
 }
 function confirmDelete(approvedPartTypeId)
 {
-	var x = confirm("Are you sure you want to delete the Approved Part Type?");
+	var x = confirm("Are you sure that you want to delete the Approved Part Type?");
 	if (x)
 		ApprovedPartType.deleteApprovedPartType(approvedPartTypeId);
 	else
@@ -109,7 +109,6 @@ ApprovedPartType = function(){
 		$('#AddNewApprovedModal').modal('show');
 		$('#AddNewApprovedModal').trigger("reset");
 		$('#AddNewApprovedModalLabel').text("Add Approved Part Type");
-//		$('#AddNewApprovedModal').text("Edit Approved");
 		document.getElementById('activeFl').checked = true;
 		$("#AddNewApprovedModal").removeClass('was-validated');
 

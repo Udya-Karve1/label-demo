@@ -93,7 +93,7 @@ function displayEditPartModal(id){
 }
 function confirmDelete(approvedPartId)
 {
-  var x = confirm("Are you sure to inactive the part?");
+  var x = confirm("Are you sure that you want to inactive the part?");
   if (x)
 	  ApprovedPart.deleteApprovedPart(approvedPartId);
   else

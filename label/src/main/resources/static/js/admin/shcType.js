@@ -74,7 +74,7 @@ function displayEditSHCCodeModal(id){
 }
 function confirmDelete(shcTypeId)
 {
-  var x = confirm("Are you sure you want to delete SHC Code?");
+  var x = confirm("Are you sure that you want to delete SHC Code?");
   if (x)
 	  SHCType.deleteSCHTpye(shcTypeId);
   else

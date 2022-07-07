@@ -73,7 +73,7 @@ function displayEditTypeModal(id){
 }
 function confirmDelete(processAuditTypeId)
 {
-  var x = confirm("Are you sure to delete the Audit type?");
+  var x = confirm("Are you sure that you want to delete the Audit type?");
   if (x)
 	  jobProcessAuditType.deleteAuditType(processAuditTypeId);
   else

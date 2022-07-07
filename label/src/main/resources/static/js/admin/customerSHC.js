@@ -73,7 +73,7 @@ function displayEditCodeModal(id){
 }
 function confirmDelete(customerSHCID)
 {
-  var x = confirm("Are you sure you want to delete the Customer SHC?");
+  var x = confirm("Are you sure that you want to delete the Customer SHC?");
   if (x)
 	  CustomerSHC.deleteCustomerSHC(customerSHCID);
   else
