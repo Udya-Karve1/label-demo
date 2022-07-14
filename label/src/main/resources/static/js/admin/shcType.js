@@ -90,6 +90,7 @@ SHCType = function(){
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
 		$('#AddNewSHCTypeModalLabel').text("Add SHC Type");
+		$('#saveSHCType').text("Add");
 		$('#AddNewSHCTypeModal').modal('show');
 		$('#AddNewSHCTypeModal').trigger("reset");
 		document.getElementById('activeFl').checked = true;
@@ -174,6 +175,7 @@ SHCType = function(){
     			document.getElementById('activeFl').checked = (SHCType.savedSHCType.activeFl == 'Y' ? true : false);
     			$("#AddNewSHCTypeForm").removeClass('was-validated');
     			$('#AddNewSHCTypeModalLabel').text("Edit SHC Type");
+    			$('#saveSHCType').text("Save");
     			$('#AddNewSHCTypeModal').modal('show');
     			SHCType.callUpdateSHCType();
     			

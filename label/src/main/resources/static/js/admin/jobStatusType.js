@@ -90,6 +90,7 @@ JobStatusType = function(){
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
 		$('#AddNewJobStatusTypeModalLabel').text("Add Job Status Type");
+		$('#saveJobStatusType').text("Add");
 		$('#AddNewJobStatusTypeModal').modal('show');
 		$('#AddNewJobStatusTypeModal').trigger("reset");
 		document.getElementById('activeFl').checked = true;
@@ -174,6 +175,7 @@ JobStatusType = function(){
     			document.getElementById('activeFl').checked = (JobStatusType.savedJobStatusType.activeFl == 'Y' ? true : false);
     			$("#AddNewJobStatusTypeForm").removeClass('was-validated');
     			$('#AddNewJobStatusTypeModalLabel').text("Edit Job Status Type");
+    			$('#saveJobStatusType').text("Save");
     			$('#AddNewJobStatusTypeModal').modal('show');
     			JobStatusType.callUpdateJobStatusType();
     			
