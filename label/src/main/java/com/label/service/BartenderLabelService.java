@@ -623,4 +623,41 @@ private void parseResponse(String responseXml, LabelResponse labelResponse) {
 		   msg.setContent(multipart);
 		   Transport.send(msg);   
 		}
+	
+	// QC 44423 Handling reprint start
+	public LabelResponse rePrint(String rePrintXml, User user) {
+		LabelResponse labelResponse = new LabelResponse();
+		String requestXml = "";
+		String responseXml = "";
+		int dbug = 0;
+		try {
+			requestXml = rePrintXml;
+			labelResponse.setXml(requestXml);
+			dbug = 1;
+
+			if (!"prod".equalsIgnoreCase(yamlConfig.getEnvironment())) 
+			{ System.out.println("START "+this.getClass().getName()+".getRequestXml() - logging Info now..."); 
+			log.info(requestXml); System.out.println("END logging Info now."); 
+			}
+
+			responseXml = sendMessage(requestXml);
+			
+			if (labelResponse.isSuccess()) {
+				dbug = 2;
+				// use a generic success message instead of the one returned from BarTener
+				labelResponse.setMessage(messageSource.getMessage("label.print.success", null, user.getLocale()));
+			}
+		} catch (SocketTimeoutException to) {
+			log.info("Socket Timeout");
+			labelResponse.setSuccess(true);
+			labelResponse.setMessage(messageSource.getMessage("label.print.success.sto", null, user.getLocale()));
+		} catch (Exception e) {
+			log.error("Send Print Label Error", e);
+			System.out.println(" | "+this.getClass().getName()+".print() - dbug: "+dbug+" | Error: "+e.toString());
+			labelResponse.setSuccess(false);
+			labelResponse.setMessage("There was a problem printing your label, please try again or contact support.");
+		}
+		return labelResponse;
+	}
+	// QC 44423 Handling reprint end
 }

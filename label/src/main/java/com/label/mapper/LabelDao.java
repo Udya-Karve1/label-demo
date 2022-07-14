@@ -1091,8 +1091,16 @@ public class LabelDao {
     {
     labelMapper.deleteCustomerSHC(customerSHCID);
     }
-	
-
-
 //	QC44423 end SHC Type CRUD
+	
+	// QC44423 Handling Re Print start
+	 public List<LabelPrintHistDelivery> getLabelPrintHistDeliveryByLoadNo(String caseIdentifier) 
+	 { 
+		 return labelMapper.getLabelPrintHistDeliveryByLoadNo(caseIdentifier); 
+	 }
+	 public LabelPrintHistDelivery getLabelPrintHistDeliveryById(Integer id) 
+	 { 
+		 return labelMapper.getLabelPrintHistDeliveryById(id); 
+	 }
+	// QC44423 Handling Re Print end
 }

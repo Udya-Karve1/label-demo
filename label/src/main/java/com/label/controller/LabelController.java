@@ -50,6 +50,7 @@ import com.label.domain.JobLoad;
 import com.label.domain.JobLoadLabel;
 import com.label.domain.JobRequest;
 import com.label.fileUpload.FtpHelper;
+import com.label.form.LabelPrintHistorySearch;
 import com.label.form.PrintLabelSearch;
 import com.label.form.UpdateLabelSearch;
 import com.label.mapper.LabelDao;
@@ -1232,7 +1233,7 @@ public class LabelController {
 								} else {
 									hist.setShipToCustomer(labelRequest.getShipToAccNo());
 								}
-
+								hist.setRePrintFl("N");   //QC44423 set reprint_fl 'N' when label print first time
 								labelDao.insertLabelPrintHistoryDelivery(hist);
 								
 								
@@ -1584,6 +1585,46 @@ public class LabelController {
 		map.put("labelsListWHS", labelsListWHS);
 		return map;
 	}
+	//QC44423 Handling Re Print start
+	@RequestMapping(value = "/label/getPrintLabelHistory")
+	@ResponseBody
+	public Map<String, Object> getPrintLabelHistory(@ModelAttribute LabelPrintHistDelivery labelPrintHistDelivery, HttpServletRequest request) {
+//		User user = labelDao.getAuthenticatedlUser();
+		String caseIdentifier = labelPrintHistDelivery.getCaseIdentifier();
+		Map<String, Object> params = new HashMap<String, Object>();
+
+		params.put("printLabelHisList", labelDao.getLabelPrintHistDeliveryByLoadNo(caseIdentifier));
+		return params;
+	}
 	
-	
+	@RequestMapping(value = "/label/rePrint")
+	@ResponseBody
+	public Map<String, Object> rePrint(@ModelAttribute LabelPrintHistDelivery labelPrintHistDelivery, HttpServletRequest request) {
+
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+		Integer id = labelPrintHistDelivery.getId();
+		LabelPrintHistDelivery hist = labelDao.getLabelPrintHistDeliveryById(id);
+		if(hist.getRePrintFl() == null || hist.getRePrintFl().equalsIgnoreCase("N")) {
+			hist.setRePrintFl("Y");
+		}
+		String xml = hist.getXml();
+		LabelResponse labelResponse = bartenderLabelService.rePrint(xml, user);
+		if(labelResponse.isSuccess()) {
+			successMessages.add(labelResponse.getMessage());
+		}else {
+			errorMessages.add(labelResponse.getMessage()) ;
+		}
+		hist.setCreateUser(user);
+		labelDao.insertLabelPrintHistoryDelivery(hist);
+		
+		if (!errorMessages.isEmpty())
+			map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty())
+			map.put("successMessages", successMessages);
+		return map;
+	}
+	//QC44423 Handling Re Print end
 }
