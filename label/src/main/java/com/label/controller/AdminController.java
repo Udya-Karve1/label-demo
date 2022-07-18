@@ -1561,7 +1561,7 @@ public class AdminController {
 					shcType.setUpdateUser(user);
 					labelDao.updateSHCType(shcType);
 					
-					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+					successMessages.add(messageSource.getMessage("update.successful", null, user.getLocale()));
 				}
 			} catch (Exception e) {
 				log.error("Problem in saving SHC Type", e);
@@ -1605,7 +1605,7 @@ public class AdminController {
 
 				} else {
 					labelDao.deleteSHCType(shcTypeId);
-					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+					successMessages.add(messageSource.getMessage("delete.successful", null, user.getLocale()));
 				}
 			} catch (Exception e) {
 				log.error("Problem in deleting SHC Type", e);
@@ -1664,7 +1664,7 @@ public class AdminController {
 					jobStatusType.setUpdateUser(user);
 					labelDao.updateJobStatusType(jobStatusType);
 					
-					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+					successMessages.add(messageSource.getMessage("update.successful", null, user.getLocale()));
 				}
 			} catch (Exception e) {
 				log.error("Problem in saving Job Status Type", e);
@@ -1708,7 +1708,7 @@ public class AdminController {
 
 				} else {
 					labelDao.deleteJobStatusType(jobStatusId);
-					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+					successMessages.add(messageSource.getMessage("delete.successful", null, user.getLocale()));
 				}
 			} catch (Exception e) {
 				log.error("Problem in deleting Job Status Type", e);
