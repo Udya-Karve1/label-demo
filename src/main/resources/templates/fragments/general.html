@@ -50,6 +50,7 @@
 				<a class="dropdown-item" href="/admin/getlabeltypefield" th:text="#{label.field.maintanance}">Label Field Maintanance</a>
 				<a class="dropdown-item" href="/admin/updateJob" th:text="#{job.maintenance}" sec:authorize="hasAuthority('JOBMT')">Job Maintenance</a>
 	          <a class="dropdown-item" href="/admin/showEnvProperty" th:text="#{envProperty.maintenance}" sec:authorize="hasAuthority('ACRUD')">Environment Property Maintenance</a>
+	          <a class="dropdown-item" href="/admin/getDateCodeStartDates" th:text="#{date.code.start.dates}" >Date Code Start Dates</a> <!-- QC49345 -->
 	          <a class="dropdown-item" href="/admin/config" th:text="#{system.config}" sec:authorize="hasAuthority('SYSCN')">System Config</a>
 	        </div>
 	      </li>
