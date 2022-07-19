@@ -18,6 +18,7 @@ import com.label.domain.AvgCostPerLoad;
 import com.label.domain.AvgCostXref;
 import com.label.domain.CodeName;
 import com.label.domain.Country;
+import com.label.domain.DateCodeStartDates;
 import com.label.domain.EnvironmentProperty;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
@@ -1249,6 +1250,34 @@ public interface LabelMapper {
 				@Select("SELECT label_id FROM LABEL_OWN.LABEL l WHERE l.LABEL_NM  =#{labelName}")
 				int getWHSLabelId(String labelName);
 				
-				
+//				QC44423 SHC Type
+				 @Results(id = "dateCodeStartDatesId", value = {
+							@Result(property = "id", column = "ID"),
+							@Result(property = "year", column = "YEAR"),
+							@Result(property = "startingDate", column = "STARTING_DATE") })
+				@Select("SELECT ID,YEAR,STARTING_DATE"
+						+ " FROM LABEL_OWN.DATE_CODE_START_DATES") List<DateCodeStartDates>
+				 getDateCodeStartDatesList();
+				 
+				 @Insert("insert into LABEL_OWN.DATE_CODE_START_DATES " +
+						  "(ID,YEAR, STARTING_DATE) "
+						  + "values " +
+						  "(#{id}+1, #{year}, #{startingDate}) "
+						  )
+						  @SelectKey(statement="select MAX(ID) from LABEL_OWN.DATE_CODE_START_DATES",
+						  keyProperty="id", before=true, resultType=int.class) 
+						  int insertDateCodeStartDate(DateCodeStartDates startDate);
+				 
+				 @Update("update LABEL_OWN.DATE_CODE_START_DATES set YEAR = #{year}, STARTING_DATE = #{startingDate} "
+						 + "where ID = #{id}") void updateDateCodeStartDate(DateCodeStartDates startDate);
+				 
+				 @Results(id = "dateCodeStartDateById", value = {
+							@Result(property = "id", column = "ID"),
+							@Result(property = "year", column = "YEAR"),
+							@Result(property = "startingDate", column = "STARTING_DATE") })						  
+						 @Select(" SELECT ID,YEAR,STARTING_DATE FROM LABEL_OWN.DATE_CODE_START_DATES where ID = #{id} "
+						 ) DateCodeStartDates getDateCodeStartDateById(Integer id);
+				 
+				 @Delete("delete from LABEL_OWN.DATE_CODE_START_DATES where ID = #{id}") int deleteDateCodeStartDate(Integer id);
 				
 }
