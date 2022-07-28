@@ -24,6 +24,4 @@ public class DateCode {
 	private String dateCodeFlag;
 	//QC 41477
 	private String shipLineId;
-	//QC 49345 
-	private String dateCodeYYYYMMDD;
 }

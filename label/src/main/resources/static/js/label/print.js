@@ -571,12 +571,11 @@ PrintLabel = function() {
 		printLabel.metaData = [{
 			'COO': eachitem[0].coo ? eachitem[0].coo : '',
 					'DateCode':	eachitem[0].dateCode ? eachitem[0].dateCode : '',
-							'DateCodeYYYYMMDD':	eachitem[0].dateCodeYYYYMMDD ? eachitem[0].dateCodeYYYYMMDD : '',//QC49345
-								'LotCode':eachitem[0].lotCode ? eachitem[0].lotCode : '',
-										'LoadId':eachitem[0].loadId?eachitem[0].loadId:'',
-												'uid' :eachitem[0].uid,
-												'dateCodeQuantity' : eachitem[0].quantity,
-												'batch' : eachitem[0].batch
+							'LotCode':eachitem[0].lotCode ? eachitem[0].lotCode : '',
+									'LoadId':eachitem[0].loadId?eachitem[0].loadId:'',
+											'uid' :eachitem[0].uid,
+											'dateCodeQuantity' : eachitem[0].quantity,
+											'batch' : eachitem[0].batch
 		}
 		];
 		if(eachitem[0].loadId == undefined || eachitem[0].loadId == null ) {
@@ -1152,10 +1151,6 @@ PrintLabel = function() {
 					else if(fieldToDisp[k] =="DATE_CODE1")
 						{
 						userInputStartValue = printLabel.metaData[0].DateCode;
-						}
-					else if(fieldToDisp[k] =="DATE_CODE_YYYYMMDD")
-						{
-						userInputStartValue = printLabel.metaData[0].DateCodeYYYYMMDD;  //QC49345 line 1156-1159
 						}
 					else if(fieldToDisp[k] =="DATE_CODE_QTY1")
 					{
@@ -2247,7 +2242,6 @@ PrintLabel = function() {
 				.push({
 					"packageNumber" : 1,
 					"dateCode" : printLabel.metaData[0].DateCode,
-					"dateCodeYYYYMMDD" : printLabel.metaData[0].DateCodeYYYYMMDD,  //QC49345
 					"lotCode" : printLabel.metaData[0].LotCode,
 					"coo" : printLabel.metaData[0].COO,
 					"quantity" : printLabel.labelDetailsPerPackageGrp.printLabelByLoad[0].printLabelByLoadHeader['loadQty'],

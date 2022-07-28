@@ -17,7 +17,6 @@ import com.label.domain.AvgCostPerLoad;
 import com.label.domain.AvgCostXref;
 import com.label.domain.CodeName;
 import com.label.domain.Country;
-import com.label.domain.DateCodeStartDates;
 import com.label.domain.EnvironmentProperty;
 import com.label.domain.Job;
 import com.label.domain.JobAudit;
@@ -966,33 +965,4 @@ public class LabelDao {
 	public Integer getWHSLabelId(String labelName){
 		return labelMapper.getWHSLabelId(labelName);
 	}
-//	QC49345 start 
-	public List<DateCodeStartDates> getDateCodeStartDatesList()
-	{ 
-		List<DateCodeStartDates> dateCodeStartDates = labelMapper.getDateCodeStartDatesList();
-		for(DateCodeStartDates date: dateCodeStartDates ) {
-			SimpleDateFormat format = new SimpleDateFormat("MM/dd/yyyy");
-			date.setFormatDate(format.format(date.getStartingDate()));
-		}
-		return dateCodeStartDates;
-	}
-	public void insertDateCodeStartDate(DateCodeStartDates startDate)
-	{
-		labelMapper.insertDateCodeStartDate(startDate);
-	}
-	public void updateDateCodeStartDate(DateCodeStartDates startDate) 
-	{
-	labelMapper.updateDateCodeStartDate(startDate);
-	}
-	public DateCodeStartDates getDateCodeStartDateById(Integer id) {
-		return labelMapper.getDateCodeStartDateById(id);
-	}
-	public DateCodeStartDates getDateCodeStartDateByYear(String year) {
-		return labelMapper.getDateCodeStartDateByYear(year);
-	}
-	public void deleteDateCodeStartDate(Integer id) 
-	{
-		labelMapper.deleteDateCodeStartDate(id);
-	}
-//	QC49345 end 
 }
