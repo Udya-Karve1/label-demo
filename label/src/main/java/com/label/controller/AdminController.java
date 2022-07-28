@@ -1258,7 +1258,7 @@ public class AdminController {
 			}
 		} catch(DataIntegrityViolationException e) {
 			log.error("Start Date Already Exists",e);
-			errorMessages = messageSource.getMessage("start.date.already.exists"+startDates.getYear(), null, user.getLocale());
+			errorMessages = messageSource.getMessage("start.date.already.exists", null, user.getLocale());
 		} 
 		catch (Exception e) {
 			log.error("Problem in saving Date Code start Date", e);

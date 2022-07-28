@@ -13,7 +13,7 @@ import org.springframework.util.StringUtils;
 public class PreAuthenticatedProcessingFilter extends AbstractPreAuthenticatedProcessingFilter {
 	
 	public static final String DEAFULT_NO_ACCESS_USER_ID = "000000";
-	public static final String DEAFULT_LOCAL_USER_ID = "019569";
+	public static final String DEAFULT_LOCAL_USER_ID = "C21892";
 
 	@Value("${environment}")
 	private String environment;
