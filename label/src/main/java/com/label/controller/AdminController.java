@@ -15,6 +15,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -1212,7 +1213,7 @@ public class AdminController {
 			map.put("successMessages", successMessages);
 		return map;
 	}
-
+//QC49345 start
 	@RequestMapping(value = "/admin/getDateCodeStartDates")
 	public ModelAndView getDateCodeStartDates(Model model) {
 		User user = labelDao.getAuthenticatedlUser();
@@ -1240,29 +1241,30 @@ public class AdminController {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> map = new HashMap<>();
 		
-		List<String> errorMessages = new ArrayList<String>();
-		List<String> successMessages = new ArrayList<String>();
-		if(startDates.getYear() == null || startDates.getStartingDate() == null) {
-			errorMessages.add(messageSource.getMessage("blank.empty.package.name", new Object []{}, user.getLocale()));
-		}
+		String errorMessages="";
+		String successMessages="";
 		
 		try {
 			if(startDates.getId() == null) {
 				labelDao.insertDateCodeStartDate(startDates);
 				
-				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+				successMessages = messageSource.getMessage("save.successful", null, user.getLocale());
 			} else {
 				
 				labelDao.updateDateCodeStartDate(startDates);
 				
-				successMessages.add(messageSource.getMessage("update.successful", null, user.getLocale()));
+				successMessages = messageSource.getMessage("update.successful", null, user.getLocale());
 			}
-		} catch (Exception e) {
+		} catch(DataIntegrityViolationException e) {
+			log.error("Start Date Already Exists",e);
+			errorMessages = messageSource.getMessage("start.date.already.exists", null, user.getLocale());
+		} 
+		catch (Exception e) {
 			log.error("Problem in saving Date Code start Date", e);
-			errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+			errorMessages = messageSource.getMessage("error.contact.support", null, user.getLocale());
 		}
-		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
-		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+		if (StringUtils.isNotBlank(errorMessages)) map.put("errorMessages", errorMessages);
+		if (StringUtils.isNotBlank(successMessages)) map.put("successMessages", successMessages);
 		return map;
 	}
 	@RequestMapping(value = "/admin/getDateCodeStartDateById")
@@ -1270,18 +1272,15 @@ public class AdminController {
 	public Map<String, Object> getDateCodeStartDateById(@RequestParam(name = "id") Integer id) {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> map = new HashMap<>();
-		List<String> errorMessages = new ArrayList<String>();
-		List<String> successMessages = new ArrayList<String>();
+		String errorMessages="";
 		try {
 			map.put("startDate", labelDao.getDateCodeStartDateById(id));
 		} catch (Exception e) {
 			log.error("Problem in getting Date Code start Date", e);
-			errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+			errorMessages = messageSource.getMessage("error.contact.support", null, user.getLocale());
 		}
-		if (!errorMessages.isEmpty())
+		if (StringUtils.isNotBlank(errorMessages))
 			map.put("errorMessages", errorMessages);
-		if (!successMessages.isEmpty())
-			map.put("successMessages", successMessages);
 
 		return map;
 	}
@@ -1291,26 +1290,24 @@ public class AdminController {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> map = new HashMap<>();
 
-		List<String> errorMessages = new ArrayList<String>();
-		List<String> successMessages = new ArrayList<String>();
+		String errorMessages="";
+		String successMessages="";
 		try {
 			if (id == null) {
-				errorMessages.add("Start Date Id cannot be null");
+				errorMessages="Start Date Id cannot be null";
 
 			} else {
 				labelDao.deleteDateCodeStartDate(id);
-				successMessages.add(messageSource.getMessage("delete.successful", null, user.getLocale()));
+				successMessages = messageSource.getMessage("delete.successful", null, user.getLocale());
 			}
 		} catch (Exception e) {
 			log.error("Problem in deleting Date Code Start Date", e);
-			errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+			errorMessages = messageSource.getMessage("error.contact.support", null, user.getLocale());
 		}
 
-		if (!errorMessages.isEmpty())
-			map.put("errorMessages", errorMessages);
-		if (!successMessages.isEmpty())
-			map.put("successMessages", successMessages);
+		if (StringUtils.isNotBlank(errorMessages)) map.put("errorMessages", errorMessages);
+		if (StringUtils.isNotBlank(successMessages)) map.put("successMessages", successMessages);
 		return map;
 	}
-//		QC#44423 end SHC Type CRUD
+//		QC49345 end 
 }

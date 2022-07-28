@@ -1,6 +1,8 @@
 package com.label.service;
 
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -13,7 +15,9 @@ import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import com.label.domain.DateCodeStartDates;
 import com.label.domain.User;
+import com.label.mapper.LabelDao;
 import com.label.model.DateCode;
 import com.label.model.LabelPrintData;
 import com.label.webservice.ECCShipLabelInstructionsVSClient;
@@ -41,6 +45,9 @@ public class DeliveryDataService {
 	
 	@Autowired
 	RedPrairie2009EVService redPrairie2009EVService;
+	
+	@Autowired
+	LabelDao labelDao;
 	
 	private static Map<String, String> rohsMap = new HashMap<String, String>();
 	private static Map<String, String> greenMap = new HashMap<String, String>();
@@ -177,9 +184,13 @@ public class DeliveryDataService {
 					if(dateCodeVal.getLotCode() != null) {
 						labelPrintData.setLotCode1(dateCodeVal.getLotCode());
 					}
+					//QC49345 start
 					if(dateCodeVal.getDateCode() != null) {
+						String date = this.convertYYWWDateCodeToYYYYMMDD(dateCodeVal.getDateCode()); 
+						dateCodeVal.setDateCodeYYYYMMDD(date);
 						labelPrintData.setDateCode1(dateCodeVal.getDateCode());
 					}
+					//QC49345 end
 					if(dateCodeVal.getDateCodeFlag() != null && !"".equalsIgnoreCase(dateCodeVal.getDateCodeFlag().trim())) {
 						labelPrintData.setMultiDateCodeFl(dateCodeVal.getDateCodeFlag());
 					}
@@ -361,4 +372,19 @@ public class DeliveryDataService {
 			return null;
 		}
 	}
+	//QC49345 start
+	public String convertYYWWDateCodeToYYYYMMDD(String dateCode) {
+		String formatDate;
+		DateCodeStartDates dateCodeStartDates = labelDao.getDateCodeStartDateByYear("%"+dateCode.substring(0,2));
+		if(dateCodeStartDates != null) {
+			java.sql.Date startDate = dateCodeStartDates.getStartingDate();
+			LocalDate date2 = LocalDate.parse(startDate.toString()).plusDays((Integer.parseInt(dateCode.substring(2))*7)-7);
+			DateTimeFormatter formatters = DateTimeFormatter.ofPattern("yyyyMMdd");
+			formatDate = date2.format(formatters);
+		}else {
+			formatDate = "";
+		}
+		return formatDate;
+	}
+	//QC49345 end
 }
