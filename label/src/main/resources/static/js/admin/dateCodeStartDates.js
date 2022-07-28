@@ -1,4 +1,4 @@
-
+//QC49345 
 	var dateCodeStartDatesTable;
 	var resultnew;
 	var dataset = [];
@@ -56,7 +56,7 @@ function fillData(resultnew){
 		.push({
 			id : resultnew.startDates[i].id,
 			year : resultnew.startDates[i].year,
-			startingDate : resultnew.startDates[i].startDate
+			startingDate : resultnew.startDates[i].formatDate
 		});
 	}
 
@@ -74,8 +74,7 @@ function displayEditDateCodeModal(id){
 }
 function confirmDelete(id)
 {
-  var x = confirm("Are you sure you want to delete Date Code Start Date?");
-  if (x)
+  if (confirm("Are you sure you want to delete Date Code Start Date?"))
 	  DateCodeStartDates.deleteDateCodeStartDate(id);
   else
     return false;
@@ -99,6 +98,7 @@ DateCodeStartDates = function(){
 	this.saveUpdateStartDate = function() {
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
+		$('#AddNewYearStartDateModal').modal('hide');
 	    var form = $("#AddNewYearStartDateForm");
 	    if (form[0].checkValidity() === false) {
 	    	form.addClass('was-validated');
@@ -121,19 +121,13 @@ DateCodeStartDates = function(){
 			
 			var result = JSON.parse(xhr.response);
     		if (result.errorMessages) {
-    			var errorMessage = '';
-    			for (var i=0;i<result.errorMessages.length;i++) {
-    				errorMessage += result.errorMessages[i] + "<br/>";
-    			}
+    			var errorMessage = result.errorMessages;
 				document.getElementById('errorMessage').innerHTML = errorMessage;
 				document.getElementById('errorMessageDiv').style.display = '';
     		}
     		if (result.successMessages) {
     			$('#AddNewYearStartDateModal').modal('hide');
-    			var successMessage = '';
-    			for (var i=0;i<result.successMessages.length;i++) {
-    				successMessage += result.successMessages[i] + "<br/>";
-    			}
+    			var successMessage = result.successMessages;
 				document.getElementById('successMessage').innerHTML = successMessage;
 				document.getElementById('successMessageDiv').style.display = '';
 				DateCodeStartDates.callUpdatedDateCodeStartDates();
@@ -160,10 +154,7 @@ DateCodeStartDates = function(){
 			var result = JSON.parse(xhr.response);
 			
     		if (result.errorMessages) {
-    			var errorMessage = '';
-    			for (var i=0;i<result.errorMessages.length;i++) {
-    				errorMessage += result.errorMessages[i] + "<br/>";
-    			}
+    			var errorMessage = result.errorMessages;
 				document.getElementById('errorMessage').innerHTML = errorMessage;
 				document.getElementById('errorMessageDiv').style.display = '';
     		} else {
@@ -196,19 +187,13 @@ DateCodeStartDates = function(){
 			var result = JSON.parse(xhr.response);
 			
     		if (result.errorMessages) {
-    			var errorMessage = '';
-    			for (var i=0;i<result.errorMessages.length;i++) {
-    				errorMessage += result.errorMessages[i] + "<br/>";
-    			}
+    			var errorMessage = result.errorMessages;
 				document.getElementById('errorMessage').innerHTML = errorMessage;
 				document.getElementById('errorMessageDiv').style.display = '';
     		}
     		else{
     			$('#AddNewYearStartDateModal').modal('hide');
-    			var successMessage = '';
-    			for (var i=0;i<result.successMessages.length;i++) {
-    				successMessage += result.successMessages[i] + "<br/>";
-    			}
+    			var successMessage = result.successMessages;
 				document.getElementById('successMessage').innerHTML = successMessage;
 				document.getElementById('successMessageDiv').style.display = '';
 				DateCodeStartDates.callUpdatedDateCodeStartDates();

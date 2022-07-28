@@ -1250,7 +1250,7 @@ public interface LabelMapper {
 				@Select("SELECT label_id FROM LABEL_OWN.LABEL l WHERE l.LABEL_NM  =#{labelName}")
 				int getWHSLabelId(String labelName);
 				
-//				QC44423 SHC Type
+//				QC49345 start
 				 @Results(id = "dateCodeStartDatesId", value = {
 							@Result(property = "id", column = "ID"),
 							@Result(property = "year", column = "YEAR"),
@@ -1262,9 +1262,9 @@ public interface LabelMapper {
 				 @Insert("insert into LABEL_OWN.DATE_CODE_START_DATES " +
 						  "(ID,YEAR, STARTING_DATE) "
 						  + "values " +
-						  "(#{id}+1, #{year}, #{startingDate}) "
+						  "(#{id}, #{year}, #{startingDate}) "
 						  )
-						  @SelectKey(statement="select MAX(ID) from LABEL_OWN.DATE_CODE_START_DATES",
+						  @SelectKey(statement="select label_own.id.nextval from dual",
 						  keyProperty="id", before=true, resultType=int.class) 
 						  int insertDateCodeStartDate(DateCodeStartDates startDate);
 				 
@@ -1278,6 +1278,13 @@ public interface LabelMapper {
 						 @Select(" SELECT ID,YEAR,STARTING_DATE FROM LABEL_OWN.DATE_CODE_START_DATES where ID = #{id} "
 						 ) DateCodeStartDates getDateCodeStartDateById(Integer id);
 				 
+				 @Results(id = "dateCodeStartDateByYear", value = {
+							@Result(property = "id", column = "ID"),
+							@Result(property = "year", column = "YEAR"),
+							@Result(property = "startingDate", column = "STARTING_DATE") })						  
+						 @Select(" SELECT ID,YEAR,STARTING_DATE FROM LABEL_OWN.DATE_CODE_START_DATES where YEAR LIKE #{year} "
+						 ) DateCodeStartDates getDateCodeStartDateByYear(String year);
+				 
 				 @Delete("delete from LABEL_OWN.DATE_CODE_START_DATES where ID = #{id}") int deleteDateCodeStartDate(Integer id);
-				
+				//QC49345 end
 }

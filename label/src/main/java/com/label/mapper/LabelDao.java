@@ -971,8 +971,8 @@ public class LabelDao {
 	{ 
 		List<DateCodeStartDates> dateCodeStartDates = labelMapper.getDateCodeStartDatesList();
 		for(DateCodeStartDates date: dateCodeStartDates ) {
-			SimpleDateFormat format = new SimpleDateFormat("MM/DD/YYYY");
-			date.setStartDate(format.format(date.getStartingDate()));
+			SimpleDateFormat format = new SimpleDateFormat("MM/dd/yyyy");
+			date.setFormatDate(format.format(date.getStartingDate()));
 		}
 		return dateCodeStartDates;
 	}
@@ -986,6 +986,9 @@ public class LabelDao {
 	}
 	public DateCodeStartDates getDateCodeStartDateById(Integer id) {
 		return labelMapper.getDateCodeStartDateById(id);
+	}
+	public DateCodeStartDates getDateCodeStartDateByYear(String year) {
+		return labelMapper.getDateCodeStartDateByYear(year);
 	}
 	public void deleteDateCodeStartDate(Integer id) 
 	{
