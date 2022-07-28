@@ -971,7 +971,7 @@ public class LabelDao {
 	{ 
 		List<DateCodeStartDates> dateCodeStartDates = labelMapper.getDateCodeStartDatesList();
 		for(DateCodeStartDates date: dateCodeStartDates ) {
-			SimpleDateFormat format = new SimpleDateFormat("MM/dd/YYYY");
+			SimpleDateFormat format = new SimpleDateFormat("MM/dd/yyyy");
 			date.setFormatDate(format.format(date.getStartingDate()));
 		}
 		return dateCodeStartDates;

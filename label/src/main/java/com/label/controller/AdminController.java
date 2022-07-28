@@ -1215,6 +1215,7 @@ public class AdminController {
 	}
 //QC49345 start
 	@RequestMapping(value = "/admin/getDateCodeStartDates")
+	@PreAuthorize("hasAuthority('DCSD')")
 	public ModelAndView getDateCodeStartDates(Model model) {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
@@ -1257,7 +1258,7 @@ public class AdminController {
 			}
 		} catch(DataIntegrityViolationException e) {
 			log.error("Start Date Already Exists",e);
-			errorMessages = messageSource.getMessage("start.date.already.exists", null, user.getLocale());
+			errorMessages = messageSource.getMessage("start.date.already.exists"+startDates.getYear(), null, user.getLocale());
 		} 
 		catch (Exception e) {
 			log.error("Problem in saving Date Code start Date", e);
