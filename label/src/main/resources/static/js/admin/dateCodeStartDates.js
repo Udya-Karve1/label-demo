@@ -88,8 +88,8 @@ DateCodeStartDates = function(){
 		$('#AddNewYearStartDateModal').find('form').trigger('reset');
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
-		$('#AddNewYearStartDateModalLabel').text("Add Date Code Start Date");
-		$('#saveDateCode').text("Add");
+		document.getElementById('EditYearStartDateModalLabel').style.display = 'none';
+		document.getElementById('AddNewYearStartDateModalLabel').style.display = '';
 		$('#AddNewYearStartDateModal').modal('show');
 		$('#AddNewYearStartDateModal').trigger("reset");
 		$("#AddNewYearStartDateModal").removeClass('was-validated');
@@ -163,8 +163,8 @@ DateCodeStartDates = function(){
     			document.getElementById('year').value = DateCodeStartDates.savedDateCode.year;
     			document.getElementById('startingDate').value = DateCodeStartDates.savedDateCode.startingDate;
     			$("#AddNewYearStartDateForm").removeClass('was-validated');
-    			$('#AddNewYearStartDateModalLabel').text("Edit Date Code Start Date");
-    			$('#saveDateCode').text("Save");
+    			document.getElementById('AddNewYearStartDateModalLabel').style.display = 'none';
+    			document.getElementById('EditYearStartDateModalLabel').style.display = '';
     			$('#AddNewYearStartDateModal').modal('show');
     			DateCodeStartDates.callUpdatedDateCodeStartDates();
     			

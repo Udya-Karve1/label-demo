@@ -24,7 +24,7 @@
 						<div style="float: right; padding-right: 15PX">
 
 
-							<button class="btn btn-success" id="addButton" type="button">Add New Start Date and Year</button>
+							<button class="btn btn-success" id="addButton" type="button" th:text="#{add.new.year.and.start.date}">Add New Start Date and Year</button>
 
 						</div>
 					</div>
@@ -57,6 +57,8 @@
 				<div class="modal-header">
 					<h4 class="modal-title" id="AddNewYearStartDateModalLabel"
 						th:text="#{add.year.and.start.date}">Add Year and Start Date</h4>
+					<h4 class="modal-title" id="EditYearStartDateModalLabel"
+						th:text="#{edit.year.and.start.date}">Edit Year and Start Date</h4>
 					<button type="button" class="close" data-dismiss="modal"
 						aria-label="Close">
 						<span aria-hidden="true">&times;</span>
@@ -96,7 +98,7 @@
 				</div>
 				<div class="modal-footer">
 					<button type="button" class="btn btn-primary" id="saveDateCode"
-						th:text="#{add}">Add</button>
+						th:text="#{save}">Save</button>
 
 
 					<button type="button" class="btn btn-primary" id="cancelButton"

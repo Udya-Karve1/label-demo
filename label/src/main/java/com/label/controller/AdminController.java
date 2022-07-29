@@ -1219,7 +1219,6 @@ public class AdminController {
 		@PreAuthorize("hasAuthority('DCSD')")
 		public ModelAndView getDateCodeStartDates(Model model) {
 			User user = labelDao.getAuthenticatedlUser();
-			System.out.println(user.getAuthorities());
 			Map<String, Object> params = new HashMap<>();
 			params.put("themeTxPath", user.getThemeTxPath());
 
