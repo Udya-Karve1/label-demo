@@ -1285,6 +1285,7 @@ public class LabelController {
 								hist.setLabelPckgTypeId(labelRequest.getLabel().getPackagingTypeList().get(0).getId()); // QC#47682
 								// System.out.println("jobid" + jobId + "pcid" +pieceIdentifier + "case" +
 								// caseIdentifier + printLabelSearch.getLabelsPerPackage() );
+								hist.setShipFromCompany(labelPrintData.getShipFromCompany()); //QC 49515 setting the warehouse code
 								if (pieceIdentifier != null) {
 									hist.setPieceIdentifier(pieceIdentifier);
 								}
