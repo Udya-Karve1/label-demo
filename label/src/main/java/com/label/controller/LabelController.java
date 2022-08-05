@@ -1605,20 +1605,24 @@ public class LabelController {
 		Map<String, Object> map = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
+		LabelResponse labelResponse = null;
 		Integer id = labelPrintHistDelivery.getId();
 		LabelPrintHistDelivery hist = labelDao.getLabelPrintHistDeliveryById(id);
 		if(hist.getRePrintFl() == null || hist.getRePrintFl().equalsIgnoreCase("N")) {
 			hist.setRePrintFl("Y");
 		}
 		String xml = hist.getXml();
-		LabelResponse labelResponse = bartenderLabelService.rePrint(xml, user);
+		if(hist.getLabelPackageTypeName().equalsIgnoreCase("DEVICE") || hist.getLabelPackageTypeName().equalsIgnoreCase("INNER")) {
+			labelResponse = bartenderLabelService.rePrint(xml, user);
+		}else {
+			labelResponse = bartenderLabelService.rePrint(xml, user);
+		}
 		if(labelResponse.isSuccess()) {
 			successMessages.add(labelResponse.getMessage());
 		}else {
 			errorMessages.add(labelResponse.getMessage()) ;
 		}
 		hist.setCreateUser(user);
-		labelDao.insertLabelPrintHistoryDelivery(hist);
 		
 		if (!errorMessages.isEmpty())
 			map.put("errorMessages", errorMessages);

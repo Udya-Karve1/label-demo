@@ -347,7 +347,7 @@ function fillData(resultnew){
 			select :'<input type="button" onClick="printLabel.rePrintLabel('+resultnew.printLabelHisList[i].id+')" class="btn btn-primary" value="Re Print" id="'+resultnew.printLabelHisList[i].id+'"/>',
 			label : resultnew.printLabelHisList[i].labelName,
 			type : resultnew.printLabelHisList[i].labelPackageTypeName,
-			qty : resultnew.printLabelHisList[i].id,
+			qty : resultnew.printLabelHisList[i].labelQt,
 			dateTime : resultnew.printLabelHisList[i].createDt,
 		});
 	}

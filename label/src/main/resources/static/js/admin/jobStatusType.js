@@ -19,20 +19,25 @@
 				columnDefs : [
 						{
 							targets : 0, className: "text-center",
-							data : "nameTx",
+							data : "jobStatusId",
 							orderable : false								
 						},
 						{
 							targets : 1, className: "text-center",
+							data : "nameTx",
+							orderable : false								
+						},
+						{
+							targets : 2, className: "text-center",
 							data : "activeFl",
 							orderable : false								
 						},
-						{targets: 2, className: "text-center", orderable: false, data: "jobStatusId", 
+						{targets: 3, className: "text-center", orderable: false, data: "jobStatusId", 
 				        	render: function (data, type, row, meta) {
 				        		return '<i class="far fa-edit click-edit" onClick= "displayEditJobStatusTypeModal('+data+')"/>';
 				        	}
 				        },
-				        {targets: 3, className: "text-center", orderable: false, data: "jobStatusId", 
+				        {targets: 4, className: "text-center", orderable: false, data: "jobStatusId", 
 				        	render: function (data, type, row, meta) {
 				        		return '<i class="fas fa-trash-alt" onClick = "confirmDelete('+data+')"/>';
 				        	}
@@ -89,8 +94,8 @@ JobStatusType = function(){
 		$('#AddNewJobStatusTypeModal').find('form').trigger('reset');
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
-		$('#AddNewJobStatusTypeModalLabel').text("Add Job Status Type");
-		$('#saveJobStatusType').text("Add");
+		document.getElementById('EditJobStatusTypeModalLabel').style.display = 'none';
+		document.getElementById('AddNewJobStatusTypeModalLabel').style.display = '';
 		$('#AddNewJobStatusTypeModal').modal('show');
 		$('#AddNewJobStatusTypeModal').trigger("reset");
 		document.getElementById('activeFl').checked = true;
@@ -100,6 +105,7 @@ JobStatusType = function(){
 	this.saveUpdateJobStatusType = function() {
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
+		$('#AddNewJobStatusTypeModal').modal('hide');
 	    var form = $("#AddNewJobStatusTypeForm");
 	    if (form[0].checkValidity() === false) {
 	    	form.addClass('was-validated');
@@ -174,8 +180,8 @@ JobStatusType = function(){
     			document.getElementById('nameTx').value = JobStatusType.savedJobStatusType.nameTx;
     			document.getElementById('activeFl').checked = (JobStatusType.savedJobStatusType.activeFl == 'Y' ? true : false);
     			$("#AddNewJobStatusTypeForm").removeClass('was-validated');
-    			$('#AddNewJobStatusTypeModalLabel').text("Edit Job Status Type");
-    			$('#saveJobStatusType').text("Save");
+    			document.getElementById('AddNewJobStatusTypeModalLabel').style.display = 'none';
+    			document.getElementById('EditJobStatusTypeModalLabel').style.display = '';
     			$('#AddNewJobStatusTypeModal').modal('show');
     			JobStatusType.callUpdateJobStatusType();
     			

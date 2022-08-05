@@ -1519,6 +1519,7 @@ public class AdminController {
 		// QC#44423 end
 //		QC#44423 start SHC Type CRUD
 		@RequestMapping(value = "/admin/getSHCTypeCode")
+		@PreAuthorize("hasAuthority('SHCT')")
 		public ModelAndView getVeoneerCode(Model model) {
 			User user = labelDao.getAuthenticatedlUser();
 			Map<String, Object> params = new HashMap<>();
@@ -1622,6 +1623,7 @@ public class AdminController {
 		
 //		QC#44423 start Job Status Type CRUD
 		@RequestMapping(value = "/admin/getJobStatusType")
+		@PreAuthorize("hasAuthority('JSTY')")
 		public ModelAndView getJobStatusType(Model model) {
 			User user = labelDao.getAuthenticatedlUser();
 			Map<String, Object> params = new HashMap<>();

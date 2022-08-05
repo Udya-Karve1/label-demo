@@ -19,20 +19,25 @@
 				columnDefs : [
 						{
 							targets : 0, className: "text-center",
-							data : "nameTx",
+							data : "shcTypeId",
 							orderable : false								
 						},
 						{
 							targets : 1, className: "text-center",
+							data : "nameTx",
+							orderable : false								
+						},
+						{
+							targets : 2, className: "text-center",
 							data : "activeFl",
 							orderable : false								
 						},
-						{targets: 2, className: "text-center", orderable: false, data: "shcTypeId", 
+						{targets: 3, className: "text-center", orderable: false, data: "shcTypeId", 
 				        	render: function (data, type, row, meta) {
 				        		return '<i class="far fa-edit click-edit" onClick= "displayEditSHCCodeModal('+data+')"/>';
 				        	}
 				        },
-				        {targets: 3, className: "text-center", orderable: false, data: "shcTypeId", 
+				        {targets: 4, className: "text-center", orderable: false, data: "shcTypeId", 
 				        	render: function (data, type, row, meta) {
 				        		return '<i class="fas fa-trash-alt" onClick = "confirmDelete('+data+')"/>';
 				        	}
@@ -89,8 +94,8 @@ SHCType = function(){
 		$('#AddNewSHCTypeModal').find('form').trigger('reset');
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
-		$('#AddNewSHCTypeModalLabel').text("Add SHC Type");
-		$('#saveSHCType').text("Add");
+		document.getElementById('EditSHCTypeModalLabel').style.display = 'none';
+		document.getElementById('AddNewSHCTypeModalLabel').style.display = '';
 		$('#AddNewSHCTypeModal').modal('show');
 		$('#AddNewSHCTypeModal').trigger("reset");
 		document.getElementById('activeFl').checked = true;
@@ -100,6 +105,7 @@ SHCType = function(){
 	this.saveUpdateSHCCode = function() {
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
+		$('#AddNewSHCTypeModal').modal('hide');
 	    var form = $("#AddNewSHCTypeForm");
 	    if (form[0].checkValidity() === false) {
 	    	form.addClass('was-validated');
@@ -174,8 +180,8 @@ SHCType = function(){
     			document.getElementById('nameTx').value = SHCType.savedSHCType.nameTx;
     			document.getElementById('activeFl').checked = (SHCType.savedSHCType.activeFl == 'Y' ? true : false);
     			$("#AddNewSHCTypeForm").removeClass('was-validated');
-    			$('#AddNewSHCTypeModalLabel').text("Edit SHC Type");
-    			$('#saveSHCType').text("Save");
+    			document.getElementById('AddNewSHCTypeModal').style.display = 'none';
+    			document.getElementById('EditSHCTypeModalLabel').style.display = '';
     			$('#AddNewSHCTypeModal').modal('show');
     			SHCType.callUpdateSHCType();
     			

@@ -1383,11 +1383,11 @@ public interface LabelMapper {
 					 @Insert("insert into label_own.JOB_STATUS_TYPE " +
 							  "(job_status_id,name_tx, active_fl, create_dt, create_user_id, update_dt, update_user_id ) "
 							  + "values " +
-							  "(#{jobStatusId}+1, #{nameTx}, #{activeFl}, "
+							  "(#{jobStatusId}, #{nameTx}, #{activeFl}, "
 							  +
 							  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
 							  )
-							  @SelectKey(statement="select MAX(JOB_STATUS_ID) from LABEL_OWN.JOB_STATUS_TYPE",
+							  @SelectKey(statement="select LABEL_OWN.JOB_STATUS_ID.nextval from dual",
 							  keyProperty="jobStatusId", before=true, resultType=int.class) 
 							  int insertJobStatusType(JobStatusType jobStatusType);
 					 
@@ -1415,11 +1415,11 @@ public interface LabelMapper {
 						 @Insert("insert into label_own.SHC_TYPE " +
 								  "(shc_type_id,name_tx, active_fl, create_dt, create_user_id, update_dt, update_user_id ) "
 								  + "values " +
-								  "(#{shcTypeId}+1, #{nameTx}, #{activeFl}, "
+								  "(#{shcTypeId}, #{nameTx}, #{activeFl}, "
 								  +
 								  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
 								  )
-								  @SelectKey(statement="select MAX(SHC_TYPE_ID) from LABEL_OWN.SHC_TYPE",
+								  @SelectKey(statement="select LABEL_OWN.SHC_TYPE_ID.nextval from dual",
 								  keyProperty="shcTypeId", before=true, resultType=int.class) 
 								  int insertSHCType(SHCType shcType);
 						 
@@ -1472,6 +1472,7 @@ public interface LabelMapper {
 			             			@Result(property = "deliveryNo", column = "delivery_no"),
 			             			@Result(property = "deliveryLineNo", column = "delivery_line_no"),
 			             			@Result(property = "label.name", column = "label_nm"),
+			             			@Result(property = "labelQt", column = "label_qt"),
 			             			@Result(property = "label.labelType.id", column = "label_type_id"),
 			             			@Result(property = "label.labelType.code", column = "label_type_cd"),
 			             			@Result(property = "label.labelType.name", column = "label_type_nm"),
@@ -1508,7 +1509,7 @@ public interface LabelMapper {
 			             			@Result(property = "billToCustomer", column = "bill_to_acct_no"),
 			             			@Result(property = "shipToCustomer", column = "ship_to_acct_no"),
 			             			@Result(property = "labelPckgTypeId", column = "LABEL_PCKG_TYPE_ID"),
-			             			@Result(property = "label.labelType.name", column = "name_tx"),
+			             			@Result(property = "labelPackageTypeName", column = "name_tx"),
 			             			@Result(property = "createUser.avnetGlobalUserId", column = "create_user_id"),
 			             			@Result(property = "rePrintFl", column = "REPRINT_FL")})                       
 			                 @Select(" SELECT lphd.label_print_hist_delivery_id, lphd.delivery_no, lphd.delivery_line_no, lphd.label_id, lphd.create_user_id, lphd.create_dt,"

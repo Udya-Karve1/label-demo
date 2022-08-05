@@ -36,7 +36,7 @@
 						style="width: 100%">
 						<thead>
 							<tr>							
-								<!-- <th class="text-center sortingth" th:text="#{id}">Id</th> -->
+								<th class="text-center sortingth" th:text="#{shc.type.id}">SHC Type Id</th>
 								<th class="text-center sortingth" th:text="#{name}">Name</th>
 								<th class="text-center sortingth" th:text="#{active}">IsActive</th>
 								<th class="text-center sortingth" th:text="#{edit}">Action</th>
@@ -50,12 +50,14 @@
 		</div>
 	<div class="modal" id="AddNewSHCTypeModal" tabindex="-1"
 		role="dialog" aria-labelledby="AddNewPackagingModalLabel"
-		aria-hidden="true">
+		aria-hidden="true" data-backdrop="static" data-keyboard="false">
 		<div class="modal-dialog modal-lg" role="document">
 			<div class="modal-content">
 				<div class="modal-header">
 					<h4 class="modal-title" id="AddNewSHCTypeModalLabel"
 						th:text="#{add.shc.type}">Add SHC Type</h4>
+						<h4 class="modal-title" id="EditSHCTypeModalLabel"
+						th:text="#{edit.shc.type}">Edit SHC Type</h4>
 					<button type="button" class="close" data-dismiss="modal"
 						aria-label="Close">
 						<span aria-hidden="true">&times;</span>
@@ -94,7 +96,7 @@
 				</div>
 				<div class="modal-footer">
 					<button type="button" class="btn btn-primary" id="saveSHCType"
-						th:text="#{add}">Add</button>
+						th:text="#{save}">Save</button>
 
 
 					<button type="button" class="btn btn-primary" id="cancelButton"
