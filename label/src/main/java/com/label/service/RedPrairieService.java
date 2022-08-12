@@ -13,8 +13,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.label.domain.LabelNote;
-import com.label.domain.LabelType;
 import com.label.domain.User;
+import com.label.mapper.LabelDao;
 import com.label.model.DateCode;
 import com.label.springconfig.YAMLConfig;
 import com.redprairie.moca.MocaResults;
@@ -50,6 +50,8 @@ public class RedPrairieService {
 	private static final String SHC = "vc_special_handling_cd";
 	@Autowired
 	private YAMLConfig yamlConfig;
+	@Autowired
+	private LabelDao labelDao;
 
 	public List<DateCode> getPickDetailsByDelivery(String deliveryNo, String deliveryLineNo) {
 		
@@ -219,8 +221,9 @@ public class RedPrairieService {
 	private MocaConnection getNewRedPrairieConnection() {
 		MocaConnection conn = null;
 		try {
-			conn = ConnectionUtils.createConnection(yamlConfig.getRedprairie2012Url(), null);
-			ConnectionUtils.login(conn, yamlConfig.getRedprairie2012User(), yamlConfig.getRedprairie2012Password());
+			conn = ConnectionUtils.createConnection(labelDao.getRedprairie2012Url(), null);//QC 48843 changed yamlconfig to labelDao
+			ConnectionUtils.login(conn, labelDao.getRedprairie2012User(), labelDao.getRedprairie2012Password());//QC 48843 changed yamlconfig to labelDao
+		System.out.println(labelDao.getRedprairie2012User().toString() + ' ' + labelDao.getRedprairie2012Password().toString());
 		} catch (Exception e) {
 			log.error("Error opening RP connection", e);
 		}

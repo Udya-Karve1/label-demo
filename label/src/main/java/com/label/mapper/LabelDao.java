@@ -995,4 +995,38 @@ public class LabelDao {
 		labelMapper.deleteDateCodeStartDate(id);
 	}
 //	QC49345 end 
+	
+//  QC48843 start
+	public String getRedprairie2012Url() {
+		String tier =  yamlConfig.getEnvironment();
+		EnvironmentProperty environmentProperty = labelMapper.getEnvPropByTierAndName(tier, "redPrairie2012Url"); 
+		return environmentProperty.getValue();
+	}
+	public String getRedprairie2012User() {
+		String tier =  yamlConfig.getEnvironment();
+		EnvironmentProperty environmentProperty = labelMapper.getEnvPropByTierAndName(tier, "redPrairie2012User"); 
+		return environmentProperty.getValue();
+	}
+	public String getRedprairie2012Password() {
+		String tier =  yamlConfig.getEnvironment();
+		EnvironmentProperty environmentProperty = labelMapper.getEnvPropByTierAndName(tier, "redPrairie2012Password"); 
+		return environmentProperty.getValue();
+	}
+	public String getRedprairie2009EVUrl() {
+		String tier =  yamlConfig.getEnvironment();
+		EnvironmentProperty environmentProperty = labelMapper.getEnvPropByTierAndName(tier, "redPrairie2009EVUrl"); 
+		return environmentProperty.getValue();
+	}
+	public String getRedprairie2009EVUser() {
+		String tier =  yamlConfig.getEnvironment();
+		EnvironmentProperty environmentProperty = labelMapper.getEnvPropByTierAndName(tier, "redPrairie2009EVUser"); 
+		return environmentProperty.getValue();
+	}
+	public String getRedprairie2009EVPassword() {
+		String tier =  yamlConfig.getEnvironment();
+		EnvironmentProperty environmentProperty = labelMapper.getEnvPropByTierAndName(tier, "redPrairie2009EVPassword"); 
+		return environmentProperty.getValue();
+	}
+//  QC48843 end
+
 }
