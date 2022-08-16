@@ -221,9 +221,8 @@ public class RedPrairieService {
 	private MocaConnection getNewRedPrairieConnection() {
 		MocaConnection conn = null;
 		try {
-			conn = ConnectionUtils.createConnection(labelDao.getRedprairie2012Url(), null);//QC 48843 changed yamlconfig to labelDao
-			ConnectionUtils.login(conn, labelDao.getRedprairie2012User(), labelDao.getRedprairie2012Password());//QC 48843 changed yamlconfig to labelDao
-		System.out.println(labelDao.getRedprairie2012User().toString() + ' ' + labelDao.getRedprairie2012Password().toString());
+			conn = ConnectionUtils.createConnection(labelDao.getEnvPropByName("redprairie2012Url"), null);//QC 48843 changed yamlconfig to labelDao
+			ConnectionUtils.login(conn, labelDao.getEnvPropByName("redprairie2012User"), labelDao.getEnvPropByName("redprairie2012Password"));//QC 48843 changed yamlconfig to labelDao
 		} catch (Exception e) {
 			log.error("Error opening RP connection", e);
 		}

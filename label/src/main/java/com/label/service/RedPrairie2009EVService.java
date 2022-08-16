@@ -76,8 +76,8 @@ public class RedPrairie2009EVService {
 	private MocaConnection getRedPrairieConnection() {
 		MocaConnection conn = null;
 		try {
-			conn = ConnectionUtils.createConnection(labelDao.getRedprairie2009EVUrl(), null);//QC 48843 changed yamlconfig to labelDao
-			ConnectionUtils.login(conn, labelDao.getRedprairie2009EVUser(), labelDao.getRedprairie2009EVPassword());//QC 48843 changed yamlconfig to labelDao
+			conn = ConnectionUtils.createConnection(labelDao.getEnvPropByName("redprairie2009EVUrl"), null);//QC 48843 changed yamlconfig to labelDao
+			ConnectionUtils.login(conn, labelDao.getEnvPropByName("redprairie2009EVUser"), labelDao.getEnvPropByName("redprairie2009EVPassword"));//QC 48843 changed yamlconfig to labelDao
 		} catch (Exception e) {
 			log.error("Error opening RP connection", e);
 		}
