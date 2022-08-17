@@ -15,6 +15,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -1213,104 +1214,102 @@ public class AdminController {
 		return map;
 	}
 
-	@RequestMapping(value = "/admin/getDateCodeStartDates")
-	public ModelAndView getDateCodeStartDates(Model model) {
-		User user = labelDao.getAuthenticatedlUser();
-		Map<String, Object> params = new HashMap<>();
-		params.put("themeTxPath", user.getThemeTxPath());
+	//QC49345 start
+		@RequestMapping(value = "/admin/getDateCodeStartDates")
+		@PreAuthorize("hasAuthority('DCSD')")
+		public ModelAndView getDateCodeStartDates(Model model) {
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> params = new HashMap<>();
+			params.put("themeTxPath", user.getThemeTxPath());
 
-		params.put("startDates", labelDao.getDateCodeStartDatesList());
+			params.put("startDates", labelDao.getDateCodeStartDatesList());
 
-		return new ModelAndView("admin/dateCodeStartDates", params);
-	}
-	
-	@RequestMapping(value = "/admin/getUpdatedDateCodeStartDates")
-	@ResponseBody
-	public Map<String, Object> getUpdatedDateCodeStartDates() {
-		// User user = labelDao.getAuthenticatedlUser();
-		Map<String, Object> params = new HashMap<String, Object>();
-
-		params.put("startDates", labelDao.getDateCodeStartDatesList());
-		return params;
-	}
-	
-	@RequestMapping(value = "/admin/saveDateCodeStartDate")
-	@ResponseBody
-	public Map<String,Object> saveDateCodeStartDate(@ModelAttribute DateCodeStartDates startDates,  HttpServletRequest request) {
-		User user = labelDao.getAuthenticatedlUser();
-		Map<String, Object> map = new HashMap<>();
-		
-		List<String> errorMessages = new ArrayList<String>();
-		List<String> successMessages = new ArrayList<String>();
-		if(startDates.getYear() == null || startDates.getStartingDate() == null) {
-			errorMessages.add(messageSource.getMessage("blank.empty.package.name", new Object []{}, user.getLocale()));
+			return new ModelAndView("admin/dateCodeStartDates", params);
 		}
 		
-		try {
-			if(startDates.getId() == null) {
-				labelDao.insertDateCodeStartDate(startDates);
-				
-				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
-			} else {
-				
-				labelDao.updateDateCodeStartDate(startDates);
-				
-				successMessages.add(messageSource.getMessage("update.successful", null, user.getLocale()));
+		@RequestMapping(value = "/admin/getUpdatedDateCodeStartDates")
+		@ResponseBody
+		public Map<String, Object> getUpdatedDateCodeStartDates() {
+			// User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> params = new HashMap<String, Object>();
+
+			params.put("startDates", labelDao.getDateCodeStartDatesList());
+			return params;
+		}
+		
+		@RequestMapping(value = "/admin/saveDateCodeStartDate")
+		@ResponseBody
+		public Map<String,Object> saveDateCodeStartDate(@ModelAttribute DateCodeStartDates startDates,  HttpServletRequest request) {
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> map = new HashMap<>();
+			
+			String errorMessages="";
+			String successMessages="";
+			
+			try {
+				if(startDates.getId() == null) {
+					labelDao.insertDateCodeStartDate(startDates);
+					
+					successMessages = messageSource.getMessage("save.successful", null, user.getLocale());
+				} else {
+					
+					labelDao.updateDateCodeStartDate(startDates);
+					
+					successMessages = messageSource.getMessage("update.successful", null, user.getLocale());
+				}
+			} catch(DataIntegrityViolationException e) {
+				log.error("Start Date Already Exists",e);
+				errorMessages = messageSource.getMessage("start.date.already.exists", null, user.getLocale());
+			} 
+			catch (Exception e) {
+				log.error("Problem in saving Date Code start Date", e);
+				errorMessages = messageSource.getMessage("error.contact.support", null, user.getLocale());
 			}
-		} catch (Exception e) {
-			log.error("Problem in saving Date Code start Date", e);
-			errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+			if (StringUtils.isNotBlank(errorMessages)) map.put("errorMessages", errorMessages);
+			if (StringUtils.isNotBlank(successMessages)) map.put("successMessages", successMessages);
+			return map;
 		}
-		if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
-		if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
-		return map;
-	}
-	@RequestMapping(value = "/admin/getDateCodeStartDateById")
-	@ResponseBody
-	public Map<String, Object> getDateCodeStartDateById(@RequestParam(name = "id") Integer id) {
-		User user = labelDao.getAuthenticatedlUser();
-		Map<String, Object> map = new HashMap<>();
-		List<String> errorMessages = new ArrayList<String>();
-		List<String> successMessages = new ArrayList<String>();
-		try {
-			map.put("startDate", labelDao.getDateCodeStartDateById(id));
-		} catch (Exception e) {
-			log.error("Problem in getting Date Code start Date", e);
-			errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
-		}
-		if (!errorMessages.isEmpty())
-			map.put("errorMessages", errorMessages);
-		if (!successMessages.isEmpty())
-			map.put("successMessages", successMessages);
-
-		return map;
-	}
-	@RequestMapping(value = "/admin/deleteDateCodeStartDate")
-	@ResponseBody
-	public Map<String, Object> deleteDateCodeStartDate(@RequestParam(name = "id") Integer id) {
-		User user = labelDao.getAuthenticatedlUser();
-		Map<String, Object> map = new HashMap<>();
-
-		List<String> errorMessages = new ArrayList<String>();
-		List<String> successMessages = new ArrayList<String>();
-		try {
-			if (id == null) {
-				errorMessages.add("Start Date Id cannot be null");
-
-			} else {
-				labelDao.deleteDateCodeStartDate(id);
-				successMessages.add(messageSource.getMessage("delete.successful", null, user.getLocale()));
+		@RequestMapping(value = "/admin/getDateCodeStartDateById")
+		@ResponseBody
+		public Map<String, Object> getDateCodeStartDateById(@RequestParam(name = "id") Integer id) {
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> map = new HashMap<>();
+			String errorMessages="";
+			try {
+				map.put("startDate", labelDao.getDateCodeStartDateById(id));
+			} catch (Exception e) {
+				log.error("Problem in getting Date Code start Date", e);
+				errorMessages = messageSource.getMessage("error.contact.support", null, user.getLocale());
 			}
-		} catch (Exception e) {
-			log.error("Problem in deleting Date Code Start Date", e);
-			errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
-		}
+			if (StringUtils.isNotBlank(errorMessages))
+				map.put("errorMessages", errorMessages);
 
-		if (!errorMessages.isEmpty())
-			map.put("errorMessages", errorMessages);
-		if (!successMessages.isEmpty())
-			map.put("successMessages", successMessages);
-		return map;
-	}
-//		QC#44423 end SHC Type CRUD
+			return map;
+		}
+		@RequestMapping(value = "/admin/deleteDateCodeStartDate")
+		@ResponseBody
+		public Map<String, Object> deleteDateCodeStartDate(@RequestParam(name = "id") Integer id) {
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> map = new HashMap<>();
+
+			String errorMessages="";
+			String successMessages="";
+			try {
+				if (id == null) {
+					errorMessages="Start Date Id cannot be null";
+
+				} else {
+					labelDao.deleteDateCodeStartDate(id);
+					successMessages = messageSource.getMessage("delete.successful", null, user.getLocale());
+				}
+			} catch (Exception e) {
+				log.error("Problem in deleting Date Code Start Date", e);
+				errorMessages = messageSource.getMessage("error.contact.support", null, user.getLocale());
+			}
+
+			if (StringUtils.isNotBlank(errorMessages)) map.put("errorMessages", errorMessages);
+			if (StringUtils.isNotBlank(successMessages)) map.put("successMessages", successMessages);
+			return map;
+		}
+//			QC49345 end 
 }

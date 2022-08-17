@@ -12,5 +12,5 @@ public class DateCodeStartDates {
 	private Integer id;
 	private Integer year;
 	private Date startingDate;
-	private String startDate;
+	private String formatDate;
 }
