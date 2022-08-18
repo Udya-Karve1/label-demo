@@ -48,6 +48,7 @@ import com.label.form.LabelReportSearchFilter;
 import com.label.form.UpdateLabelSearch;
 import com.label.form.UpdateUserSearch;
 import com.label.form.UpdateWarehouseSearch;
+import com.label.model.PrintLabel;
 import com.label.springconfig.YAMLConfig;
 
 //import oracle.net.aso.j;
@@ -1091,7 +1092,9 @@ public class LabelDao {
     {
     labelMapper.deleteCustomerSHC(customerSHCID);
     }
+
 //	QC44423 end SHC Type CRUD
+
 	
 	// QC44423 Handling Re Print start
 	 public List<LabelPrintHistDelivery> getLabelPrintHistDeliveryByLoadNo(String caseIdentifier) 
@@ -1103,4 +1106,23 @@ public class LabelDao {
 		 return labelMapper.getLabelPrintHistDeliveryById(id); 
 	 }
 	// QC44423 Handling Re Print end
+    //QC#44423
+    public int getJobIdLM(String deliveryNo)
+    {
+   return labelMapper.getJobIdLM(deliveryNo);
+    }
+    public int getLabelIdLM(String labelName)
+    {
+   return labelMapper.getLabelIdLM(labelName);
+    }
+    public int getPackagingTypeIdLM(String packageName)
+    {
+   return labelMapper.getPackagingTypeIdLM(packageName);
+    }
+    public void insertPrintLabel(PrintLabel printLabel) {
+		labelMapper.insertPrintLabel(printLabel);
+	}
+    public void insertPrintLabelWebsocket(PrintLabel printLabel) {
+		labelMapper.insertPrintLabelWebsocket(printLabel);
+	}
 }

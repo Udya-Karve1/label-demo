@@ -19,5 +19,19 @@ public class PrintLabelSearch {
 	private String quantityPerPackage;
 	private String[] multiNoLabel; 
 	private Integer labelPckgTypeId;
+	
+	//QC#44423 
+	private String labelName;
+	private String shcnumber; 
+	private int DOQty;
+	private String labelType;
+	private String mfgPartNum;
+	private String dateCode1;
+	private String lotCode1;
+	private String customerPartNo;
+	private int qtyPerPackage;
+	private String mfgCode;
+	
+	
 	 
 }

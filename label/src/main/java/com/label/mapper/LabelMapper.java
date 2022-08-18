@@ -49,6 +49,7 @@ import com.label.form.LabelReportSearchFilter;
 import com.label.form.UpdateLabelSearch;
 import com.label.form.UpdateUserSearch;
 import com.label.form.UpdateWarehouseSearch;
+import com.label.model.PrintLabel;
 
 @Mapper
 public interface LabelMapper {
@@ -1465,6 +1466,27 @@ public interface LabelMapper {
 		                          keyProperty="customerSHCID", before=true, resultType=int.class)
 		                          int insertCustomerSHC(CustomerSHC customerSHC);
 		                 @Delete("delete from label_own.CUSTOMER_SHC where SHC_ID = #{customerSHCID}") void deleteCustomerSHC(Integer customerSHCID);
+		                
+		                 @Select("SELECT max(job_id) FROM LABEL_OWN.JOB j WHERE DELIVERY_NO = #{deliveryNo}")
+		                       	  int getJobIdLM(String deliveryNo);
+		                 @Select("SELECT label_id FROM LABEL_OWN.LABEL l WHERE LABEL_NM =#{labelName}")
+                      	  int getLabelIdLM(String labelName);
+		                 @Select("SELECT PACKAGING_TYPE_ID FROM LABEL_OWN.LABEL_PACKAGING_TYPE lpt WHERE NAME_TX=#{packageName}")
+                     	  int getPackagingTypeIdLM(String packageName);
+		                 
+		                 @Insert("INSERT INTO AOI_OWN.PRINT_LABEL (ID,PRINTCUSTLABELID,DO,LABELCODE,LABELFORMAT,CPN,APN,PN,DC,LOT,DOQTY,LABELTYPE,PRINTNUM,LABELPRINTQTY,NOOFSETS,SETID,CREATEDON,ISUPDATEDLINE)" 
+		                 		+"values"
+		             			+ "(#{id}, #{printCustLabelId}, #{DO}, #{labelCode},#{labelFormat},#{CPN},#{APN},#{PN},#{DC},#{Lot},#{DoQty}, #{labelType},#{printNum},#{labelPrintQty},#{noOfSets},#{setId},cast(sys_extract_utc(systimestamp) as DATE),#{isUpdatedLine})")
+		             	@SelectKey(statement = "select AOI_OWN.PRINT_LABEL_ID_SEQ.nextval from dual", keyProperty = "id", before = true, resultType = String.class)
+		             	int insertPrintLabel(PrintLabel printLabel);
+		                 
+		                 @Insert("INSERT INTO AOI_OWN.PRINT_LABEL (ID,PRINTCUSTLABELID,DO,LABELCODE,CPN,APN,PN,DC,LOT,DOQTY,LABELTYPE,PRINTNUM,LABELPRINTQTY,NOOFSETS,SETID,CREATEDON,ISUPDATEDLINE)" 
+			                 		+"values"
+			             			+ "(#{id}, #{printCustLabelId}, #{DO}, #{labelCode},#{CPN},#{APN},#{PN},#{DC},#{Lot},#{DoQty}, #{labelType},#{printNum},#{labelPrintQty},#{noOfSets},#{setId},cast(sys_extract_utc(systimestamp) as DATE),#{isUpdatedLine})")
+			             	@SelectKey(statement = "select AOI_OWN.PRINT_LABEL_ID_SEQ.nextval from dual", keyProperty = "id", before = true, resultType = String.class)
+			             	int insertPrintLabelWebsocket(PrintLabel printLabel);
+		                 
+		                 
 						 
 		                 //QC44423 Handling Re-Print start
 			                 @Results(id = "labelPrintHistDeliveryId", value = {

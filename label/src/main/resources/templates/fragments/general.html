@@ -1,6 +1,7 @@
 <!doctype html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
+
   <!-- Required meta tags -->
   <!-- Bootstrap CSS -->
   <head th:fragment="headerfiles">
@@ -17,6 +18,7 @@
   
   <body class="screenshot">
 	<nav class="navbar navbar-expand-lg navbar-dark bg-primary" th:fragment="header">
+		<!-- <iframe th:src="@{/label/websocketScreen}" style="width: 100%;"></iframe> -->
 	  <span class="navbar-brand" th:text="#{app.name}">Label Printing System</span>
 	  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
 	    <span class="navbar-toggler-icon"></span>
@@ -25,6 +27,9 @@
 	    <ul class="navbar-nav">
 	      <li class="nav-item" sec:authorize="hasAuthority('PRINT')">
 	        <a class="nav-link" href="/label/printScreen" th:text="#{print.label}">Print Label</a>
+	      </li>
+	       <li class="nav-item" sec:authorize="hasAuthority('PRINT')">
+	        <a class="nav-link" href="/label/websocketScreen" >Websocket Test Page</a>
 	      </li>
 	      <li class="nav-item">
 	        <a class="nav-link" href="/admin/userSettings" th:text="#{user.settings}">User Settings</a>
@@ -45,6 +50,14 @@
 	           <a class="dropdown-item" href="/admin/updateLabel" th:text="#{label.maintenance}">Label Maintenance</a>
 	          <a class="dropdown-item" href="/admin/updateUser" th:text="#{user.management}">User Management</a>
 	          <a class="dropdown-item" href="/admin/updateWarehouse" th:text="#{warehouse.maintenance}" sec:authorize="hasAuthority('EDWAR')">Warehouse Maintenance</a>
+	          <a class="dropdown-item" href="/admin/getPackagingTypes" th:text="#{packagingType.maintanance}" >Packaging Type Maintenance</a>
+	          <a class="dropdown-item" href="/admin/getPackagingTypes" th:text="#{packagingType.maintanance}" >Packaging Type Maintenance</a>	       
+	          <a class="dropdown-item" href="/admin/getApprovedPartTypes" th:text="#{ApprovedPartType.maintainance}" >Approved Part Type</a> <!--QC#44423  -->
+	           <a class="dropdown-item" href="/admin/getApprovedPart" th:text="#{approved.part}" >Approved Part</a>  <!--QC#44423  -->
+	          <a class="dropdown-item" href="/admin/getSHCTypeCode" th:text="#{shc.type}">SHC Type</a><!--QC#44423 SHC Type -->
+	           <a class="dropdown-item" href="/admin/getcustomerSHC" th:text="#{customer.shc}" >Customer SHC</a>  <!--QC#44423  -->
+	          <a class="dropdown-item" href="/admin/getJobStatusType" th:text="#{job.status.type}">Job Status Type</a><!--QC#44423 Job Status Type -->
+	           <a class="dropdown-item" href="/admin/getProcessAuditType" th:text="#{jobprocess.audittype}" >Job Process Audit Type</a>  <!--QC#44423  --> 
 	          <a class="dropdown-item" href="/admin/getPackagingTypes" th:text="#{packagingType.maintanance}" >Packaging Type Maintenance</a>	       
 	          <a class="dropdown-item" href="/admin/getApprovedPartTypes" th:text="#{ApprovedPartType.maintainance}" >Approved Part Type</a> <!--QC#44423  -->
 	           <a class="dropdown-item" href="/admin/getApprovedPart" th:text="#{approved.part}" >Approved Part</a>  <!--QC#44423  -->
