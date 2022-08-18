@@ -720,10 +720,9 @@ public class LabelController {
 		}
 		LabelPrintData labelPrintData = deliveryDataService.getData(jobReq.getDeliveryNo(),
 				jobReq.getDeliveryLineNo(), user);
-		System.out.println("labelPrintData******"+labelPrintData.getShipFromCompany());
 //		labelDao.insertJobHist(job);
 		// DD; 41527
-		labelDao.insertJobHist(job, user.getId(),labelPrintData.getShipFromCompany());
+		labelDao.insertJobHist(job, user.getId(),labelPrintData.getShipFromCompany());//qc49515 added ShipFromCompany
 		/*
 		 * if(job.getJobLoadList() != null) { labelDao.deleteJobLoad(job.getId());
 		 * for(JobLoad val:job.getJobLoadList()) {
@@ -1288,7 +1287,6 @@ public class LabelController {
 								hist.setLabelPckgTypeId(labelRequest.getLabel().getPackagingTypeList().get(0).getId()); // QC#47682
 								// System.out.println("jobid" + jobId + "pcid" +pieceIdentifier + "case" +
 								// caseIdentifier + printLabelSearch.getLabelsPerPackage() );
-								hist.setShipFromCompany(labelPrintData.getShipFromCompany()); //QC 49515 setting the warehouse code
 								if (pieceIdentifier != null) {
 									hist.setPieceIdentifier(pieceIdentifier);
 								}
