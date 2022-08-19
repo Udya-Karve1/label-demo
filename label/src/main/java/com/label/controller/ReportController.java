@@ -216,7 +216,8 @@ public class ReportController {
 				searchFilter.getTodatepicker(),searchFilter.getSelectedWarehouses());
 		CSVWriter csvWriter = new CSVWriter(response.getWriter(), CSVWriter.DEFAULT_SEPARATOR,
 				CSVWriter.NO_QUOTE_CHARACTER, CSVWriter.DEFAULT_ESCAPE_CHARACTER, CSVWriter.DEFAULT_LINE_END);
-		String[] CSV_HEADER = { "WHS CD", "Label", "Last Print Date", "Total Print Count" }; //QC 47471 Added warehouse code column
+		String[] CSV_HEADER = { "Site", "Label", "Last Print Date", "Total Print Count" }; //QC 47471 Added warehouse code column
+		//QC49515 changed warehouse to Site
 		csvWriter.writeNext(CSV_HEADER);
 		for (ReportData user : reportDataList) {
 			String[] data = { user.getWhsCd(), String.valueOf(user.getLabelName()), user.getLastPrintDate(), user.getTotalPrintCount() };//QC 47471 Added warehouse code 
