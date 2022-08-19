@@ -360,7 +360,7 @@ function changeSearchFilter(){
 		html +='<div class="form-row mb-2" id="DOSHCDiv"><div class="form-group col-md-6 mb-0"><div class="form-group row mb-1 pl-3">';
 		html +='<button type="button" class="btn btn-primary" id="labelSummaryGO">Go</button>';
 		html +='</div></div></div>';
-		html +='<div><label>*The data in this report includes both completed and cancelled jobs</label>'; // QC49515
+		html +='<div><b><label>&#42 The data in this report includes both completed and cancelled jobs.</label></b>'; // QC49515
 		html +='</div></div></div>';
 		// Multi Select dropdown
 		html +='<div class="col-md-4 p-1">';
