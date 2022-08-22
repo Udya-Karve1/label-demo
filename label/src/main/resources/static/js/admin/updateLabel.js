@@ -8,6 +8,7 @@ $(document).ready(function(){
 	document.getElementById('addNewLabelButton').addEventListener('click', updateLabel.displayAddNewLabelModal);
 	
 	document.getElementById('saveUpdateLabelButton').addEventListener('click', updateLabel.saveUpdateLabel);
+	document.getElementById('saveLabelSerialNoAttrib').addEventListener('click', updateLabel.saveLabelSerialNoAttrib);
 	document.getElementById('updateLabelTypeId').addEventListener("change", updateLabel.loadLabelTypeFields);
 	document.getElementById('labelMapTypeId').addEventListener("change", updateLabel.loadLabelMapTypeFields); //QC#49325
 	
@@ -38,10 +39,15 @@ $(document).ready(function(){
     		{targets: 2, className: "text-center", data: "defaultLabelFl"},
     		{targets: 3, className: "text-center", orderable: false, data: "id", 
 	        	render: function (data, type, row, meta) {
-	        		return "<i class='far fa-edit click-map' style='cursor: pointer;' />";
+	        		return "<i class='far fa-edit click-serialNumber' style='cursor: pointer;' />";
 	        	}
 	        },
     		{targets: 4, className: "text-center", orderable: false, data: "id", 
+	        	render: function (data, type, row, meta) {
+	        		return "<i class='far fa-edit click-map' style='cursor: pointer;' />";
+	        	}
+	        },
+    		{targets: 5, className: "text-center", orderable: false, data: "id", 
 	        	render: function (data, type, row, meta) {
 	        		return "<i class='far fa-edit click-edit' style='cursor: pointer;' />";
 	        	}
@@ -49,6 +55,12 @@ $(document).ready(function(){
         ]
     } );
 	
+	updateLabel.labelTable.on('click', 'i.click-serialNumber', function () {
+		var rowTR = $(this).closest('tr');
+		var rowData = updateLabel.labelTable.row(rowTR).data();
+		document.getElementById('labelMapLabelName').innerHTML = rowData.name;
+		updateLabel.getSerialNumber(rowData.id);
+    } );
 	updateLabel.labelTable.on('click', 'i.click-map', function () {
 		var rowTR = $(this).closest('tr');
 		var rowData = updateLabel.labelTable.row(rowTR).data();
@@ -170,6 +182,7 @@ UpdateLabel = function() {
 	var labelTypeFieldTable;
 	var labelMapTable;
 	var savedLabel;
+	var savedSerialNo;
 	var savedLabelId;
 	var activePackagingTypes;
 	
@@ -358,6 +371,16 @@ UpdateLabel = function() {
     		if (result.successMessages) {
     			$('#updateLabelModal').modal('hide');
     			var successMessage = '';
+    			updateLabel.labelTypeFieldTable.rows().eq(0).each(function (index) {
+    				var rowData = updateLabel.labelTypeFieldTable.row(index).data();
+    				var newVal = '';
+    				//formData.append('displayFieldHelpTx',rowData.displayFieldHelpTx?rowData.displayFieldHelpTx:'');
+    				if (rowData.selected == 'Y') {
+    					if(rowData.labelApplicationFieldNm == "SERIAL_NUMBER"){
+    						successMessage += "Remember to fill in the specific serialization attributes from the Label Maintenance page before you print a label.<br/>";
+    					}
+    				}
+    			});
     			for (var i=0;i<result.successMessages.length;i++) {
     				successMessage += result.successMessages[i] + "<br/>";
     			}
@@ -773,5 +796,82 @@ UpdateLabel = function() {
 		
 	
 	//QC#49325 end
+	this.getSerialNumber = function(labelId) {
+		$('#processingModal').modal('show');
+		
+		var formData = new FormData();
+		formData.append('labelId', labelId);
+		var xhr = new XMLHttpRequest();
+		xhr.open('POST', '/admin/getLabelSerialNoAttrib', true);
+		xhr.onload = function () {
+			$('#processingModal').modal('hide');
+			var result = JSON.parse(xhr.response);
+    		if (result.errorMessages) {
+    			var errorMessage = '';
+    			for (var i=0;i<result.errorMessages.length;i++) {
+    				errorMessage += result.errorMessages[i] + "<br/>";
+    			}
+				document.getElementById('errorMessage').innerHTML = errorMessage;
+				document.getElementById('errorMessageDiv').style.display = '';
+    		} else {
+    			document.getElementById('errorMessageDiv').style.display = 'none';
+    			document.getElementById('successMessageDiv').style.display = 'none';
+    			document.getElementById('updateLabelErrorMessageDiv').style.display = 'none';
+    			updateLabel.savedSerialNo = result.labelSerialNoAttrib;
+    			if(result.notFound){
+    				$('#serialNumberModal').modal('show');
+    			}else{
+        			document.getElementById('useAlphaPrefix').checked = (updateLabel.savedSerialNo.useAlphaPrefix == 'Y' ? true : false);
+        			document.getElementById('nextAlphaToUse').value = updateLabel.savedSerialNo.nextAlphaToUse;
+        			document.getElementById('maxSizeOfSn').value = updateLabel.savedSerialNo.maxSizeOfSn;
+        			$('#serialNumberModal').modal('show');	
+    			}
+    		}
+		};
+		xhr.send(formData);
+		return false;
+	}
+	
+	this.saveLabelSerialNoAttrib = function() {
+		document.getElementById('errorMessageDiv').style.display = 'none';
+		document.getElementById('successMessageDiv').style.display = 'none';
+	    var form = $("#serialNumberForm");
+	    if (form[0].checkValidity() === false) {
+	    	form.addClass('was-validated');
+	    	return;
+	    }
+	    
+	    var formData = new FormData();
+	    formData.append('labelIdS', updateLabel.savedLabelId);
+	    formData.append('nextAlphaToUse', document.getElementById('nextAlphaToUse').value.trim());
+	    formData.append('maxSizeOfSn', document.getElementById('maxSizeOfSn').value.trim());
+	    formData.append('useAlphaPrefix', document.getElementById('useAlphaPrefix').checked ? 'Y' : 'N');
+	    if(updateLabel.savedSerialNo != null && updateLabel.savedSerialNo != undefined){
+	    	formData.append('id', updateLabel.savedSerialNo.id);
+	    }
+		$('#processingModal').modal('show');
+		
+		var xhr = new XMLHttpRequest();
+		xhr.open('POST', '/admin/saveLabelSerialNoAttrib', true);
+		xhr.onload = function () {
+			$('#processingModal').modal('hide');
+			
+			var result = JSON.parse(xhr.response);
+    		if (result.errorMessages) {
+    			$('#serialNumberModal').modal('hide');
+				document.getElementById('errorMessage').innerHTML = result.errorMessage;
+				document.getElementById('errorMessageDiv').style.display = '';
+    		}
+    		if (result.successMessages) {
+    			$('#serialNumberModal').modal('hide');
+				document.getElementById('successMessage').innerHTML = result.successMessage;
+				document.getElementById('successMessageDiv').style.display = '';
+    		}
+		};
+//		SHCType.savedSHCType = null;
+		xhr.send(formData);
+		return false;
+	}
+	
 }
 var updateLabel = new UpdateLabel();

@@ -66,6 +66,7 @@
 						<th th:text="#{label.type}">Label Type</th>
 						<th th:text="#{label.name}">Label Name</th>
 						<th th:text="#{default.label}">Default Label</th>
+						<th th:text="#{serial.number}">Serial Number</th>
 						<th th:text="#{map}">Map</th>
 						<th th:text="#{edit}">Edit</th>
 					</tr>
@@ -141,7 +142,69 @@
 			</div>
 		</div>
 	</div>
-
+	<div class="modal" id="serialNumberModal" tabindex="-1"
+		role="dialog" aria-labelledby="serialNumberModalLabel"
+		aria-hidden="true">
+		<div class="modal-dialog modal-lg" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h4 class="modal-title" id="serialNumberModalLabel"
+						th:text="#{add.shc.type}">Add SHC Type</h4>
+					<button type="button" class="close" data-dismiss="modal"
+						aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body">
+					<div class="alert alert-danger p-2"
+						id="errorMessageDiv" style="display: none;">
+						<div id="errorMessage"></div>
+					</div>
+					<form id="serialNumberForm" class="col-md-12 p-1" novalidate>
+						<div class="pl-1 pr-4">
+							<div class="form-group">
+								<div class="inner_div" style="padding: 25px">
+									<div class="custom-control custom-checkbox">
+									<input type="checkbox" class="custom-control-input"
+										id="useAlphaPrefix"> <label
+										class="custom-control-label font-weight-bold" for="useAlphaPrefix"
+										th:text="#{active}">IsActive</label>
+									</div>
+								</div>
+							</div>
+							<div class="pl-1 pr-4">
+							<div class="form-group">
+								<div class="row">
+    								<div class="col-md-2">
+									<label for="nextAlphaToUse" class="font-weight-bold" th:text="#{ulfa}">Ulfa</label>
+									</div>
+    								<div class="col-md-4">
+									<input type="text" class="form-control" id="nextAlphaToUse"
+									 maxlength="100" style='text-transform:uppercase'>
+									</div>
+								</div>
+							</div>
+							<div class="form-group">
+								<div class="row">
+    								<div class="col-md-2">
+									<label for="maxSizeOfSn" class="font-weight-bold" th:text="#{digit}">Digit</label>
+									</div>
+    								<div class="col-md-4">
+									<input type="number" class="form-control" id="maxSizeOfSn"
+									maxlength="1" required>
+									</div>
+								</div>
+							</div>
+						</div>					
+					</form>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-primary" id="saveLabelSerialNoAttrib"
+						th:text="#{save}">Save</button>
+				</div>
+			</div>
+		</div>
+	</div> 
     <div class="modal" id="labelMapModal" tabindex="-1" role="dialog" aria-labelledby="labeMaplModalLabel" aria-hidden="true">
 		<div class="modal-dialog modal-lg" role="document">
 			<div class="modal-content">
@@ -199,7 +262,7 @@
 			</div>
 		</div>
 	</div>
-
+	
     <input type="hidden" id="enter.search.value" th:value="#{enter.search.value}">
     
     <div th:replace="fragments/general.html :: processingModal"></div>

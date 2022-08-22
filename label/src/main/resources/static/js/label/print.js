@@ -317,6 +317,7 @@ function getWmsType(){
 //QC48068 end
 
 PrintLabel = function() {
+	var serialNo;
 	var dateCodeListTable;
 	var labelListTable;
 	var labelList;
@@ -1169,6 +1170,10 @@ PrintLabel = function() {
 					{
 						userInputStartValue = printLabel.metaData[0].batch;
 					}
+					else if(fieldToDisp[k] =="SERIAL_NUMBER")
+					{
+						userInputStartValue = printLabel.serialNo;
+					}
 
 	onclick = ' onClick = "printLabel.enableUserInput(\''+fieldToDisp[k]+'\',\''+userInputStartValue+'\')"';
 	href = ' href="#"';
@@ -1503,6 +1508,9 @@ PrintLabel = function() {
 
 				}
 
+			}
+			if(result.serialNo){
+				printLabel.serialNo = result.serialNo;
 			}
 
 

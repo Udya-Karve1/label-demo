@@ -36,6 +36,7 @@ import com.label.domain.LabelField;
 import com.label.domain.LabelMap;
 import com.label.domain.LabelPackagingType;
 import com.label.domain.LabelPrinter;
+import com.label.domain.LabelSerialNoAttrib;
 import com.label.domain.LabelTypeField;
 import com.label.domain.User;
 import com.label.domain.Warehouse;
@@ -1312,4 +1313,61 @@ public class AdminController {
 			return map;
 		}
 //			QC49345 end 
+		
+		@RequestMapping(value = "/admin/getLabelSerialNoAttrib")
+		@ResponseBody
+		public Map<String, Object> getLabelSerialNoAttrib(@RequestParam(name = "labelId") Integer labelId) {
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> map = new HashMap<>();
+			String errorMessages="";
+			try {
+				LabelSerialNoAttrib serialNoAttrib = labelDao.getLabelSerialNoAttrib(labelId);
+				if(labelDao.getLabelSerialNoAttrib(labelId) == null) {
+					map.put("notFound", "notFound");
+				}else {
+					map.put("labelSerialNoAttrib", serialNoAttrib);
+				}
+				
+			} catch (Exception e) {
+				log.error("Problem in getting Date Code start Date", e);
+				errorMessages = messageSource.getMessage("error.contact.support", null, user.getLocale());
+			}
+			if (StringUtils.isNotBlank(errorMessages))
+				map.put("errorMessages", errorMessages);
+
+			return map;
+		}
+		
+		@RequestMapping(value = "/admin/saveLabelSerialNoAttrib")
+		@ResponseBody
+		public Map<String,Object> saveLabelSerialNoAttrib(@ModelAttribute LabelSerialNoAttrib serialNoAttrib,  HttpServletRequest request) {
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> map = new HashMap<>();
+			
+			String errorMessages="";
+			String successMessages="";
+			
+			try {
+				if(serialNoAttrib.getId() == null) {
+					serialNoAttrib.setLabelId(Integer.parseInt(serialNoAttrib.getLabelIdS()));
+					serialNoAttrib.setCreateUser(user);
+					serialNoAttrib.setUpdateUser(user);
+					labelDao.insertLabelSerialNoAttrib(serialNoAttrib);
+					
+					successMessages = messageSource.getMessage("save.successful", null, user.getLocale());
+				} else {
+					serialNoAttrib.setUpdateUser(user);
+					labelDao.updateLabelSerialNoAttrib(serialNoAttrib);
+					
+					successMessages = messageSource.getMessage("update.successful", null, user.getLocale());
+				}
+			} 
+			catch (Exception e) {
+				log.error("Problem in saving Label Serial No Attrib", e);
+				errorMessages = messageSource.getMessage("error.contact.support", null, user.getLocale());
+			}
+			if (StringUtils.isNotBlank(errorMessages)) map.put("errorMessages", errorMessages);
+			if (StringUtils.isNotBlank(successMessages)) map.put("successMessages", successMessages);
+			return map;
+		}
 }

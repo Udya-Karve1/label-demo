@@ -31,6 +31,7 @@ import com.label.domain.LabelPackagingType;
 import com.label.domain.LabelPrintAudit;
 import com.label.domain.LabelPrintHistDelivery;
 import com.label.domain.LabelPrinter;
+import com.label.domain.LabelSerialNoAttrib;
 import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
@@ -995,4 +996,15 @@ public class LabelDao {
 		labelMapper.deleteDateCodeStartDate(id);
 	}
 //	QC49345 end 
+	public LabelSerialNoAttrib getLabelSerialNoAttrib(Integer labelId) {
+		return labelMapper.getLabelSerialNoAttrib(labelId);
+	}
+	public void insertLabelSerialNoAttrib(LabelSerialNoAttrib serialNoAttrib)
+	{
+		labelMapper.insertLabelSerialNoAttrib(serialNoAttrib);
+	}
+	public void updateLabelSerialNoAttrib(LabelSerialNoAttrib serialNoAttrib) 
+	{
+	labelMapper.updateLabelSerialNoAttrib(serialNoAttrib);
+	}
 }

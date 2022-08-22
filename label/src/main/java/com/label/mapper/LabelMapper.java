@@ -27,6 +27,7 @@ import com.label.domain.LabelPackagingType;
 import com.label.domain.LabelPrintAudit;
 import com.label.domain.LabelPrintHistDelivery;
 import com.label.domain.LabelPrinter;
+import com.label.domain.LabelSerialNoAttrib;
 import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
@@ -1287,4 +1288,27 @@ public interface LabelMapper {
 				 
 				 @Delete("delete from LABEL_OWN.DATE_CODE_START_DATES where ID = #{id}") int deleteDateCodeStartDate(Integer id);
 				//QC49345 end
+				 
+				 @Results(id = "serialNoByLabelId", value = {
+							@Result(property = "id", column = "ID"),
+							@Result(property = "labelId", column = "LABEL_ID"),
+							@Result(property = "useAlphaPrefix", column = "USE_ALPHA_PREFIX"),
+							@Result(property = "maxSizeOfSn", column = "MAX_SIZE_OF_SN"),
+							@Result(property = "nextAlphaToUse", column = "NEXT_ALPHA_TO_USE")})						  
+						 @Select(" SELECT ID,LABEL_ID,USE_ALPHA_PREFIX, MAX_SIZE_OF_SN, NEXT_ALPHA_TO_USE FROM LABEL_OWN.LABEL_SERIAL_NO_ATTRIB where LABEL_ID = #{labelId} "
+						 ) LabelSerialNoAttrib getLabelSerialNoAttrib(Integer labelId);
+				 
+				 @Insert("insert into label_own.label_serial_no_attrib " +
+						  "(id, label_id, max_size_of_sn, use_alpha_prefix, next_alpha_to_use, insert_dt, insert_user_id, update_dt, update_user_id ) "
+						  + "values " +
+						  "(#{id}, #{labelId}, #{maxSizeOfSn}, #{useAlphaPrefix}, #{nextAlphaToUse}, "
+						  +
+						  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
+						  )
+						  @SelectKey(statement="select label_own.label_serial_no_attrib_id.nextval from dual",
+						  keyProperty="id", before=true, resultType=int.class) 
+						  int insertLabelSerialNoAttrib(LabelSerialNoAttrib serialNoAttrib);
+				 
+				 @Update("update label_own.label_serial_no_attrib set  max_size_of_sn = #{maxSizeOfSn}, use_alpha_prefix = #{useAlphaPrefix}, next_alpha_to_use = #{nextAlphaToUse}, update_user_id = #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE) "
+						 + "where id = #{id}") void updateLabelSerialNoAttrib(LabelSerialNoAttrib serialNoAttrib);
 }

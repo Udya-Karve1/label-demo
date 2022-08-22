@@ -42,6 +42,7 @@ import com.label.domain.LabelPackagingType;
 import com.label.domain.LabelPrintAudit;
 import com.label.domain.LabelPrintHistDelivery;
 import com.label.domain.LabelPrinter;
+import com.label.domain.LabelSerialNoAttrib;
 import com.label.domain.LabelType;
 import com.label.domain.User;
 import com.label.domain.Job;
@@ -603,6 +604,14 @@ public class LabelController {
 							dbug = 21;
 							for (LabelField labelField : labelFieldList) {
 								dbug = 22;
+								if(labelField.getLabelTypeField().getLabelApplicationFieldNm().equalsIgnoreCase("SERIAL_NUMBER")) {
+									LabelSerialNoAttrib serialNoAttrib = labelDao.getLabelSerialNoAttrib(label.getId());
+									if(serialNoAttrib.getUseAlphaPrefix().equalsIgnoreCase("Y")) {
+										map.put("serialNo", "A1211");
+									}else {
+										map.put("serialNo", serialNoAttrib.getNextAlphaToUse()+this.getCounterWithReset(999,999));
+									}
+								}
 								if (StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm())) {
 									labelField.setUserInputStartValue(getLabalPrintData(labelPrintData, labelField));
 								}
@@ -1661,5 +1670,16 @@ public class LabelController {
 		map.put("labelsListWHS", labelsListWHS);
 		return map;
 	}
-
+	
+	public int getCounterWithReset(int num, int resetVal) throws Exception {
+        int retVal = 0;
+        try {
+              if(num != 0 && resetVal != 0) {
+                     retVal = ((num % resetVal) + 1);
+              }
+        } catch(Exception e) {
+              throw new Exception("Problem getting next counter value: "+e.toString());
+        }
+        return retVal;
+ }
 }
