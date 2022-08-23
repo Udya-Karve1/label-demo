@@ -6,6 +6,7 @@
 	SHCType.callUpdateSHCType();
 	document.getElementById('addButton').addEventListener('click', SHCType.displayAddNewSHCTypeModal);
 	document.getElementById('saveSHCType').addEventListener('click', SHCType.saveUpdateSHCCode);
+	document.getElementById('addSHCType').addEventListener('click', SHCType.saveUpdateSHCCode);
 	document.getElementById('cancelButton').addEventListener('click', SHCType.close);
 	shcTypeTable = $('#shcTypeTable').DataTable(
 			{
@@ -96,6 +97,8 @@ SHCType = function(){
 		document.getElementById('successMessageDiv').style.display = 'none';
 		document.getElementById('EditSHCTypeModalLabel').style.display = 'none';
 		document.getElementById('AddNewSHCTypeModalLabel').style.display = '';
+		document.getElementById('saveSHCType').style.display = 'none';
+		document.getElementById('addSHCType').style.display = '';
 		$('#AddNewSHCTypeModal').modal('show');
 		$('#AddNewSHCTypeModal').trigger("reset");
 		document.getElementById('activeFl').checked = true;
@@ -180,8 +183,10 @@ SHCType = function(){
     			document.getElementById('nameTx').value = SHCType.savedSHCType.nameTx;
     			document.getElementById('activeFl').checked = (SHCType.savedSHCType.activeFl == 'Y' ? true : false);
     			$("#AddNewSHCTypeForm").removeClass('was-validated');
-    			document.getElementById('AddNewSHCTypeModal').style.display = 'none';
+    			document.getElementById('AddNewSHCTypeModalLabel').style.display = 'none';
     			document.getElementById('EditSHCTypeModalLabel').style.display = '';
+    			document.getElementById('addSHCType').style.display = 'none';
+    			document.getElementById('saveSHCType').style.display = '';
     			$('#AddNewSHCTypeModal').modal('show');
     			SHCType.callUpdateSHCType();
     			

@@ -6,6 +6,7 @@
 	JobStatusType.callUpdateJobStatusType();
 	document.getElementById('addButton').addEventListener('click', JobStatusType.displayAddNewJobStatusTypeModal);
 	document.getElementById('saveJobStatusType').addEventListener('click', JobStatusType.saveUpdateJobStatusType);
+	document.getElementById('addJobStatusType').addEventListener('click', JobStatusType.saveUpdateJobStatusType);
 	document.getElementById('cancelButton').addEventListener('click', JobStatusType.close);
 	jobStatusTypeTable = $('#jobStatusTypeTable').DataTable(
 			{
@@ -96,6 +97,8 @@ JobStatusType = function(){
 		document.getElementById('successMessageDiv').style.display = 'none';
 		document.getElementById('EditJobStatusTypeModalLabel').style.display = 'none';
 		document.getElementById('AddNewJobStatusTypeModalLabel').style.display = '';
+		document.getElementById('saveJobStatusType').style.display = 'none';
+		document.getElementById('addJobStatusType').style.display = '';
 		$('#AddNewJobStatusTypeModal').modal('show');
 		$('#AddNewJobStatusTypeModal').trigger("reset");
 		document.getElementById('activeFl').checked = true;
@@ -182,6 +185,8 @@ JobStatusType = function(){
     			$("#AddNewJobStatusTypeForm").removeClass('was-validated');
     			document.getElementById('AddNewJobStatusTypeModalLabel').style.display = 'none';
     			document.getElementById('EditJobStatusTypeModalLabel').style.display = '';
+    			document.getElementById('addJobStatusType').style.display = 'none';
+    			document.getElementById('saveJobStatusType').style.display = '';
     			$('#AddNewJobStatusTypeModal').modal('show');
     			JobStatusType.callUpdateJobStatusType();
     			
