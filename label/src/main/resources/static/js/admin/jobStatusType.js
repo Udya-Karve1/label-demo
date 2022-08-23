@@ -9,9 +9,9 @@
 	document.getElementById('cancelButton').addEventListener('click', JobStatusType.close);
 	jobStatusTypeTable = $('#jobStatusTypeTable').DataTable(
 			{
-				paging : false,
+				paging : true,
 				info : false,
-				searching : false,									
+				searching : true,									
 				language : {
 					url : "/getDatatableLanguage"
 				},
