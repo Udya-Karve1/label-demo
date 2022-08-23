@@ -5,11 +5,23 @@
 	$(document).ready(function(){
 	CustomerSHC.callUpdateCustomerSHC();
 	document.getElementById('addButton').addEventListener('click', CustomerSHC.displayAddNewCodeModal);
-	document.getElementById('saveCode').addEventListener('click', CustomerSHC.saveUpdateCode);
+	document.getElementById('addCode').addEventListener('click', CustomerSHC.addUpdateCode);
+	document.getElementById('saveCode').addEventListener('click', CustomerSHC.addUpdateCode);
 	document.getElementById('cancelButton').addEventListener('click', CustomerSHC.close);
+	$('#processingModal').modal({
+		keyboard: false, // block escape from hiding modal
+		show: false, // do not show modal in this call
+		backdrop: 'static' // do not hide modal when user clicks screen
+	});
+	
+	$('#AddNewCodeModal').modal({
+		keyboard: false, // block escape from hiding modal
+		show: false, // do not show modal in this call
+		backdrop: 'static' // do not hide modal when user clicks screen
+	});
 	customerSHCTable = $('#customerSHCTable').DataTable(
 			{
-				paging : false,
+				paging : true,
 				info : false,
 				searching : false,									
 				language : {
@@ -88,11 +100,27 @@ CustomerSHC = function(){
 		$('#AddNewCodeModal').find('form').trigger('reset');
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
+		document.getElementById('saveCode').style.display = 'none';
+		document.getElementById('addCode').style.display = '';
 		$('#AddNewCodeModal').modal('show');
 		$('#AddNewCodeModal').trigger("reset");
 		$('#AddNewCodeModalLabel').text("Add SHC Code");
 		$("#AddNewCodeModal").removeClass('was-validated');
 		
+	}
+	this.addUpdateCode = function() {
+		var shcStatus=document.getElementById('customerSHCTypeID').value.trim();	
+		for(var i = 0; i<resultnew.activeCustomerSHCId.length;i++){
+			var activeSHCType = resultnew.activeCustomerSHCId[i];
+		if(shcStatus == activeSHCType)
+			{
+			CustomerSHC.close();
+			document.getElementById('errorMessage').innerHTML = 'This SHC Type is currently inactive';
+			document.getElementById('errorMessageDiv').style.display = '';
+			return false;
+			}
+		}
+		CustomerSHC.saveUpdateCode();
 	}
 	this.saveUpdateCode = function() {
 		document.getElementById('errorMessageDiv').style.display = 'none';
@@ -110,6 +138,7 @@ CustomerSHC = function(){
 	    if(CustomerSHC.savedCode != null && CustomerSHC.savedCode != undefined){
 	    	formData.append('customerSHCID', CustomerSHC.savedCode.customerSHCID);
 	    }
+	    CustomerSHC.close();
 		$('#processingModal').modal('show');
 		
 		var xhr = new XMLHttpRequest();
@@ -170,6 +199,8 @@ CustomerSHC = function(){
  
     			document.getElementById('customerSHCCode').value = CustomerSHC.savedCode.customerSHCCode;
     			document.getElementById('customerSHCTypeID').value = CustomerSHC.savedCode.customerSHCTypeID;
+    			document.getElementById('addCode').style.display = 'none';
+    			document.getElementById('saveCode').style.display = '';
     			$("#AddNewCodeForm").removeClass('was-validated');
     			$('#AddNewCodeModalLabel').text("Edit Code");
     			$('#AddNewCodeModal').modal('show');

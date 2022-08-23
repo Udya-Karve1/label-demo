@@ -10,6 +10,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -37,6 +38,7 @@ public class ReportController {
 	MessageSource messageSource;
 	
 	@RequestMapping(value = "/report/labelPrintHistory")
+	@PreAuthorize("hasAuthority('REPRT')")
     public ModelAndView printHistory(ModelMap model) {
 		User user = labelDao.getAuthenticatedlUser();
         Map<String, Object> params = new HashMap<>();
@@ -67,6 +69,7 @@ public class ReportController {
 	}
 	  // DC : 41084
 	  @RequestMapping(value = "/report/LabelReports") 
+	  @PreAuthorize("hasAuthority('REPRT')")
 	  public ModelAndView printReport(ModelMap model) {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();

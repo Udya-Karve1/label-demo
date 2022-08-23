@@ -37,7 +37,7 @@
 						<thead>
 							<tr>														
 								<th class="text-center sortingth" th:text="#{shc.code}">SHC Code</th>
-								<th class="text-center sortingth" th:text="#{shc.type.id}">SHC Type ID</th>
+								<th class="text-center sortingth " th:text="#{shc.type.id}">SHC Type ID</th>
 								<th class="text-center sortingth" th:text="#{edit}">Action</th>
 								<th class="text-center sortingth" th:text="#{delete}">Delete</th>
 							</tr>
@@ -93,6 +93,9 @@
 				</form>
 				</div>
 				<div class="modal-footer">
+				<button type="button" class="btn btn-primary" id="addCode"
+						th:text="#{add}">Add</button>
+				
 					<button type="button" class="btn btn-primary" id="saveCode"
 						th:text="#{save}">Save</button>
 

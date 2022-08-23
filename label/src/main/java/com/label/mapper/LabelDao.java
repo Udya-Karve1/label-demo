@@ -50,6 +50,8 @@ import com.label.form.UpdateUserSearch;
 import com.label.form.UpdateWarehouseSearch;
 import com.label.model.PrintLabel;
 import com.label.springconfig.YAMLConfig;
+import com.label.domain.JobProcessAudit;
+import com.label.form.JobProcessAuditSearch;
 
 //import oracle.net.aso.j;
 
@@ -165,11 +167,11 @@ public class LabelDao {
 
 	public void insertUser(User user) {
 		labelMapper.insertUser(user);
-		if (user.getOperationList() != null) {
-			for (CodeName operation : user.getOperationList()) {
-				labelMapper.insertUserOperation(user.getId(), operation.getId(), user.getCreateUser().getId());
-			}
-		}
+		/*
+		 * if (user.getOperationList() != null) { for (CodeName operation :
+		 * user.getOperationList()) { labelMapper.insertUserOperation(user.getId(),
+		 * operation.getId(), user.getCreateUser().getId()); } }
+		 */
 	}
 
 	public void updateUserSettings(User user) {
@@ -178,12 +180,12 @@ public class LabelDao {
 
 	public void updateUser(User user) {
 		labelMapper.updateUser(user);
-		labelMapper.deleteAllUserOperations(user.getId());
-		if (user.getOperationList() != null) {
-			for (CodeName operation : user.getOperationList()) {
-				labelMapper.insertUserOperation(user.getId(), operation.getId(), user.getUpdateUser().getId());
-			}
-		}
+		/*
+		 * labelMapper.deleteAllUserOperations(user.getId()); if
+		 * (user.getOperationList() != null) { for (CodeName operation :
+		 * user.getOperationList()) { labelMapper.insertUserOperation(user.getId(),
+		 * operation.getId(), user.getUpdateUser().getId()); } }
+		 */
 	}
 
 	public void updateUserLstLoginDate(Integer id) {
@@ -1125,4 +1127,21 @@ public class LabelDao {
     public void insertPrintLabelWebsocket(PrintLabel printLabel) {
 		labelMapper.insertPrintLabelWebsocket(printLabel);
 	}
+    public List<Integer> getActiveApprovedPartTypeId()
+    {
+        return labelMapper.getActiveApprovedPartTypeId();
+    }
+    public List<Integer> getActiveCustomerSHCId()
+    {
+        return labelMapper.getActiveCustomerSHCId();
+    }
+    //QC44423 JobProcess Audit
+    public List<JobProcessAuditType> getFullProcessAuditList() {
+        return labelMapper.getFullProcessAuditList();
+    }
+    public List<JobProcessAudit> getJobProcessAudittable(JobProcessAuditSearch jobProcessAuditSearch) {
+        return labelMapper.getJobProcessAudittable(jobProcessAuditSearch);
+        
+    }
+    //QC4423 JobProcess Audit ends
 }

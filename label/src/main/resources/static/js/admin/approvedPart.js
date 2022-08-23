@@ -5,11 +5,24 @@
 	$(document).ready(function(){
 	ApprovedPart.callUpdateApprovedPart();
 	document.getElementById('addButton').addEventListener('click', ApprovedPart.displayAddNewPartModal);
-	document.getElementById('savePart').addEventListener('click', ApprovedPart.saveUpdatePart);
+	document.getElementById('savePart').addEventListener('click', ApprovedPart.addUpdatePart);
+	document.getElementById('addPart').addEventListener('click', ApprovedPart.addUpdatePart);
 	document.getElementById('cancelButton').addEventListener('click', ApprovedPart.close);
+	
+	$('#processingModal').modal({
+		keyboard: false, // block escape from hiding modal
+		show: false, // do not show modal in this call
+		backdrop: 'static' // do not hide modal when user clicks screen
+	});
+	
+	$('#AddNewPartModal').modal({
+		keyboard: false, // block escape from hiding modal
+		show: false, // do not show modal in this call
+		backdrop: 'static' // do not hide modal when user clicks screen
+	});
 	approvedPartTable = $('#approvedPartTable').DataTable(
 			{
-				paging : false,
+				paging : true,
 				info : false,
 				searching : false,									
 				language : {
@@ -108,12 +121,28 @@ ApprovedPart = function(){
 		$('#AddNewPartModal').find('form').trigger('reset');
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
+		document.getElementById('savePart').style.display = 'none';
+		document.getElementById('addPart').style.display = '';
 		$('#AddNewPartModal').modal('show');
 		$('#AddNewPartModal').trigger("reset");
 		$('#AddNewPartModalLabel').text("Add Part");
 		document.getElementById('activeFl').checked = true;
 		$("#AddNewPartModal").removeClass('was-validated');
 		
+	}
+	this.addUpdatePart = function() {
+		var approvedStatus=document.getElementById('approvedPartTypeId').value.trim();	
+		for(var i = 0; i<resultnew.activeApprovedPartTypeId.length;i++){
+			var activeApprovedPartType = resultnew.activeApprovedPartTypeId[i];
+		if(approvedStatus == activeApprovedPartType)
+			{
+			ApprovedPart.close();
+			document.getElementById('errorMessage').innerHTML = 'This Approved Part Type is currently inactive';
+			document.getElementById('errorMessageDiv').style.display = '';
+			return false;
+			}
+		}
+		ApprovedPart.saveUpdatePart();
 	}
 	this.saveUpdatePart = function() {
 		document.getElementById('errorMessageDiv').style.display = 'none';
@@ -135,6 +164,7 @@ ApprovedPart = function(){
 	    if(ApprovedPart.savedPart != null && ApprovedPart.savedPart != undefined){
 	    	formData.append('approvedPartId', ApprovedPart.savedPart.approvedPartId);
 	    }
+	    ApprovedPart.close();
 		$('#processingModal').modal('show');
 		
 		var xhr = new XMLHttpRequest();
@@ -199,6 +229,8 @@ ApprovedPart = function(){
     			document.getElementById('partMfgId').value = ApprovedPart.savedPart.partMfgId;
     			document.getElementById('custPartNo').value = ApprovedPart.savedPart.custPartNo;
     			document.getElementById('supplierCode').value = ApprovedPart.savedPart.supplierCode;
+    			document.getElementById('addPart').style.display = 'none';
+    			document.getElementById('savePart').style.display = '';
     			$("#AddNewPartForm").removeClass('was-validated');
     			$('#AddNewPartModalLabel').text("Edit Part");
     			$('#AddNewPartModal').modal('show');
@@ -261,7 +293,6 @@ ApprovedPart = function(){
 				resultnew = response;
 				
 				fillData(resultnew);
-			
 			  
 			}).fail(function( jqXHR, textStatus ) {
 				  console.log( "Request failed: " + textStatus );

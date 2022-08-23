@@ -37,6 +37,7 @@
 						<thead>
 							<tr>							
 								<!-- <th class="text-center sortingth" th:text="#{id}">Id</th> -->
+								<th class="text-center sortingth col-md-3" th:text="#{approved.part.type.id}">Approved Part Type ID</th>
 								<th class="text-center sortingth" th:text="#{name}">Name</th>
 								<th class="text-center sortingth" th:text="#{active}">IsActive</th>
 								<th class="text-center sortingth" th:text="#{edit}">Action</th>
@@ -94,6 +95,9 @@
 					</form>
 				</div>
 				<div class="modal-footer">
+				<button type="button" class="btn btn-primary" id="addApproved"
+						th:text="#{add}">Add</button>
+						
 					<button type="button" class="btn btn-primary" id="saveApproved"
 						th:text="#{save}">Save</button>
 

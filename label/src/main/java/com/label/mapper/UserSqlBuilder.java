@@ -7,6 +7,7 @@ import java.util.Date;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.jdbc.SQL;
 
+import com.label.form.JobProcessAuditSearch;
 import com.label.form.LabelPrintHistorySearch;
 import com.label.form.LabelReportSearchFilter;
 import com.label.form.UpdateLabelSearch;
@@ -536,4 +537,43 @@ public class UserSqlBuilder {
 			}
 		}.toString();
 	}
+//	QC4423
+	public static String buildAuditSearch(final JobProcessAuditSearch jobProcessAuditSearch) {
+		return new SQL() {
+			{
+				SELECT("TO_CHAR(jpa.transaction_dt, 'MM/DD/YYYY') AS trans_date, jpa.process_audit_id,jpa.job_id,jpa.notes_tx,jh.LOAD_ID,jh.delivery_no,jpat.name_tx AS process_audit_type,"
+						+ "u.first_nm||' '||u.last_nm as trans_user");
+				
+			
+				FROM("label_own.job_process_audit jpa,label_own.job_hist jh,label_own.job_process_audit_type jpat,"
+						+ "label_own.users u"); 
+				
+				WHERE("jh.job_id = jpa.job_id");
+				WHERE("jpa.process_audit_type_id = jpat.process_audit_type_id"); 
+				WHERE("jpa.transaction_user_id = u.user_id");
+				WHERE("jpat.active_fl ='Y'");
+				
+				
+				
+				if (jobProcessAuditSearch != null) {
+					if(jobProcessAuditSearch.getProcessAuditTypeID()!=null && !jobProcessAuditSearch.getProcessAuditTypeID().equalsIgnoreCase("ALL")) {
+						WHERE("jpa.PROCESS_AUDIT_TYPE_ID="+jobProcessAuditSearch.getProcessAuditTypeID());
+					}
+					if(jobProcessAuditSearch.getFromdatepicker() != null && jobProcessAuditSearch.getTodatepicker()!=null) {
+						DateFormat dateFormat = new SimpleDateFormat("MM/dd/yyyy"); 
+						String fromDate=dateFormat.format(jobProcessAuditSearch.getFromdatepicker());
+						String toDate=dateFormat.format(jobProcessAuditSearch.getTodatepicker());
+						WHERE("jpa.transaction_dt between TO_DATE('"+fromDate+" 00:00:01','MM/DD/YYYY HH24:MI:SS') AND TO_DATE('"+toDate+" 23:59:59','MM/DD/YYYY HH24:MI:SS') ");
+					}
+					if(jobProcessAuditSearch.getLoadNumberSearch()!=null && !jobProcessAuditSearch.getLoadNumberSearch().equalsIgnoreCase("")) {
+						WHERE("jh.LOAD_ID='"+jobProcessAuditSearch.getLoadNumberSearch()+"'");
+					}
+					
+					if(jobProcessAuditSearch.getDoNumber()!=null && !jobProcessAuditSearch.getDoNumber().equalsIgnoreCase("")) {
+						WHERE("jh.delivery_no="+jobProcessAuditSearch.getDoNumber());
+					}
+				}
+			}
+		}.toString();
+	}	
 }

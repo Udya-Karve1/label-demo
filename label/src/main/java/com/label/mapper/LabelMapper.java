@@ -50,6 +50,8 @@ import com.label.form.UpdateLabelSearch;
 import com.label.form.UpdateUserSearch;
 import com.label.form.UpdateWarehouseSearch;
 import com.label.model.PrintLabel;
+import com.label.domain.JobProcessAudit;
+import com.label.form.JobProcessAuditSearch;
 
 @Mapper
 public interface LabelMapper {
@@ -140,11 +142,12 @@ public interface LabelMapper {
 			+ "order by nvl(lmtl.label_map_type_nm, lmt.label_map_type_nm)")
 	List<CodeName> getLabelMapTypeList(Integer languageId);
 
-	@Select("select o.operation_id as id, o.operation_cd as code, nvl(ol.operation_nm, o.operation_nm) as name "
-			+ "from label_own.operation o "
-			+ "left outer join label_own.operation_lang ol on ol.operation_id = o.operation_id and ol.language_id = #{languageId} "
-			+ "order by nvl(ol.operation_nm, o.operation_nm)")
-	List<CodeName> getOperationList(Integer languageId);
+	@Select("select uro.user_role_id as id, nvl(ol.operation_nm, o.operation_nm) as name "
+            + "from label_own.operation o "
+            + "inner join label_own.user_role_operation uro on uro.operation_id = o.operation_id "
+            + "left outer join label_own.operation_lang ol on ol.operation_id = o.operation_id and ol.language_id = #{languageId} "
+            + "order by nvl(ol.operation_nm, o.operation_nm)")
+    List<CodeName> getOperationList(Integer languageId);
 
 	@Results(id = "labelTypeFieldResult", value = { @Result(property = "id", column = "label_type_field_id", id = true),
 			@Result(property = "displayFieldNm", column = "display_field_nm"),
@@ -219,17 +222,12 @@ public interface LabelMapper {
 	User getUserByAvnetGlobalUserId(String avnetGlobalUserId, Integer languageId);
 
 	@Select("select o.operation_id as id, o.operation_cd as code, nvl(ol.operation_nm, o.operation_nm) as name "
-			+ "from label_own.users u "
-			+ "inner join label_own.user_role_operation uro on uro.user_role_id = u.user_role_id "
-			+ "inner join label_own.operation o on o.operation_id = uro.operation_id "
-			+ "left outer join label_own.operation_lang ol on ol.operation_id = o.operation_id and ol.language_id = #{languageId} "
-			+ "where u.user_id = #{id} " + "union "
-			+ "select o.operation_id as id, o.operation_cd as code, nvl(ol.operation_nm, o.operation_nm) as name "
-			+ "from label_own.user_operation uo "
-			+ "inner join label_own.operation o on o.operation_id = uo.operation_id "
-			+ "left outer join label_own.operation_lang ol on ol.operation_id = o.operation_id and ol.language_id = #{languageId} "
-			+ "where uo.user_id = #{id}")
-	List<CodeName> getPermissionsByUserId(int id, Integer languageId);
+            + "from label_own.users u "
+            + "inner join label_own.user_role_operation uro on uro.user_role_id = u.user_role_id "
+            + "inner join label_own.operation o on o.operation_id = uro.operation_id "
+            + "left outer join label_own.operation_lang ol on ol.operation_id = o.operation_id and ol.language_id = #{languageId} "
+            + "where u.user_id = #{id} ")
+    List<CodeName> getPermissionsByUserId(int id, Integer languageId);
 
 	@Insert("insert into label_own.users "
 			+ "(user_id, active_fl, avnet_global_user_id, user_role_id, first_nm, last_nm, language_id, create_user_id, create_dt, update_user_id, update_dt) "
@@ -393,14 +391,17 @@ public interface LabelMapper {
 	@SelectProvider(type = UserSqlBuilder.class, method = "buildUserSearch")
 	List<User> searchUsers(UpdateUserSearch updateUserSearch);
 
-	@Delete("delete from label_own.user_operation where user_id = #{userId}")
-	int deleteAllUserOperations(Integer userId);
-
-	@Insert("insert into label_own.user_operation "
-			+ "(user_operation_id, user_id, operation_id, create_user_id, create_dt, update_user_id, update_dt) "
-			+ "values "
-			+ "(label_own.user_operation_id.nextval, #{forUserId}, #{operationId}, #{saveUserId}, cast(sys_extract_utc(systimestamp) as DATE), #{saveUserId}, cast(sys_extract_utc(systimestamp) as DATE))")
-	int insertUserOperation(Integer forUserId, Integer operationId, Integer saveUserId);
+	/*
+	 * @Delete("delete from label_own.user_operation where user_id = #{userId}") int
+	 * deleteAllUserOperations(Integer userId);
+	 * 
+	 * @Insert("insert into label_own.user_operation " +
+	 * "(user_operation_id, user_id, operation_id, create_user_id, create_dt, update_user_id, update_dt) "
+	 * + "values " +
+	 * "(label_own.user_operation_id.nextval, #{forUserId}, #{operationId}, #{saveUserId}, cast(sys_extract_utc(systimestamp) as DATE), #{saveUserId}, cast(sys_extract_utc(systimestamp) as DATE))"
+	 * ) int insertUserOperation(Integer forUserId, Integer operationId, Integer
+	 * saveUserId);
+	 */
 
 	@SelectProvider(type = UserSqlBuilder.class, method = "buildWarehouseSearch")
 	List<Warehouse> searchWarehouse(UpdateWarehouseSearch updateWarehouseSearch);
@@ -1284,11 +1285,11 @@ public interface LabelMapper {
 				 @Insert("insert into LABEL_OWN.APPROVED_PART " +
 						  "(APPROVED_PART_ID,APPROVED_PART_TYPE_ID,PART_NUMBER,PART_MFG_ID,CUST_PART_NO,SUPPLIER_CODE,ACTIVE_FL,CREATE_DT,CREATE_USER_ID,UPDATE_DT,UPDATE_USER_ID) "
 						  + "values " +
-						  "(#{approvedPartId}+1, #{approvedPartTypeId}, #{partNumber}, #{partMfgId},#{custPartNo},#{supplierCode}, #{activeFl}, "
+						  "(#{approvedPartId}, #{approvedPartTypeId}, #{partNumber}, #{partMfgId},#{custPartNo},#{supplierCode}, #{activeFl}, "
 						  +
 						  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
 						  )
-						  @SelectKey(statement="select MAX(APPROVED_PART_ID) from LABEL_OWN.APPROVED_PART",
+				 @SelectKey(statement="select LABEL_OWN.APPROVED_PART_ID.nextval from dual",
 						  keyProperty="approvedPartId", before=true, resultType=int.class) 
 						  int insertApprovedPart(ApprovedPart approvedPart);
 				 
@@ -1314,11 +1315,11 @@ public interface LabelMapper {
 				 @Insert("insert into LABEL_OWN.JOB_PROCESS_AUDIT_TYPE " +
 						  "(PROCESS_AUDIT_TYPE_ID,NAME_TX,ACTIVE_FL,CREATE_DT,CREATE_USER_ID,UPDATE_DT,UPDATE_USER_ID) "
 						  + "values " +
-						  "(#{processAuditTypeId}+1, #{nameTx}, #{activeFl}, "
+						  "(#{processAuditTypeId}, #{nameTx}, #{activeFl}, "
 						  +
 						  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
 						  )
-						  @SelectKey(statement="select MAX(PROCESS_AUDIT_TYPE_ID) from LABEL_OWN.JOB_PROCESS_AUDIT_TYPE",
+				 @SelectKey(statement="select LABEL_OWN.PROCESS_AUDIT_TYPE_ID.nextval from dual",
 						  keyProperty="processAuditTypeId", before=true, resultType=int.class) 
 						  int insertAuditType(JobProcessAuditType jobProcessAuditType);
 				 
@@ -1364,11 +1365,11 @@ public interface LabelMapper {
 				 @Insert("insert into LABEL_OWN.APPROVED_PART_TYPE " +
 				 "(APPROVED_PART_TYPE_ID,NAME_TX,ACTIVE_FL,CREATE_DT,CREATE_USER_ID,UPDATE_DT,UPDATE_USER_ID) "
 				 + "values " +
-				 "(#{approvedPartTypeId}+1,#{partTypeName}, #{activeFl}, "
+				 "(#{approvedPartTypeId},#{partTypeName}, #{activeFl}, "
 				 +
 				 "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
 				 )
-				 @SelectKey(statement="select MAX(APPROVED_PART_TYPE_ID) from LABEL_OWN.APPROVED_PART_TYPE",
+				 @SelectKey(statement="select LABEL_OWN.APPROVED_PART_TYPE_ID.nextval from dual",
 				 keyProperty="approvedPartTypeId", before=true, resultType=int.class)
 				 int insertApprovedPartType(ApprovedPartType approvedPartType);
 				 
@@ -1458,11 +1459,11 @@ public interface LabelMapper {
 		                 @Insert("insert into LABEL_OWN.CUSTOMER_SHC " +
 		                          "(SHC_ID,SHC_TYPE_ID,SHC_CODE,CREATE_DT,CREATE_USER_ID,UPDATE_DT,UPDATE_USER_ID) "
 		                          + "values " +
-		                          "(#{customerSHCID}+1, #{customerSHCTypeID}, #{customerSHCCode}, "
+		                          "(#{customerSHCID}, #{customerSHCTypeID}, #{customerSHCCode}, "
 		                          +
 		                          "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
 		                          )
-		                          @SelectKey(statement="select MAX(SHC_ID) from LABEL_OWN.CUSTOMER_SHC",
+		                 @SelectKey(statement="select LABEL_OWN.SHC_ID.nextval from dual",
 		                          keyProperty="customerSHCID", before=true, resultType=int.class)
 		                          int insertCustomerSHC(CustomerSHC customerSHC);
 		                 @Delete("delete from label_own.CUSTOMER_SHC where SHC_ID = #{customerSHCID}") void deleteCustomerSHC(Integer customerSHCID);
@@ -1540,4 +1541,26 @@ public interface LabelMapper {
 			                         + " from LABEL_OWN.LABEL_PRINT_HIST_DELIVERY lphd INNER JOIN LABEL_OWN.LABEL_PACKAGING_TYPE lpt ON lphd.LABEL_PCKG_TYPE_ID = lpt.PACKAGING_TYPE_ID WHERE label_print_hist_delivery_id = #{id}"
 			                         ) LabelPrintHistDelivery getLabelPrintHistDeliveryById(Integer id);
 			               //QC44423 Handling Re-Print end
+			                 @Select("select APPROVED_PART_TYPE_ID from LABEL_OWN.APPROVED_PART_TYPE where ACTIVE_FL ='N' " )
+                             List<Integer>getActiveApprovedPartTypeId();
+			                 @Select("select SHC_TYPE_ID from LABEL_OWN.SHC_TYPE where ACTIVE_FL ='N' " )
+			                    List<Integer>getActiveCustomerSHCId();
+			                 //QC44423  JobProcessAudit
+	                         @Results(id = "getProcessAuditName", value = {
+	                                 @Result(property = "processAuditTypeId", column = "PROCESS_AUDIT_TYPE_ID"),
+	                                 @Result(property = "nameTx", column = "NAME_TX")})
+	                                 @Select("select PROCESS_AUDIT_TYPE_ID,NAME_TX from LABEL_OWN.JOB_PROCESS_AUDIT_TYPE where ACTIVE_FL ='Y' " )
+	                                 List<JobProcessAuditType>getFullProcessAuditList();
+	                         
+	                               @Results(id = "searchAudit", value = {
+	                                 @Result(property = "processAuditId", column = "process_audit_id"),
+	                                 @Result(property = "transactionDt", column = "trans_date"),
+	                                 @Result(property = "transactionUser", column = "trans_user"),
+	                                 @Result(property = "jobId", column = "job_id"),
+	                                 @Result(property = "doNo", column = "delivery_no"),
+	                                 @Result(property = "loadNo", column = "LOAD_ID"),
+	                                 @Result(property = "nameTx", column = "process_audit_type"),
+	                                 @Result(property = "notesTx", column = "notes_tx")})
+	                                 @SelectProvider(type = UserSqlBuilder.class, method = "buildAuditSearch")
+	                                 List<JobProcessAudit> getJobProcessAudittable(JobProcessAuditSearch jobProcessAuditSearch);  
 }

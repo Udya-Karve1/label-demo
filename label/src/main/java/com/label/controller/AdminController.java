@@ -51,6 +51,13 @@ import com.label.service.ServerEnvironmentUtil;
 import com.label.springconfig.YAMLConfig;
 import com.label.webservice.ECCShipLabelInstructionsVSClient;
 import com.label.webservice.LdapPersonVSClient;
+import java.io.IOException;
+import org.springframework.ui.ModelMap;
+import com.label.domain.JobProcessAudit;
+import com.label.form.JobProcessAuditSearch;
+import com.opencsv.CSVWriter;
+
+
 
 @Controller
 public class AdminController {
@@ -206,7 +213,7 @@ public class AdminController {
 	}
 
 	@RequestMapping(value = "/admin/updateLabel")
-	// @PreAuthorize("hasAuthority('EDLAB')")
+	@PreAuthorize("hasAuthority('LM')")
 	public ModelAndView updateLabel(Model model) {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
@@ -416,7 +423,7 @@ public class AdminController {
 	}
 
 	@RequestMapping(value = "/admin/updateUser")
-	// @PreAuthorize("hasAuthority('EDUSR')")
+	 @PreAuthorize("hasAuthority('UM')")
 	public ModelAndView updateUser(Model model) {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
@@ -455,25 +462,20 @@ public class AdminController {
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
 
-		List<CodeName> operationList = new ArrayList<CodeName>();
-		saveUser.setOperationList(operationList);
-		String userOperationIdListJSON = request.getParameter("userOperationIdListJSON");
-		if (StringUtils.isNotBlank(userOperationIdListJSON)) {
-			try {
-				JSONArray userOperationIdListArray = new JSONArray(userOperationIdListJSON);
-				for (int i = 0; i < userOperationIdListArray.length(); i++) {
-					CodeName operation = new CodeName();
-					operation.setId(userOperationIdListArray.getInt(i));
-					operationList.add(operation);
-				}
-			} catch (Exception e) {
-				log.error("Problem parsing JSON string for operation IDs", e);
-				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
-				errorMessages.add(e.toString());
-			}
-		}
+		/*
+		 * List<CodeName> operationList = new ArrayList<CodeName>();
+		 * saveUser.setOperationList(operationList); String userOperationIdListJSON =
+		 * request.getParameter("userOperationIdListJSON"); if
+		 * (StringUtils.isNotBlank(userOperationIdListJSON)) { try { JSONArray
+		 * userOperationIdListArray = new JSONArray(userOperationIdListJSON); for (int i
+		 * = 0; i < userOperationIdListArray.length(); i++) { CodeName operation = new
+		 * CodeName(); operation.setId(userOperationIdListArray.getInt(i));
+		 * operationList.add(operation); } } catch (Exception e) {
+		 * log.error("Problem parsing JSON string for operation IDs", e);
+		 * errorMessages.add(messageSource.getMessage("error.contact.support", null,
+		 * user.getLocale())); errorMessages.add(e.toString()); } }
+		 */
 
-		if (errorMessages.isEmpty()) {
 			User exisitngUser = labelDao.getUserByAvnetGlobalUserId(saveUser.getAvnetGlobalUserId(),
 					user.getLanguage().getId());
 			if (saveUser.getId() == null) {
@@ -505,7 +507,7 @@ public class AdminController {
 				labelDao.updateUser(saveUser);
 				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
 			}
-		}
+		
 
 		if (!errorMessages.isEmpty())
 			map.put("errorMessages", errorMessages);
@@ -683,6 +685,7 @@ public class AdminController {
 	}
 
 	@RequestMapping(value = "/admin/getPackagingTypes")
+	@PreAuthorize("hasAuthority('PTM')")
 	public ModelAndView getPackagingTypes(Model model) {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
@@ -790,6 +793,7 @@ public class AdminController {
 	}
 
 	@RequestMapping(value = "/admin/getlabelPrinter")
+	@PreAuthorize("hasAuthority('PM')")
 	public ModelAndView getLabelPrinter(Model model) {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
@@ -902,6 +906,7 @@ public class AdminController {
 	 */
 	/* Controller methods for Label field type */
 	@RequestMapping(value = "/admin/getlabeltypefield")
+	@PreAuthorize("hasAuthority('LFM')")
 	public ModelAndView getLabelFieldType(Model model) {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
@@ -1220,6 +1225,7 @@ public class AdminController {
 	}
 	// QC#44423 start
 		@RequestMapping(value = "/admin/getApprovedPart")
+		@PreAuthorize("hasAuthority('AEAP')")
 		public ModelAndView getApprovedParts(Model model) {
 			User user = labelDao.getAuthenticatedlUser();
 			Map<String, Object> params = new HashMap<>();
@@ -1234,6 +1240,7 @@ public class AdminController {
 			// User user = labelDao.getAuthenticatedlUser();
 			Map<String, Object> params = new HashMap<String, Object>();
 			params.put("approvedParts", labelDao.getApprovedPartsList());
+		    params.put("activeApprovedPartTypeId", labelDao.getActiveApprovedPartTypeId());
 			return params;
 		}
 
@@ -1278,13 +1285,13 @@ public class AdminController {
 					approvedPart.setUpdateUser(user);
 					labelDao.insertApprovedPart(approvedPart);
 
-					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+					successMessages.add(messageSource.getMessage("add.successful", null, user.getLocale()));
 				} else {
 
 					approvedPart.setUpdateUser(user);
 					labelDao.updateApprovedPart(approvedPart);
 
-					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+					successMessages.add(messageSource.getMessage("update.successful", null, user.getLocale()));
 				}
 			} catch (Exception e) {
 				log.error("Problem in saving Approved Part", e);
@@ -1312,7 +1319,7 @@ public class AdminController {
 
 				} else {
 					labelDao.deleteApprovedPart(approvedPartId);
-					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+					  successMessages.add(messageSource.getMessage("delete.successful", null, user.getLocale()));
 				}
 			} catch (Exception e) {
 				log.error("Problem in deleting Approved Part", e);
@@ -1326,6 +1333,7 @@ public class AdminController {
 			return map;
 		}
 		@RequestMapping(value = "/admin/getProcessAuditType")
+		@PreAuthorize("hasAuthority('JPAT')")
 		public ModelAndView getProcessAuditTypes(Model model) {
 			User user = labelDao.getAuthenticatedlUser();
 			Map<String, Object> params = new HashMap<>();
@@ -1379,13 +1387,13 @@ public class AdminController {
 					jobProcessAuditType.setUpdateUser(user);
 					labelDao.insertAuditType(jobProcessAuditType);
 
-					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+					successMessages.add(messageSource.getMessage("add.successful", null, user.getLocale()));
 				} else {
 
 					jobProcessAuditType.setUpdateUser(user);
 					labelDao.updateAuditType(jobProcessAuditType);
 
-					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+					successMessages.add(messageSource.getMessage("update.successful", null, user.getLocale()));
 				}
 			} catch (Exception e) {
 				log.error("Problem in saving Audit Type", e);
@@ -1412,7 +1420,7 @@ public class AdminController {
 
 				} else {
 					labelDao.deleteAuditType(processAuditTypeId);
-					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+					successMessages.add(messageSource.getMessage("delete.successful", null, user.getLocale()));
 				}
 			} catch (Exception e) {
 				log.error("Problem in deleting Audit Type", e);
@@ -1426,6 +1434,7 @@ public class AdminController {
 			return map;
 		}
 		@RequestMapping(value = "/admin/getApprovedPartTypes")
+		@PreAuthorize("hasAuthority('APT')")
 		public ModelAndView getApprovedPartType(Model model) {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
@@ -1461,13 +1470,13 @@ public class AdminController {
 		approvedPartType.setCreateUser(user);
 		approvedPartType.setUpdateUser(user);
 		labelDao.insertApprovedPartType(approvedPartType);
-		successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+		successMessages.add(messageSource.getMessage("add.successful", null, user.getLocale()));
 		} else {
 
 		approvedPartType.setUpdateUser(user);
 		labelDao.updateApprovedPartType(approvedPartType);
 
-		successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+		successMessages.add(messageSource.getMessage("update.successful", null, user.getLocale()));
 		}
 		}
 		 catch (Exception e) {
@@ -1504,7 +1513,7 @@ public class AdminController {
 
 			} else {
 				labelDao.deleteApprovedPartType(approvedPartTypeId);
-				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+				successMessages.add(messageSource.getMessage("delete.successful", null, user.getLocale()));
 			}
 		} catch (Exception e) {
 			log.error("Problem in deleting Approved Part type", e);
@@ -1556,7 +1565,7 @@ public class AdminController {
 					shcType.setUpdateUser(user);
 					labelDao.insertSHCType(shcType);
 					
-					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+					successMessages.add(messageSource.getMessage("add.successful", null, user.getLocale()));
 				} else {
 					
 					shcType.setUpdateUser(user);
@@ -1725,6 +1734,7 @@ public class AdminController {
 		}
 //			QC#44423 end Job Status Type CRUD
 		 @RequestMapping(value = "/admin/getcustomerSHC")
+		 @PreAuthorize("hasAuthority('VSHCM')")
 	        public ModelAndView getCustomerSHCs(Model model) {
 	            User user = labelDao.getAuthenticatedlUser();
 	            Map<String, Object> params = new HashMap<>();
@@ -1738,6 +1748,7 @@ public class AdminController {
 	            // User user = labelDao.getAuthenticatedlUser();
 	            Map<String, Object> params = new HashMap<String, Object>();
 	            params.put("customerSHCs", labelDao.getCustomerSHCsList());
+	            params.put("activeCustomerSHCId", labelDao.getActiveCustomerSHCId());
 	            return params;
 	        }
 	        @RequestMapping(value = "/admin/getCustomerSHCByID")
@@ -1778,13 +1789,13 @@ public class AdminController {
 	                    customerSHC.setUpdateUser(user);
 	                    labelDao.insertCustomerSHC(customerSHC);
 
-	                    successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+	                    successMessages.add(messageSource.getMessage("add.successful", null, user.getLocale()));
 	                } else {
 
 	                    customerSHC.setUpdateUser(user);
 	                    labelDao.updateCustomerSHC(customerSHC);
 
-	                    successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+	                    successMessages.add(messageSource.getMessage("update.successful", null, user.getLocale()));
 	                }
 	            } catch (Exception e) {
 	                log.error("Problem in saving Customer SHC", e);
@@ -1811,7 +1822,7 @@ public class AdminController {
 
 	                } else {
 	                    labelDao.deleteCustomerSHC(customerSHCID);
-	                    successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+	                    successMessages.add(messageSource.getMessage("delete.successful", null, user.getLocale()));
 	                }
 	            } catch (Exception e) {
 	                log.error("Problem in deleting Customer SHC", e);
@@ -1824,4 +1835,46 @@ public class AdminController {
 	                map.put("successMessages", successMessages);
 	            return map;
 	        }
+//          QC44423 JobprocessAudit
+          @RequestMapping(value = "/admin/getJobProcessAudit")
+          @PreAuthorize("hasAuthority('JPA')")
+          public ModelAndView getJobProcessAudit(ModelMap model) {
+            User user = labelDao.getAuthenticatedlUser();
+            Map<String, Object> params = new HashMap<>();
+            params.put("fullProcessAuditList", labelDao.getFullProcessAuditList());
+            params.put("themeTxPath", user.getThemeTxPath());
+            return new ModelAndView("admin/JobProcessAudit", params);
+          }
+         @RequestMapping(value = "/admin/getJobProcessAudittable")
+          @ResponseBody public Map<String, Object> JobProcessAudittable(@ModelAttribute JobProcessAuditSearch jobProcessAuditSearch, HttpServletResponse response) {
+            Map<String, Object> params = new HashMap<String, Object>();
+            List<String> errorMessages = new ArrayList<String>();
+            List<JobProcessAudit> jobProcessAuditList = labelDao.getJobProcessAudittable(jobProcessAuditSearch);
+            if (null != jobProcessAuditList && jobProcessAuditList.size() > 0) {
+                params.put("audit", jobProcessAuditList);
+            } else {
+                errorMessages.add("Job Information did not found");
+            }
+            if (!errorMessages.isEmpty())
+                params.put("errorMessages", errorMessages);
+            return params;
+          }
+         @RequestMapping(value = "/admin/getexporttocsv")
+          public void exporttocsv(@ModelAttribute JobProcessAuditSearch jobProcessAuditSearch, HttpServletResponse response) throws IOException{
+                  response.setContentType("text/csv");
+                String auditName = "Job Process Audit.csv";
+                response.setHeader("Content-disposition", "attachment;filename=" + auditName);
+                List<JobProcessAudit> jobProcessAuditList = labelDao.getJobProcessAudittable(jobProcessAuditSearch);
+                CSVWriter csvWriter = new CSVWriter(response.getWriter(), CSVWriter.DEFAULT_SEPARATOR,
+                        CSVWriter.NO_QUOTE_CHARACTER, CSVWriter.DEFAULT_ESCAPE_CHARACTER, CSVWriter.DEFAULT_LINE_END);
+                String[] CSV_HEADER = { "ID", "Trans Date", "Trans User", "Job ID", "DO","Load No","Type","Notes"};
+                csvWriter.writeNext(CSV_HEADER);
+                for (JobProcessAudit user : jobProcessAuditList) {
+                    String[] data = { user.getProcessAuditId().toString(),String.valueOf(user.getTransactionDt()),user.getTransactionUser(), user.getJobId().toString(), user.getDoNo(),user.getLoadNo(),user.getNameTx(),
+                                      user.getNotesTx()};
+                    csvWriter.writeNext(data);
+                }
+                csvWriter.close();
+          }
+         //QC 44423 JOB PROCESS AUDIT ENDS
 }

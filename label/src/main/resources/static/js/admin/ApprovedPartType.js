@@ -4,8 +4,21 @@ var dataset = [];
 $(document).ready(function(){
 	ApprovedPartType.callUpdateApproved();
 	document.getElementById('addButton').addEventListener('click', ApprovedPartType.displayAddNewApprovedModal);
+	document.getElementById('addApproved').addEventListener('click', ApprovedPartType.saveUpdateApprovedPartType);
 	document.getElementById('saveApproved').addEventListener('click', ApprovedPartType.saveUpdateApprovedPartType);
 	document.getElementById('cancelButton').addEventListener('click', ApprovedPartType.close);
+	
+	$('#processingModal').modal({
+		keyboard: false, // block escape from hiding modal
+		show: false, // do not show modal in this call
+		backdrop: 'static' // do not hide modal when user clicks screen
+	});
+	
+	$('#AddNewApprovedModal').modal({
+		keyboard: false, // block escape from hiding modal
+		show: false, // do not show modal in this call
+		backdrop: 'static' // do not hide modal when user clicks screen
+	});
 	ApprovedTable = $('#ApprovedTable').DataTable(
 			{
 				paging : false,
@@ -18,19 +31,23 @@ $(document).ready(function(){
 				columnDefs : [
 					{
 						targets : 0, className: "text-center",
-						data : "partTypeName"
+						data : "approvedPartTypeId"
 					},
 					{
 						targets : 1, className: "text-center",
+						data : "partTypeName"
+					},
+					{
+						targets : 2, className: "text-center",
 						data : "activeFl",
 						orderable : false
 					},
-					{targets: 2, className: "text-center", orderable: false, data: "approvedPartTypeId",
+					{targets: 3, className: "text-center", orderable: false, data: "approvedPartTypeId",
 						render: function (data, type, row, meta) {
 							return '<i class="far fa-edit click-edit" onClick= "displayEditApprovedModal('+data+')"/>';
 						}
 					},
-					{targets: 3, className: "text-center", orderable: false, data: "approvedPartTypeId",
+					{targets: 4, className: "text-center", orderable: false, data: "approvedPartTypeId",
 						render: function (data, type, row, meta) {
 							return '<i class="fas fa-trash-alt" onClick = "confirmDelete('+data+')"/>';
 						}
@@ -106,6 +123,8 @@ ApprovedPartType = function(){
 		$('#AddNewApprovedModal').find('form').trigger('reset');
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
+		document.getElementById('saveApproved').style.display = 'none';
+		document.getElementById('addApproved').style.display = '';
 		$('#AddNewApprovedModal').modal('show');
 		$('#AddNewApprovedModal').trigger("reset");
 		$('#AddNewApprovedModalLabel').text("Add Approved Part Type");
@@ -130,6 +149,7 @@ ApprovedPartType = function(){
 		if(ApprovedPartType.savedApproved != null && ApprovedPartType.savedApproved != undefined){
 			formData.append('approvedPartTypeId', ApprovedPartType.savedApproved.approvedPartTypeId);
 		}
+		ApprovedPartType.close();
 		$('#processingModal').modal('show');
 
 		var xhr = new XMLHttpRequest();
@@ -191,6 +211,8 @@ ApprovedPartType = function(){
 
 				document.getElementById('partTypeName').value = ApprovedPartType.savedApproved.partTypeName;
 				document.getElementById('activeFl').checked = (ApprovedPartType.savedApproved.activeFl == 'Y' ? true : false);
+				document.getElementById('addApproved').style.display = 'none';
+    			document.getElementById('saveApproved').style.display = '';
 				$("#AddNewApprovedForm").removeClass('was-validated');
 				$('#AddNewApprovedModalLabel').text("Edit Approved Part Type");
 				$('#AddNewApprovedModal').modal('show');

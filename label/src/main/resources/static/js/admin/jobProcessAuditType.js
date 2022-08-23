@@ -5,8 +5,20 @@
 	$(document).ready(function(){
 	jobProcessAuditType.callUpdateAuditType();
 	document.getElementById('addButton').addEventListener('click', jobProcessAuditType.displayAddNewAuditTypeModal);
+	document.getElementById('addAuditType').addEventListener('click', jobProcessAuditType.saveUpdateAuditType);
 	document.getElementById('saveAuditType').addEventListener('click', jobProcessAuditType.saveUpdateAuditType);
 	document.getElementById('cancelButton').addEventListener('click', jobProcessAuditType.close);
+	$('#processingModal').modal({
+		keyboard: false, // block escape from hiding modal
+		show: false, // do not show modal in this call
+		backdrop: 'static' // do not hide modal when user clicks screen
+	});
+	
+	$('#AddNewAuditTypeModal').modal({
+		keyboard: false, // block escape from hiding modal
+		show: false, // do not show modal in this call
+		backdrop: 'static' // do not hide modal when user clicks screen
+	});
 	jobProcessAuditTypeTable = $('#jobProcessAuditTypeTable').DataTable(
 			{
 				paging : false,
@@ -17,21 +29,26 @@
 				},
 				order : [ [ 0, "asc" ] ],
 				columnDefs : [
-						{
-							targets : 0, className: "text-center",
+					{
+						targets : 0, className: "text-center",
+						data : "processAuditTypeId"
+					},
+					
+					{
+							targets : 1, className: "text-center",
 							data : "nameTx"
 						},	
 						{
-							targets : 1, className: "text-center",
+							targets : 2, className: "text-center",
 							data : "activeFl",
 							orderable : false								
 						},
-						{targets: 2, className: "text-center", orderable: false, data: "processAuditTypeId", 
+						{targets: 3, className: "text-center", orderable: false, data: "processAuditTypeId", 
 				        	render: function (data, type, row, meta) {
 				        		return '<i class="far fa-edit click-edit" onClick= "displayEditTypeModal('+data+')"/>';
 				        	}
 				        },
-				        {targets: 3, className: "text-center", orderable: false, data: "processAuditTypeId", 
+				        {targets: 4, className: "text-center", orderable: false, data: "processAuditTypeId", 
 				        	render: function (data, type, row, meta) {
 				        		return '<i class="fas fa-trash-alt" onClick = "confirmDelete('+data+')"/>';
 				        	}
@@ -88,6 +105,8 @@ JobProcessAuditType = function(){
 		$('#AddNewAuditTypeModal').find('form').trigger('reset');
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
+		document.getElementById('saveAuditType').style.display = 'none';
+		document.getElementById('addAuditType').style.display = '';
 		$('#AddNewAuditTypeModal').modal('show');
 		$('#AddNewAuditTypeModal').trigger("reset");
 		$('#AddNewAuditTypeModalLabel').text("Add Audit Type");
@@ -112,6 +131,7 @@ JobProcessAuditType = function(){
 	    if(jobProcessAuditType.savedAuditType != null && jobProcessAuditType.savedAuditType != undefined){
 	    	formData.append('processAuditTypeId', jobProcessAuditType.savedAuditType.processAuditTypeId);
 	    }
+	    jobProcessAuditType.close();
 		$('#processingModal').modal('show');
 		
 		var xhr = new XMLHttpRequest();
@@ -172,6 +192,8 @@ JobProcessAuditType = function(){
  
     			document.getElementById('nameTx').value = jobProcessAuditType.savedAuditType.nameTx;
     			document.getElementById('activeFl').checked = (jobProcessAuditType.savedAuditType.activeFl == 'Y' ? true : false);
+    			document.getElementById('addAuditType').style.display = 'none';
+    			document.getElementById('saveAuditType').style.display = '';
     			$("#AddNewAuditTypeForm").removeClass('was-validated');
     			$('#AddNewAuditTypeModalLabel').text("Edit Type");
     			$('#AddNewAuditTypeModal').modal('show');
