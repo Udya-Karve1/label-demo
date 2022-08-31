@@ -279,7 +279,7 @@ public class UserSqlBuilder {
 				 *		+ "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w"); //QC47682
 				 */
 				FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,"
-						+ "label_own.label_packaging_type pt, label_own.users u"); //QC 49515 warehouse table removed
+						+ "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w"); 
 				
 				WHERE("jh.job_id = phd.job_id");
 				//QC47682
@@ -287,9 +287,9 @@ public class UserSqlBuilder {
 				//WHERE("px.packaging_type_id = pt.packaging_type_id");
 				WHERE("phd.LABEL_PCKG_TYPE_ID = pt.packaging_type_id"); 
 				//QC47682 end
-				WHERE("phd.create_user_id = u.user_id"); //QC 47471 Added this clause
+				//WHERE("phd.create_user_id = u.user_id"); //QC 47471 Added this clause
 				//WHERE("u.warehouse_id = w.warehouse_id"); //QC 47471 Added this clause
-				//QC49515 removed above warehouse_id clause
+				WHERE("jh.ship_from_company_cd = w.warehouse_cd"); //QC 49515 
 				
 				if (searchFilter != null) {
 					if(searchFilter.getSearchPackageTypeId()!=null && !searchFilter.getSearchPackageTypeId().equalsIgnoreCase("ALL")) {
@@ -306,7 +306,7 @@ public class UserSqlBuilder {
 					}
 					//QC 47471 Added below clause
 					if(searchFilter.getSelectedWarehouses()!=null && !searchFilter.getSelectedWarehouses().equalsIgnoreCase("")) {
-						WHERE("u.warehouse_id in ("+searchFilter.getSelectedWarehouses() +")");//QC49515 changed warehouse_id table from warehouse to users" + 
+						WHERE("w.warehouse_id in ("+searchFilter.getSelectedWarehouses() +")");
 							}
 				}
 				//GROUP_BY("TO_CHAR(jh.completed_dt, 'MM/DD/YYYY'),jh.shc_cd,pt.name_tx, w.warehouse_cd "); //QC 47471 Added warehouse code
@@ -315,7 +315,6 @@ public class UserSqlBuilder {
 			}
 		}.toString();
 	}
-	
 	//QC #44840
 	public static String buildreportTwoSearchNew(final LabelReportSearchFilter searchFilter) {
 		return new SQL() {
@@ -327,8 +326,13 @@ public class UserSqlBuilder {
 				/*FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,"
 				 *		+ "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w"); //QC 47471 Added users and warehouse table
 				 */
+				/*
+				 * FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd," +
+				 * "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w"
+				 * ); //QC 49515 warehouse table removed
+				 */
 				FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,"
-						+ "label_own.label_packaging_type pt, label_own.users u"); //QC 49515 warehouse table removed
+						+ "label_own.label_packaging_type pt, label_own.warehouse w"); //QC 49515 removed users table
 				
 				WHERE("jh.job_id = phd.job_id");
 				//QC47682
@@ -336,9 +340,11 @@ public class UserSqlBuilder {
 				//WHERE("px.packaging_type_id = pt.packaging_type_id");
 				WHERE("phd.LABEL_PCKG_TYPE_ID = pt.packaging_type_id"); 
 				//QC47682 end
-				WHERE("phd.create_user_id = u.user_id"); //QC 47471 Added this clause
-				//WHERE("u.warehouse_id = w.warehouse_id"); //QC 47471 Added this clause
-				//QC49515 removed above warehouse_id clause
+				/*
+				 * WHERE("phd.create_user_id = u.user_id"); //QC 47471 Added this clause
+				 * WHERE("u.warehouse_id = w.warehouse_id"); //QC 47471 Added this clause
+				 */
+				WHERE("jh.ship_from_company_cd = w.warehouse_cd");//QC 49515 changed warehouse table where clause to compare to job history table
 				
 				if (searchFilter != null) {
 					if(searchFilter.getSearchPackageTypeId()!=null && !searchFilter.getSearchPackageTypeId().equalsIgnoreCase("ALL")) {
@@ -355,7 +361,7 @@ public class UserSqlBuilder {
 					}
 					//QC 47471 Added below clause
 					if(searchFilter.getSelectedWarehouses()!=null && !searchFilter.getSelectedWarehouses().equalsIgnoreCase("")) {
-						WHERE("u.warehouse_id in ("+searchFilter.getSelectedWarehouses() +")");//QC49515 changed warehouse_id table from warehouse to users
+						WHERE("w.warehouse_id in ("+searchFilter.getSelectedWarehouses() +")");
 					}
 				}
 				GROUP_BY("TO_CHAR(jh.completed_dt, 'MM/DD/YYYY'),jh.shc_cd,pt.name_tx, jh.ship_from_company_cd "); //QC 47471 Added warehouse code
