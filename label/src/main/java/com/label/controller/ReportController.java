@@ -84,7 +84,8 @@ public class ReportController {
 		if (null != reportDataList && reportDataList.size() > 0) {
 			params.put("report1", reportDataList);
 		} else {
-			errorMessages.add("Label Information did not found");
+			//errorMessages.add("Label Information did not found");
+			errorMessages.add("Label Information was not found");//QC 49515
 		}
 		if (!errorMessages.isEmpty())
 			params.put("errorMessages", errorMessages);
@@ -124,7 +125,8 @@ public class ReportController {
 		if (null != reportDataList && reportDataList.size() > 0) {
 			params.put("report2", reportDataList);
 		} else {
-			errorMessages.add("Label Information did not found");
+			//errorMessages.add("Label Information did not found");
+			errorMessages.add("Label Information was not found");//QC 49515
 		}
 		if (!errorMessages.isEmpty())
 			params.put("errorMessages", errorMessages);
@@ -157,7 +159,8 @@ public class ReportController {
 		if (null != reportDataList && reportDataList.size() > 0) {
 			params.put("report3", reportDataList);
 		} else {
-			errorMessages.add("Label Information did not found");
+			//errorMessages.add("Label Information did not found");
+			errorMessages.add("Label Information was not found");//QC 49515
 		}
 		if (!errorMessages.isEmpty())
 			params.put("errorMessages", errorMessages);
@@ -199,7 +202,8 @@ public class ReportController {
 		if (null != reportDataList && reportDataList.size() > 0) {
 			params.put("report4", reportDataList);
 		} else {
-			errorMessages.add("Label Information did not found");
+			//errorMessages.add("Label Information did not found");
+			errorMessages.add("Label Information was not found");//QC 49515
 		}
 		if (!errorMessages.isEmpty())
 			params.put("errorMessages", errorMessages);

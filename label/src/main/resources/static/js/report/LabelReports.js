@@ -724,6 +724,7 @@ LabelReports = function() {
 				}
 	    		if (result.errorMessages) {
 	    			var errorMessage = '';
+	    			document.getElementById('report4Div').style.display ='none'; //QC 49515
 	    			for (var i=0;i<result.errorMessages.length;i++) {
 	    				errorMessage += result.errorMessages[i] + "<br/>";
 	    			}
