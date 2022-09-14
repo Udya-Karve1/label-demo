@@ -197,12 +197,14 @@ public class LabelController {
 
 			map.put("deliveryNumber", delivery);
 			map.put("deliveryLineNumber", line);
+			map.put("loadNo",printLabelSearch.getLoadNumber()); //QC#44423
 		}
 		// QC48068 end
 		System.out.println("printLabelSearch final:" + printLabelSearch);
 		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())
 				|| LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode())) { // QC#44423
 			Job openJob = labelDao.getOpenJobByUser(user);
+			boolean errorLM=false;
 			if (openJob != null) {
 				map.put("openJob", openJob);
 				// QC 41341
@@ -244,27 +246,139 @@ public class LabelController {
 					map.put("printedLoads", printedLoads);
 				}
 			}
-
-			if (openJob != null && !openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())) {// QC#44423
+			if(openJob != null && ((openJob.getLabelType().equals(LabelType.LABELING_MACHINE) && printLabelSearch.getSearchLabelTypeCode().equals(LabelType.DELIVERY_BY_SHC)) || (openJob.getLabelType().equals(LabelType.LABELING_MACHINE) && printLabelSearch.getSearchLabelTypeCode().equals(LabelType.LABELING_MACHINE)) && !openJob.getLoadNo().equals(printLabelSearch.getLoadNumber()))) {
+				errorLM=true;
+				errorMessages.add(messageSource.getMessage("error.open.job.LM", new Object[] { openJob.getLoadNo() }, user.getLocale()));
+			}
+			else if (openJob != null && !openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())) {// QC#44423
 																										// Labeling
 																										// condition
 																										// added
-				errorMessages.add(messageSource.getMessage("error.open.job.found",
-						new Object[] { openJob.getDeliveryNo(), openJob.getDeliveryLineNo() }, user.getLocale()));
+//				errorMessages.add(messageSource.getMessage("error.open.job.found",
+//						new Object[] { openJob.getDeliveryNo(), openJob.getDeliveryLineNo() }, user.getLocale()));
+				//QC#44423 start
+				List<String> caseIdentifiers = new ArrayList<String>();
+//				Job job = labelDao.getOpenJobByUser(user);
+				// DD: 41527 start
+			
+				// DD: 41527 end
+				List<String> loadIds = new ArrayList<String>();
+				Map<String, List<AvgCostPerLoad>> avgCostloadperLabel = new HashMap<String, List<AvgCostPerLoad>>();
+				if (openJob.getJobLoadList() != null) {
+					for (JobLoad jl : openJob.getJobLoadList()) {
+						// if(!avgCostloadperLabel.get(jl.getLoadId()).equals(jl.getLoadId())) {
+						if (!avgCostloadperLabel.containsKey(jl.getLoadId())) {
+							loadIds.add(jl.getLoadId());
+							caseIdentifiers.add(jl.getCaseIdentifierCd());
+							avgCostloadperLabel.put(jl.getLoadId(),
+									labelDao.getAvgCostLoadPerLabel(jl.getLoadId(), user.getWarehouse().getId(), openJob.getId()));
+						} else {
+							System.out.println(" | load already exists");
+						}
+					}
+				}
+				try {
+					LabelType labelType = labelDao.getLabelTypeByCode(printLabelSearch.getSearchLabelTypeCode(),
+							user.getLanguage().getId());
+					CodeName labelMapType = labelDao.getLabelMapTypeByCode(CodeName.LABEL_MAP_TYPE_SHC_CD,
+							user.getLanguage().getId());
+					UpdateLabelSearch updateLabelSearch = new UpdateLabelSearch();
+					updateLabelSearch.setSearchLabelTypeId(labelType.getId());
+					updateLabelSearch.setSearchLabelMapTypeId(labelMapType.getId());
+					updateLabelSearch.setSearchLabelMapTypeValue(openJob.getShcCode());
+					updateLabelSearch.setLanguageId(user.getLanguage().getId());
+					List<Label> labelList = null;
+					if (StringUtils.isNotBlank(openJob.getShcCode())) {
+						labelList = labelDao.searchLabels(updateLabelSearch);
+					//System.out.println(" | jobReq.getNoLabel(): " + openJob.getNoLabel());
+						LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(),
+								printLabelSearch.getDeliveryLine(), user);
+						if (labelList == null
+								|| labelList.size() == 0 && (labelPrintData.getWarehouse().getWmsTypeCd() != null
+										&& labelPrintData.getWarehouse().getWmsTypeCd().equals("RP2012"))) {
+						// QC#47682 - Commenting LSC FTP process
+						/*
+						 * if(user.getWarehouse().getSendToLscFl() != null &&
+						 * user.getWarehouse().getSendToLscFl().equals("Y") &&
+						 * user.getWarehouse().getWmsTypeCd().equals("RP2012")) {
+						 * FtpHelper.createFile(mapData,avgCostloadperLabel); }
+						 */
+						if (user.getWarehouse().getSendToWmsFl() != null && user.getWarehouse().getSendToWmsFl().equals("Y")
+								&& user.getWarehouse().getWmsTypeCd().equals("RP2012")) {
+							// deliveryDataService.updateWMS(loadIds, user.getWarehouse().getName());
+							// deliveryDataService.updateWMS(caseIdentifiers, "USMC");
+							// deliveryDataService.updateWMS(loadIds, "USMC");
+							// ME: 02/27/2020 - When RP change is made or needs testing, uncomment the line
+							// below and comment out the line above.
+							System.out.println(" | getNoLabel = N - B4 RP call...");
+							deliveryDataService.updateWMS3(loadIds, "USMC", user);
+						}
+					} else {
+						String jobLoadListJSON = openJob.getJobLoadList().get(0).toString();
+						if (StringUtils.isNotBlank(jobLoadListJSON)) {
+							try {
+								JSONArray jobLoadListArray = new JSONArray(jobLoadListJSON);
+								System.out.println("json val " + jobLoadListArray);
+								//
+								// ME: 05/26/2020 - loadIds is set up above based on open job. This one is based
+								// on, I'm assuming,
+								// the items selected by the user (checkbox) So you need to clear the previously
+								// set loadIds List
+								// so this processes only those loads that were selected.
+								loadIds = new ArrayList<String>();
+								for (int i = 0; i < jobLoadListArray.length(); i++) {
+									JSONObject obj = jobLoadListArray.getJSONObject(i);
+									System.out.println("json onj " + obj);
+									loadIds.add(obj.getString("loadId"));
+								}
+							} catch (Exception e) {
+								e.printStackTrace();
+							}
+						}
+						System.out.println(" | getNoLabel = Y - B4 RP call...");
+						deliveryDataService.updateWMS3(loadIds, "USMC", user);
+					}
+						}
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+//				labelDao.insertJobHist(job);
+				// DD; 41527
+				
+				labelDao.insertJobHist(openJob, user.getId());
+				/*
+				 * if(job.getJobLoadList() != null) { labelDao.deleteJobLoad(job.getId());
+				 * for(JobLoad val:job.getJobLoadList()) {
+				 * labelDao.deleteJobLoadLabel(val.getId()); }
+				 * 
+				 * }
+				 */
+
+				// labelDao.deleteJobLoadLabel(job.getJobLoadList().get);
+				deletePrintJob(openJob);
+				successMessages.add("Label job history added successfully");
+				if (!errorMessages.isEmpty())
+					map.put("errorMessages", errorMessages);
+				if (!successMessages.isEmpty())
+					map.put("successMessages", successMessages);
+			
+				
+			
+				//QC#44423 end
 			}
 			
-			else {
+			
 				if (openJob != null && openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())) {
 					existingJob = true;
 				}
-				if (openJob != null && !openJob.getDeliveryLineNo().equals(printLabelSearch.getDeliveryLine())) {// QC#44423
-																											// Labeling
-																											// condition
-																											// added) {
-					errorMessages.add(messageSource.getMessage("error.open.job.found",
-							new Object[] { printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine() },
-							user.getLocale()));
-				} // QC#44423 start
+				/*
+				 * if (openJob != null &&
+				 * !openJob.getDeliveryLineNo().equals(printLabelSearch.getDeliveryLine())) {//
+				 * QC#44423 // Labeling // condition // added) {
+				 * errorMessages.add(messageSource.getMessage("error.open.job.found", new
+				 * Object[] { printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine()
+				 * }, user.getLocale())); }
+				 */ // QC#44423 start
 				/*
 				 * else if
 				 * (LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode())
@@ -275,18 +389,24 @@ public class LabelController {
 				 * user.getLocale())); }
 				 */
 				// QC#44423 end
-				else {
+				
 					// ME: 01/13/2020 - method now returns a boolean so if DO is NOT found it will
 					// not save the job.
+				
+				if(!errorLM) {
 					boolean saveJob = this.printSearchDeliveryBySHC(user, map, errorMessages, successMessages,
 							printLabelSearch);
 					if (!existingJob && map.size() > 0) {
 						if (saveJob) {
+							//QC#44423 start						
+								map.put("labelType",printLabelSearch.getSearchLabelTypeCode());
+								
+							//QC#44423 end
 							savePrintJob(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user, map);
 						}
 					}
-				}
-			}
+				
+		}
 		}
 
 		else if (LabelType.RECEIVING_WAYBILL.equals(printLabelSearch.getSearchLabelTypeCode())) {
@@ -720,6 +840,8 @@ public class LabelController {
 		}
 //		labelDao.insertJobHist(job);
 		// DD; 41527
+		if(jobReq.getSearchLabelTypeCode()!=null) //QC#44423
+		job.setLabelType(jobReq.getSearchLabelTypeCode());
 		labelDao.insertJobHist(job, user.getId());
 		/*
 		 * if(job.getJobLoadList() != null) { labelDao.deleteJobLoad(job.getId());
@@ -1521,8 +1643,12 @@ public class LabelController {
 		job.setDeliveryLineNo(deliveryLineNo);
 		job.setDeliveryNo(deliveryNo);
 		String shc_cd = null;
+		String labelType = null; //QC#44423
 		if (map != null && map.size() > 0) {
 			shc_cd = (String) map.get("shc");
+			job.setLabelType((String)map.get("labelType")); //QC#44423
+			job.setLoadNo((String)map.get("loadNo"));//QC#44423
+			
 		}
 		if (shc_cd != null && !shc_cd.equalsIgnoreCase("")) {
 			job.setShcCode(shc_cd);
@@ -1801,10 +1927,13 @@ public class LabelController {
 
 				printLabel.setNoOfSets(1);
 				printLabel.setIsUpdatedLine(0);
-				 labelDao.insertPrintLabel(printLabel);
+			    labelDao.insertPrintLabel(printLabel);
 				successMessages.add("Record Inserted successfully");
 			} catch (Exception e) {
 				errorMessages.add("Error in inserting row in PrintLabel table");
+				System.out.println(" | " + this.getClass().getName() + ".printLabelMachine() - dbug: " 
+						+ " | Error: " + e.toString());
+				e.printStackTrace();
 			}
 
 			/*
@@ -1923,6 +2052,7 @@ public class LabelController {
 			}
 
 		} catch (Exception e) {
+			errorMessages.add("Error in inserting row in PrintLabel table");
 			System.out.println(" | " + this.getClass().getName() + ".printSearchDeliveryBySHC() - dbug: " + dbug
 					+ " | Error: " + e.toString());
 			e.printStackTrace();

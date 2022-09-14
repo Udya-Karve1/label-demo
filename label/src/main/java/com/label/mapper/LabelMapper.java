@@ -525,7 +525,7 @@ public interface LabelMapper {
 	/* * APLS ENHANCEMENT TO GET ALL JOBS *****/
 	/*** get the job list *****/
 	
-	 @Select("select job_id as jobId, delivery_no as deliveryNo ,delivery_line_no as deliveryLineNo ,bill_to_acct_no as billToAcctNo, ship_to_acct_no as shipToAcctNo,send_to_lsc_fl as sendToLscFl, send_to_wms_fl as sendToWmsFl "
+	 @Select("select job_id as jobId, delivery_no as deliveryNo ,delivery_line_no as deliveryLineNo ,bill_to_acct_no as billToAcctNo, ship_to_acct_no as shipToAcctNo,send_to_lsc_fl as sendToLscFl, send_to_wms_fl as sendToWmsFl,label_type as labelType,case_Identifier as loadNo "
 	 + "from label_own.job order by job_id") List<Job>
 	 getJobList();
 	 
@@ -537,16 +537,27 @@ public interface LabelMapper {
 	 
 	  
 	  @Insert("insert into label_own.job" +
-	  "(delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, create_dt, create_user_id,shc_cd ) "
+	  "(delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, create_dt, create_user_id,case_identifier,shc_cd,label_type ) "
 	  + "values " +
 	  "(#{deliveryNo}, #{deliveryLineNo}, #{billToAcctNo, jdbcType=VARCHAR}, #{shipToAcctNo, jdbcType=VARCHAR}, "
 	  +
-	  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id},#{shcCode,jdbcType=VARCHAR})"
+	  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id},#{loadNo, jdbcType=VARCHAR},#{shcCode,jdbcType=VARCHAR},#{labelType, jdbcType=VARCHAR})"
 	  )
 	  
 	  @SelectKey(statement="select max(job_id) from label_own.job",
 	  keyProperty="id", before=true, resultType=int.class) int
 	  insertJob(Job Job);
+	  @Insert("insert into label_own.job" +
+			  "(delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, create_dt, create_user_id,shc_cd,label_type ) "
+			  + "values " +
+			  "(#{deliveryNo}, #{deliveryLineNo}, #{billToAcctNo, jdbcType=VARCHAR}, #{shipToAcctNo, jdbcType=VARCHAR}, "
+			  +
+			  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id},#{shcCode,jdbcType=VARCHAR},#{labelType})"
+			  )
+			  
+			  @SelectKey(statement="select max(job_id) from label_own.job",
+			  keyProperty="id", before=true, resultType=int.class) int
+			  insertJobDO(Job Job);
 	  
 	/** update into job ***/
  
@@ -561,7 +572,7 @@ public interface LabelMapper {
 	
 	/*** get the job list *****/
 	
-	  @Select("select job_id as jobId, delivery_no as deliveryNo ,delivery_line_no as deliveryLineNo ,bill_to_acct_no as billToAcctNo ,ship_to_acct_no as shipToAcctNo, sent_to_lsc_fl as sendToLscFl, sent_to_wms_fl as sendToWmsFl, seconds_diff as secondsDiff "
+	  @Select("select job_id as jobId, delivery_no as deliveryNo ,delivery_line_no as deliveryLineNo ,bill_to_acct_no as billToAcctNo ,ship_to_acct_no as shipToAcctNo, sent_to_lsc_fl as sendToLscFl, sent_to_wms_fl as sendToWmsFl, seconds_diff as secondsDiff,label_type as labelType,load_id as loadNo "
 	  + "from label_own.job_hist order by job_id") List<Job>
 	  getJobHistList();
 	  
@@ -595,10 +606,10 @@ public interface LabelMapper {
 	 // DD: 41527
 	 @Insert("insert into label_own.job_hist" +
 			  "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, seconds_diff, "
-			  + "create_dt, create_user_id, completed_dt, completed_user_id,shc_cd) "
+			  + "create_dt, create_user_id, completed_dt, completed_user_id,shc_cd,load_id,label_type) "
 			  + "select" +
 			 " job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, (cast(sys_extract_utc(systimestamp) as DATE) - create_dt)*24*60*60 AS DIFF,"
-			 + " create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{userId,jdbcType=INTEGER}, shc_cd "
+			 + " create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{userId,jdbcType=INTEGER}, shc_cd,case_identifier,label_type "
 			  +" from label_own.job where job_id = #{jobId,jdbcType=INTEGER}" )
 			  @SelectKey(statement="select max(job_id) from label_own.job_hist",
 			  keyProperty="id", before=true, resultType=int.class) int insertJobHist(int jobId, int createUserId, int userId);
@@ -763,8 +774,10 @@ public interface LabelMapper {
 					@Result(property = "sentToLscFl", column = "SENT_TO_LSC_FL"),
 					@Result(property = "sentToWmsFl", column = "SENT_TO_WMS_FL"),
 					@Result(property = "createUser.id", column = "CREATE_USER_ID"),
-					@Result(property = "createDt", column = "CREATE_DT") })
-		@Select("select JOB_ID, DELIVERY_NO,DELIVERY_LINE_NO,BILL_TO_ACCT_NO,SHIP_TO_ACCT_NO,SENT_TO_LSC_FL,SENT_TO_WMS_FL,CREATE_USER_ID,CREATE_DT from LABEL_OWN.JOB WHERE CREATE_USER_ID=#{id}")
+					@Result(property = "createDt", column = "CREATE_DT"),
+					@Result(property = "labelType", column = "LABEL_TYPE"),
+					@Result(property = "loadNo", column = "CASE_IDENTIFIER")})
+		@Select("select JOB_ID, DELIVERY_NO,DELIVERY_LINE_NO,BILL_TO_ACCT_NO,SHIP_TO_ACCT_NO,SENT_TO_LSC_FL,SENT_TO_WMS_FL,CREATE_USER_ID,CREATE_DT,CASE_IDENTIFIER,LABEL_TYPE from LABEL_OWN.JOB WHERE CREATE_USER_ID=#{id}")
 		List<Job> getOpenJobByUser(User user);
 		
 		 @Select("select jl.LOAD_ID as loadId, jll.LABEL_QT as labelQt from label_own.job j LEFT OUTER join label_own.job_load jl on j.JOB_ID = jl.JOB_ID LEFT OUTER join label_own.job_load_label jll on jl.JOB_LOAD_ID = jll.JOB_LOAD_ID")
@@ -1140,8 +1153,10 @@ public interface LabelMapper {
 						@Result(property = "sentToLscFl", column = "SENT_TO_LSC_FL"),
 						@Result(property = "sentToWmsFl", column = "SENT_TO_WMS_FL"),
 						@Result(property = "createUser.id", column = "CREATE_USER_ID"),
-						@Result(property = "createDt", column = "CREATE_DT") })
-			@Select("select JOB_ID, DELIVERY_NO,DELIVERY_LINE_NO,BILL_TO_ACCT_NO,SHIP_TO_ACCT_NO,SENT_TO_LSC_FL,SENT_TO_WMS_FL,CREATE_USER_ID,CREATE_DT from LABEL_OWN.JOB "
+						@Result(property = "createDt", column = "CREATE_DT"),
+						@Result(property = "labelType", column = "LABEL_TYPE"),
+						@Result(property = "loadNo", column = "CASE_IDENTIFIER")})
+			@Select("select JOB_ID, DELIVERY_NO,DELIVERY_LINE_NO,BILL_TO_ACCT_NO,SHIP_TO_ACCT_NO,SENT_TO_LSC_FL,SENT_TO_WMS_FL,CREATE_USER_ID,CREATE_DT,CASE_IDENTIFIER,LABEL_TYPE from LABEL_OWN.JOB "
 					+ "WHERE JOB_ID=#{jobId} and DELIVERY_NO=#{deliveryNo} and DELIVERY_LINE_NO=#{deliveryLineNo}")
 			List<Job> getAllOpenJob(String jobId, String deliveryNo, String deliveryLineNo);
 			  
@@ -1186,9 +1201,11 @@ public interface LabelMapper {
 						@Result(property = "shipToAcctNo", column = "ship_to_acct_no"),
 						@Result(property = "sentToLscFl", column = "sent_to_lsc_fl"),
 						@Result(property = "sentToLscFl", column = "SENT_TO_WMS_FL"),
-						@Result(property = "createUser.id", column = "CREATE_USER_ID")})
+						@Result(property = "createUser.id", column = "CREATE_USER_ID"),
+						@Result(property = "labelType", column = "LABEL_TYPE"),
+						@Result(property = "loadNo", column = "CASE_IDENTIFIER")})
 			  @Select("select j.job_id, j.delivery_no, j.delivery_line_no, j.bill_to_acct_no, "
-			  		+ "j.ship_to_acct_no, j.sent_to_lsc_fl, j.sent_to_wms_fl, j.CREATE_USER_ID " + 
+			  		+ "j.ship_to_acct_no, j.sent_to_lsc_fl, j.sent_to_wms_fl, j.CREATE_USER_ID ,j.CASE_IDENTIFIER,j.LABEL_TYPE" + 
 			  		" from label_own.job j " +
 			  		"where job_id= #{jobId}")
 			  Job getJobById(Integer jobId);
@@ -1477,13 +1494,13 @@ public interface LabelMapper {
 		                 
 		                 @Insert("INSERT INTO AOI_OWN.PRINT_LABEL (ID,PRINTCUSTLABELID,DO,LABELCODE,LABELFORMAT,CPN,APN,PN,DC,LOT,DOQTY,LABELTYPE,PRINTNUM,LABELPRINTQTY,NOOFSETS,SETID,CREATEDON,ISUPDATEDLINE)" 
 		                 		+"values"
-		             			+ "(#{id}, #{printCustLabelId}, #{DO}, #{labelCode},#{labelFormat},#{CPN},#{APN},#{PN},#{DC},#{Lot},#{DoQty}, #{labelType},#{printNum},#{labelPrintQty},#{noOfSets},#{setId},cast(sys_extract_utc(systimestamp) as DATE),#{isUpdatedLine})")
+		             			+ "(#{id}, #{printCustLabelId}, #{DO}, #{labelCode, jdbcType=VARCHAR},#{labelFormat, jdbcType=VARCHAR},#{CPN, jdbcType=VARCHAR},#{APN, jdbcType=VARCHAR},#{PN},#{DC, jdbcType=VARCHAR},#{Lot, jdbcType=VARCHAR},#{DoQty, jdbcType=NUMERIC}, #{labelType},#{printNum},#{labelPrintQty, jdbcType=NUMERIC},#{noOfSets},#{setId},cast(sys_extract_utc(systimestamp) as DATE),#{isUpdatedLine})")
 		             	@SelectKey(statement = "select AOI_OWN.PRINT_LABEL_ID_SEQ.nextval from dual", keyProperty = "id", before = true, resultType = String.class)
 		             	int insertPrintLabel(PrintLabel printLabel);
 		                 
 		                 @Insert("INSERT INTO AOI_OWN.PRINT_LABEL (ID,PRINTCUSTLABELID,DO,LABELCODE,CPN,APN,PN,DC,LOT,DOQTY,LABELTYPE,PRINTNUM,LABELPRINTQTY,NOOFSETS,SETID,CREATEDON,ISUPDATEDLINE)" 
 			                 		+"values"
-			             			+ "(#{id}, #{printCustLabelId}, #{DO}, #{labelCode},#{CPN},#{APN},#{PN},#{DC},#{Lot},#{DoQty}, #{labelType},#{printNum},#{labelPrintQty},#{noOfSets},#{setId},cast(sys_extract_utc(systimestamp) as DATE),#{isUpdatedLine})")
+			             			+ "(#{id}, #{printCustLabelId}, #{DO}, #{labelCode, jdbcType=VARCHAR},#{CPN, jdbcType=VARCHAR},#{APN},#{PN},#{DC},#{Lot},#{DoQty}, #{labelType},#{printNum},#{labelPrintQty},#{noOfSets},#{setId},cast(sys_extract_utc(systimestamp) as DATE),#{isUpdatedLine})")
 			             	@SelectKey(statement = "select AOI_OWN.PRINT_LABEL_ID_SEQ.nextval from dual", keyProperty = "id", before = true, resultType = String.class)
 			             	int insertPrintLabelWebsocket(PrintLabel printLabel);
 		                 

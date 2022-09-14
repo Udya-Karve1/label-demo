@@ -130,13 +130,13 @@ function websocketLoadSearch(loadNo){
 		$('#processingModal').modal('hide');
 		var result = JSON.parse(xhr.response);
 		if(result.errorMessages){
-			document.getElementById('errorMessage').innerHTML = 'Error!';
+			document.getElementById('errorMessage').innerHTML = 'Error in inserting record';
 			document.getElementById('errorMessageDiv').style.display = '';
 			return false;
 		}
 		else{
 			worker.port.postMessage(["send",loadNo]);
-			document.getElementById('successMessage').innerHTML = 'Load Number sent sucessfully';
+			document.getElementById('successMessage').innerHTML = 'Inserted record in table and sent Load No to AOI successfully';
 			document.getElementById('successMessageDiv').style.display = '';
 			return false;
 		}

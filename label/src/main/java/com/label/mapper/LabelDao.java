@@ -7,6 +7,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.IntStream;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -372,8 +373,10 @@ public class LabelDao {
 		 return labelMapper.getJobList();
 	 } 
 	 public void insertJob(Job job)
-	 { 
+	 {  if(StringUtils.isNotBlank(job.getLoadNo()))
 		 labelMapper.insertJob(job);
+	 else
+		 labelMapper.insertJobDO(job);
 	 }
 	 public void updateJob(Job job) {
 	 labelMapper.updateJob(job); }

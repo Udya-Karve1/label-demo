@@ -19,7 +19,7 @@ self.addEventListener("connect", function(e) {
 		    }
 			if (e.data[0] === "send") {
 				ws.send(e.data[1]);
-				port.postMessage("Data sent!!");
+				port.postMessage("Inserted record and sent Load No successfully!!");
 		    }
 		    if(ws != null){
 		    	ws.onmessage = function(data){

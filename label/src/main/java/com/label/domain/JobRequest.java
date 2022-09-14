@@ -24,4 +24,5 @@ public class JobRequest {
 	private String shipLineIdCd;
 	//DD: 41527
 	private String jobId;
+	private String searchLabelTypeCode; //QC#44423
 }

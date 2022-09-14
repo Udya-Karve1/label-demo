@@ -12,18 +12,21 @@ var checkedLabelsCount=0;
 var globalUId=0;
 var changedLabelFieldList = [];
 var isPrintPageCalled = 'N';
-var staticWHSLabelList=''; //QC#49325
-var whsLabelStatic='';//QC#49325
-var labelStaticWHSId='';//QC#49325
-var selectedLMLabels = []; //QC#44423
-var totalLoadQuantity=0; //QC#44423
-var mfgPartNum=''; //QC#44423
-var DATE_CODE1=''; //QC#44423
-var LOT_CODE1=''; //QC#44423
-var CUSTOMER_PART_NUMBER=''; //QC#44423
-var mfgCode='';//QC#44423
-var QTY_PER_PACKAGE=0;//QC#44423
 var idleTime = 0;
+//QC#44423 start
+var staticWHSLabelList=''; 
+var whsLabelStatic='';
+var labelStaticWHSId='';
+var selectedLMLabels = []; 
+var totalLoadQuantity=0; 
+var mfgPartNum=''; 
+var DATE_CODE1=''; 
+var LOT_CODE1=''; 
+var CUSTOMER_PART_NUMBER=''; 
+var mfgCode='';
+var QTY_PER_PACKAGE=0;
+
+
 //var ws =null;
 var worker = new SharedWorker("../js/webworker/webWorker.js");
 worker.port.addEventListener("message", function(e) {
@@ -512,15 +515,29 @@ PrintLabel = function() {
 		.getElementById('searchLabelTypeCode').options[document
 			.getElementById('searchLabelTypeCode').selectedIndex].value;		
 		if(openJobData != null) {
-			if (searchLabelTypeCode == 'LBLMH'){
-				document.getElementById('loadNumberLM').value = openJobData.jobLoadList[0].caseIdentifierCd;
-			}
-			else{ //QC#44423 end
+			document
+			.getElementById('searchLabelTypeCode').selectedIndex='1';
+			$('#LBSearchButton').show();
+		if($('#DOSHCinbndSearchButton').show())
+		{
+			$('#DOSHCinbndSearchButton').hide();
+		}
+		$('#inbndLabel').hide();
+		//QC#49325 start
+		$('#StaticWHSLabel').hide();
+		//QC#49325 end
+		$('#DOSHCDiv').hide();
+		$('#LMDiv').show(); //QC#44423
+			//if (searchLabelTypeCode == 'LBLMH'){
+			
+				document.getElementById('loadNumberLM').value = openJobData.loadNo;
+			//}
+			/*else{ //QC#44423 end
 			
 			document.getElementById('delivery').value = openJobData.deliveryNo;
 			document.getElementById('deliveryLine').value = openJobData.deliveryLineNo;
 			document.getElementById('loadNumber').value = '';//QC48068
-			}
+			}*/
 		}
 		$('#errorMessageDiv').hide();
 	}
@@ -2375,6 +2392,9 @@ PrintLabel = function() {
 		var delivery = document.getElementById('delivery').value.trim();
 		var deliveryLine = document.getElementById('deliveryLine').value
 		.trim();
+			var searchLabelTypeCode = document
+			.getElementById('searchLabelTypeCode').options[document
+				.getElementById('searchLabelTypeCode').selectedIndex].value;
 		var chkvalText = '';
 		if (delivery == '' || deliveryLine == '') {
 			valid = false;
@@ -2423,6 +2443,7 @@ PrintLabel = function() {
 				else{
 					formData.append('deliveryNo', delivery);
 					formData.append('deliveryLineNo', deliveryLine);
+					formData.append('searchLabelTypeCode',searchLabelTypeCode);
 					formData.append('noLabel',printLabel.noLabel);
 					var xhr = new XMLHttpRequest();
 					xhr.open('POST', '/label/completePrint', true);
@@ -2443,6 +2464,7 @@ PrintLabel = function() {
 			formData.append('deliveryNo', delivery);
 			formData.append('deliveryLineNo', deliveryLine);
 			formData.append('noLabel',printLabel.noLabel);
+			formData.append('searchLabelTypeCode',searchLabelTypeCode);
 			var xhr = new XMLHttpRequest();
 			xhr.open('POST', '/label/completePrint', true);
 			xhr.onload = function () {
@@ -2782,9 +2804,10 @@ PrintLabel = function() {
 					} else {
 						printLabel.getAoiIpAndPort();						
 						var successMessage = '';
-						for (var i = 0; i < result.successMessages.length; i++) {
+						/*for (var i = 0; i < result.successMessages.length; i++) {
 							successMessage += result.successMessages[i] + "<br/>";
-						}
+						}*/
+						successMessage="Inserted record in table and sent Load No to AOI successfully";
 						document.getElementById('printSuccessMessage').innerHTML = successMessage;
 						document.getElementById('printSuccessMessageDiv').style.display = '';
 						checkedLabelsCount += 1;
@@ -3159,7 +3182,9 @@ PrintLabel = function() {
 			    },
 			    error: function (jqXHR, textStatus, errorThrown)
 			    {
-			          alert(errorThrown);
+			         // alert(errorThrown);
+			          document.getElementById('printErrorMessage').innerHTML = errorThrown;
+			          document.getElementById('printErrorMessageDiv').style.display = '';
 			          return false;
 			    }
 			});
