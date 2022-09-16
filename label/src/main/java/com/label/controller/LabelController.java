@@ -607,9 +607,9 @@ public class LabelController {
 								if(labelField.getLabelTypeField().getLabelApplicationFieldNm().equalsIgnoreCase("SERIAL_NUMBER")) {
 									LabelSerialNoAttrib serialNoAttrib = labelDao.getLabelSerialNoAttrib(label.getId());
 									if(serialNoAttrib.getUseAlphaPrefix().equalsIgnoreCase("Y")) {
-										map.put("serialNo", "A1211");
+										map.put("serialNo", serialNoAttrib.getNextAlphaToUse()+this.getCounterWithReset(999999999,serialNoAttrib.getMaxSizeOfSn()));
 									}else {
-										map.put("serialNo", serialNoAttrib.getNextAlphaToUse()+this.getCounterWithReset(999,999));
+										map.put("serialNo", this.getCounterWithReset(999999,serialNoAttrib.getMaxSizeOfSn()));
 									}
 								}
 								if (StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm())) {
@@ -1200,7 +1200,7 @@ public class LabelController {
 				}
 //				labelRequest.getNamedSubStringMap().put(LabelField.TOTAL_QUANTITY, labelRequest.getTotalQuantity());
 				userInputStringMap.put("DATE_CODE_QTY1", rowWiseQty);
-				userInputStringMap.put("TOTAL_PACKAGES", totalPackages);
+				userInputStringMap.put("TOTAL_PACKAGES", "1");
 				userInputStringMap.remove("PACKAGE_NUMBER");
 			} catch (Exception e) {
 				log.error("Problem parsing JSON string for user input fields", e);
@@ -1671,15 +1671,18 @@ public class LabelController {
 		return map;
 	}
 	
-	public int getCounterWithReset(int num, int resetVal) throws Exception {
-        int retVal = 0;
+	public String getCounterWithReset(long num, int resetVal) throws Exception {
+        long retVal = 0;
+        String counter="";
         try {
               if(num != 0 && resetVal != 0) {
-                     retVal = ((num % resetVal) + 1);
+                     retVal = ((num % 999999) );
               }
+              counter = String.format("%0"+resetVal+"d", retVal);
+              
         } catch(Exception e) {
               throw new Exception("Problem getting next counter value: "+e.toString());
         }
-        return retVal;
+        return counter;
  }
 }

@@ -1294,8 +1294,9 @@ public interface LabelMapper {
 							@Result(property = "labelId", column = "LABEL_ID"),
 							@Result(property = "useAlphaPrefix", column = "USE_ALPHA_PREFIX"),
 							@Result(property = "maxSizeOfSn", column = "MAX_SIZE_OF_SN"),
-							@Result(property = "nextAlphaToUse", column = "NEXT_ALPHA_TO_USE")})						  
-						 @Select(" SELECT ID,LABEL_ID,USE_ALPHA_PREFIX, MAX_SIZE_OF_SN, NEXT_ALPHA_TO_USE FROM LABEL_OWN.LABEL_SERIAL_NO_ATTRIB where LABEL_ID = #{labelId} "
+							@Result(property = "nextAlphaToUse", column = "NEXT_ALPHA_TO_USE"),
+							@Result(property = "labelNm", column = "LABEL_NM")})						  
+						 @Select(" SELECT LSNA.ID,LSNA.LABEL_ID,LSNA.USE_ALPHA_PREFIX, LSNA.MAX_SIZE_OF_SN, LSNA.NEXT_ALPHA_TO_USE, L.LABEL_NM FROM LABEL_OWN.LABEL_SERIAL_NO_ATTRIB LSNA INNER JOIN LABEL_OWN.LABEL L ON LSNA.LABEL_ID=L.LABEL_ID WHERE LSNA.LABEL_ID = #{labelId} "
 						 ) LabelSerialNoAttrib getLabelSerialNoAttrib(Integer labelId);
 				 
 				 @Insert("insert into label_own.label_serial_no_attrib " +

@@ -58,8 +58,9 @@ $(document).ready(function(){
 	updateLabel.labelTable.on('click', 'i.click-serialNumber', function () {
 		var rowTR = $(this).closest('tr');
 		var rowData = updateLabel.labelTable.row(rowTR).data();
-		document.getElementById('labelMapLabelName').innerHTML = rowData.name;
+		document.getElementById('serialNumberAttrib').innerHTML = rowData.name;
 		updateLabel.getSerialNumber(rowData.id);
+//		updateLabel.getLabelMap(rowData.id);
     } );
 	updateLabel.labelTable.on('click', 'i.click-map', function () {
 		var rowTR = $(this).closest('tr');
@@ -797,6 +798,7 @@ UpdateLabel = function() {
 	
 	//QC#49325 end
 	this.getSerialNumber = function(labelId) {
+		updateLabel.savedLabelId = labelId;
 		$('#processingModal').modal('show');
 		
 		var formData = new FormData();
@@ -859,13 +861,13 @@ UpdateLabel = function() {
 			var result = JSON.parse(xhr.response);
     		if (result.errorMessages) {
     			$('#serialNumberModal').modal('hide');
-				document.getElementById('errorMessage').innerHTML = result.errorMessage;
-				document.getElementById('errorMessageDiv').style.display = '';
+				document.getElementById('serialNumberAttribErrorMessage').innerHTML = result.errorMessage;
+				document.getElementById('serialNumberAttribErrorMessageDiv').style.display = '';
     		}
     		if (result.successMessages) {
     			$('#serialNumberModal').modal('hide');
-				document.getElementById('successMessage').innerHTML = result.successMessage;
-				document.getElementById('successMessageDiv').style.display = '';
+				document.getElementById('serialNumberAttribSuccessMessage').innerHTML = result.successMessage;
+				document.getElementById('serialNumberAttribSuccessMessageDiv').style.display = '';
     		}
 		};
 //		SHCType.savedSHCType = null;

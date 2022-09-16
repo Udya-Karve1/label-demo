@@ -1349,6 +1349,7 @@ public class AdminController {
 			
 			try {
 				if(serialNoAttrib.getId() == null) {
+					System.out.println(serialNoAttrib.getLabelIdS());
 					serialNoAttrib.setLabelId(Integer.parseInt(serialNoAttrib.getLabelIdS()));
 					serialNoAttrib.setCreateUser(user);
 					serialNoAttrib.setUpdateUser(user);
