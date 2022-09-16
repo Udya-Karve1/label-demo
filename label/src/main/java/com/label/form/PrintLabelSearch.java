@@ -2,6 +2,8 @@ package com.label.form;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 
 @Data @NoArgsConstructor
 public class PrintLabelSearch {
@@ -31,7 +33,9 @@ public class PrintLabelSearch {
 	private String customerPartNo;
 	private int qtyPerPackage;
 	private String mfgCode;
+	private String poNumber;
+}
+
 	
 	
 	 
-}

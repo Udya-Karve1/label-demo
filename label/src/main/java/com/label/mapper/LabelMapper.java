@@ -1580,4 +1580,53 @@ public interface LabelMapper {
 	                                 @Result(property = "notesTx", column = "notes_tx")})
 	                                 @SelectProvider(type = UserSqlBuilder.class, method = "buildAuditSearch")
 	                                 List<JobProcessAudit> getJobProcessAudittable(JobProcessAuditSearch jobProcessAuditSearch);  
+	                               
+	                            //QC44423 Veoneer Part
+	                               
+	                               @Results(id = "shcVeoneer", value = {
+	   		                            @Result(property = "customerSHCCode", column = "SHC_CODE") })
+	   		                @Select("SELECT SHC_CODE"
+	   		                        + " FROM LABEL_OWN.CUSTOMER_SHC") List<String>
+	   		                         getSHCCode();
+	                               
+	                               @Results(id = "veoneerPartsNo", value = {
+	           							@Result(property = "partNumber", column = "PART_NUMBER") })
+	           						@Select("SELECT PART_NUMBER"
+	        	           						+ " FROM LABEL_OWN.APPROVED_PART" + " WHERE ACTIVE_FL = 'Y'") List<String>
+	        	           						 getVeoneerPartNumber();
+	                               @Results(id = "veoneerMFGId", value = {
+	           							@Result(property = "partMfgId", column = "PART_MFG_ID") })
+	                               @Select("SELECT PART_MFG_ID"
+	   	           						+ " FROM LABEL_OWN.APPROVED_PART" + " WHERE ACTIVE_FL = 'Y'") List<String>
+	   	           						 getVeoneerMFGId();
+	                               @Results(id = "veoneerCustPartNo", value = {
+	           							@Result(property = "custPartNo", column = "CUST_PART_NO") })
+	                               @Select("SELECT CUST_PART_NO"
+	   	           						+ " FROM LABEL_OWN.APPROVED_PART" + " WHERE ACTIVE_FL = 'Y'") List<String>
+	   	           						 getVeoneerCustPartNo();
+	                               @Results(id = "veoneerSupplierCode", value = {
+	           							@Result(property = "supplierCode", column = "SUPPLIER_CODE") })
+	                               @Select("SELECT SUPPLIER_CODE"
+	           						+ " FROM LABEL_OWN.APPROVED_PART" + " WHERE ACTIVE_FL = 'Y'") List<String>
+	           						 getVeoneerSupplierCode();
+	                               
+	                          	 @Insert("insert into label_own.job_hist" +
+	                       			  "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, seconds_diff, "
+	                       			  + "create_dt, create_user_id, completed_dt, completed_user_id,shc_cd,job_status_id,load_id) "
+	                       			  + "select" +
+	                       			 " job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, (cast(sys_extract_utc(systimestamp) as DATE) - create_dt)*24*60*60 AS DIFF,"
+	                       			 + " create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{userId,jdbcType=INTEGER}, shc_cd,#{jobStatusId,jdbcType=INTEGER}, #{loadId,jdbcType=VARCHAR} "
+	                       			  +" from label_own.job where job_id = #{jobId,jdbcType=INTEGER}" )
+	                       			  @SelectKey(statement="select max(job_id) from label_own.job_hist",
+	                       			  keyProperty="id", before=true, resultType=int.class) int insertJobHistory(int jobId ,String loadId,int jobStatusId, int userId);
+	                          	 
+	                          	 @Insert("insert into label_own.job_process_audit" +
+		                       			  "(PROCESS_AUDIT_ID,job_id, PROCESS_AUDIT_TYPE_ID, TRANSACTION_USER_ID, TRANSACTION_DT, NOTES_TX, CREATE_DT, CREATE_USER_ID) "
+		                       			  + "select" +
+		                       			 "#{id},job_id,#{processAudit,jdbcType=INTEGER}, #{userId,jdbcType=INTEGER}, cast(sys_extract_utc(systimestamp) as DATE), #{notes,jdbcType=VARCHAR}, create_dt, create_user_id "
+		                       			  +" from label_own.job_hist where job_id = #{jobId,jdbcType=INTEGER}" )
+	                          	@SelectKey(statement = "select LABEL_OWN.PROCESS_AUDIT_ID.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
+		                          	int insertJobProcessAudit(int jobId , int userId, int processAudit, String notes);
+	                          	
+//	                          	 QC4423 Veoneer part ends
 }

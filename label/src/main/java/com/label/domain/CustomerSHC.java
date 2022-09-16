@@ -11,7 +11,7 @@ import lombok.ToString;
 public class CustomerSHC {
 	private Integer customerSHCTypeID;
 	private Integer customerSHCID;
-	private Integer customerSHCCode;
+	private String customerSHCCode;
 	@ToString.Exclude private User CreateUser;
 	@ToString.Exclude private Date createDt;
 	@ToString.Exclude private User UpdateUser;

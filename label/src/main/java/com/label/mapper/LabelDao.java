@@ -1147,4 +1147,34 @@ public class LabelDao {
         
     }
     //QC4423 JobProcess Audit ends
+    //QC4423 Veoneer Part
+  	public List<String> getSHCCode()
+      {
+          return labelMapper.getSHCCode();
+      }
+  	public List<String> getVeoneerPartNumber()
+      {
+          return labelMapper.getVeoneerPartNumber();
+      }
+  	public List<String> getVeoneerMFGId()
+      {
+          return labelMapper.getVeoneerMFGId();
+      }
+  	public List<String> getVeoneerCustPartNo()
+      {
+          return labelMapper.getVeoneerCustPartNo();
+      }
+  	public List<String> getVeoneerSupplierCode()
+      {
+          return labelMapper.getVeoneerSupplierCode();
+      }
+  	public void insertJobHistory(Integer jobId,String loadId ,Integer jobStatusId,Integer userId)
+  	{
+  		int i = labelMapper.insertJobHistory(jobId, loadId,jobStatusId,userId);
+  	}
+  	public void insertJobProcessAudit(Integer jobId, Integer userId,Integer processAudit,String notes)
+  	{
+  		int i = labelMapper.insertJobProcessAudit(jobId , userId, processAudit, notes);
+  	}
+//  	QC4423 Veoneer part ends
 }

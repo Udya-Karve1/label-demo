@@ -1782,9 +1782,20 @@ PrintLabel = function() {
 			// printLabelResult = result;
 
 			if (result.errorMessages) {
+				var str = 'Y';
+				var str1 = '';
 				var errorMessage = '';
 				for (var i = 0; i < result.errorMessages.length; i++) {
 					errorMessage += result.errorMessages[i] + "<br/>";
+//					#QC44423
+					str1 += result.errorMessages[i];
+					if(str == str1)
+						{
+						document.getElementById('successMessageDiv').style.display = 'none';
+						window.location.replace("/label/printScreen");
+						return false;
+						}
+//					#QC44423 Veoneer part
 				}
 				if(result.openJob != null) {
 					openJobData = result.openJob;
