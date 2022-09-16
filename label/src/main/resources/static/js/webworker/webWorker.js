@@ -23,7 +23,7 @@ self.addEventListener("connect", function(e) {
 		    }
 		    if(ws != null){
 		    	ws.onmessage = function(data){
-		    		 port.postMessage("Server returned = "+data.data);
+		    		 port.postMessage("Id received from server: "+data.data);
 		    	}
 		    	ws.onopen = function(data){
 		    		 port.postMessage("Connected from worker");

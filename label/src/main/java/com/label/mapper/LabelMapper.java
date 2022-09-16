@@ -1494,14 +1494,14 @@ public interface LabelMapper {
 		                 
 		                 @Insert("INSERT INTO AOI_OWN.PRINT_LABEL (ID,PRINTCUSTLABELID,DO,LABELCODE,LABELFORMAT,CPN,APN,PN,DC,LOT,DOQTY,LABELTYPE,PRINTNUM,LABELPRINTQTY,NOOFSETS,SETID,CREATEDON,ISUPDATEDLINE)" 
 		                 		+"values"
-		             			+ "(#{id}, #{printCustLabelId}, #{DO}, #{labelCode, jdbcType=VARCHAR},#{labelFormat, jdbcType=VARCHAR},#{CPN, jdbcType=VARCHAR},#{APN, jdbcType=VARCHAR},#{PN},#{DC, jdbcType=VARCHAR},#{Lot, jdbcType=VARCHAR},#{DoQty, jdbcType=NUMERIC}, #{labelType},#{printNum},#{labelPrintQty, jdbcType=NUMERIC},#{noOfSets},#{setId},cast(sys_extract_utc(systimestamp) as DATE),#{isUpdatedLine})")
-		             	@SelectKey(statement = "select AOI_OWN.PRINT_LABEL_ID_SEQ.nextval from dual", keyProperty = "id", before = true, resultType = String.class)
+		             			+ "(#{id}, #{printCustLabelId}, #{DO}, #{labelCode, jdbcType=VARCHAR},#{labelFormat, jdbcType=VARCHAR},#{cpn, jdbcType=VARCHAR},#{apn, jdbcType=VARCHAR},#{pn},#{dc, jdbcType=VARCHAR},#{Lot, jdbcType=VARCHAR},#{DoQty, jdbcType=NUMERIC}, #{labelType},#{printNum},#{labelPrintQty, jdbcType=NUMERIC},#{noOfSets},#{setId},cast(sys_extract_utc(systimestamp) as DATE),#{isUpdatedLine})")
+		             	@SelectKey(statement = "select AOI_OWN.PRINT_LABEL_ID_SEQ.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
 		             	int insertPrintLabel(PrintLabel printLabel);
 		                 
 		                 @Insert("INSERT INTO AOI_OWN.PRINT_LABEL (ID,PRINTCUSTLABELID,DO,LABELCODE,CPN,APN,PN,DC,LOT,DOQTY,LABELTYPE,PRINTNUM,LABELPRINTQTY,NOOFSETS,SETID,CREATEDON,ISUPDATEDLINE)" 
 			                 		+"values"
-			             			+ "(#{id}, #{printCustLabelId}, #{DO}, #{labelCode, jdbcType=VARCHAR},#{CPN, jdbcType=VARCHAR},#{APN},#{PN},#{DC},#{Lot},#{DoQty}, #{labelType},#{printNum},#{labelPrintQty},#{noOfSets},#{setId},cast(sys_extract_utc(systimestamp) as DATE),#{isUpdatedLine})")
-			             	@SelectKey(statement = "select AOI_OWN.PRINT_LABEL_ID_SEQ.nextval from dual", keyProperty = "id", before = true, resultType = String.class)
+			             			+ "(#{id}, #{printCustLabelId}, #{DO}, #{labelCode, jdbcType=VARCHAR},#{cpn, jdbcType=VARCHAR},#{apn},#{pn},#{dc},#{Lot},#{DoQty}, #{labelType},#{printNum},#{labelPrintQty},#{noOfSets},#{setId},cast(sys_extract_utc(systimestamp) as DATE),#{isUpdatedLine})")
+			             	@SelectKey(statement = "select AOI_OWN.PRINT_LABEL_ID_SEQ.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
 			             	int insertPrintLabelWebsocket(PrintLabel printLabel);
 		                 
 		                 
@@ -1579,7 +1579,41 @@ public interface LabelMapper {
 	                                 @Result(property = "nameTx", column = "process_audit_type"),
 	                                 @Result(property = "notesTx", column = "notes_tx")})
 	                                 @SelectProvider(type = UserSqlBuilder.class, method = "buildAuditSearch")
-	                                 List<JobProcessAudit> getJobProcessAudittable(JobProcessAuditSearch jobProcessAuditSearch);  
+	                                 List<JobProcessAudit> getJobProcessAudittable(JobProcessAuditSearch jobProcessAuditSearch); 
+	                               
+	                               
+	                               
+	                               @Results(id = "getPrintLabelById", value = {
+		   			             			@Result(property = "id", column = "ID", id = true),
+		   			             			@Result(property = "printCustLabelId", column = "PRINTCUSTLABELID"),
+		   			             			@Result(property = "DO", column = "DO"),
+		   			             			@Result(property = "labelCode", column = "LABELCODE"),
+		   			             			@Result(property = "labelFormat", column = "LABELFORMAT"),
+		   			             			@Result(property = "cpn", column = "CPN"),
+		   			             			@Result(property = "apn", column = "APN"),
+		   			             			@Result(property = "pn", column = "PN"),
+		   			             			@Result(property = "dc", column = "DC"),
+		   			             			@Result(property = "lot", column = "LOT"),
+		   			             			@Result(property = "DoQty", column = "DOQTY"),
+		   			             			@Result(property = "labelType", column = "LABELTYPE"),
+		   			             			@Result(property = "printNum", column = "PRINTNUM"),
+		   			             			@Result(property = "labelPrintQty", column = "LABELPRINTQTY"),
+		   			             			@Result(property = "noOfSets", column = "NOOFSETS"),
+		   			             			@Result(property = "setId", column = "SETID"),
+		   			             			@Result(property = "vendorLot", column = "VENDORLOT"),
+		   			             			@Result(property = "attribute1", column = "ATTRIBUTE1"),
+		   			             			@Result(property = "attribute2", column = "ATTRIBUTE2"),
+		   			             			@Result(property = "attribute3", column = "ATTRIBUTE3"),
+		   			             			@Result(property = "attribute4", column = "ATTRIBUTE4"),
+		   			             			@Result(property = "attribute5", column = "ATTRIBUTE5"),
+		   			             			@Result(property = "createdOn", column = "CREATEDON"),
+		   			             			@Result(property = "isUpdatedLine", column = "ISUPDATEDLINE"),
+		   			             			@Result(property = "validationResult", column = "VALIDATIONRESULT"),
+		   			             			@Result(property = "failureReason", column = "FAILUREREASON")})
+		                               @Select("select pl.ID,pl.PRINTCUSTLABELID,pl.DO,pl.LABELCODE,pl.LABELFORMAT,pl.CPN,pl.APN,pl.PN,pl.DC,pl.LOT,pl.DOQTY,pl.LABELTYPE,pl.PRINTNUM,"
+		                               		+ "pl.LABELPRINTQTY,pl.NOOFSETS,pl.SETID,pl.VENDORLOT,pl.ATTRIBUTE1,pl.ATTRIBUTE2,pl.ATTRIBUTE3,pl.ATTRIBUTE4,pl.ATTRIBUTE5,"
+		                               		+ "pl.CREATEDON,pl.ISUPDATEDLINE,pl.VALIDATIONRESULT,pl.FAILUREREASON from AOI_OWN.PRINT_LABEL pl where pl.id = #{aoiIid}")
+		                               PrintLabel getAOIRecord(Integer aoiIid);
 	                               
 	                            //QC44423 Veoneer Part
 	                               
@@ -1587,7 +1621,7 @@ public interface LabelMapper {
 	   		                            @Result(property = "customerSHCCode", column = "SHC_CODE") })
 	   		                @Select("SELECT SHC_CODE"
 	   		                        + " FROM LABEL_OWN.CUSTOMER_SHC") List<String>
-	   		                         getSHCCode();
+	   		                         getCustomerSHCCode();
 	                               
 	                               @Results(id = "veoneerPartsNo", value = {
 	           							@Result(property = "partNumber", column = "PART_NUMBER") })

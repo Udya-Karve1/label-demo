@@ -130,7 +130,7 @@ function websocketLoadSearch(loadNo){
 		$('#processingModal').modal('hide');
 		var result = JSON.parse(xhr.response);
 		if(result.errorMessages){
-			document.getElementById('errorMessage').innerHTML = 'Error in inserting record';
+			document.getElementById('errorMessage').innerHTML = result.errorMessages;
 			document.getElementById('errorMessageDiv').style.display = '';
 			return false;
 		}

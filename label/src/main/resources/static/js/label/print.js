@@ -31,6 +31,10 @@ var QTY_PER_PACKAGE=0;
 var worker = new SharedWorker("../js/webworker/webWorker.js");
 worker.port.addEventListener("message", function(e) {
   console.log("Got message: " + e.data);
+  if(e.data.includes('Id received from server')){
+	  var idArr =e.data.split(": ");
+	  getAOIid(idArr[1]);
+  }
 }, false);
 worker.onmessage = (event) => {
   console.log("Received message from worker: "+event);
@@ -458,6 +462,7 @@ function getWmsType(){
 	xhr.send();
 	return false;
 }
+
 
 
 PrintLabel = function() {
@@ -3273,5 +3278,18 @@ function timerIncrement() {
     	console.log("Timer Incremented!!");
     	 worker.port.postMessage(["send","S*"]);
     }
+}
+//QC#44423
+function getAOIid(id){
+	var formData = new FormData();
+	formData.append('id', id);
+	var xhr = new XMLHttpRequest();
+	xhr.open('POST', '/label/getAOIRecord', true);
+	xhr.onload = function() {
+		var result = JSON.parse(xhr.response);
+	        console.log("Got Load No "+result.LoadNo+" DOQTY "+result.DoQty+" Part No "+result.PN+" from table using id "+id);
+	};
+	xhr.send(formData);
+	return false;
 }
 

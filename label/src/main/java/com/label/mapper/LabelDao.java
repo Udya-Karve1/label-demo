@@ -1138,6 +1138,12 @@ public class LabelDao {
     {
         return labelMapper.getActiveCustomerSHCId();
     }
+    public PrintLabel getAOIRecord(int id)
+    {
+        PrintLabel printLabel =  labelMapper.getAOIRecord(id);
+        return printLabel;
+        
+    }
     //QC44423 JobProcess Audit
     public List<JobProcessAuditType> getFullProcessAuditList() {
         return labelMapper.getFullProcessAuditList();
@@ -1148,9 +1154,9 @@ public class LabelDao {
     }
     //QC4423 JobProcess Audit ends
     //QC4423 Veoneer Part
-  	public List<String> getSHCCode()
+  	public List<String> getCustomerSHCCode()
       {
-          return labelMapper.getSHCCode();
+          return labelMapper.getCustomerSHCCode();
       }
   	public List<String> getVeoneerPartNumber()
       {
