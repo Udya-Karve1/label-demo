@@ -168,7 +168,7 @@ public class LabelDao {
 
 	public void insertUser(User user) {
 		labelMapper.insertUser(user);
-		/*
+		/* commented for QC44423
 		 * if (user.getOperationList() != null) { for (CodeName operation :
 		 * user.getOperationList()) { labelMapper.insertUserOperation(user.getId(),
 		 * operation.getId(), user.getCreateUser().getId()); } }
@@ -181,7 +181,7 @@ public class LabelDao {
 
 	public void updateUser(User user) {
 		labelMapper.updateUser(user);
-		/*
+		/* commented for QC44423
 		 * labelMapper.deleteAllUserOperations(user.getId()); if
 		 * (user.getOperationList() != null) { for (CodeName operation :
 		 * user.getOperationList()) { labelMapper.insertUserOperation(user.getId(),
@@ -373,10 +373,8 @@ public class LabelDao {
 		 return labelMapper.getJobList();
 	 } 
 	 public void insertJob(Job job)
-	 {  if(StringUtils.isNotBlank(job.getLoadNo()))
+	 {  
 		 labelMapper.insertJob(job);
-	 else
-		 labelMapper.insertJobDO(job);
 	 }
 	 public void updateJob(Job job) {
 	 labelMapper.updateJob(job); }
@@ -414,7 +412,7 @@ public class LabelDao {
 	{
 	labelMapper.deleteLabelPrinter(labelPrinterId);
 	}
-
+	
 //	QC- 48067
 	public void deleteWarehouse(Integer id) {
 		labelMapper.deleteAvgCostXref(id);
@@ -978,7 +976,7 @@ public class LabelDao {
 	public Integer getWHSLabelId(String labelName){
 		return labelMapper.getWHSLabelId(labelName);
 	}
-	//QC#44423
+	//QC44423 start
 	public List<ApprovedPart> getApprovedPartsList()
 	{ 
 		return labelMapper.getApprovedParts();
@@ -1098,9 +1096,7 @@ public class LabelDao {
     labelMapper.deleteCustomerSHC(customerSHCID);
     }
 
-//	QC44423 end SHC Type CRUD
-
-	
+  //QC44423 end SHC Type CRUD
 	// QC44423 Handling Re Print start
 	 public List<LabelPrintHistDelivery> getLabelPrintHistDeliveryByLoadNo(String caseIdentifier) 
 	 { 
@@ -1111,7 +1107,6 @@ public class LabelDao {
 		 return labelMapper.getLabelPrintHistDeliveryById(id); 
 	 }
 	// QC44423 Handling Re Print end
-    //QC#44423
     public int getJobIdLM(String deliveryNo)
     {
    return labelMapper.getJobIdLM(deliveryNo);
@@ -1152,8 +1147,8 @@ public class LabelDao {
         return labelMapper.getJobProcessAudittable(jobProcessAuditSearch);
         
     }
-    //QC4423 JobProcess Audit ends
-    //QC4423 Veoneer Part
+    //QC44423 JobProcess Audit ends
+    //QC44423 Veoneer Part
   	public List<String> getCustomerSHCCode()
       {
           return labelMapper.getCustomerSHCCode();
@@ -1182,5 +1177,6 @@ public class LabelDao {
   	{
   		int i = labelMapper.insertJobProcessAudit(jobId , userId, processAudit, notes);
   	}
-//  	QC4423 Veoneer part ends
+	//QC44423 Veoneer part ends
+	//QC44423 ends
 }

@@ -213,7 +213,7 @@ public class AdminController {
 	}
 
 	@RequestMapping(value = "/admin/updateLabel")
-	@PreAuthorize("hasAuthority('LM')")
+	@PreAuthorize("hasAuthority('LM')") //QC44423
 	public ModelAndView updateLabel(Model model) {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
@@ -423,7 +423,7 @@ public class AdminController {
 	}
 
 	@RequestMapping(value = "/admin/updateUser")
-	 @PreAuthorize("hasAuthority('UM')")
+	 @PreAuthorize("hasAuthority('UM')") //QC44423
 	public ModelAndView updateUser(Model model) {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
@@ -462,7 +462,7 @@ public class AdminController {
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
 
-		/*
+		/* commented for QC44423
 		 * List<CodeName> operationList = new ArrayList<CodeName>();
 		 * saveUser.setOperationList(operationList); String userOperationIdListJSON =
 		 * request.getParameter("userOperationIdListJSON"); if
@@ -685,7 +685,7 @@ public class AdminController {
 	}
 
 	@RequestMapping(value = "/admin/getPackagingTypes")
-	@PreAuthorize("hasAuthority('PTM')")
+	@PreAuthorize("hasAuthority('PTM')") //QC44423
 	public ModelAndView getPackagingTypes(Model model) {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
@@ -793,7 +793,7 @@ public class AdminController {
 	}
 
 	@RequestMapping(value = "/admin/getlabelPrinter")
-	@PreAuthorize("hasAuthority('PM')")
+	@PreAuthorize("hasAuthority('PM')") //QC44423
 	public ModelAndView getLabelPrinter(Model model) {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
@@ -906,7 +906,7 @@ public class AdminController {
 	 */
 	/* Controller methods for Label field type */
 	@RequestMapping(value = "/admin/getlabeltypefield")
-	@PreAuthorize("hasAuthority('LFM')")
+	@PreAuthorize("hasAuthority('LFM')") //QC44423
 	public ModelAndView getLabelFieldType(Model model) {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
@@ -1223,7 +1223,7 @@ public class AdminController {
 			map.put("successMessages", successMessages);
 		return map;
 	}
-	// QC#44423 start
+	// QC44423 start
 		@RequestMapping(value = "/admin/getApprovedPart")
 		@PreAuthorize("hasAuthority('AEAP')")
 		public ModelAndView getApprovedParts(Model model) {
@@ -1525,8 +1525,8 @@ public class AdminController {
 		return map;
 		}
 
-		// QC#44423 end
-//		QC#44423 start SHC Type CRUD
+		// QC44423 end
+//		QC44423 start SHC Type CRUD
 		@RequestMapping(value = "/admin/getSHCTypeCode")
 		@PreAuthorize("hasAuthority('SHCT')")
 		public ModelAndView getVeoneerCode(Model model) {
@@ -1628,9 +1628,9 @@ public class AdminController {
 				map.put("successMessages", successMessages);
 			return map;
 		}
-//			QC#44423 end SHC Type CRUD
+//			QC44423 end SHC Type CRUD
 		
-//		QC#44423 start Job Status Type CRUD
+//		QC44423 start Job Status Type CRUD
 		@RequestMapping(value = "/admin/getJobStatusType")
 		@PreAuthorize("hasAuthority('JSTY')")
 		public ModelAndView getJobStatusType(Model model) {
@@ -1732,7 +1732,7 @@ public class AdminController {
 				map.put("successMessages", successMessages);
 			return map;
 		}
-//			QC#44423 end Job Status Type CRUD
+//			QC44423 end Job Status Type CRUD
 		 @RequestMapping(value = "/admin/getcustomerSHC")
 		 @PreAuthorize("hasAuthority('VSHCM')")
 	        public ModelAndView getCustomerSHCs(Model model) {
@@ -1876,5 +1876,6 @@ public class AdminController {
                 }
                 csvWriter.close();
           }
-         //QC 44423 JOB PROCESS AUDIT ENDS
+         //QC44423 JOB PROCESS AUDIT ENDS
+		 //QC44423 ends
 }

@@ -198,13 +198,14 @@ public class LabelController {
 
 			map.put("deliveryNumber", delivery);
 			map.put("deliveryLineNumber", line);
-			map.put("loadNo", printLabelSearch.getLoadNumber()); // QC#44423
+			map.put("loadNo", printLabelSearch.getLoadNumber()); // QC44423
 		}
 		// QC48068 end
 		System.out.println("printLabelSearch final:" + printLabelSearch);
 		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())
-				|| LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode())) { // QC#44423
+				|| LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode())) { // QC44423
 			Job openJob = labelDao.getOpenJobByUser(user);
+			// Edited for QC44423 
 			boolean errorLM = false;
 			LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(),
 					printLabelSearch.getDeliveryLine(), user);
@@ -384,11 +385,11 @@ public class LabelController {
 
 				}
 			}
-			//				 QC4423 Veoneer part ends
+			//				 QC44423 Veoneer part ends
 			if (openJob != null) {
 				map.put("openJob", openJob);
 				// QC 41341
-				/*
+				/* 
 				 * printedLabels=labelDao.getPrintedLabelInfoByJob(printLabelSearch.getDelivery(
 				 * ));
 				 * printedLabels1=labelDao.getPrintedLabelInfo(printLabelSearch.getDelivery());
@@ -427,14 +428,14 @@ public class LabelController {
 				}
 			}
 			
-			/*
+			/* commented for QC44423
 			 * if (openJob != null &&
 			 * !openJob.getDeliveryLineNo().equals(printLabelSearch.getDeliveryLine())) {//
 			 * QC#44423 // Labeling // condition // added) {
 			 * errorMessages.add(messageSource.getMessage("error.open.job.found", new
 			 * Object[] { printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine()
 			 * }, user.getLocale())); }
-			 */ // QC#44423 start
+			 */ // QC44423 start
 			/*
 			 * else if
 			 * (LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode())
@@ -444,12 +445,12 @@ public class LabelController {
 			 * { openJob.getJobLoadList().get(0).getCaseIdentifierCd() },
 			 * user.getLocale())); }
 			 */
-			// QC#44423 end
+			// QC44423 end
 
 			// ME: 01/13/2020 - method now returns a boolean so if DO is NOT found it will
 			// not save the job.
 
-			if (!errorLM) {
+			if (!errorLM) { // QC44423
 				boolean saveJob = this.printSearchDeliveryBySHC(user, map, errorMessages, successMessages,
 						printLabelSearch);
 				if (!existingJob && map.size() > 0) {
@@ -477,7 +478,7 @@ public class LabelController {
 							labelDao.deleteJob(jobId);
 							labelDao.insertJobProcessAudit(jobId, userId, processAudit, notes);
 						}
-						//							 QC4423 Veoneer part ends
+						//							 QC44423 Veoneer part ends
 					}
 				}
 
@@ -2197,4 +2198,5 @@ public class LabelController {
 		map.put("PN", printLabel1.getPn());
 		return map;
 	}
+	//QC44423 ends
 }

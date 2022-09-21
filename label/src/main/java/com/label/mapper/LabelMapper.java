@@ -147,7 +147,7 @@ public interface LabelMapper {
             + "inner join label_own.user_role_operation uro on uro.operation_id = o.operation_id "
             + "left outer join label_own.operation_lang ol on ol.operation_id = o.operation_id and ol.language_id = #{languageId} "
             + "order by nvl(ol.operation_nm, o.operation_nm)")
-    List<CodeName> getOperationList(Integer languageId);
+    List<CodeName> getOperationList(Integer languageId); //Edited for QC44423
 
 	@Results(id = "labelTypeFieldResult", value = { @Result(property = "id", column = "label_type_field_id", id = true),
 			@Result(property = "displayFieldNm", column = "display_field_nm"),
@@ -227,7 +227,7 @@ public interface LabelMapper {
             + "inner join label_own.operation o on o.operation_id = uro.operation_id "
             + "left outer join label_own.operation_lang ol on ol.operation_id = o.operation_id and ol.language_id = #{languageId} "
             + "where u.user_id = #{id} ")
-    List<CodeName> getPermissionsByUserId(int id, Integer languageId);
+    List<CodeName> getPermissionsByUserId(int id, Integer languageId); //Edited for QC44423
 
 	@Insert("insert into label_own.users "
 			+ "(user_id, active_fl, avnet_global_user_id, user_role_id, first_nm, last_nm, language_id, create_user_id, create_dt, update_user_id, update_dt) "
@@ -391,7 +391,7 @@ public interface LabelMapper {
 	@SelectProvider(type = UserSqlBuilder.class, method = "buildUserSearch")
 	List<User> searchUsers(UpdateUserSearch updateUserSearch);
 
-	/*
+	/* commented for QC44423
 	 * @Delete("delete from label_own.user_operation where user_id = #{userId}") int
 	 * deleteAllUserOperations(Integer userId);
 	 * 
@@ -527,7 +527,7 @@ public interface LabelMapper {
 	
 	 @Select("select job_id as jobId, delivery_no as deliveryNo ,delivery_line_no as deliveryLineNo ,bill_to_acct_no as billToAcctNo, ship_to_acct_no as shipToAcctNo,send_to_lsc_fl as sendToLscFl, send_to_wms_fl as sendToWmsFl,label_type as labelType,case_Identifier as loadNo "
 	 + "from label_own.job order by job_id") List<Job>
-	 getJobList();
+	 getJobList();  // Added columns for QC44423
 	 
 	 /*** insert into job ******/
 	 /** get job id if delivery num is given***/
@@ -546,18 +546,7 @@ public interface LabelMapper {
 	  
 	  @SelectKey(statement="select max(job_id) from label_own.job",
 	  keyProperty="id", before=true, resultType=int.class) int
-	  insertJob(Job Job);
-	  @Insert("insert into label_own.job" +
-			  "(delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, create_dt, create_user_id,shc_cd,label_type ) "
-			  + "values " +
-			  "(#{deliveryNo}, #{deliveryLineNo}, #{billToAcctNo, jdbcType=VARCHAR}, #{shipToAcctNo, jdbcType=VARCHAR}, "
-			  +
-			  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id},#{shcCode,jdbcType=VARCHAR},#{labelType})"
-			  )
-			  
-			  @SelectKey(statement="select max(job_id) from label_own.job",
-			  keyProperty="id", before=true, resultType=int.class) int
-			  insertJobDO(Job Job);
+	  insertJob(Job Job); //Added new columns for QC44423
 	  
 	/** update into job ***/
  
@@ -574,7 +563,7 @@ public interface LabelMapper {
 	
 	  @Select("select job_id as jobId, delivery_no as deliveryNo ,delivery_line_no as deliveryLineNo ,bill_to_acct_no as billToAcctNo ,ship_to_acct_no as shipToAcctNo, sent_to_lsc_fl as sendToLscFl, sent_to_wms_fl as sendToWmsFl, seconds_diff as secondsDiff,label_type as labelType,load_id as loadNo "
 	  + "from label_own.job_hist order by job_id") List<Job>
-	  getJobHistList();
+	  getJobHistList(); //Added new columns for QC44423
 	  
 	 /*** insert into label job hist******/
 	/*
@@ -612,7 +601,7 @@ public interface LabelMapper {
 			 + " create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{userId,jdbcType=INTEGER}, shc_cd,case_identifier,label_type "
 			  +" from label_own.job where job_id = #{jobId,jdbcType=INTEGER}" )
 			  @SelectKey(statement="select max(job_id) from label_own.job_hist",
-			  keyProperty="id", before=true, resultType=int.class) int insertJobHist(int jobId, int createUserId, int userId);
+			  keyProperty="id", before=true, resultType=int.class) int insertJobHist(int jobId, int createUserId, int userId); //Added new columns for QC44423
 	 
 		
 	 /** update into label job ***/
@@ -778,7 +767,7 @@ public interface LabelMapper {
 					@Result(property = "labelType", column = "LABEL_TYPE"),
 					@Result(property = "loadNo", column = "CASE_IDENTIFIER")})
 		@Select("select JOB_ID, DELIVERY_NO,DELIVERY_LINE_NO,BILL_TO_ACCT_NO,SHIP_TO_ACCT_NO,SENT_TO_LSC_FL,SENT_TO_WMS_FL,CREATE_USER_ID,CREATE_DT,CASE_IDENTIFIER,LABEL_TYPE from LABEL_OWN.JOB WHERE CREATE_USER_ID=#{id}")
-		List<Job> getOpenJobByUser(User user);
+		List<Job> getOpenJobByUser(User user); //Added new columns for QC44423
 		
 		 @Select("select jl.LOAD_ID as loadId, jll.LABEL_QT as labelQt from label_own.job j LEFT OUTER join label_own.job_load jl on j.JOB_ID = jl.JOB_ID LEFT OUTER join label_own.job_load_label jll on jl.JOB_LOAD_ID = jll.JOB_LOAD_ID")
 	
@@ -1158,7 +1147,7 @@ public interface LabelMapper {
 						@Result(property = "loadNo", column = "CASE_IDENTIFIER")})
 			@Select("select JOB_ID, DELIVERY_NO,DELIVERY_LINE_NO,BILL_TO_ACCT_NO,SHIP_TO_ACCT_NO,SENT_TO_LSC_FL,SENT_TO_WMS_FL,CREATE_USER_ID,CREATE_DT,CASE_IDENTIFIER,LABEL_TYPE from LABEL_OWN.JOB "
 					+ "WHERE JOB_ID=#{jobId} and DELIVERY_NO=#{deliveryNo} and DELIVERY_LINE_NO=#{deliveryLineNo}")
-			List<Job> getAllOpenJob(String jobId, String deliveryNo, String deliveryLineNo);
+			List<Job> getAllOpenJob(String jobId, String deliveryNo, String deliveryLineNo); //Added new columns for QC44423
 			  
 			  @Results(id = "jobsOverXMin", value = {
 						@Result(property = "jobId", column = "JOB_ID"),
@@ -1208,7 +1197,7 @@ public interface LabelMapper {
 			  		+ "j.ship_to_acct_no, j.sent_to_lsc_fl, j.sent_to_wms_fl, j.CREATE_USER_ID ,j.CASE_IDENTIFIER,j.LABEL_TYPE" + 
 			  		" from label_own.job j " +
 			  		"where job_id= #{jobId}")
-			  Job getJobById(Integer jobId);
+			  Job getJobById(Integer jobId); //Added new columns for QC44423
 			  
 			//DD: 41527 end
 			  
@@ -1275,7 +1264,7 @@ public interface LabelMapper {
 				@Select("SELECT label_id FROM LABEL_OWN.LABEL l WHERE l.LABEL_NM  =#{labelName}")
 				int getWHSLabelId(String labelName);
 				
-				//QC#44423
+				//QC44423 start
 				 @Results(id = "approvedPartsId", value = {
 							@Result(property = "approvedPartId", column = "APPROVED_PART_ID"),
 							@Result(property = "approvedPartTypeId", column = "APPROVED_PART_TYPE_ID"),
@@ -1350,19 +1339,10 @@ public interface LabelMapper {
 				 @Result(property = "approvedPartTypeId", column = "APPROVED_PART_TYPE_ID"),
 				 @Result(property = "partTypeName", column = "NAME_TX"),
 				 @Result(property = "activeFl", column = "ACTIVE_FL")
-				 /*
-				 * @Result(property = "createDt", column = "CREATE_DT"),
-				 *
-				 * @Result(property = "createUser.id", column = "CREATE_USER_ID"),
-				 *
-				 * @Result(property = "updateDt", column = "UPDATE_DT"),
-				 *
-				 * @Result(property = "updateUser.id", column = "UPDATE_USER_ID")
-				 */ })
+				 })
 				 @Select("SELECT APPROVED_PART_TYPE_ID,NAME_TX,ACTIVE_FL"
 				 + " FROM LABEL_OWN.APPROVED_PART_TYPE") List<ApprovedPartType>
 				 getApprovedPartTypeList();
-
 
 
 				 @Results(id = "ApprovedPartTypeResult", value = {
@@ -1662,5 +1642,6 @@ public interface LabelMapper {
 	                          	@SelectKey(statement = "select LABEL_OWN.PROCESS_AUDIT_ID.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
 		                          	int insertJobProcessAudit(int jobId , int userId, int processAudit, String notes);
 	                          	
-//	                          	 QC4423 Veoneer part ends
+//	                          	 QC44423 Veoneer part ends
+								//QC44423 end
 }
