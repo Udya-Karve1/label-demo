@@ -5,9 +5,16 @@ var worker = new SharedWorker("../js/webworker/webWorker.js");
 worker.port.addEventListener("message", function(e) {
 	document.getElementById('errorMessageDiv').style.display = 'none';
 	document.getElementById('successMessageDiv').style.display = 'none';
+	if(e.data.includes('Id received from server')){
+		  var idArr =e.data.split(": ");
+		  getAOIid(idArr[1]);
+	  }
+	if(e.data.includes('Connected from worker'))
+	    setConnected(true);
 	if(e.data.includes('Error')){
 		document.getElementById('errorMessage').innerHTML = e.data;
-		document.getElementById('errorMessageDiv').style.display = '';	
+		document.getElementById('errorMessageDiv').style.display = '';
+		setConnected(false);
 	}
 	else
 	{
@@ -15,6 +22,7 @@ worker.port.addEventListener("message", function(e) {
 		document.getElementById('successMessageDiv').style.display = '';
 
 	}
+	
 
     console.log("Got message: " + e.data);
 }, false);
@@ -38,6 +46,7 @@ worker.port.start();
 function setConnected(connected) {
     jq("#connect").prop("disabled", connected);
     jq("#disconnect").prop("disabled", !connected);
+    jq("#send").prop("disabled", !connected);
     if (connected) {
         jq("#conversation").show();
     }
@@ -63,6 +72,7 @@ function connect() {
 	    
 	var url = 'ws://' + jq("#aoiIpAddress").val() + ':' + jq("#aoiPort").val();
     worker.port.postMessage(["connect",url]);
+    if(document.getElementById('successMessage').innerHTML.includes('Connected from worker'))
     setConnected(true);
 	// console.log("Connected!!");
 }
@@ -148,6 +158,7 @@ function websocketLoadSearch(loadNo){
 	}
 
 jq(function () {
+	jq("#send").prop("disabled", true);
     jq("form").on('submit', function (e) {
         e.preventDefault();
     });
@@ -173,4 +184,16 @@ function timerIncrement() {
     	console.log("Timer Incremented!!");
     	 worker.port.postMessage(["send","S*"]);
     }
+}
+function getAOIid(id){
+	var formData = new FormData();
+	formData.append('id', id);
+	var xhr = new XMLHttpRequest();
+	xhr.open('POST', '/label/getAOIRecord', true);
+	xhr.onload = function() {
+		var result = JSON.parse(xhr.response);
+	        console.log("Got Load No "+result.LoadNo+" DOQTY "+result.DoQty+" Part No "+result.PN+" from table using id "+id);
+	};
+	xhr.send(formData);
+	return false;
 }

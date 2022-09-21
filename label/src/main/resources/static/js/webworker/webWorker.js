@@ -5,12 +5,12 @@ self.addEventListener("connect", function(e) {
     var port = e.ports[0]
     port.addEventListener("message", function(e) {
 			if (e.data[0] === "connect") {
-		        if (ws === null) {
+		        //if (ws === null) {
 		            ws = new WebSocket(e.data[1]);
 		            port.postMessage("started connection to " + e.data[1]);
-		        } else {
-		            port.postMessage("reusing connection to " + e.data[1]);
-		        }
+		       // } else {
+		           // port.postMessage("reusing connection to " + e.data[1]);
+		       // }
 		    }
 			if (e.data === "disconnect") {
 				ws.close();

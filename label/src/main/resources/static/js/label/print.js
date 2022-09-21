@@ -25,17 +25,35 @@ var LOT_CODE1='';
 var CUSTOMER_PART_NUMBER=''; 
 var mfgCode='';
 var QTY_PER_PACKAGE=0;
+var aoiConnection=0;
 
 
 //var ws =null;
 var worker = new SharedWorker("../js/webworker/webWorker.js");
-worker.port.addEventListener("message", function(e) {
-  console.log("Got message: " + e.data);
-  if(e.data.includes('Id received from server')){
+worker.port.addEventListener("message", function(e) {	
+document.getElementById('printErrorMessageDiv').style.display = 'none';
+document.getElementById('printSuccessMessageDiv').style.display = 'none';
+
+
+if(e.data.includes('Id received from server')){
 	  var idArr =e.data.split(": ");
 	  getAOIid(idArr[1]);
   }
-}, false);
+else if(e.data.includes('Error')){
+	aoiConnection=2;
+	document.getElementById('printErrorMessage').innerHTML = e.data;
+	document.getElementById('printErrorMessageDiv').style.display = '';
+}
+else if(e.data.includes('Connected from worker')){	
+	aoiConnection=1;
+	printLabel.print('true');
+}
+else
+{
+	document.getElementById('printSuccessMessage').innerHTML = e.data;
+	document.getElementById('printSuccessMessageDiv').style.display = '';
+
+}}, false);
 worker.onmessage = (event) => {
   console.log("Received message from worker: "+event);
 };
@@ -2571,12 +2589,15 @@ PrintLabel = function() {
 		}
 		//QC#44423 start
 		if (searchLabelTypeCode == 'LBLMH') {
+			if(document.getElementById('printLabelPckgType').value != 'OUTER' && aoiConnection != '1'){ //QC#44423
+				printLabel.getAoiIpAndPort();
+			}
 			if($('#calcTotal').val() != $("#loadOty").val()){
 				if(confirm("Calculated Quantity does not match the Total Quantity. Do you want to print the labels anyway?")){
 				}else{
 					cnt++;
 				}
-			}
+			}					
 		}
 		//QC#44423 end
 		if(cnt ==0){
@@ -2604,7 +2625,7 @@ PrintLabel = function() {
 				// No additional data is required
 			}
 			//QC#44423 start
-			else if (searchLabelTypeCode == 'LBLMH') {
+			else if (searchLabelTypeCode == 'LBLMH' ) {
 				// No additional data is required
 				var loadNumberLM=document.getElementById('loadNumberLM').value
 				.trim();
@@ -2784,7 +2805,8 @@ PrintLabel = function() {
 			general.setCookie('labelPrinter', document
 					.getElementById('labelPrinter').value.trim(), 365);
 			general.setCookie('labelTypeCode', searchLabelTypeCode, 365);
-			if(searchLabelTypeCode == 'LBLMH'){ //QC#44423
+			if(searchLabelTypeCode == 'LBLMH' && document.getElementById('printLabelPckgType').value != 'OUTER' && aoiConnection == '1'){ //QC#44423
+				//printLabel.getAoiIpAndPort();
 				formData.append('labelName', document.getElementById('labelname').value.trim());
 				formData.append('shcnumber', document.getElementById('shcnumber').innerHTML.trim());
 				formData.append('DOQty',totalLoadQuantity);
@@ -2809,7 +2831,7 @@ PrintLabel = function() {
 					 mfgCode='';
 					 QTY_PER_PACKAGE=0;
 					
-
+					 aoiConnection=0;
 					if (result.errorMessages) {
 						var errorMessage = '';
 						for (var i = 0; i < result.errorMessages.length; i++) {
@@ -2818,16 +2840,17 @@ PrintLabel = function() {
 						document.getElementById('printErrorMessage').innerHTML = errorMessage;
 						document.getElementById('printErrorMessageDiv').style.display = '';
 					} else {
-						printLabel.getAoiIpAndPort();						
+						printLabel.sendName();
 						var successMessage = '';
 						/*for (var i = 0; i < result.successMessages.length; i++) {
 							successMessage += result.successMessages[i] + "<br/>";
 						}*/
 						successMessage="Inserted record in table and sent Load No to AOI successfully";
-						document.getElementById('printSuccessMessage').innerHTML = successMessage;
-						document.getElementById('printSuccessMessageDiv').style.display = '';
+						/*document.getElementById('printSuccessMessage').innerHTML = successMessage;
+						document.getElementById('printSuccessMessageDiv').style.display = '';*/
 						checkedLabelsCount += 1;
-						if((checkedLabelsCount < checkedLabels.length) && confirm("Do you want to continue printing the next selected labels ?")){
+												
+					    if((checkedLabelsCount < checkedLabels.length) && confirm("Do you want to continue printing the next selected labels ?")){
 							if(isPrintPageCalled == 'Y')
 								printLabel.printPage(1);
 							else
@@ -2875,12 +2898,24 @@ PrintLabel = function() {
 							//
 						
 						}	
+						
 					}
 				};
 				$('#processingModal').modal('show');
 				xhr.send(formData);
 				
 			}
+				else if(searchLabelTypeCode == 'LBLMH' && document.getElementById('printLabelPckgType').value != 'OUTER' && aoiConnection == '0') {
+					document.getElementById('printSuccessMessage').innerHTML = 'Trying to Connect to AOI';
+					document.getElementById('printSuccessMessageDiv').style.display = '';
+					aoiConnection=0;
+				}
+				else if(searchLabelTypeCode == 'LBLMH' && document.getElementById('printLabelPckgType').value != 'OUTER' && aoiConnection == '2'){
+					document.getElementById('printErrorMessage').innerHTML = 'Problem in connecting with AOI';
+					document.getElementById('printErrorMessageDiv').style.display = '';
+					aoiConnection=0;
+				}
+		
 			else{
 			var xhr = new XMLHttpRequest();
 			xhr.open('POST', '/label/print', true);
@@ -3167,7 +3202,10 @@ PrintLabel = function() {
 		//var url = 'ws://' + $('#aoiIpAddress').val() + ':' + $('#aoiPort').val();
 		var url = 'ws://' +obj.ip + ':' + obj.port;
 	    worker.port.postMessage(["connect",url]);
-	    printLabel.sendName();
+	   // printLabel.sendName();
+	  //  var data =  document.getElementById('loadNumberLM').value.trim();
+	  //  worker.port.postMessage(["send",data]);
+	    return false;
 	}
 
 	this.disconnect = function(){
@@ -3177,10 +3215,12 @@ PrintLabel = function() {
 	this.sendName = function(){
 	  //  ws.send(jq("#name").val());
 		//This is needed if you want to pass JSON data
-		var data =  document.getElementById('loadNumberLM').value.trim()
+		
 		//var data = jq("#name").val();
 		//ws.send(data);
-		worker.port.postMessage(["send",data]);
+		 var data =  document.getElementById('loadNumberLM').value.trim();
+		    worker.port.postMessage(["send",data]);
+		
 	}
 
 	this.getAoiIpAndPort = function(){

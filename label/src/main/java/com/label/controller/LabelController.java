@@ -208,6 +208,12 @@ public class LabelController {
 			boolean errorLM = false;
 			LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(),
 					printLabelSearch.getDeliveryLine(), user);
+			if (labelPrintData == null) {
+				errorMessages.add(messageSource.getMessage("error.delivery.line.not.found",
+						new Object[] { printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine() },
+						user.getLocale()));
+			}
+			else {
 			//QC#44423 
 			if (openJob != null && ((openJob.getLabelType().equals(LabelType.LABELING_MACHINE)
 					&& printLabelSearch.getSearchLabelTypeCode().equals(LabelType.DELIVERY_BY_SHC))
@@ -476,6 +482,7 @@ public class LabelController {
 				}
 
 			}
+		}
 		}
 
 		else if (LabelType.RECEIVING_WAYBILL.equals(printLabelSearch.getSearchLabelTypeCode())) {
@@ -1167,7 +1174,8 @@ public class LabelController {
 		Map<String, Object> map = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
-		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())) { // QC#44423
+		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())
+				||(LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode()) && printLabelSearch.getLabelPckgTypeId().equals(2)) ) { // QC#44423
 			int printCount = 0;
 			int pagesToPrint = printLabelSearch.getMultiNoLabel().length;
 			printLabelSearch.setLabelsPerPackage(1);
@@ -1180,18 +1188,17 @@ public class LabelController {
 //								printLabelSearch.getMultiLabelRowQty()[i], printCount,totalPackages,packageNumber);
 
 				// QC#44423 start
-				/*
-				 * if
-				 * (LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode())
-				 * ) { Map<String, String> doMap = new HashMap<>(); doMap =
-				 * redPrairieService.getDoByLoadNumberRP2021(printLabelSearch.getLoadNumber());
-				 * if (doMap.isEmpty()) { printLabelSearch.setDelivery("");
-				 * printLabelSearch.setDeliveryLine(""); } else {
-				 * printLabelSearch.setDelivery(doMap.get("do"));
-				 * printLabelSearch.setDeliveryLine(doMap.get("line"));
-				 * 
-				 * } }
-				 */
+
+				if(LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode())) {
+					Map<String, String> doMap = new HashMap<>(); doMap =
+						redPrairieService.getDoByLoadNumberRP2021(printLabelSearch.getLoadNumber());
+						if (doMap.isEmpty()) { printLabelSearch.setDelivery("");
+						printLabelSearch.setDeliveryLine(""); } else {
+							printLabelSearch.setDelivery(doMap.get("do"));
+							printLabelSearch.setDeliveryLine(doMap.get("line"));
+
+						} }
+				 
 				// QC#44423 end
 				this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request,
 						printLabelSearch.getMultiLabelRowQty()[i], printCount, totalPackages);
