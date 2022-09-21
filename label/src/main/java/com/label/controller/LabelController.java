@@ -198,15 +198,198 @@ public class LabelController {
 
 			map.put("deliveryNumber", delivery);
 			map.put("deliveryLineNumber", line);
+			map.put("loadNo", printLabelSearch.getLoadNumber()); // QC44423
 		}
 		// QC48068 end
 		System.out.println("printLabelSearch final:" + printLabelSearch);
-		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())) {
+		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())
+				|| LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode())) { // QC44423
 			Job openJob = labelDao.getOpenJobByUser(user);
+			// Edited for QC44423 
+			boolean errorLM = false;
+			LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(),
+					printLabelSearch.getDeliveryLine(), user);
+			if (labelPrintData == null) {
+				errorMessages.add(messageSource.getMessage("error.delivery.line.not.found",
+						new Object[] { printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine() },
+						user.getLocale()));
+			}
+			else {
+			//QC#44423 
+			if (openJob != null && ((openJob.getLabelType().equals(LabelType.LABELING_MACHINE)
+					&& printLabelSearch.getSearchLabelTypeCode().equals(LabelType.DELIVERY_BY_SHC))
+					|| (openJob.getLabelType().equals(LabelType.LABELING_MACHINE)
+							&& printLabelSearch.getSearchLabelTypeCode().equals(LabelType.LABELING_MACHINE))
+					&& !openJob.getLoadNo().equals(printLabelSearch.getLoadNumber()))) {
+				errorLM = true;
+				errorMessages.add(messageSource.getMessage("error.open.job.LM", new Object[] { openJob.getLoadNo() },
+						user.getLocale()));
+			} else if (openJob != null && !openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())) {// QC#44423
+				// Labeling
+				// condition
+				// added
+				//				errorMessages.add(messageSource.getMessage("error.open.job.found",
+				//						new Object[] { openJob.getDeliveryNo(), openJob.getDeliveryLineNo() }, user.getLocale()));
+				// QC#44423 start
+				List<String> caseIdentifiers = new ArrayList<String>();
+				//				Job job = labelDao.getOpenJobByUser(user);
+				// DD: 41527 start
+
+				// DD: 41527 end
+				List<String> loadIds = new ArrayList<String>();
+				Map<String, List<AvgCostPerLoad>> avgCostloadperLabel = new HashMap<String, List<AvgCostPerLoad>>();
+				if (openJob.getJobLoadList() != null) {
+					for (JobLoad jl : openJob.getJobLoadList()) {
+						// if(!avgCostloadperLabel.get(jl.getLoadId()).equals(jl.getLoadId())) {
+						if (!avgCostloadperLabel.containsKey(jl.getLoadId())) {
+							loadIds.add(jl.getLoadId());
+							caseIdentifiers.add(jl.getCaseIdentifierCd());
+							avgCostloadperLabel.put(jl.getLoadId(), labelDao.getAvgCostLoadPerLabel(jl.getLoadId(),
+									user.getWarehouse().getId(), openJob.getId()));
+						} else {
+							System.out.println(" | load already exists");
+						}
+					}
+				}
+				try {
+					LabelType labelType = labelDao.getLabelTypeByCode(printLabelSearch.getSearchLabelTypeCode(),
+							user.getLanguage().getId());
+					CodeName labelMapType = labelDao.getLabelMapTypeByCode(CodeName.LABEL_MAP_TYPE_SHC_CD,
+							user.getLanguage().getId());
+					UpdateLabelSearch updateLabelSearch = new UpdateLabelSearch();
+					updateLabelSearch.setSearchLabelTypeId(labelType.getId());
+					updateLabelSearch.setSearchLabelMapTypeId(labelMapType.getId());
+					updateLabelSearch.setSearchLabelMapTypeValue(openJob.getShcCode());
+					updateLabelSearch.setLanguageId(user.getLanguage().getId());
+					List<Label> labelList = null;
+					if (StringUtils.isNotBlank(openJob.getShcCode())) {
+						labelList = labelDao.searchLabels(updateLabelSearch);
+						// System.out.println(" | jobReq.getNoLabel(): " + openJob.getNoLabel());
+						//						LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(),
+						//								printLabelSearch.getDeliveryLine(), user);
+						if (labelList == null
+								|| labelList.size() == 0 && (labelPrintData.getWarehouse().getWmsTypeCd() != null
+								&& labelPrintData.getWarehouse().getWmsTypeCd().equals("RP2012"))) {
+							// QC#47682 - Commenting LSC FTP process
+							/*
+							 * if(user.getWarehouse().getSendToLscFl() != null &&
+							 * user.getWarehouse().getSendToLscFl().equals("Y") &&
+							 * user.getWarehouse().getWmsTypeCd().equals("RP2012")) {
+							 * FtpHelper.createFile(mapData,avgCostloadperLabel); }
+							 */
+							if (user.getWarehouse().getSendToWmsFl() != null
+									&& user.getWarehouse().getSendToWmsFl().equals("Y")
+									&& user.getWarehouse().getWmsTypeCd().equals("RP2012")) {
+								// deliveryDataService.updateWMS(loadIds, user.getWarehouse().getName());
+								// deliveryDataService.updateWMS(caseIdentifiers, "USMC");
+								// deliveryDataService.updateWMS(loadIds, "USMC");
+								// ME: 02/27/2020 - When RP change is made or needs testing, uncomment the line
+								// below and comment out the line above.
+								System.out.println(" | getNoLabel = N - B4 RP call...");
+								deliveryDataService.updateWMS3(loadIds, "USMC", user);
+							}
+						} else {
+							String jobLoadListJSON = openJob.getJobLoadList().get(0).toString();
+							if (StringUtils.isNotBlank(jobLoadListJSON)) {
+								try {
+									JSONArray jobLoadListArray = new JSONArray(jobLoadListJSON);
+									System.out.println("json val " + jobLoadListArray);
+									//
+									// ME: 05/26/2020 - loadIds is set up above based on open job. This one is based
+									// on, I'm assuming,
+									// the items selected by the user (checkbox) So you need to clear the previously
+									// set loadIds List
+									// so this processes only those loads that were selected.
+									loadIds = new ArrayList<String>();
+									for (int i = 0; i < jobLoadListArray.length(); i++) {
+										JSONObject obj = jobLoadListArray.getJSONObject(i);
+										System.out.println("json onj " + obj);
+										loadIds.add(obj.getString("loadId"));
+									}
+								} catch (Exception e) {
+									e.printStackTrace();
+								}
+							}
+							System.out.println(" | getNoLabel = Y - B4 RP call...");
+							deliveryDataService.updateWMS3(loadIds, "USMC", user);
+						}
+					}
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+				//				labelDao.insertJobHist(job);
+				// DD; 41527
+
+				labelDao.insertJobHist(openJob, user.getId());
+				/*
+				 * if(job.getJobLoadList() != null) { labelDao.deleteJobLoad(job.getId());
+				 * for(JobLoad val:job.getJobLoadList()) {
+				 * labelDao.deleteJobLoadLabel(val.getId()); }
+				 * 
+				 * }
+				 */
+
+				// labelDao.deleteJobLoadLabel(job.getJobLoadList().get);
+				deletePrintJob(openJob);
+				successMessages.add("Label job history added successfully");
+				if (!errorMessages.isEmpty())
+					map.put("errorMessages", errorMessages);
+				if (!successMessages.isEmpty())
+					map.put("successMessages", successMessages);
+
+				// QC#44423 end
+			}
+
+			if (openJob != null && openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())) {
+				existingJob = true;
+			}
+			//QC#44423
+			String str = labelPrintData.getSpecialHandlingCode();
+			List<String> arr = new ArrayList<String>();
+			arr = labelDao.getCustomerSHCCode();
+			int match = 0;
+			String[] myArray = new String[arr.size()];
+			myArray = arr.toArray(myArray);
+			for (int i = 0; i < myArray.length; i++) {
+				String str1 = myArray[i];
+				if (!errorLM && LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode()) && str.equals(str1)) {
+					errorMessages.add(messageSource.getMessage("shc.invalid", null, user.getLocale()));
+				}
+				// QC4423
+				if (!errorLM && LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode()) && str.equals(str1)) {
+					List<String> Veoneer1 = new ArrayList<String>();
+					Veoneer1 = labelDao.getVeoneerPartNumber();
+					List<String> Veoneer2 = new ArrayList<String>();
+					Veoneer2 = labelDao.getVeoneerMFGId();
+					List<String> Veoneer3 = new ArrayList<String>();
+					Veoneer3 = labelDao.getVeoneerCustPartNo();
+					List<String> Veoneer4 = new ArrayList<String>();
+					Veoneer4 = labelDao.getVeoneerSupplierCode();
+					String[] myArray1 = new String[Veoneer1.size()];
+					myArray1 = Veoneer1.toArray(myArray1);
+					String[] myArray2 = new String[Veoneer2.size()];
+					myArray2 = Veoneer2.toArray(myArray2);
+					String[] myArray3 = new String[Veoneer3.size()];
+					myArray3 = Veoneer3.toArray(myArray3);
+					String[] myArray4 = new String[Veoneer4.size()];
+					myArray4 = Veoneer4.toArray(myArray4);
+
+					for (int j = 0; j < myArray1.length; j++) {
+						if (!(labelPrintData.getMfgPartNumber()).equals(myArray1[j])
+								|| !(labelPrintData.getMfgCode()).equals(myArray2[j])
+								|| !(labelPrintData.getCustomerPartNumber()).equals(myArray3[j])
+								|| !(labelPrintData.getPoNumber()).equals(myArray4[j])) {
+							match = 1;
+						}
+					}
+
+				}
+			}
+			//				 QC44423 Veoneer part ends
 			if (openJob != null) {
 				map.put("openJob", openJob);
 				// QC 41341
-				/*
+				/* 
 				 * printedLabels=labelDao.getPrintedLabelInfoByJob(printLabelSearch.getDelivery(
 				 * ));
 				 * printedLabels1=labelDao.getPrintedLabelInfo(printLabelSearch.getDelivery());
@@ -244,26 +427,56 @@ public class LabelController {
 					map.put("printedLoads", printedLoads);
 				}
 			}
+			
+			/* commented for QC44423
+			 * if (openJob != null &&
+			 * !openJob.getDeliveryLineNo().equals(printLabelSearch.getDeliveryLine())) {//
+			 * QC#44423 // Labeling // condition // added) {
+			 * errorMessages.add(messageSource.getMessage("error.open.job.found", new
+			 * Object[] { printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine()
+			 * }, user.getLocale())); }
+			 */ // QC44423 start
+			/*
+			 * else if
+			 * (LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode())
+			 * && openJob != null &&
+			 * !openJob.getDeliveryLineNo().equals(printLabelSearch.getDeliveryLine())) {
+			 * errorMessages.add(messageSource.getMessage("error.open.job.LM", new Object[]
+			 * { openJob.getJobLoadList().get(0).getCaseIdentifierCd() },
+			 * user.getLocale())); }
+			 */
+			// QC44423 end
 
-			if (openJob != null && !openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())) {
-				errorMessages.add(messageSource.getMessage("error.open.job.found",
-						new Object[] { openJob.getDeliveryNo(), openJob.getDeliveryLineNo() }, user.getLocale()));
-			} else {
-				if (openJob != null && openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())) {
-					existingJob = true;
-				}
-				if (openJob != null && !openJob.getDeliveryLineNo().equals(printLabelSearch.getDeliveryLine())) {
-					errorMessages.add(messageSource.getMessage("error.open.job.found",
-							new Object[] { printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine() },
-							user.getLocale()));
-				} else {
-					// ME: 01/13/2020 - method now returns a boolean so if DO is NOT found it will
-					// not save the job.
-					boolean saveJob = this.printSearchDeliveryBySHC(user, map, errorMessages, successMessages,
-							printLabelSearch);
-					if (!existingJob && map.size() > 0) {
-						if (saveJob) {
-							savePrintJob(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user, map);
+			// ME: 01/13/2020 - method now returns a boolean so if DO is NOT found it will
+			// not save the job.
+
+			if (!errorLM) { // QC44423
+				boolean saveJob = this.printSearchDeliveryBySHC(user, map, errorMessages, successMessages,
+						printLabelSearch);
+				if (!existingJob && map.size() > 0) {
+					if (saveJob) {
+						// QC#44423 start
+						map.put("labelType", printLabelSearch.getSearchLabelTypeCode());
+
+						// QC#44423 end
+						savePrintJob(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user, map);
+						//							QC44423 Veoneer part
+						if (match == 1) {
+							PopupFrame.show();
+							errorMessages.add(messageSource.getMessage("abc.y", null, user.getLocale()));
+
+							getJobId(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user.getId());
+							int jobId = labelDao.getJobId(printLabelSearch.getDelivery(),
+									printLabelSearch.getDeliveryLine(), user.getId());
+							int userId = user.getId();
+							String notes = ("Part " + labelPrintData.getMfgPartNumber()
+							+ " was not found in the approved parts list.Job was automatically cancelled");
+							int processAudit = 1;
+							int jobStatusId = 2;
+							String loadId = printLabelSearch.getLoadNumber();
+							labelDao.insertJobHistory(jobId, loadId, jobStatusId, userId);
+							labelDao.deleteJob(jobId);
+							labelDao.insertJobProcessAudit(jobId, userId, processAudit, notes);
 						}
 						//							 QC44423 Veoneer part ends
 					}
@@ -728,6 +941,8 @@ public class LabelController {
 		}
 //		labelDao.insertJobHist(job);
 		// DD; 41527
+		if(jobReq.getSearchLabelTypeCode()!=null) //QC#44423
+			job.setLabelType(jobReq.getSearchLabelTypeCode());
 		labelDao.insertJobHist(job, user.getId());
 		/*
 		 * if(job.getJobLoadList() != null) { labelDao.deleteJobLoad(job.getId());
@@ -996,6 +1211,19 @@ public class LabelController {
 //						String packageNumber=String.valueOf(j);
 //						this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request,
 //								printLabelSearch.getMultiLabelRowQty()[i], printCount,totalPackages,packageNumber);
+				// QC#44423 start
+
+				if(LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode())) {
+					Map<String, String> doMap = new HashMap<>(); doMap =
+						redPrairieService.getDoByLoadNumberRP2021(printLabelSearch.getLoadNumber());
+						if (doMap.isEmpty()) { printLabelSearch.setDelivery("");
+						printLabelSearch.setDeliveryLine(""); } else {
+							printLabelSearch.setDelivery(doMap.get("do"));
+							printLabelSearch.setDeliveryLine(doMap.get("line"));
+
+						} }
+				 
+				// QC#44423 end
 				this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request,
 						printLabelSearch.getMultiLabelRowQty()[i], printCount, totalPackages);
 //						printCount = printCount + 1;
@@ -1516,8 +1744,11 @@ public class LabelController {
 		job.setDeliveryLineNo(deliveryLineNo);
 		job.setDeliveryNo(deliveryNo);
 		String shc_cd = null;
+		String labelType = null; //QC#44423
 		if (map != null && map.size() > 0) {
 			shc_cd = (String) map.get("shc");
+			job.setLabelType((String)map.get("labelType")); //QC#44423
+			job.setLoadNo((String)map.get("loadNo"));//QC#44423
 		}
 		if (shc_cd != null && !shc_cd.equalsIgnoreCase("")) {
 			job.setShcCode(shc_cd);
@@ -1672,5 +1903,326 @@ public class LabelController {
 		map.put("labelsListWHS", labelsListWHS);
 		return map;
 	}
+	
+	// QC#44423
+		@RequestMapping(value = "/label/websocketScreen")
+		public ModelAndView websocketScreen(ModelMap model) {
+
+			User user = labelDao.getAuthenticatedlUser();
+			if (user.getWarehouse() == null || user.getWarehouse().getId() == null || user.getLabelPrinter() == null
+					|| user.getLabelPrinter().getLabelPrinterId() == null) {
+	// The user must have their warehouse set before they can print a label
+				return new ModelAndView("redirect:../admin/userSettings");
+			}
+
+			Map<String, Object> params = new HashMap<>();
+			params.put("labelTypeList", labelDao.getLabelTypeList(user.getLanguage().getId()));
+			params.put("themeTxPath", user.getThemeTxPath());
+			params.put("labelPrinterList", labelDao.getActiveLabelPrinter());
+
+			params.put("printerName", user.getLabelPrinter().getPrinterNm());
+			params.put("printer", user.getLabelPrinter().getLabelPrinterId());
+
+			if (!StringUtils.equals(yamlConfig.getEnvironment(), "prod")) {
+				// makes testing easier so i don't have to enter a value each time
+
+				params.put("delivery", "8008590248");
+				params.put("deliveryLine", "420");
+
+			}
+
+			return new ModelAndView("websocket/websocket", params);
+		}
+
+		@RequestMapping(value = "/label/getAoiIpAndPort")
+		@ResponseBody
+		public Map<String, Object> getAoiIpAndPort(HttpServletRequest request) {
+			Map<String, Object> map = new HashMap<String, Object>();
+
+			try {
+
+				String ip = labelDao.getEnvPropByName("AoiIpAddress");
+				String port = labelDao.getEnvPropByName("AoiPort");
+				map.put("ip", ip);
+				map.put("port", port);
+			} catch (Exception e) {
+				log.error("getAoiIpAndPort Error", e);
+				map.put("message", e.getMessage());
+			}
+			return map;
+
+		}
+
+		@RequestMapping(value = "/label/printLM")
+		@ResponseBody
+		public Map<String, Object> printLabelMachine(@ModelAttribute PrintLabelSearch printLabelSearch,
+				HttpServletRequest request) {
+
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> map = new HashMap<>();
+			List<String> errorMessages = new ArrayList<String>();
+			List<String> successMessages = new ArrayList<String>();
+			if (LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode())) { // QC#44423
+				Map<String, String> doMap = new HashMap<>();
+				try {
+					System.out.println("Inside printLabelMachine method");
+					doMap = redPrairieService.getDoByLoadNumberRP2021(printLabelSearch.getLoadNumber());
+					if (doMap.isEmpty()) {
+						printLabelSearch.setDelivery("");
+						printLabelSearch.setDeliveryLine("");
+						errorMessages.add("Delivery Not Found");
+					} else {
+						printLabelSearch.setDelivery(doMap.get("do"));
+						printLabelSearch.setDeliveryLine(doMap.get("line"));
+					}
+					PrintLabel printLabel = new PrintLabel();
+
+					if (printLabelSearch.getDelivery() != null) {
+						int jobId = labelDao.getJobIdLM(printLabelSearch.getDelivery());
+						printLabel.setPrintCustLabelId(String.valueOf(jobId));
+						printLabel.setSetId(jobId);
+					}
+
+					if (StringUtils.isNotBlank(printLabelSearch.getLoadNumber()))
+						printLabel.setDO(printLabelSearch.getLoadNumber());
+					else
+						errorMessages.add("Please Provide Load Number");
+
+					if (StringUtils.isNotBlank(printLabelSearch.getLabelName()))
+						printLabel.setLabelFormat(
+								String.valueOf(labelDao.getLabelIdLM(printLabelSearch.getLabelName() + ".btw")));
+
+					if (StringUtils.isNotBlank(printLabelSearch.getShcnumber()))
+						printLabel.setLabelCode(printLabelSearch.getShcnumber());
+
+					if (StringUtils.isNotBlank(printLabelSearch.getCustomerPartNo()))
+						printLabel.setCpn(printLabelSearch.getCustomerPartNo());
+
+					if (StringUtils.isNotBlank(printLabelSearch.getMfgPartNum())) {
+						if (StringUtils.isNotBlank(printLabelSearch.getMfgCode()))
+							printLabel.setApn(printLabelSearch.getMfgCode() + printLabelSearch.getMfgPartNum());
+						else
+							printLabel.setApn("ZZZ" + printLabelSearch.getMfgPartNum());
+						printLabel.setPn(printLabelSearch.getMfgPartNum());
+					} else
+						errorMessages.add("Please provide MFG Part number");
+
+					if (StringUtils.isNotBlank(printLabelSearch.getDateCode1()))
+						printLabel.setDc(printLabelSearch.getDateCode1());
+
+					if (StringUtils.isNotBlank(printLabelSearch.getLotCode1()))
+						printLabel.setLot(printLabelSearch.getLotCode1());
+
+					if (printLabelSearch.getDOQty() != 0)
+						printLabel.setDoQty(printLabelSearch.getDOQty());
+
+					if (StringUtils.isNotBlank(printLabelSearch.getLabelType()))
+						printLabel.setLabelType(labelDao.getPackagingTypeIdLM(printLabelSearch.getLabelType()));
+					else
+						errorMessages.add("Label Type is not found");
+
+					printLabel.setPrintNum(1);
+					if (printLabelSearch.getQtyPerPackage() != 0)
+						printLabel.setLabelPrintQty(printLabelSearch.getQtyPerPackage());
+
+					printLabel.setNoOfSets(1);
+					printLabel.setIsUpdatedLine(0);
+				    labelDao.insertPrintLabel(printLabel);
+					successMessages.add("Record Inserted successfully");
+				} catch (Exception e) {
+					errorMessages.add("Error in inserting row in PrintLabel table");
+					System.out.println(" | " + this.getClass().getName() + ".printLabelMachine() - dbug: " 
+							+ " | Error: " + e.toString());
+					e.printStackTrace();
+				}
+
+				/*
+				 * int printCount = 0; int
+				 * pagesToPrint=printLabelSearch.getMultiNoLabel().length;
+				 * printLabelSearch.setLabelsPerPackage(1); for (int i = 0; i < pagesToPrint;
+				 * i++) { String totalPackages= printLabelSearch.getMultiNoLabel()[i]; int
+				 * totalLabel = this.returnAsInteger(totalPackages)==null ? 0 :
+				 * this.returnAsInteger(totalPackages); //QC#44423 start
+				 * if(LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode(
+				 * ))) { Map<String,String> doMap= new HashMap<>();
+				 * doMap=redPrairieService.getDoByLoadNumberRP2021(printLabelSearch.
+				 * getLoadNumber()); if(doMap.isEmpty()) { printLabelSearch.setDelivery("");
+				 * printLabelSearch.setDeliveryLine(""); }else {
+				 * printLabelSearch.setDelivery(doMap.get("do"));
+				 * printLabelSearch.setDeliveryLine(doMap.get("line"));
+				 * 
+				 * } } //QC#44423 end this.printDeliveryBySHC(user, map, errorMessages,
+				 * successMessages, printLabelSearch, request,
+				 * printLabelSearch.getMultiLabelRowQty()[i], printCount,totalPackages); }
+				 */
+			} else {
+				errorMessages.add("Label type " + printLabelSearch.getSearchLabelTypeCode() + " not ready.");
+			}
+
+			if (!errorMessages.isEmpty())
+				map.put("errorMessages", errorMessages);
+			if (!successMessages.isEmpty())
+				map.put("successMessages", successMessages);
+			return map;
+		}
+
+		@RequestMapping(value = "/label/websocketLoadSearch")
+		@ResponseBody
+		public Map<String, Object> websocketLoadSearch(@ModelAttribute PrintLabelSearch printLabelSearch,
+				HttpServletRequest request) {
+
+			System.out.println("websocketSearch before call:" + printLabelSearch);
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> map = new HashMap<String, Object>();
+			List<String> errorMessages = new ArrayList<String>();
+			List<String> successMessages = new ArrayList<String>();
+			if (StringUtils.isNotBlank(printLabelSearch.getLoadNumber())
+					&& !StringUtils.isNotBlank(printLabelSearch.getDelivery())
+					&& !StringUtils.isNotBlank(printLabelSearch.getDeliveryLine())) {
+				Map<String, String> doMap = new HashMap<>();
+				String delivery = null;
+				String line = null;
+				doMap = redPrairieService.getDoByLoadNumberRP2021(printLabelSearch.getLoadNumber());
+				if (doMap.isEmpty()) {
+					printLabelSearch.setDelivery("");
+					printLabelSearch.setDeliveryLine("");
+				} else {
+					delivery = doMap.get("do");
+					line = doMap.get("line");
+					printLabelSearch.setDelivery(delivery);
+					printLabelSearch.setDeliveryLine(line);
+				}
+
+				map.put("deliveryNumber", delivery);
+				map.put("deliveryLineNumber", line);
+			} else {
+				errorMessages.add("Label type " + printLabelSearch.getSearchLabelTypeCode() + " not ready.");
+			}
+
+			int dbug = 0;
+			try {
+				LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(),
+						printLabelSearch.getDeliveryLine(), user);
+				if (labelPrintData == null) {
+					dbug = 1;
+					errorMessages.add(messageSource.getMessage("error.delivery.line.not.found",
+							new Object[] { printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine() },
+							user.getLocale()));
+				} else {
+
+					PrintLabel printLabel = new PrintLabel();
+					if (printLabelSearch.getDelivery() != null) {
+						int jobId = labelDao.getJobIdLM(printLabelSearch.getDelivery());
+						printLabel.setPrintCustLabelId(String.valueOf(jobId));
+						printLabel.setSetId(jobId);
+					}
+					if (StringUtils.isNotBlank(printLabelSearch.getLoadNumber()))
+						printLabel.setDO(printLabelSearch.getLoadNumber());
+					else
+						errorMessages.add("Please Provide Load Number");
+					if (StringUtils.isNotBlank(labelPrintData.getSpecialHandlingCode()))
+						printLabel.setLabelCode(labelPrintData.getSpecialHandlingCode());
+					if (StringUtils.isNotBlank(labelPrintData.getCustomerPartNumber()))
+						printLabel.setCpn(labelPrintData.getCustomerPartNumber());
+					if (StringUtils.isNotBlank(labelPrintData.getMfgPartNumber())) {
+						if (StringUtils.isNotBlank(labelPrintData.getMfgCode()))
+							printLabel.setApn(labelPrintData.getMfgCode() + labelPrintData.getMfgPartNumber());
+						else
+							printLabel.setApn("ZZZ" + labelPrintData.getMfgPartNumber());
+						printLabel.setPn(labelPrintData.getMfgPartNumber());
+					} else
+						errorMessages.add("Please provide MFG Part number");
+					if (StringUtils.isNotBlank(labelPrintData.getDateCode1()))
+						printLabel.setDc(labelPrintData.getDateCode1());
+					if (StringUtils.isNotBlank(labelPrintData.getLotCode1()))
+						printLabel.setLot(labelPrintData.getLotCode1());
+					if (labelPrintData.getDeliveryQty() != null)
+						printLabel.setDoQty(Integer.valueOf(labelPrintData.getDeliveryQty()));
+					if (StringUtils.isNotBlank(printLabelSearch.getLabelType()))
+						printLabel.setLabelType(Integer.valueOf(printLabelSearch.getLabelType()));
+					else
+						errorMessages.add("Label Type is not found");
+					printLabel.setPrintNum(1);
+					if (printLabelSearch.getQtyPerPackage() != 0)
+						printLabel.setLabelPrintQty(printLabelSearch.getQtyPerPackage());
+					printLabel.setNoOfSets(1);
+					printLabel.setIsUpdatedLine(0);
+					labelDao.insertPrintLabelWebsocket(printLabel);
+					successMessages.add("Record Inserted successfully");
+				}
+
+			} catch (Exception e) {
+				errorMessages.add("Error in inserting row in PrintLabel table");
+				System.out.println(" | " + this.getClass().getName() + ".printSearchDeliveryBySHC() - dbug: " + dbug
+						+ " | Error: " + e.toString());
+				e.printStackTrace();
+			}
+			if (!errorMessages.isEmpty())
+				map.put("errorMessages", errorMessages);
+			if (!successMessages.isEmpty())
+				map.put("successMessages", successMessages);
+			return map;
+
+		}
+
+
+		//QC44423 Handling Re Print start
+		@RequestMapping(value = "/label/getPrintLabelHistory")
+		@ResponseBody
+		public Map<String, Object> getPrintLabelHistory(@ModelAttribute LabelPrintHistDelivery labelPrintHistDelivery, HttpServletRequest request) {
+//			User user = labelDao.getAuthenticatedlUser();
+			String caseIdentifier = labelPrintHistDelivery.getCaseIdentifier();
+			Map<String, Object> params = new HashMap<String, Object>();
+
+			params.put("printLabelHisList", labelDao.getLabelPrintHistDeliveryByLoadNo(caseIdentifier));
+			return params;
+		}
+		
+		@RequestMapping(value = "/label/rePrint")
+		@ResponseBody
+		public Map<String, Object> rePrint(@ModelAttribute LabelPrintHistDelivery labelPrintHistDelivery, HttpServletRequest request) {
+
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> map = new HashMap<>();
+			List<String> errorMessages = new ArrayList<String>();
+			List<String> successMessages = new ArrayList<String>();
+			LabelResponse labelResponse = null;
+			Integer id = labelPrintHistDelivery.getId();
+			LabelPrintHistDelivery hist = labelDao.getLabelPrintHistDeliveryById(id);
+			if(hist.getRePrintFl() == null || hist.getRePrintFl().equalsIgnoreCase("N")) {
+				hist.setRePrintFl("Y");
+			}
+			String xml = hist.getXml();
+			if(hist.getLabelPackageTypeName().equalsIgnoreCase("DEVICE") || hist.getLabelPackageTypeName().equalsIgnoreCase("INNER")) {
+				labelResponse = bartenderLabelService.rePrint(xml, user);
+			}else {
+				labelResponse = bartenderLabelService.rePrint(xml, user);
+			}
+			if(labelResponse.isSuccess()) {
+				successMessages.add(labelResponse.getMessage());
+			}else {
+				errorMessages.add(labelResponse.getMessage()) ;
+			}
+			hist.setCreateUser(user);
+			
+			if (!errorMessages.isEmpty())
+				map.put("errorMessages", errorMessages);
+			if (!successMessages.isEmpty())
+				map.put("successMessages", successMessages);
+			return map;
+		}
+		//QC44423 Handling Re Print end
+		@RequestMapping(value = "/label/getAOIRecord")
+		@ResponseBody
+		public Map<String, Object> getAOIRecord(@ModelAttribute PrintLabel printLabel, HttpServletRequest request) {
+			Map<String, Object> map = new HashMap<>();
+			PrintLabel printLabel1 = labelDao.getAOIRecord(printLabel.getId());
+			map.put("LoadNo", printLabel1.getDO());
+			map.put("DoQty", printLabel1.getDoQty());
+			map.put("PN", printLabel1.getPn());
+			return map;
+		}
+		//QC44423 ends
+	
 
 }
