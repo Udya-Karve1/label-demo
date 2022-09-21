@@ -20,7 +20,7 @@ import com.label.domain.AvgCostPerLoad;
 import com.label.domain.AvgCostXref;
 import com.label.domain.CodeName;
 import com.label.domain.Country;
-import com.label.domain.CustomerSHC;
+import com.label.domain.DateCodeStartDates;
 import com.label.domain.EnvironmentProperty;
 import com.label.domain.Job;
 import com.label.domain.JobAudit;
@@ -976,207 +976,33 @@ public class LabelDao {
 	public Integer getWHSLabelId(String labelName){
 		return labelMapper.getWHSLabelId(labelName);
 	}
-	//QC44423 start
-	public List<ApprovedPart> getApprovedPartsList()
+//	QC49345 start 
+	public List<DateCodeStartDates> getDateCodeStartDatesList()
 	{ 
-		return labelMapper.getApprovedParts();
-	} 
-	public ApprovedPart getApprovedPartById(Integer approvedPartId) {
-		return labelMapper.getApprovedPartById(approvedPartId);
+		List<DateCodeStartDates> dateCodeStartDates = labelMapper.getDateCodeStartDatesList();
+		for(DateCodeStartDates date: dateCodeStartDates ) {
+			SimpleDateFormat format = new SimpleDateFormat("MM/dd/yyyy");
+			date.setFormatDate(format.format(date.getStartingDate()));
+		}
+		return dateCodeStartDates;
 	}
-	public void insertApprovedPart(ApprovedPart approvedPart)
+	public void insertDateCodeStartDate(DateCodeStartDates startDate)
 	{
-		labelMapper.insertApprovedPart(approvedPart);
+		labelMapper.insertDateCodeStartDate(startDate);
 	}
-	public void updateApprovedPart(ApprovedPart approvedPart) 
+	public void updateDateCodeStartDate(DateCodeStartDates startDate) 
 	{
-	labelMapper.updateApprovedPart(approvedPart);
+	labelMapper.updateDateCodeStartDate(startDate);
 	}
-	public void deleteApprovedPart(Integer approvedPart) 
+	public DateCodeStartDates getDateCodeStartDateById(Integer id) {
+		return labelMapper.getDateCodeStartDateById(id);
+	}
+	public DateCodeStartDates getDateCodeStartDateByYear(String year) {
+		return labelMapper.getDateCodeStartDateByYear(year);
+	}
+	public void deleteDateCodeStartDate(Integer id) 
 	{
-	labelMapper.deleteApprovedPart(approvedPart);
+		labelMapper.deleteDateCodeStartDate(id);
 	}
-	public List<JobProcessAuditType> getJobProcessAuditType()
-	{ 
-		return labelMapper.getJobProcessAuditType();
-	}
-	public JobProcessAuditType getAuditTypeById(Integer processAuditTypeId) {
-		return labelMapper.getAuditTypeById(processAuditTypeId);
-	}
-	public void insertAuditType(JobProcessAuditType jobProcessAuditType)
-	{
-		labelMapper.insertAuditType(jobProcessAuditType);
-	}
-	public void updateAuditType(JobProcessAuditType jobProcessAuditType) 
-	{
-	labelMapper.updateAuditType(jobProcessAuditType);
-	}
-	public void deleteAuditType(Integer processAuditTypeId) 
-	{
-	labelMapper.deleteAuditType(processAuditTypeId);
-	}
-	public List<ApprovedPartType> getApprovedPartTypeList()
-	{
-	return labelMapper.getApprovedPartTypeList();
-	}
-	public void insertApprovedPartType(ApprovedPartType approvedPartType)
-	{
-	labelMapper.insertApprovedPartType(approvedPartType);
-	}
-	public void updateApprovedPartType(ApprovedPartType approvedPartType)
-	{
-	labelMapper.updateApprovedPartType(approvedPartType);
-	}
-
-	public void deleteApprovedPartType(Integer approvedPartTypeId)
-	{
-	labelMapper.deleteApprovedPartType(approvedPartTypeId);
-	}
-	public ApprovedPartType getApprovedbyId(Integer approvedPartTypeId) {
-	return labelMapper.getApprovedbyId(approvedPartTypeId);
-	}
-//	QC44423 start SHC Type CRUD
-	public List<SHCType> getSHCTypeList()
-	{ 
-		return labelMapper.getSHCTypeList();
-	}
-	public void insertSHCType(SHCType shcType)
-	{
-		labelMapper.insertSHCType(shcType);
-	}
-	public void updateSHCType(SHCType shcType) 
-	{
-	labelMapper.updateSHCType(shcType);
-	}
-	public SHCType getSHCTypeById(Integer shcTypeId) {
-		return labelMapper.getSHCTypeById(shcTypeId);
-	}
-	public void deleteSHCType(Integer shcTypeId) 
-	{
-	labelMapper.deleteSHCType(shcTypeId);
-	}
-//	QC44423 end SHC Type CRUD
-//	QC44423 start Job Status Type CRUD
-	public List<JobStatusType> getJobStatusTypeList()
-	{ 
-		return labelMapper.getJobStatusTypeList();
-	}
-	public void insertJobStatusType(JobStatusType jobStatusType)
-	{
-		labelMapper.insertJobStatusType(jobStatusType);
-	}
-	public void updateJobStatusType(JobStatusType jobStatusType) 
-	{
-	labelMapper.updateJobStatusType(jobStatusType);
-	}
-	public JobStatusType getJobStatusTypeById(Integer jobStatusId) {
-		return labelMapper.getJobStatusTypeById(jobStatusId);
-	}
-	public void deleteJobStatusType(Integer jobStatusId) 
-	{
-	labelMapper.deleteJobStatusType(jobStatusId);
-	}
-	public List<CustomerSHC> getCustomerSHCsList()
-    {
-        return labelMapper.getCustomerSHCs();
-    }
-    public void updateCustomerSHC(CustomerSHC customerSHC)
-    {
-    labelMapper.updateCustomerSHC(customerSHC);
-    }
-    public CustomerSHC getCustomerSHCByID(Integer customerSHCID) {
-        return labelMapper.getCustomerSHCByID(customerSHCID);
-    }
-    public void insertCustomerSHC(CustomerSHC customerSHC)
-    {
-        labelMapper.insertCustomerSHC(customerSHC);
-    }
-    public void deleteCustomerSHC(Integer customerSHCID)
-    {
-    labelMapper.deleteCustomerSHC(customerSHCID);
-    }
-
-  //QC44423 end SHC Type CRUD
-	// QC44423 Handling Re Print start
-	 public List<LabelPrintHistDelivery> getLabelPrintHistDeliveryByLoadNo(String caseIdentifier) 
-	 { 
-		 return labelMapper.getLabelPrintHistDeliveryByLoadNo(caseIdentifier); 
-	 }
-	 public LabelPrintHistDelivery getLabelPrintHistDeliveryById(Integer id) 
-	 { 
-		 return labelMapper.getLabelPrintHistDeliveryById(id); 
-	 }
-	// QC44423 Handling Re Print end
-    public int getJobIdLM(String deliveryNo)
-    {
-   return labelMapper.getJobIdLM(deliveryNo);
-    }
-    public int getLabelIdLM(String labelName)
-    {
-   return labelMapper.getLabelIdLM(labelName);
-    }
-    public int getPackagingTypeIdLM(String packageName)
-    {
-   return labelMapper.getPackagingTypeIdLM(packageName);
-    }
-    public void insertPrintLabel(PrintLabel printLabel) {
-		labelMapper.insertPrintLabel(printLabel);
-	}
-    public void insertPrintLabelWebsocket(PrintLabel printLabel) {
-		labelMapper.insertPrintLabelWebsocket(printLabel);
-	}
-    public List<Integer> getActiveApprovedPartTypeId()
-    {
-        return labelMapper.getActiveApprovedPartTypeId();
-    }
-    public List<Integer> getActiveCustomerSHCId()
-    {
-        return labelMapper.getActiveCustomerSHCId();
-    }
-    public PrintLabel getAOIRecord(int id)
-    {
-        PrintLabel printLabel =  labelMapper.getAOIRecord(id);
-        return printLabel;
-        
-    }
-    //QC44423 JobProcess Audit
-    public List<JobProcessAuditType> getFullProcessAuditList() {
-        return labelMapper.getFullProcessAuditList();
-    }
-    public List<JobProcessAudit> getJobProcessAudittable(JobProcessAuditSearch jobProcessAuditSearch) {
-        return labelMapper.getJobProcessAudittable(jobProcessAuditSearch);
-        
-    }
-    //QC44423 JobProcess Audit ends
-    //QC44423 Veoneer Part
-  	public List<String> getCustomerSHCCode()
-      {
-          return labelMapper.getCustomerSHCCode();
-      }
-  	public List<String> getVeoneerPartNumber()
-      {
-          return labelMapper.getVeoneerPartNumber();
-      }
-  	public List<String> getVeoneerMFGId()
-      {
-          return labelMapper.getVeoneerMFGId();
-      }
-  	public List<String> getVeoneerCustPartNo()
-      {
-          return labelMapper.getVeoneerCustPartNo();
-      }
-  	public List<String> getVeoneerSupplierCode()
-      {
-          return labelMapper.getVeoneerSupplierCode();
-      }
-  	public void insertJobHistory(Integer jobId,String loadId ,Integer jobStatusId,Integer userId)
-  	{
-  		int i = labelMapper.insertJobHistory(jobId, loadId,jobStatusId,userId);
-  	}
-  	public void insertJobProcessAudit(Integer jobId, Integer userId,Integer processAudit,String notes)
-  	{
-  		int i = labelMapper.insertJobProcessAudit(jobId , userId, processAudit, notes);
-  	}
-	//QC44423 Veoneer part ends
-	//QC44423 ends
+//	QC49345 end 
 }

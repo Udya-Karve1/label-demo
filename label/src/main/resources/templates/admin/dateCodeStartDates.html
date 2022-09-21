@@ -1,0 +1,117 @@
+<!-- QC49345 Date Code Start Dates CRUD Page -->
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<title th:text="#{date.code.start.dates}">Date Code Start Dates</title>
+<!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
+</head>
+<body class="screenshot">
+	<header th:replace="fragments/general.html :: header"></header>
+	<div class='ui-main'>
+		<h3 th:text="#{date.code.start.dates}">Date Code Start Dates</h3>
+		<div class="alert alert-success col-md-12 p-2" id="successMessageDiv" style="display: none;">
+			<div id="successMessage"></div>
+		</div>
+		<div class="alert alert-danger col-md-12 p-2" id="errorMessageDiv" style="display: none;">
+			<div id="errorMessage"></div>
+		</div>
+
+		<div class="card col-md-12 p-1">
+			<div class="card-body p-1">
+				<div class="form-row mb-1">
+					<div class="form-group col-md-12 mb-1">
+						<div style="float: right; padding-right: 15PX">
+
+
+							<button class="btn btn-success" id="addButton" type="button" th:text="#{add.new.year.and.start.date}">Add New Start Date and Year</button>
+
+						</div>
+					</div>
+				</div>
+
+				<br />
+				<div id="dateCodeStartDatesTablediv" class="col-md-12">
+					<table id="dateCodeStartDatesTable"
+						class="table table-striped table-bordered compact"
+						style="width: 100%">
+						<thead>
+							<tr>							
+								<!-- <th class="text-center sortingth" th:text="#{id}">Id</th> -->
+								<th class="text-center sortingth" th:text="#{year}">Year</th>
+								<th class="text-center sortingth" th:text="#{start.date}">Start Date</th>
+								<th class="text-center sortingth" th:text="#{edit}">Action</th>
+								<th class="text-center sortingth" th:text="#{delete}">Delete</th>
+							</tr>
+						</thead>
+					</table>
+				</div>
+			</div>
+			</div>
+		</div>
+	<div class="modal" id="AddNewYearStartDateModal" tabindex="-1"
+		role="dialog" aria-labelledby="AddNewYearStartDateModalLabel"
+		aria-hidden="true" data-backdrop="static" data-keyboard="false">
+		<div class="modal-dialog modal-lg" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h4 class="modal-title" id="AddNewYearStartDateModalLabel"
+						th:text="#{add.year.and.start.date}">Add Year and Start Date</h4>
+					<h4 class="modal-title" id="EditYearStartDateModalLabel"
+						th:text="#{edit.year.and.start.date}">Edit Year and Start Date</h4>
+					<button type="button" class="close" data-dismiss="modal"
+						aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body">
+					<div class="alert alert-danger p-2"
+						id="errorMessageDiv" style="display: none;">
+						<div id="errorMessage"></div>
+					</div>
+					<form id="AddNewYearStartDateForm" class="col-md-12 p-1" novalidate>
+						<div class="pl-1 pr-4">
+							<div class="form-group">
+								<div class="row">
+    								<div class="col-md-2">
+									<label for="year" class="font-weight-bold" th:text="#{year}">Year</label>
+									</div>
+    								<div class="col-md-4">
+									<input type="number" class="form-control" id="year"
+									maxlength="100" required>
+									</div>
+								</div>
+							</div>
+							<div class="form-group">
+								<div class="row">
+    								<div class="col-md-2">
+										<label for="startingDate" class="font-weight-bold" th:text="#{start.date}">Start Date</label>
+										</div>
+    									<div class="col-md-4">
+										<input type="date" class="form-control" id="startingDate"
+										maxlength="100" required>
+									</div>
+								</div>
+							</div>
+						</div>					
+					</form>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-primary" id="saveDateCode"
+						th:text="#{save}">Save</button>
+
+
+					<button type="button" class="btn btn-primary" id="cancelButton"
+						th:text="#{cancel1}">Cancel</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+
+	<div th:replace="fragments/general.html :: processingModal"></div>
+	<div th:replace="fragments/general.html :: createIncModalDiv"></div>
+	<th:block th:include="fragments/general.html :: jsScripts"></th:block>
+	<script th:src="@{/js/admin/dateCodeStartDates.js}"></script>
+</body>
+</html>
