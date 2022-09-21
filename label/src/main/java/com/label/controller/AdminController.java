@@ -513,6 +513,7 @@ public class AdminController {
 				labelDao.updateUser(saveUser);
 				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
 			}
+		}
 
 		if (!errorMessages.isEmpty())
 			map.put("errorMessages", errorMessages);
