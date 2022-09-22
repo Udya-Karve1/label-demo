@@ -100,8 +100,8 @@ $(document)
 		    });
 		    //QC#44423 end
 			
-			document.getElementById('rePrintButton')
-			.addEventListener('click', printLabel.callPrintLabelHistory);
+//			document.getElementById('rePrintButton')
+//			.addEventListener('click', printLabel.callPrintLabelHistory);
 			document.getElementById('cancelButton1')
 			.addEventListener('click', printLabel.close);
 			$('[data-toggle="tooltip"]').tooltip({
@@ -145,6 +145,16 @@ $(document)
 					'click', printLabel.completePrint);
 			document.getElementById('LMCompleteButton').addEventListener(
 					'click', printLabel.completePrint);//QC#44423
+			
+			document.getElementById('okMsgButton').addEventListener(
+					'click', printLabel.refresh);//QC#44423 Veoneer Part
+			
+			$('#ErrorMessageShow').modal({  //QC44423 Veoneer Part
+				keyboard : false, // block escape from hiding modal
+				show : false, // do not show modal in this call
+				backdrop : 'static' // do not hide modal when user
+					// clicks screen
+			});
 
 			$('#processingModal').modal({
 				keyboard : false, // block escape from hiding modal
@@ -1629,9 +1639,10 @@ PrintLabel = function() {
 	            });
 	        }
 		}
-        //
-
-		
+      }
+	
+	this.refresh = function() {   //QC44423 Veoneer Part
+		window.location.replace("/label/printScreen");
 	}
 	
 	this.search = function() {
@@ -1808,19 +1819,22 @@ PrintLabel = function() {
 
 
 			// printLabelResult = result;
-
+			//QC44423 Veoneer Part
 			if (result.errorMessages) {
 				var str = 'Y';
 				var str1 = '';
 				var errorMessage = '';
 				for (var i = 0; i < result.errorMessages.length; i++) {
 					errorMessage += result.errorMessages[i] + "<br/>";
-//					#QC44423
+			   
 					str1 += result.errorMessages[i];
 					if(str == str1)
 						{
+						$('#processingModal').modal('hide');
 						document.getElementById('successMessageDiv').style.display = 'none';
-						window.location.replace("/label/printScreen");
+						$('#ErrorMessageShow').modal('show');
+						$('#ErrorMessageShow').trigger("reset");
+						$("#ErrorMessageShow").removeClass('was-validated');
 						return false;
 						}
 //					#QC44423 Veoneer part

@@ -26,8 +26,8 @@
 	      <li class="nav-item" sec:authorize="hasAuthority('PRINT')">
 	        <a class="nav-link" href="/label/printScreen" th:text="#{print.label}">Print Label</a>
 	      </li>
-	       <li class="nav-item" sec:authorize="hasAuthority('PRINT')">
-	        <a class="nav-link" href="/label/websocketScreen" >Websocket Test Page</a>
+	       <li class="nav-item" sec:authorize="hasAnyAuthority('WEBSK')">
+	        <a class="nav-link" href="/label/websocketScreen" th:text="#{websocket.page}">Websocket Test Page</a>
 	      </li> <!-- Added for QC44423 --> 
 	      <li class="nav-item">
 	        <a class="nav-link" href="/admin/userSettings" th:text="#{user.settings}">User Settings</a>
@@ -40,7 +40,7 @@
 	          <a class="dropdown-item" href="/report/LabelReports" th:text="#{label.report.name}" sec:authorize="hasAuthority('REPRT')">Label Report(s)</a>
 	        </div>
 	      </li>
-	      <li class="nav-item dropdown" sec:authorize="hasAnyAuthority('SYSCN','JOBMT','AEAP','SHCT','VSHCM','LM','UM','PTM','APT','JPAT','JPA','PM','LFM')">
+	      <li class="nav-item dropdown" sec:authorize="hasAnyAuthority('SYSCN','JOBMT','AEAP','SHCT','VSHCM','LM','UM','PTM','APT','JPAT','JPA','PM','LFM','DCSD')">
 	        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" th:text="#{admin}">Admin</a>
 	        <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
 	          <!-- <a class="dropdown-item" href="/admin/updateLabel" th:text="#{update.label}" sec:authorize="hasAuthority('EDLAB')">Update Label</a>-->

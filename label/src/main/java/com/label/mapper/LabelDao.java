@@ -1179,26 +1179,14 @@ public class LabelDao {
 	    }
 	    //QC44423 JobProcess Audit ends
 	    //QC44423 Veoneer Part
-	  	public List<String> getCustomerSHCCode()
+	    public List<String> getCustomerSHCCode(String shcId)
 	      {
-	          return labelMapper.getCustomerSHCCode();
+	          return labelMapper.getCustomerSHCCode(shcId);
 	      }
-	  	public List<String> getVeoneerPartNumber()
-	      {
-	          return labelMapper.getVeoneerPartNumber();
-	      }
-	  	public List<String> getVeoneerMFGId()
-	      {
-	          return labelMapper.getVeoneerMFGId();
-	      }
-	  	public List<String> getVeoneerCustPartNo()
-	      {
-	          return labelMapper.getVeoneerCustPartNo();
-	      }
-	  	public List<String> getVeoneerSupplierCode()
-	      {
-	          return labelMapper.getVeoneerSupplierCode();
-	      }
+	    public List<String> getVeoneerPartNumbers(String partNumber,String partMfgId ,String custPartNo, String supplierCode)
+		{ 
+	 		return labelMapper.getVeoneerPartNumbers(partNumber, partMfgId, custPartNo, supplierCode);
+			} 
 	  	public void insertJobHistory(Integer jobId,String loadId ,Integer jobStatusId,Integer userId)
 	  	{
 	  		int i = labelMapper.insertJobHistory(jobId, loadId,jobStatusId,userId);

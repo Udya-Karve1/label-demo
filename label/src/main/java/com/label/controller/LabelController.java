@@ -17,6 +17,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.ui.ModelMap;
@@ -53,7 +54,6 @@ import com.label.fileUpload.FtpHelper;
 import com.label.form.LabelPrintHistorySearch;
 import com.label.form.PrintLabelSearch;
 import com.label.form.UpdateLabelSearch;
-import com.label.form.PopupFrame;
 import com.label.mapper.LabelDao;
 import com.label.model.DateCode;
 import com.label.model.LabelPrintData;
@@ -207,6 +207,7 @@ public class LabelController {
 			Job openJob = labelDao.getOpenJobByUser(user);
 			// Edited for QC44423 
 			boolean errorLM = false;
+			boolean match=true;
 			LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(),
 					printLabelSearch.getDeliveryLine(), user);
 			if (labelPrintData == null) {
@@ -216,6 +217,22 @@ public class LabelController {
 			}
 			else {
 			//QC#44423 
+				//QC#44423 VeoneerPart start
+				List<String> CustomerSHCId = labelDao.getCustomerSHCCode(labelPrintData.getSpecialHandlingCode());
+
+						 if(!errorLM && LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode()) && (!CustomerSHCId.isEmpty()))
+						 {
+							 errorMessages.add(messageSource.getMessage("shc.invalid", null, user.getLocale()));
+					 }
+						 if(!errorLM && LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode()) && (!CustomerSHCId.isEmpty()))
+							{
+								List<String> ApprovedPartId = labelDao.getVeoneerPartNumbers(labelPrintData.getMfgPartNumber(),labelPrintData.getMfgCode(),labelPrintData.getCustomerPartNumber(),labelPrintData.getPoNumber());
+								if(ApprovedPartId.isEmpty())
+								{
+									match=false;
+								}
+							}
+						 //QC44423 Veoneer Part end
 			if (openJob != null && ((openJob.getLabelType().equals(LabelType.LABELING_MACHINE)
 					&& printLabelSearch.getSearchLabelTypeCode().equals(LabelType.DELIVERY_BY_SHC))
 					|| (openJob.getLabelType().equals(LabelType.LABELING_MACHINE)
@@ -339,53 +356,32 @@ public class LabelController {
 
 				// QC#44423 end
 			}
+			//QC44423 Veoneer Part
+			 if(match==false)
+			 {
+				 if(openJob == null)
+				 {
+				map.put("labelType",printLabelSearch.getSearchLabelTypeCode());
+				 map.put("shc", labelPrintData.getSpecialHandlingCode());
+				 savePrintJob(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user, map);
+				 }
+				 getJobId(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user.getId());
+				 int jobId = labelDao.getJobId(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user.getId());
+				 int userId = user.getId();
+				 String notes = ("Part " +labelPrintData.getMfgPartNumber() +" was not found in the approved parts list.Job was automatically cancelled");
+				 int processAudit = 1;
+				 int jobStatusId = 2;
+				 String loadId = printLabelSearch.getLoadNumber();
+				 labelDao.insertJobHistory(jobId,loadId,jobStatusId, userId);
+					labelDao.deleteJob(jobId);
+					labelDao.insertJobProcessAudit(jobId, userId,processAudit,notes); 
+					 errorMessages.add(messageSource.getMessage("veoneerpart.message", null, user.getLocale()));
+			 } 
+				//QC44423 Veoneer Part ends
 
 			if (openJob != null && openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())) {
 				existingJob = true;
 			}
-			//QC#44423
-			String str = labelPrintData.getSpecialHandlingCode();
-			List<String> arr = new ArrayList<String>();
-			arr = labelDao.getCustomerSHCCode();
-			int match = 0;
-			String[] myArray = new String[arr.size()];
-			myArray = arr.toArray(myArray);
-			for (int i = 0; i < myArray.length; i++) {
-				String str1 = myArray[i];
-				if (!errorLM && LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode()) && str.equals(str1)) {
-					errorMessages.add(messageSource.getMessage("shc.invalid", null, user.getLocale()));
-				}
-				// QC4423
-				if (!errorLM && LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode()) && str.equals(str1)) {
-					List<String> Veoneer1 = new ArrayList<String>();
-					Veoneer1 = labelDao.getVeoneerPartNumber();
-					List<String> Veoneer2 = new ArrayList<String>();
-					Veoneer2 = labelDao.getVeoneerMFGId();
-					List<String> Veoneer3 = new ArrayList<String>();
-					Veoneer3 = labelDao.getVeoneerCustPartNo();
-					List<String> Veoneer4 = new ArrayList<String>();
-					Veoneer4 = labelDao.getVeoneerSupplierCode();
-					String[] myArray1 = new String[Veoneer1.size()];
-					myArray1 = Veoneer1.toArray(myArray1);
-					String[] myArray2 = new String[Veoneer2.size()];
-					myArray2 = Veoneer2.toArray(myArray2);
-					String[] myArray3 = new String[Veoneer3.size()];
-					myArray3 = Veoneer3.toArray(myArray3);
-					String[] myArray4 = new String[Veoneer4.size()];
-					myArray4 = Veoneer4.toArray(myArray4);
-
-					for (int j = 0; j < myArray1.length; j++) {
-						if (!(labelPrintData.getMfgPartNumber()).equals(myArray1[j])
-								|| !(labelPrintData.getMfgCode()).equals(myArray2[j])
-								|| !(labelPrintData.getCustomerPartNumber()).equals(myArray3[j])
-								|| !(labelPrintData.getPoNumber()).equals(myArray4[j])) {
-							match = 1;
-						}
-					}
-
-				}
-			}
-			//				 QC44423 Veoneer part ends
 			if (openJob != null) {
 				map.put("openJob", openJob);
 				// QC 41341
@@ -449,8 +445,7 @@ public class LabelController {
 
 			// ME: 01/13/2020 - method now returns a boolean so if DO is NOT found it will
 			// not save the job.
-
-			if (!errorLM) { // QC44423
+			if (!errorLM && match==true) { // QC44423
 				boolean saveJob = this.printSearchDeliveryBySHC(user, map, errorMessages, successMessages,
 						printLabelSearch);
 				if (!existingJob && map.size() > 0) {
@@ -458,27 +453,7 @@ public class LabelController {
 						// QC#44423 start
 						map.put("labelType", printLabelSearch.getSearchLabelTypeCode());
 
-						// QC#44423 end
-						savePrintJob(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user, map);
-						//							QC44423 Veoneer part
-						if (match == 1) {
-							PopupFrame.show();
-							errorMessages.add(messageSource.getMessage("abc.y", null, user.getLocale()));
-
-							getJobId(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user.getId());
-							int jobId = labelDao.getJobId(printLabelSearch.getDelivery(),
-									printLabelSearch.getDeliveryLine(), user.getId());
-							int userId = user.getId();
-							String notes = ("Part " + labelPrintData.getMfgPartNumber()
-							+ " was not found in the approved parts list.Job was automatically cancelled");
-							int processAudit = 1;
-							int jobStatusId = 2;
-							String loadId = printLabelSearch.getLoadNumber();
-							labelDao.insertJobHistory(jobId, loadId, jobStatusId, userId);
-							labelDao.deleteJob(jobId);
-							labelDao.insertJobProcessAudit(jobId, userId, processAudit, notes);
-						}
-						//							 QC44423 Veoneer part ends
+						
 					}
 				}
 
@@ -1906,6 +1881,7 @@ public class LabelController {
 	
 	// QC#44423
 		@RequestMapping(value = "/label/websocketScreen")
+		@PreAuthorize("hasAuthority('WEBSK')")
 		public ModelAndView websocketScreen(ModelMap model) {
 
 			User user = labelDao.getAuthenticatedlUser();
