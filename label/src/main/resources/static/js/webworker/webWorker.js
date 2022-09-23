@@ -7,7 +7,7 @@ self.addEventListener("connect", function(e) {
 			if (e.data[0] === "connect") {
 		        //if (ws === null) {
 		            ws = new WebSocket(e.data[1]);
-		            port.postMessage("started connection to " + e.data[1]);
+		            port.postMessage("Started connection to " + e.data[1]);
 		       // } else {
 		           // port.postMessage("reusing connection to " + e.data[1]);
 		       // }
@@ -15,7 +15,7 @@ self.addEventListener("connect", function(e) {
 			if (e.data === "disconnect") {
 				ws.close();
 				ws = null;
-				port.postMessage("Disconnected!!");
+				port.postMessage("Disconnected successfully!!");
 		    }
 			if (e.data[0] === "send") {
 				ws.send(e.data[1]);
@@ -26,10 +26,10 @@ self.addEventListener("connect", function(e) {
 		    		 port.postMessage("Id received from server: "+data.data);
 		    	}
 		    	ws.onopen = function(data){
-		    		 port.postMessage("Connected from worker");
+		    		 port.postMessage("Connected with AOI Machine");
 		    	}
 		    	ws.onerror = function(data){
-		    		 port.postMessage("Error from worker");
+		    		 port.postMessage("Error in connecting with AOI Machine");
 		    	}
 		    }
 			

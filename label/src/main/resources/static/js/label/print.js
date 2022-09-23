@@ -44,7 +44,7 @@ else if(e.data.includes('Error')){
 	document.getElementById('printErrorMessage').innerHTML = e.data;
 	document.getElementById('printErrorMessageDiv').style.display = '';
 }
-else if(e.data.includes('Connected from worker')){	
+else if(e.data.includes('Connected with AOI Machine')){	
 	aoiConnection=1;
 	printLabel.print('true');
 }
@@ -55,11 +55,11 @@ else
 
 }}, false);
 worker.onmessage = (event) => {
-  console.log("Received message from worker: "+event);
+  console.log("Received message from AOI Machine: "+event);
 };
 
 worker.onmessageerror = (event) => {
-  console.log("Error receiving message from worker: "+event);
+  console.log("Error receiving message from AOI Machine: "+event);
 };
 worker.onerror = function(err){
 	  console.log(err.message);
@@ -1819,40 +1819,36 @@ PrintLabel = function() {
 
 
 			// printLabelResult = result;
-			//QC44423 Veoneer Part
 			if (result.errorMessages) {
-				var str = 'Y';
-				var str1 = '';
 				var errorMessage = '';
 				for (var i = 0; i < result.errorMessages.length; i++) {
-					errorMessage += result.errorMessages[i] + "<br/>";
-			   
-					str1 += result.errorMessages[i];
-					if(str == str1)
-						{
-						$('#processingModal').modal('hide');
-						document.getElementById('successMessageDiv').style.display = 'none';
-						$('#ErrorMessageShow').modal('show');
-						$('#ErrorMessageShow').trigger("reset");
-						$("#ErrorMessageShow").removeClass('was-validated');
-						return false;
-						}
-//					#QC44423 Veoneer part
-				}
-				if(result.openJob != null) {
-					openJobData = result.openJob;
+					errorMessage += result.errorMessages[i] + "<br/>";			   
 					
-					if(errorMessage.includes("not found")){
+				}
+					
+					if(errorMessage.includes("not found") && !errorMessage.includes("approved parts")){
 						errorMessage = errorMessage + "Complete or Cancel this job.";
 						document.getElementById('errorMessage').innerHTML = errorMessage;
 						$(".CompleteCancelbutton").show();
+						document.getElementById('errorMessageDiv').style.display = '';						
 					}
-					else{
+					else if(errorMessage.includes("jump")){ //QC44423 labelling open job
+						if(result.openJob != null) {
+							openJobData = result.openJob;}
 						document.getElementById('errorMessage').innerHTML = "<a href='#'>" +errorMessage +"</a>";
+						document.getElementById('errorMessageDiv').style.display = '';
+					}					
+					else if(errorMessage.includes("approved parts")){ //QC44423 Veoneer part
+							$('#processingModal').modal('hide');
+							document.getElementById('successMessageDiv').style.display = 'none';
+							$('#ErrorMessageShow').modal('show');
+							$('#ErrorMessageShow').trigger("reset");
+							$("#ErrorMessageShow").removeClass('was-validated');
+							return false;
+							
+//						
 					}
-					document.getElementById('errorMessageDiv').style.display = '';
-
-				}
+				
 				else {
 					document.getElementById('errorMessage').innerHTML = errorMessage;
 					document.getElementById('errorMessageDiv').style.display = '';
@@ -2926,12 +2922,12 @@ PrintLabel = function() {
 				
 			}
 				else if(searchLabelTypeCode == 'LBLMH' && document.getElementById('printLabelPckgType').value != 'OUTER' && aoiConnection == '0') {
-					document.getElementById('printSuccessMessage').innerHTML = 'Trying to Connect to AOI';
+					document.getElementById('printSuccessMessage').innerHTML = 'Trying to Connect with AOI Machine';
 					document.getElementById('printSuccessMessageDiv').style.display = '';
 					aoiConnection=0;
 				}
 				else if(searchLabelTypeCode == 'LBLMH' && document.getElementById('printLabelPckgType').value != 'OUTER' && aoiConnection == '2'){
-					document.getElementById('printErrorMessage').innerHTML = 'Problem in connecting with AOI';
+					document.getElementById('printErrorMessage').innerHTML = 'Problem in connecting with AOI Machine';
 					document.getElementById('printErrorMessageDiv').style.display = '';
 					aoiConnection=0;
 				}
@@ -3348,6 +3344,8 @@ function getAOIid(id){
 	xhr.onload = function() {
 		var result = JSON.parse(xhr.response);
 	        console.log("Got Load No "+result.LoadNo+" DOQTY "+result.DoQty+" Part No "+result.PN+" from table using id "+id);
+	        document.getElementById('printSuccessMessage').innerHTML = 'Received id : '+id+' from AOI Machine. Fetched row contains Load No : '+result.LoadNo+', DO Qty : '+result.DoQty+', PN : '+result.PN+' and CPN : '+result.CPN ;
+	    	document.getElementById('printSuccessMessageDiv').style.display = '';
 	};
 	xhr.send(formData);
 	return false;

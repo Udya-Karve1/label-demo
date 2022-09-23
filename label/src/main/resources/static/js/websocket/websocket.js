@@ -9,7 +9,7 @@ worker.port.addEventListener("message", function(e) {
 		  var idArr =e.data.split(": ");
 		  getAOIid(idArr[1]);
 	  }
-	if(e.data.includes('Connected from worker'))
+	if(e.data.includes('Connected with AOI Machine'))
 	    setConnected(true);
 	if(e.data.includes('Error')){
 		document.getElementById('errorMessage').innerHTML = e.data;
@@ -27,13 +27,13 @@ worker.port.addEventListener("message", function(e) {
     console.log("Got message: " + e.data);
 }, false);
 worker.onmessage = (event) => {
-    console.log("Received message from worker: "+event);
+    console.log("Received message from AOI Machine: "+event);
 };
 
 worker.onmessageerror = (event) => {
 	document.getElementById('errorMessageDiv').style.display = 'none';
 	document.getElementById('successMessageDiv').style.display = 'none';
-    console.log("Error receiving message from worker: "+event);
+    console.log("Error receiving message from AOI Machine: "+event);
 	document.getElementById('errorMessage').innerHTML = event;
 	document.getElementById('errorMessageDiv').style.display = '';
 };
@@ -72,7 +72,7 @@ function connect() {
 	    
 	var url = 'ws://' + jq("#aoiIpAddress").val() + ':' + jq("#aoiPort").val();
     worker.port.postMessage(["connect",url]);
-    if(document.getElementById('successMessage').innerHTML.includes('Connected from worker'))
+    if(document.getElementById('successMessage').innerHTML.includes('Connected with AOI Machine'))
     setConnected(true);
 	// console.log("Connected!!");
 }
@@ -193,6 +193,8 @@ function getAOIid(id){
 	xhr.onload = function() {
 		var result = JSON.parse(xhr.response);
 	        console.log("Got Load No "+result.LoadNo+" DOQTY "+result.DoQty+" Part No "+result.PN+" from table using id "+id);
+	        document.getElementById('successMessage').innerHTML = 'Received '+id+' id from AOI. Fetched row contains '+result.LoadNo+' as Load No and '+result.DoQty+' as DO Qty.' ;
+			document.getElementById('successMessageDiv').style.display = '';
 	};
 	xhr.send(formData);
 	return false;

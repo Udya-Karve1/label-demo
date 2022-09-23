@@ -421,22 +421,22 @@
 	</div>
 	<!-- QC 44423 end -->
 	<!-- QC 44423 Veoneer Part start -->
-	<div class="modal" id="ErrorMessageShow" tabindex="-1"
+		<div class="modal" id="ErrorMessageShow" tabindex="-1"
 		role="dialog" aria-labelledby="AddNewPackagingModalLabel"
 		aria-hidden="true">
 		<div class="modal-dialog modal-lg" role="document">
 			<div class="modal-content">
-				<div class="modal-header" style="background-color:#98DDF7;">
+				<div class="modal-header">
 					<h4 class="modal-title "  id="ErrorMessageShow"
-						th:text="#{msg}" style="color:black;">Message</h4>
+						th:text="#{msg}">Message</h4>
 				</div>
 				<div class="modal-body">
-						<h4 class="modal-title" id="ErrorMessageShow"
-						th:text="#{err.msg}" style="color:black;">The part number is not found in the approved parts list. Please take the parts to the Trouble Table. This job will be cancelled.</h4>
+						<h5 class="modal-title" id="ErrorMessageShow"
+						th:text="#{veoneerpart.errmsg}" >The part number is not found in the approved parts list. Please take the parts to the Trouble Table. This job will be cancelled.</h5>
 				</div>
 				<div class="modal-footer">
 					<button type="button" class="btn btn-primary" id="okMsgButton"
-						th:text="#{Ok}" style="color:black;">Ok</button>
+						th:text="#{Ok}" style="background:#2FA4E7;color:white;">Ok</button>
 				</div>
 			</div>
 		</div>
