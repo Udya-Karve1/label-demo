@@ -1359,7 +1359,6 @@ public class AdminController {
 				} else {
 					serialNoAttrib.setUpdateUser(user);
 					labelDao.updateLabelSerialNoAttrib(serialNoAttrib);
-					
 					successMessages = messageSource.getMessage("update.successful", null, user.getLocale());
 				}
 			} 

@@ -27,6 +27,8 @@ public class LabelRequest {
 	private String shipToAccNo;
 	private String billToAccNo;
 	private String vendorPartNo;
+	private Integer identicalCopies;
+	private String serialNumber;
 	//QC47600
 	
 	public Integer getTotalQuantityAcrossAllBoxes() {

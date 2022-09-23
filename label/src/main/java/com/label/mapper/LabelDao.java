@@ -1007,4 +1007,20 @@ public class LabelDao {
 	{
 	labelMapper.updateLabelSerialNoAttrib(serialNoAttrib);
 	}
+	
+	public long getLabelSerialNoAttribSequence() 
+	{
+		return labelMapper.getLabelSerialNoAttribSequence();
+	}
+	
+	// QC49333 Handling Re Print start
+	public List<LabelPrintHistDelivery> getLabelPrintHistDeliveryByLoadNo(String caseIdentifier, String deliveryNo, String deliveryLineNo) 
+	{ 
+		return labelMapper.getLabelPrintHistDeliveryByLoadNo(caseIdentifier, deliveryNo, deliveryLineNo); 
+	}
+	public LabelPrintHistDelivery getLabelPrintHistDeliveryById(Integer id) 
+	{ 
+		return labelMapper.getLabelPrintHistDeliveryById(id); 
+	}
+		// QC49333 Handling Re Print end
 }

@@ -604,13 +604,20 @@ public class LabelController {
 							dbug = 21;
 							for (LabelField labelField : labelFieldList) {
 								dbug = 22;
+								boolean serialNumberFlag = false;
 								if(labelField.getLabelTypeField().getLabelApplicationFieldNm().equalsIgnoreCase("SERIAL_NUMBER")) {
+									serialNumberFlag = true;
+									map.put("serialNumberFlag", serialNumberFlag);
 									LabelSerialNoAttrib serialNoAttrib = labelDao.getLabelSerialNoAttrib(label.getId());
-									if(serialNoAttrib.getUseAlphaPrefix().equalsIgnoreCase("Y")) {
-										map.put("serialNo", serialNoAttrib.getNextAlphaToUse()+this.getCounterWithReset(999999999,serialNoAttrib.getMaxSizeOfSn()));
-									}else {
-										map.put("serialNo", this.getCounterWithReset(999999,serialNoAttrib.getMaxSizeOfSn()));
-									}
+									/*
+									 * if(serialNoAttrib.getUseAlphaPrefix().equalsIgnoreCase("Y")) { //
+									 * map.put("serialNo",
+									 * serialNoAttrib.getNextAlphaToUse()+this.getCounterWithReset(999999999,
+									 * serialNoAttrib.getMaxSizeOfSn())); }else { // map.put("serialNo",
+									 * this.getCounterWithReset(999999,serialNoAttrib.getMaxSizeOfSn())); }
+									 */
+								}else {
+									map.put("serialNumberFlag", "Noo");
 								}
 								if (StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm())) {
 									labelField.setUserInputStartValue(getLabalPrintData(labelPrintData, labelField));
@@ -987,17 +994,22 @@ public class LabelController {
 		List<String> successMessages = new ArrayList<String>();
 		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())) {
 			int printCount = 0;
-			int pagesToPrint = printLabelSearch.getMultiNoLabel().length;
+			int packageNumber = 0;
+//			int pagesToPrint = printLabelSearch.getMultiNoLabel().length;
+			int pagesToPrint = printLabelSearch.getXmlQty();
 			printLabelSearch.setLabelsPerPackage(1);
 			for (int i = 0; i < pagesToPrint; i++) {
-				String totalPackages = printLabelSearch.getMultiNoLabel()[i];
+				packageNumber++;
+//				String totalPackages = printLabelSearch.getMultiNoLabel()[i];
+				String totalPackages = String.valueOf(printLabelSearch.getXmlQty());
+				int identicalCopies = printLabelSearch.getLabelDQuantity();
 				int totalLabel = this.returnAsInteger(totalPackages) == null ? 0 : this.returnAsInteger(totalPackages);
 //					for(int j=1;j<=totalLabel;j++) {
 //						String packageNumber=String.valueOf(j);
 //						this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request,
 //								printLabelSearch.getMultiLabelRowQty()[i], printCount,totalPackages,packageNumber);
 				this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request,
-						printLabelSearch.getMultiLabelRowQty()[i], printCount, totalPackages);
+						printLabelSearch.getQuantity(), printCount, totalPackages,identicalCopies,packageNumber);
 //						printCount = printCount + 1;
 //					}
 			}
@@ -1025,7 +1037,7 @@ public class LabelController {
 
 	public void printDeliveryBySHC(User user, Map<String, Object> map, List<String> errorMessages,
 			List<String> successMessages, PrintLabelSearch printLabelSearch, HttpServletRequest request,
-			String rowWiseQty, int printCount, String totalPackages) {
+			int quantityOnEachLabel, int printCount, String totalPackages, int identicalCopies, int packNumber) {
 
 		LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(),
 				printLabelSearch.getDeliveryLine(), user);
@@ -1199,9 +1211,9 @@ public class LabelController {
 
 				}
 //				labelRequest.getNamedSubStringMap().put(LabelField.TOTAL_QUANTITY, labelRequest.getTotalQuantity());
-				userInputStringMap.put("DATE_CODE_QTY1", rowWiseQty);
+				userInputStringMap.put("DATE_CODE_QTY1", String.valueOf(quantityOnEachLabel));// quantity
 				userInputStringMap.put("TOTAL_PACKAGES", "1");
-				userInputStringMap.remove("PACKAGE_NUMBER");
+				userInputStringMap.put("PACKAGE_NUMBER",String.valueOf(packNumber));
 			} catch (Exception e) {
 				log.error("Problem parsing JSON string for user input fields", e);
 				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
@@ -1240,6 +1252,7 @@ public class LabelController {
 						labelRequest.setDateCodeBoxData(dateCodeBoxData);
 						labelRequest.setTotalQuantity(labelPrintData.getDeliveryQty());
 						labelRequest.setTotalPackage(new Integer(totalPackages));
+						labelRequest.setIdenticalCopies(identicalCopies);
 						// QC47600
 						labelRequest.setProcStrategyCd(labelPrintData.getProcStrategyCd());
 						labelRequest.setSoldToAccNo(labelPrintData.getSoldToAccNo());
@@ -1253,6 +1266,18 @@ public class LabelController {
 						namedSubStringMap.put(LabelField.TOTAL_PACKAGES, totalPackages);
 //						namedSubStringMap.put(LabelField.TOTAL_QUANTITY, labelPrintData.getDeliveryQty());
 						for (LabelField labelField : label.getLabelFieldList()) {
+							if(labelField.getLabelTypeField().getLabelApplicationFieldNm().equalsIgnoreCase("SERIAL_NUMBER")) {
+								String serialNumber= "";
+								LabelSerialNoAttrib serialNoAttrib = labelDao.getLabelSerialNoAttrib(label.getId());
+								if(serialNoAttrib != null) {
+									serialNumber = this.getCounterWithReset(labelDao.getLabelSerialNoAttribSequence(),serialNoAttrib.getMaxSizeOfSn()-1,serialNoAttrib);
+									labelRequest.setSerialNumber(serialNumber);
+									userInputStringMap.put("SERIAL_NUMBER", serialNumber);
+								}else {
+									errorMessages.add("Testinggggggggggg");
+									return;
+								}
+							}
 							if (userInputStringMap
 									.containsKey(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
 								namedSubStringMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(),
@@ -1273,6 +1298,7 @@ public class LabelController {
 								LabelPrintHistDelivery hist = new LabelPrintHistDelivery();
 								hist.setLabelQty(printLabelSearch.getLabelsPerPackage());
 								hist.setCreateUser(user);
+								hist.setSerialNumber(labelRequest.getSerialNumber());
 								// hist.setXml(xml);
 								// System.out.println("---xml file---"+ labelReponse);
 								// System.out.println("---xml---"+ labelRequest);
@@ -1310,7 +1336,8 @@ public class LabelController {
 								} else {
 									hist.setShipToCustomer(labelRequest.getShipToAccNo());
 								}
-
+								
+								hist.setRePrintFl("N");   //QC49333 set reprint_fl 'N' when label print first time
 								labelDao.insertLabelPrintHistoryDelivery(hist);
 
 							}
@@ -1383,6 +1410,7 @@ public class LabelController {
 					labelRequest.setPrintQty(printLabelSearch.getTotalPackages());
 					// labelRequest.setPrintQty(printLabelSearch.getLabelsPerPackage());
 					labelRequest.setTotalPackage(printLabelSearch.getTotalPackages());
+					labelRequest.setIdenticalCopies(printLabelSearch.getTotalPackages());
 
 					// System.out.println(" | printQty: "+labelRequest.getPrintQty().intValue()+" |
 					// totalPackages: "+labelRequest.getTotalPackage().intValue());
@@ -1458,6 +1486,7 @@ public class LabelController {
 					// labelRequest.setPrintQty(printLabelSearch.getLabelsPerPackage());
 					labelRequest.setPrintQty(printLabelSearch.getTotalPackages());
 					labelRequest.setTotalPackage(printLabelSearch.getTotalPackages());
+					labelRequest.setIdenticalCopies(printLabelSearch.getTotalPackages());
 
 					Map<String, String> namedSubStringMap = new HashMap<String, String>();
 					labelRequest.setNamedSubStringMap(namedSubStringMap);
@@ -1671,18 +1700,81 @@ public class LabelController {
 		return map;
 	}
 	
-	public String getCounterWithReset(long num, int resetVal) throws Exception {
+	//QC49333 Handling Re Print start
+		@RequestMapping(value = "/label/getPrintLabelHistory")
+		@ResponseBody
+		public Map<String, Object> getPrintLabelHistory(@ModelAttribute LabelPrintHistDelivery labelPrintHistDelivery, HttpServletRequest request) {
+//			User user = labelDao.getAuthenticatedlUser();
+			String caseIdentifier = labelPrintHistDelivery.getCaseIdentifier();
+			String deliveryNo = labelPrintHistDelivery.getDeliveryNo();
+			String deliveryLineNo = labelPrintHistDelivery.getDeliveryLineNo();
+			Map<String, Object> params = new HashMap<String, Object>();
+
+			params.put("printLabelHisList", labelDao.getLabelPrintHistDeliveryByLoadNo(caseIdentifier, deliveryNo, deliveryLineNo));
+			return params;
+		}
+		
+		@RequestMapping(value = "/label/rePrint")
+		@ResponseBody
+		public Map<String, Object> rePrint(@ModelAttribute LabelPrintHistDelivery labelPrintHistDelivery, HttpServletRequest request) {
+
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> map = new HashMap<>();
+			List<String> errorMessages = new ArrayList<String>();
+			List<String> successMessages = new ArrayList<String>();
+			LabelResponse labelResponse = null;
+			Integer id = labelPrintHistDelivery.getId();
+			LabelPrintHistDelivery hist = labelDao.getLabelPrintHistDeliveryById(id);
+			if(hist.getRePrintFl() == null || hist.getRePrintFl().equalsIgnoreCase("N")) {
+				hist.setRePrintFl("Y");
+			}
+			String xml = hist.getXml();
+			labelResponse = bartenderLabelService.rePrint(xml, user);
+			if(labelResponse.isSuccess()) {
+				successMessages.add(labelResponse.getMessage());
+			}else {
+				errorMessages.add(labelResponse.getMessage()) ;
+			}
+			hist.setCreateUser(user);
+			
+			if (!errorMessages.isEmpty())
+				map.put("errorMessages", errorMessages);
+			if (!successMessages.isEmpty())
+				map.put("successMessages", successMessages);
+			return map;
+		}
+		//QC49333 Handling Re Print end
+	
+	public String getCounterWithReset(long num, int resetVal, LabelSerialNoAttrib labelSerialNoAttrib) throws Exception {
         long retVal = 0;
         String counter="";
+        String s ="";
+        String serialNumber="";
+        for(int i=1; i<=resetVal; i++) {
+        	s+="9";
+        }
         try {
               if(num != 0 && resetVal != 0) {
-                     retVal = ((num % 999999) );
+                     retVal = ((num % Integer.valueOf(s))+1);
               }
               counter = String.format("%0"+resetVal+"d", retVal);
-              
+              	
+              if(labelSerialNoAttrib.getUseAlphaPrefix().equals("Y")) {
+            	  serialNumber = labelSerialNoAttrib.getNextAlphaToUse()+counter;
+            	  if(retVal == 9999 || retVal==99999) {
+            		  if(labelSerialNoAttrib.getNextAlphaToUse().equals("Z")) {
+            			  labelSerialNoAttrib.setNextAlphaToUse("A");
+            		  }else {
+            			  labelSerialNoAttrib.setNextAlphaToUse(String.valueOf((char) (labelSerialNoAttrib.getNextAlphaToUse().charAt(0) + 1)));
+                		  labelDao.updateLabelSerialNoAttrib(labelSerialNoAttrib);  
+            		  }  
+            	  }
+              }else {
+            	  serialNumber = counter;
+              }
         } catch(Exception e) {
               throw new Exception("Problem getting next counter value: "+e.toString());
         }
-        return counter;
+        return serialNumber;
  }
 }

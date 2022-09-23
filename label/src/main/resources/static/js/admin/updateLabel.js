@@ -861,13 +861,13 @@ UpdateLabel = function() {
 			var result = JSON.parse(xhr.response);
     		if (result.errorMessages) {
     			$('#serialNumberModal').modal('hide');
-				document.getElementById('serialNumberAttribErrorMessage').innerHTML = result.errorMessage;
-				document.getElementById('serialNumberAttribErrorMessageDiv').style.display = '';
+				document.getElementById('errorMessage').innerHTML = result.errorMessages;
+				document.getElementById('errorMessageDiv').style.display = '';
     		}
     		if (result.successMessages) {
     			$('#serialNumberModal').modal('hide');
-				document.getElementById('serialNumberAttribSuccessMessage').innerHTML = result.successMessage;
-				document.getElementById('serialNumberAttribSuccessMessageDiv').style.display = '';
+				document.getElementById('successMessage').innerHTML = result.successMessages;
+				document.getElementById('successMessageDiv').style.display = '';
     		}
 		};
 //		SHCType.savedSHCType = null;
