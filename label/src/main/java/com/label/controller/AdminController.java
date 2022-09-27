@@ -1938,12 +1938,12 @@ public class AdminController {
 //		          QC44423 JobprocessAudit
 		          @RequestMapping(value = "/admin/getJobProcessAudit")
 		          @PreAuthorize("hasAuthority('JPA')")
-		          public ModelAndView getJobProcessAudit(ModelMap model) {
+		          public ModelAndView getJobProcessAudit(Model model) {
 		            User user = labelDao.getAuthenticatedlUser();
 		            Map<String, Object> params = new HashMap<>();
 		            params.put("fullProcessAuditList", labelDao.getFullProcessAuditList());
 		            params.put("themeTxPath", user.getThemeTxPath());
-		            return new ModelAndView("admin/JobProcessAudit", params);
+		            return new ModelAndView("admin/jobProcessAudit", params);
 		          }
 		         @RequestMapping(value = "/admin/getJobProcessAudittable")
 		          @ResponseBody public Map<String, Object> JobProcessAudittable(@ModelAttribute JobProcessAuditSearch jobProcessAuditSearch, HttpServletResponse response) {
