@@ -245,8 +245,8 @@ public class LabelController {
 					}
 				}
 				// QC44423 Veoneer Part end
-				if (!errorLM  && openJob != null && !openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())
-						&& openJob.getLabelType().equals(LabelType.DELIVERY_BY_SHC)) {// QC#44423
+				if (!errorLM  && openJob != null && !(openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())
+						&& openJob.getLabelType().equals(printLabelSearch.getSearchLabelTypeCode()))) {// QC#44423
 					// Labeling
 					// condition
 					// added
