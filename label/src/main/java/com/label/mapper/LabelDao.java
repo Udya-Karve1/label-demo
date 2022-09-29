@@ -996,6 +996,8 @@ public class LabelDao {
 		labelMapper.deleteDateCodeStartDate(id);
 	}
 //	QC49345 end 
+	
+	//QC#49333 - Serialization
 	public LabelSerialNoAttrib getLabelSerialNoAttrib(Integer labelId) {
 		return labelMapper.getLabelSerialNoAttrib(labelId);
 	}
@@ -1012,11 +1014,17 @@ public class LabelDao {
 	{
 		return labelMapper.getLabelSerialNoAttribSequence();
 	}
-	
+
 	// QC49333 Handling Re Print start
 	public List<LabelPrintHistDelivery> getLabelPrintHistDeliveryByLoadNo(String caseIdentifier, String deliveryNo, String deliveryLineNo) 
 	{ 
-		return labelMapper.getLabelPrintHistDeliveryByLoadNo(caseIdentifier, deliveryNo, deliveryLineNo); 
+		List<LabelPrintHistDelivery> labelPrintHistDelivery = labelMapper.getLabelPrintHistDeliveryByLoadNo(caseIdentifier, deliveryNo, deliveryLineNo);
+		for(LabelPrintHistDelivery printHistDelivery: labelPrintHistDelivery ) {
+			SimpleDateFormat format = new SimpleDateFormat("MM/dd/yyyy hh:mm:ss");
+			printHistDelivery.setDateTime(format.format(printHistDelivery.getCreateDt()));
+		}
+		return labelPrintHistDelivery;
+//		return labelMapper.getLabelPrintHistDeliveryByLoadNo(caseIdentifier, deliveryNo, deliveryLineNo); 
 	}
 	public LabelPrintHistDelivery getLabelPrintHistDeliveryById(Integer id) 
 	{ 

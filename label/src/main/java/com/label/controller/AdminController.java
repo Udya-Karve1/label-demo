@@ -224,6 +224,9 @@ public class AdminController {
 
 		updateLabelSearch.setLanguageId(user.getLanguage().getId());
 		List<Label> labelList = labelDao.searchLabels(updateLabelSearch);
+		for(Label label : labelList) {
+			label.setLabelFieldList(labelDao.getLabelFieldListByLabelId(label.getId(), user.getLanguage().getId()));
+		}
 		map.put("labelList", labelList);
 
 		successMessages.add("Got to controller " + labelList.size());
@@ -1313,7 +1316,8 @@ public class AdminController {
 			return map;
 		}
 //			QC49345 end 
-		
+
+		//QC#49333 start
 		@RequestMapping(value = "/admin/getLabelSerialNoAttrib")
 		@ResponseBody
 		public Map<String, Object> getLabelSerialNoAttrib(@RequestParam(name = "labelId") Integer labelId) {
@@ -1322,11 +1326,7 @@ public class AdminController {
 			String errorMessages="";
 			try {
 				LabelSerialNoAttrib serialNoAttrib = labelDao.getLabelSerialNoAttrib(labelId);
-				if(labelDao.getLabelSerialNoAttrib(labelId) == null) {
-					map.put("notFound", "notFound");
-				}else {
-					map.put("labelSerialNoAttrib", serialNoAttrib);
-				}
+				map.put("labelSerialNoAttrib", serialNoAttrib);
 				
 			} catch (Exception e) {
 				log.error("Problem in getting Date Code start Date", e);
@@ -1370,4 +1370,5 @@ public class AdminController {
 			if (StringUtils.isNotBlank(successMessages)) map.put("successMessages", successMessages);
 			return map;
 		}
+		//QC#49333 end
 }

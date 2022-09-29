@@ -28,8 +28,10 @@ public class LabelPrintHistDelivery extends LabelPrintHist {
 	private String vendorPartNo;
 	// QC47600
 	private Integer labelPckgTypeId; //QC#47682
+	//QC#49333
 	private String rePrintFl;
 	private String serialNumber;
 	private String labelName;
 	private String labelPackageTypeName;
+	private String dateTime; 
 }

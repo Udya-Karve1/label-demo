@@ -1344,6 +1344,7 @@ public interface LabelMapper {
                          ) LabelPrintHistDelivery getLabelPrintHistDeliveryById(Integer id);
                //QC49333 Handling Re-Print end
 				 
+               //QC#49333 Start
 				 @Results(id = "serialNoByLabelId", value = {
 							@Result(property = "id", column = "ID"),
 							@Result(property = "labelId", column = "LABEL_ID"),
@@ -1370,4 +1371,6 @@ public interface LabelMapper {
 				 
 				 @Update("update label_own.label_serial_no_attrib set  max_size_of_sn = #{maxSizeOfSn}, use_alpha_prefix = #{useAlphaPrefix}, next_alpha_to_use = #{nextAlphaToUse}, update_user_id = #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE) "
 						 + "where id = #{id}") void updateLabelSerialNoAttrib(LabelSerialNoAttrib serialNoAttrib);
+				 
+				//QC#49333 End
 }

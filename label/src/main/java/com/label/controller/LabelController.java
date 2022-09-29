@@ -507,7 +507,7 @@ public class LabelController {
 						}
 					}
 
-					map.put("labelList", labelList);
+//					map.put("labelList", labelList);
 					map.put("totalQuantity", labelPrintData.getDeliveryQty());
 					map.put("rpmOrderFl", labelPrintData.isRpmOrderFl());
 
@@ -600,25 +600,11 @@ public class LabelController {
 						label.setPackagingTypeList(labelDao.getPackagingTypesbyLabelId(label.getId()));
 						List<LabelField> labelFieldList = labelDao.getLabelFieldListByLabelId(label.getId(),
 								user.getLanguage().getId());
+						label.setLabelFieldList(labelFieldList);
 						if (labelFieldList != null) {
 							dbug = 21;
 							for (LabelField labelField : labelFieldList) {
 								dbug = 22;
-								boolean serialNumberFlag = false;
-								if(labelField.getLabelTypeField().getLabelApplicationFieldNm().equalsIgnoreCase("SERIAL_NUMBER")) {
-									serialNumberFlag = true;
-									map.put("serialNumberFlag", serialNumberFlag);
-									LabelSerialNoAttrib serialNoAttrib = labelDao.getLabelSerialNoAttrib(label.getId());
-									/*
-									 * if(serialNoAttrib.getUseAlphaPrefix().equalsIgnoreCase("Y")) { //
-									 * map.put("serialNo",
-									 * serialNoAttrib.getNextAlphaToUse()+this.getCounterWithReset(999999999,
-									 * serialNoAttrib.getMaxSizeOfSn())); }else { // map.put("serialNo",
-									 * this.getCounterWithReset(999999,serialNoAttrib.getMaxSizeOfSn())); }
-									 */
-								}else {
-									map.put("serialNumberFlag", "Noo");
-								}
 								if (StringUtils.isNotBlank(labelField.getLabelTypeField().getJavaFieldNm())) {
 									labelField.setUserInputStartValue(getLabalPrintData(labelPrintData, labelField));
 								}
@@ -629,6 +615,7 @@ public class LabelController {
 						}
 					}
 					dbug = 30;
+					map.put("labelList", labelList);
 					map.put("labelFieldsByLabel", labelFieldsByLabel);
 					if (userInputFieldLMap.size() > 0)
 						map.put("userInputLabelFieldList", userInputFieldLMap.values());
@@ -996,7 +983,7 @@ public class LabelController {
 			int printCount = 0;
 			int packageNumber = 0;
 //			int pagesToPrint = printLabelSearch.getMultiNoLabel().length;
-			int pagesToPrint = printLabelSearch.getXmlQty();
+			int pagesToPrint = printLabelSearch.getXmlQty(); //QC 49333 Passing xml quantity
 			printLabelSearch.setLabelsPerPackage(1);
 			for (int i = 0; i < pagesToPrint; i++) {
 				packageNumber++;
@@ -1248,7 +1235,7 @@ public class LabelController {
 						labelRequest.setLabel(label);
 						labelRequest.setPrinter(printLabelSearch.getPrinter());
 						labelRequest.setPackageDataList(packageDataList);
-						labelRequest.setPrintQty(printLabelSearch.getLabelsPerPackage());
+						labelRequest.setPrintQty(printLabelSearch.getLabelDQuantity());
 						labelRequest.setDateCodeBoxData(dateCodeBoxData);
 						labelRequest.setTotalQuantity(labelPrintData.getDeliveryQty());
 						labelRequest.setTotalPackage(new Integer(totalPackages));
@@ -1265,19 +1252,40 @@ public class LabelController {
 //						namedSubStringMap.put(LabelField.TOTAL_PACKAGES, Integer.toString(packageDataList.size()));
 						namedSubStringMap.put(LabelField.TOTAL_PACKAGES, totalPackages);
 //						namedSubStringMap.put(LabelField.TOTAL_QUANTITY, labelPrintData.getDeliveryQty());
+						String serialNumber= "";
+						labelRequest.setSerialNumber(serialNumber);
 						for (LabelField labelField : label.getLabelFieldList()) {
+							//QC#49333 start -send the SERIAL_NUMBER on label when SERIAL_NUMBER label field selected
 							if(labelField.getLabelTypeField().getLabelApplicationFieldNm().equalsIgnoreCase("SERIAL_NUMBER")) {
-								String serialNumber= "";
+//								String serialNumber= "";
 								LabelSerialNoAttrib serialNoAttrib = labelDao.getLabelSerialNoAttrib(label.getId());
 								if(serialNoAttrib != null) {
-									serialNumber = this.getCounterWithReset(labelDao.getLabelSerialNoAttribSequence(),serialNoAttrib.getMaxSizeOfSn()-1,serialNoAttrib);
+									 if(serialNoAttrib.getUseAlphaPrefix().equals("Y")) {
+										 if(serialNoAttrib.getMaxSizeOfSn().intValue() == 1) {
+											 serialNumber = serialNoAttrib.getNextAlphaToUse();
+											 this.updateNextAlphaToUse(serialNoAttrib);
+										 }else {
+											 int resetVal = this.getResetVal(serialNoAttrib.getMaxSizeOfSn()-1);
+											 String counter =this.getCounterWithReset(labelDao.getLabelSerialNoAttribSequence(),resetVal);
+											 serialNumber = serialNoAttrib.getNextAlphaToUse()+counter;
+							            	  int c = Integer.parseInt(counter);
+							            	  if(c == resetVal) {
+							            		  this.updateNextAlphaToUse(serialNoAttrib);
+							            	  }
+										 }
+										 
+						              }else {
+						            	  int resetVal = this.getResetVal(serialNoAttrib.getMaxSizeOfSn());
+						            	  serialNumber = this.getCounterWithReset(labelDao.getLabelSerialNoAttribSequence(),resetVal);
+						              }
 									labelRequest.setSerialNumber(serialNumber);
 									userInputStringMap.put("SERIAL_NUMBER", serialNumber);
 								}else {
-									errorMessages.add("Testinggggggggggg");
+									errorMessages.add(messageSource.getMessage("serial.number.error.message", null, user.getLocale()));
 									return;
 								}
 							}
+							//QC49333 end
 							if (userInputStringMap
 									.containsKey(labelField.getLabelTypeField().getLabelApplicationFieldNm())) {
 								namedSubStringMap.put(labelField.getLabelTypeField().getLabelApplicationFieldNm(),
@@ -1296,16 +1304,17 @@ public class LabelController {
 						try {
 							for (LabelRequest labelRequest : labelRequestList) {
 								LabelPrintHistDelivery hist = new LabelPrintHistDelivery();
-								hist.setLabelQty(printLabelSearch.getLabelsPerPackage());
+//								hist.setLabelQty(printLabelSearch.getLabelsPerPackage());
+								hist.setLabelQty(printLabelSearch.getLabelDQuantity());//QC49333 set duplicate label qty
 								hist.setCreateUser(user);
-								hist.setSerialNumber(labelRequest.getSerialNumber());
+								hist.setSerialNumber(labelRequest.getSerialNumber());//QC49333 set Serial Number on Label print hist delivery table
 								// hist.setXml(xml);
 								// System.out.println("---xml file---"+ labelReponse);
 								// System.out.println("---xml---"+ labelRequest);
 
 								// ME: 10/01/2020 - Default was set to 1, should now be the total packages /
 								// label required to print.
-								hist.setLabelQty(new Integer(totalPackages));
+//								hist.setLabelQty(new Integer(totalPackages));
 								//
 								hist.setXml(labelReponse.getXml());
 								hist.setDeliveryLineNo(printLabelSearch.getDeliveryLine());
@@ -1744,37 +1753,42 @@ public class LabelController {
 			return map;
 		}
 		//QC49333 Handling Re Print end
-	
-	public String getCounterWithReset(long num, int resetVal, LabelSerialNoAttrib labelSerialNoAttrib) throws Exception {
-        long retVal = 0;
+	//QC49333 start
+	public String getCounterWithReset(long num, int resetVal) throws Exception {
+		long retVal = 0;
         String counter="";
-        String s ="";
-        String serialNumber="";
-        for(int i=1; i<=resetVal; i++) {
-        	s+="9";
-        }
         try {
               if(num != 0 && resetVal != 0) {
-                     retVal = ((num % Integer.valueOf(s))+1);
+                     retVal = ((num % resetVal)+1);
               }
-              counter = String.format("%0"+resetVal+"d", retVal);
-              	
-              if(labelSerialNoAttrib.getUseAlphaPrefix().equals("Y")) {
-            	  serialNumber = labelSerialNoAttrib.getNextAlphaToUse()+counter;
-            	  if(retVal == 9999 || retVal==99999) {
-            		  if(labelSerialNoAttrib.getNextAlphaToUse().equals("Z")) {
-            			  labelSerialNoAttrib.setNextAlphaToUse("A");
-            		  }else {
-            			  labelSerialNoAttrib.setNextAlphaToUse(String.valueOf((char) (labelSerialNoAttrib.getNextAlphaToUse().charAt(0) + 1)));
-                		  labelDao.updateLabelSerialNoAttrib(labelSerialNoAttrib);  
-            		  }  
-            	  }
-              }else {
-            	  serialNumber = counter;
-              }
+              counter = String.format("%0"+String.valueOf(resetVal).length()+"d", retVal);
         } catch(Exception e) {
               throw new Exception("Problem getting next counter value: "+e.toString());
         }
-        return serialNumber;
+        return counter;
  }
+	public int getResetVal(int maxSize) {
+		String resetVal ="";
+		 for(int i=1; i<=maxSize; i++) {
+			 resetVal+="9";
+	        }
+		 return Integer.parseInt(resetVal);
+	}
+	public void updateNextAlphaToUse(LabelSerialNoAttrib labelSerialNoAttrib) {
+		User user = labelDao.getAuthenticatedlUser();
+		if(labelSerialNoAttrib.getNextAlphaToUse().equalsIgnoreCase("Z")) {
+			  if(labelSerialNoAttrib.getNextAlphaToUse().equals("z")) {
+				  labelSerialNoAttrib.setNextAlphaToUse("a");
+			  }else {
+				  labelSerialNoAttrib.setNextAlphaToUse("A");
+			  }
+			  labelSerialNoAttrib.setUpdateUser(user);
+			  labelDao.updateLabelSerialNoAttrib(labelSerialNoAttrib);
+		  }else {
+			  labelSerialNoAttrib.setNextAlphaToUse(String.valueOf((char) (labelSerialNoAttrib.getNextAlphaToUse().charAt(0) + 1)));
+			  labelSerialNoAttrib.setUpdateUser(user);
+			  labelDao.updateLabelSerialNoAttrib(labelSerialNoAttrib);  
+		  } 
+	}
+	//QC49333 end
 }
