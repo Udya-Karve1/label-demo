@@ -1503,10 +1503,12 @@ public interface LabelMapper {
 		                          int insertCustomerSHC(CustomerSHC customerSHC);
 		                 @Delete("delete from label_own.CUSTOMER_SHC where SHC_ID = #{customerSHCID}") void deleteCustomerSHC(Integer customerSHCID);
 		                
-		                 @Select("SELECT max(job_id) FROM LABEL_OWN.JOB j WHERE DELIVERY_NO = #{deliveryNo}")
-		                       	  int getJobIdLM(String deliveryNo);
-		                 @Select("SELECT label_id FROM LABEL_OWN.LABEL l WHERE LABEL_NM =#{labelName}")
-                      	  int getLabelIdLM(String labelName);
+		                 @Select("SELECT JOB_ID FROM LABEL_OWN.JOB j WHERE DELIVERY_NO =#{deliveryNo} AND CASE_IDENTIFIER =#{loadNo} AND CREATE_USER_ID =#{userId} AND LABEL_TYPE =#{labelType}")
+		                       	  int getJobIdLM(String deliveryNo,String loadNo,int userId,String labelType);
+		                 @Select("SELECT label_type_id FROM LABEL_OWN.LABEL_TYPE lt WHERE LABEL_TYPE_CD =#{labelTypeCd}")
+                     	  int getLabelTypeIdLM(String labelTypeCd);
+		                 @Select("SELECT label_id FROM LABEL_OWN.LABEL l WHERE LABEL_NM =#{labelName} and LABEL_TYPE_ID=#{labelTypeId}")
+                      	  int getLabelIdLM(String labelName,int labelTypeId);
 		                 @Select("SELECT PACKAGING_TYPE_ID FROM LABEL_OWN.LABEL_PACKAGING_TYPE lpt WHERE NAME_TX=#{packageName}")
                      	  int getPackagingTypeIdLM(String packageName);
 		                 

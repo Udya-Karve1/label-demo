@@ -26,6 +26,7 @@ var CUSTOMER_PART_NUMBER='';
 var mfgCode='';
 var QTY_PER_PACKAGE=0;
 var aoiConnection=0;
+var timeInc=false;
 
 
 //var ws =null;
@@ -48,11 +49,15 @@ else if(e.data.includes('Connected with AOI Machine')){
 	aoiConnection=1;
 	printLabel.print('true');
 }
-else
-{
-	document.getElementById('printSuccessMessage').innerHTML = e.data;
-	document.getElementById('printSuccessMessageDiv').style.display = '';
-
+else if(timeInc)
+{		
+	document.getElementById('successMessage').innerHTML = "No signals sent to AOI for more than 20 mins.";
+		document.getElementById('successMessageDiv').style.display = '';
+}
+else{
+	document.getElementById('successMessage').innerHTML = e.data;
+	document.getElementById('successMessageDiv').style.display = '';
+	
 }}, false);
 worker.onmessage = (event) => {
   console.log("Received message from AOI Machine: "+event);
@@ -3216,6 +3221,7 @@ PrintLabel = function() {
 	//QC#44423
 	this.connect = function(obj){
 		//var url = 'ws://' + $('#aoiIpAddress').val() + ':' + $('#aoiPort').val();
+		timeInc=false;
 		var url = 'ws://' +obj.ip + ':' + obj.port;
 	    worker.port.postMessage(["connect",url]);
 	   // printLabel.sendName();
@@ -3225,7 +3231,9 @@ PrintLabel = function() {
 	}
 
 	this.disconnect = function(){
+		timeInc=false;
 		worker.port.postMessage("disconnect");
+		
 	}
 
 	this.sendName = function(){
@@ -3236,6 +3244,7 @@ PrintLabel = function() {
 		//ws.send(data);
 		 var data =  document.getElementById('loadNumberLM').value.trim();
 		    worker.port.postMessage(["send",data]);
+		    timeInc=false;
 		
 	}
 
@@ -3333,6 +3342,7 @@ function timerIncrement() {
        // window.location.reload();
     	console.log("Timer Incremented!!");
     	 worker.port.postMessage(["send","S*"]);
+    	 timeInc=true;
     }
 }
 //QC#44423

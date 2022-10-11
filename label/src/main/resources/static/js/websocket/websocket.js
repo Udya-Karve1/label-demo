@@ -1,5 +1,6 @@
 //var stompClient = null;
  var idleTime = 0;
+ var timeInc=false;
 //var ws =null;
 var worker = new SharedWorker("../js/webworker/webWorker.js");
 worker.port.addEventListener("message", function(e) {
@@ -16,11 +17,15 @@ worker.port.addEventListener("message", function(e) {
 		document.getElementById('errorMessageDiv').style.display = '';
 		setConnected(false);
 	}
-	else
-	{
+	else if(timeInc)
+	{		
+		document.getElementById('successMessage').innerHTML = "No signals sent to AOI for more than 20 mins.";
+ 		document.getElementById('successMessageDiv').style.display = '';
+	}
+	else{
 		document.getElementById('successMessage').innerHTML = e.data;
 		document.getElementById('successMessageDiv').style.display = '';
-
+		
 	}
 	
 
@@ -44,6 +49,7 @@ worker.onerror = function(err){
 worker.port.start();
 
 function setConnected(connected) {
+	timeInc=false;
     jq("#connect").prop("disabled", connected);
     jq("#disconnect").prop("disabled", !connected);
     jq("#send").prop("disabled", !connected);
@@ -95,7 +101,7 @@ function sendName() {
 		'name' : jq("#name").val()
 	})*/
 	
-		
+	timeInc=false;	
 	var data = jq("#name").val();
 	websocketLoadSearch(data);
 //	ws.send(data);
@@ -181,6 +187,7 @@ function timerIncrement() {
     idleTime = idleTime + 1;
     if (idleTime > 20) { // More than 20 minutes send signal to AOI
        // window.location.reload();
+    	timeInc=true;
     	console.log("Timer Incremented!!");
     	 worker.port.postMessage(["send","S*"]);
     }

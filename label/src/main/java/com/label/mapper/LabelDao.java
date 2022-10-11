@@ -1137,13 +1137,14 @@ public class LabelDao {
 			 return labelMapper.getLabelPrintHistDeliveryById(id); 
 		 }
 		// QC44423 Handling Re Print end
-	    public int getJobIdLM(String deliveryNo)
+	    public int getJobIdLM(String deliveryNo,String loadNo,int userId,String labelType)
 	    {
-	   return labelMapper.getJobIdLM(deliveryNo);
+	   return labelMapper.getJobIdLM(deliveryNo,loadNo,userId,labelType);
 	    }
 	    public int getLabelIdLM(String labelName)
 	    {
-	   return labelMapper.getLabelIdLM(labelName);
+	   int labelTypeId= labelMapper.getLabelTypeIdLM(LabelType.LABELING_MACHINE);
+	   return labelMapper.getLabelIdLM(labelName,labelTypeId);
 	    }
 	    public int getPackagingTypeIdLM(String packageName)
 	    {

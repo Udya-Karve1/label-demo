@@ -1969,7 +1969,7 @@ public class LabelController {
 					PrintLabel printLabel = new PrintLabel();
 
 					if (printLabelSearch.getDelivery() != null) {
-						int jobId = labelDao.getJobIdLM(printLabelSearch.getDelivery());
+						int jobId = labelDao.getJobIdLM(printLabelSearch.getDelivery(),printLabelSearch.getLoadNumber(),user.getId(),LabelType.LABELING_MACHINE);
 						printLabel.setPrintCustLabelId(String.valueOf(jobId));
 						printLabel.setSetId(jobId);
 					}
@@ -2067,6 +2067,12 @@ public class LabelController {
 			Map<String, Object> map = new HashMap<String, Object>();
 			List<String> errorMessages = new ArrayList<String>();
 			List<String> successMessages = new ArrayList<String>();
+			Job openJob = labelDao.getOpenJobByUser(user);
+			if(openJob!=null && !(openJob.getLoadNo().equals(printLabelSearch.getLoadNumber()) && openJob.getLabelType().equals(LabelType.LABELING_MACHINE))) {
+				labelDao.insertJobHist(openJob, user.getId());
+				deletePrintJob(openJob);
+			}
+			
 			if (StringUtils.isNotBlank(printLabelSearch.getLoadNumber())
 					&& !StringUtils.isNotBlank(printLabelSearch.getDelivery())
 					&& !StringUtils.isNotBlank(printLabelSearch.getDeliveryLine())) {
@@ -2100,10 +2106,16 @@ public class LabelController {
 							new Object[] { printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine() },
 							user.getLocale()));
 				} else {
-
+					Job openJob1 = labelDao.getOpenJobByUser(user);
+					if(openJob1==null) {
+					map.put("shc", labelPrintData.getSpecialHandlingCode());
+					map.put("labelType", LabelType.LABELING_MACHINE);
+					map.put("loadNo", printLabelSearch.getLoadNumber());
+					savePrintJob(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user, map);
+					}
 					PrintLabel printLabel = new PrintLabel();
 					if (printLabelSearch.getDelivery() != null) {
-						int jobId = labelDao.getJobIdLM(printLabelSearch.getDelivery());
+						int jobId = labelDao.getJobIdLM(printLabelSearch.getDelivery(),printLabelSearch.getLoadNumber(),user.getId(),LabelType.LABELING_MACHINE);
 						printLabel.setPrintCustLabelId(String.valueOf(jobId));
 						printLabel.setSetId(jobId);
 					}
