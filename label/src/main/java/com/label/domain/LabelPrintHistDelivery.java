@@ -33,5 +33,6 @@ public class LabelPrintHistDelivery extends LabelPrintHist {
 	private String serialNumber;
 	private String labelName;
 	private String labelPackageTypeName;
-	private String dateTime; 
+	private String dateTime;
+	private Integer inputQty;
 }

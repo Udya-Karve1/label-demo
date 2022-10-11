@@ -1733,6 +1733,8 @@ public class LabelController {
 			List<String> successMessages = new ArrayList<String>();
 			LabelResponse labelResponse = null;
 			Integer id = labelPrintHistDelivery.getId();
+			Integer inputQty = labelPrintHistDelivery.getInputQty();
+			System.out.println(inputQty+"=============================================");
 			LabelPrintHistDelivery hist = labelDao.getLabelPrintHistDeliveryById(id);
 			if(hist.getRePrintFl() == null || hist.getRePrintFl().equalsIgnoreCase("N")) {
 				hist.setRePrintFl("Y");

@@ -327,6 +327,11 @@ $(document)
 								},
 								{
 									targets : 5, className: "text-center",
+									data : "inputQty",
+									orderable : false								
+								},
+								{
+									targets : 6, className: "text-center",
 									data : "rePrint",
 									orderable : false								
 								}
@@ -350,6 +355,7 @@ function fillData(resultnew){
 			type : resultnew.printLabelHisList[i].labelPackageTypeName,
 			qty : resultnew.printLabelHisList[i].labelQt,
 			serialNumber : resultnew.printLabelHisList[i].serialNumber,
+			inputQty : '<input type="number" id="'+resultnew.printLabelHisList[i].id+'" />',
 			dateTime : resultnew.printLabelHisList[i].dateTime,
 		});
 	}
@@ -2725,6 +2731,7 @@ PrintLabel = function() {
 	
 	this.rePrintLabel= function(id){
 		$('#AddNewRePrintModal').modal('hide');
+		var inputQty = document.getElementById('inputQty').value.trim();
 		var formData = new FormData();
 		formData.append('id', id);
 
