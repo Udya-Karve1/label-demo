@@ -47,6 +47,7 @@ import com.label.domain.Warehouse;
 import com.label.domain.WmsType;
 import com.label.form.LabelPrintHistorySearch;
 import com.label.form.LabelReportSearchFilter;
+import com.label.form.PrintLabelSearch;
 import com.label.form.UpdateLabelSearch;
 import com.label.form.UpdateUserSearch;
 import com.label.form.UpdateWarehouseSearch;
@@ -1197,5 +1198,15 @@ public class LabelDao {
 	  		int i = labelMapper.insertJobProcessAudit(jobId , userId, processAudit, notes);
 	  	}
 		//QC44423 Veoneer part ends
+//		Code trial for Picking Issues
+	  	public String getDeliveryNumber(String ldNo)
+	      {
+	          return labelMapper.getDeliveryNumber(ldNo);
+	      }
+	  	public String getDeliveryLineNumber(String ldNo)
+	      {
+	          return labelMapper.getDeliveryLineNumber(ldNo);
+	      }
+//		Code trial for Picking Issues
 		//QC44423 ends
 }

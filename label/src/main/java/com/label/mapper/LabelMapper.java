@@ -47,6 +47,7 @@ import com.label.domain.Warehouse;
 import com.label.domain.WmsType;
 import com.label.form.LabelPrintHistorySearch;
 import com.label.form.LabelReportSearchFilter;
+import com.label.form.PrintLabelSearch;
 import com.label.form.UpdateLabelSearch;
 import com.label.form.UpdateUserSearch;
 import com.label.form.UpdateWarehouseSearch;
@@ -1664,5 +1665,13 @@ public interface LabelMapper {
 		                          	int insertJobProcessAudit(int jobId , int userId, int processAudit, String notes);
 	                          	
 //	                          	 QC44423 Veoneer part ends
+//	                 			Code trial for Picking Issues
+	                          	  @Select("SELECT DELIVERY_NO"
+		            						+ " FROM LABEL_OWN.JOB" + " WHERE CASE_IDENTIFIER=#{ldNo}")
+		                     		String getDeliveryNumber(String ldNo);
+	                          	@Select("SELECT DELIVERY_LINE_NO"
+	            						+ " FROM LABEL_OWN.JOB" + " WHERE CASE_IDENTIFIER=#{ldNo}")
+	                     		String getDeliveryLineNumber(String ldNo);
+//	                			Code trial for Picking Issues               
 								//QC44423 end
 }

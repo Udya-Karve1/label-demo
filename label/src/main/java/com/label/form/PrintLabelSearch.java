@@ -34,6 +34,7 @@ public class PrintLabelSearch {
 	private int qtyPerPackage;
 	private String mfgCode;
 	private String poNumber;
+	private int aoiId; //AOI inserted ID
 }
 
 	

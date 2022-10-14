@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+import javax.servlet.ServletRequest;
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.StringUtils;
@@ -2219,14 +2220,124 @@ public class LabelController {
 		@ResponseBody
 		public Map<String, Object> getAOIRecord(@ModelAttribute PrintLabel printLabel, HttpServletRequest request) {
 			Map<String, Object> map = new HashMap<>();
+			List<String> errorMessages = new ArrayList<String>();
+			List<String> successMessages = new ArrayList<String>();
+			if(printLabel.getId()==0) {
+				errorMessages.add("Problem in getting Id from AOI.");
+			}else {
+				
 			PrintLabel printLabel1 = labelDao.getAOIRecord(printLabel.getId());
+			if(printLabel1==null)
+				errorMessages.add("Problem in getting Record from the table.");
+			else {
 			map.put("LoadNo", printLabel1.getDO());
 			map.put("DoQty", printLabel1.getDoQty());
 			map.put("PN", printLabel1.getPn());
 			map.put("CPN", printLabel1.getCpn());
-			return map;
+			map.put("DC", printLabel1.getDc());
+			map.put("LC", printLabel1.getLot());
+			successMessages.add("Fetched Record successfully.");
+			}
+			
 		}
+			if (!errorMessages.isEmpty())
+				map.put("errorMessages", errorMessages);
+			if (!successMessages.isEmpty())
+				map.put("successMessages", successMessages);
+			return map;
 		//QC44423 ends
-	
+		}
+		@RequestMapping(value = "/label/printLMLabel")
+		@ResponseBody
+		public Map<String, Object> printLMLabel(@ModelAttribute PrintLabelSearch printLabelSearch, HttpServletRequest request) {
+		Map<String, Object> map = new HashMap<>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();
+		User user = labelDao.getAuthenticatedlUser();
+		PrintLabel printLabel1 = labelDao.getAOIRecord(printLabelSearch.getAoiId());
+		// Picking issues
+		printLabelSearch.setLoadNumber(printLabel1.getDO());
+		Map<String, String> doMap = new HashMap<>();
+		doMap = redPrairieService.getDoByLoadNumberRP2021(printLabelSearch.getLoadNumber());
+		if (doMap.isEmpty()) {
+			printLabelSearch.setDelivery("");
+			printLabelSearch.setDeliveryLine("");
+		} else {
+			printLabelSearch.setDelivery(doMap.get("do"));
+			printLabelSearch.setDeliveryLine(doMap.get("line"));
+		}
+		LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(),
+				printLabelSearch.getDeliveryLine(), user);
+		if (labelPrintData == null) {
+			errorMessages.add(messageSource.getMessage("error.delivery.line.not.found",
+					new Object[] { printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine() },
+					user.getLocale()));
+		} else {
+                    if(!labelPrintData.getMfgPartNumber().equals(printLabel1.getPn())) {
+                    	int jobId = labelDao.getJobId(labelPrintData.getDeliveryNumber(), labelPrintData.getDeliveryLineNumber(),
+    							user.getId());
+    					int userId = user.getId();
+    				String notes = ("Part number "+ labelPrintData.getMfgPartNumber()+" picked does not match Red Prairie." 
+    						+ " Job was automatically cancelled");
+    				int processAudit = 2; //
+    				int jobStatusId = 2; //
+    				labelDao.insertJobHistory(jobId, printLabelSearch.getLoadNumber(), jobStatusId, userId);
+    				labelDao.deleteJob(jobId);
+    				labelDao.insertJobProcessAudit(jobId, userId, processAudit, notes);
+    				errorMessages.add(messageSource.getMessage("pickingissues.errmsg", null, user.getLocale()));
+                    	
+                    }
+                    else {
+                			int printCount = 0;
+                			int pagesToPrint = printLabelSearch.getMultiNoLabel().length;
+                			printLabelSearch.setLabelsPerPackage(1);
+                		//	request.setAttribute("dateCode", printLabel1.getDc());
+                		//	request.setAttribute("lotCode", printLabel1.getLot());
+                		//	request.setAttribute("quantity", printLabel1.getDoQty());
+//                			try {
+//                				String dcPackageListJSON = request.getParameter("dcPackageListJSON");
+//                				if (StringUtils.isNotBlank(dcPackageListJSON)) {
+//                					JSONArray dcPackageListArray = new JSONArray(dcPackageListJSON);
+//                					for (int i = 0; i < dcPackageListArray.length(); i++) {
+//                						JSONObject obj = dcPackageListArray.getJSONObject(i);
+//                					//	obj.put("dateCode", printLabel1.getDc().toString());
+//                						//obj.put("lotCode", printLabel1.getLot().toString());
+//                						dcPackageListArray.getJSONObject(i).put("dateCode", printLabel1.getDc().toString());
+//                						dcPackageListArray.getJSONObject(i).put("lotCode", printLabel1.getLot().toString());
+//                					//	dc.setQuantity(obj.getInt("quantity"));
+//                					
+//
+//                					}
+//                					 request.setAttribute("dcPackageListJSONLM", dcPackageListArray);
+//                					 
+//                				}
+//	
+//                			} catch (Exception e) {
+//                				log.error("Problem parsing JSON string for label IDs", e);
+//                				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+//                				errorMessages.add(e.toString());
+//                			}
+
+                			for (int i = 0; i < pagesToPrint; i++) {
+                				String totalPackages = printLabelSearch.getMultiNoLabel()[i];
+                				int totalLabel = this.returnAsInteger(totalPackages) == null ? 0 : this.returnAsInteger(totalPackages);
+//                					for(int j=1;j<=totalLabel;j++) {
+//                						String packageNumber=String.valueOf(j);
+//                						this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request,
+//                								printLabelSearch.getMultiLabelRowQty()[i], printCount,totalPackages,packageNumber);
+                				this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request,
+                						printLabelSearch.getMultiLabelRowQty()[i], printCount, totalPackages);
+//                						printCount = printCount + 1;
+//                					}
+                			}                 	
+                    }
+		}
+		if (!errorMessages.isEmpty())
+			map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty())
+			map.put("successMessages", successMessages);
+		return map;
+	}
+		//QC44423 ends
 
 }

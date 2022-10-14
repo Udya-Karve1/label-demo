@@ -443,6 +443,29 @@
 	</div> 
 	
 	<!-- QC 44423 Veoneer Part end -->
+	<!-- QC 44423 Picking Part start -->
+		<div class="modal" id="ErrorMessageShowPart" tabindex="-1"
+		role="dialog" aria-labelledby="AddNewPackagingModalLabel"
+		aria-hidden="true">
+		<div class="modal-dialog modal-lg" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h4 class="modal-title "  id="ErrorMessageShowPart"
+						th:text="#{msg}">Message</h4>
+				</div>
+				<div class="modal-body">
+						<h5 class="modal-title" id="ErrorMessageShowPart"
+						th:text="#{pickingissues.errmsg}" >The part number is not found in the approved parts list. Please take the parts to the Trouble Table. This job will be cancelled.</h5>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-primary" id="okMsgPartButton"
+						th:text="#{Ok}" style="background:#2FA4E7;color:white;">Ok</button>
+				</div>
+			</div>
+		</div>
+	</div> 
+	
+	<!-- QC 44423 Picking Part end -->
 	<input type="hidden" id="enter.search.value"
 		th:value="#{enter.search.value}">
 	<input type="hidden" id="enter.label.printer"
