@@ -2236,6 +2236,7 @@ public class LabelController {
 			map.put("CPN", printLabel1.getCpn());
 			map.put("DC", printLabel1.getDc());
 			map.put("LC", printLabel1.getLot());
+			map.put("labelPrintQty", printLabel1.getLabelPrintQty());
 			successMessages.add("Fetched Record successfully.");
 			}
 			

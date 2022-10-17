@@ -18,7 +18,7 @@ var staticWHSLabelList='';
 var whsLabelStatic='';
 var labelStaticWHSId='';
 var selectedLMLabels = []; 
-var totalLoadQuantity=0; 
+var totalLoadQuantityLM=0;
 var mfgPartNum=''; 
 var DATE_CODE1=''; 
 var LOT_CODE1=''; 
@@ -1659,6 +1659,7 @@ PrintLabel = function() {
 	}
 	
 	this.search = function() {
+		var totalLoadQuantity=0; 
 
 		$('#searchLabel').hide(); //QC#44423
 		$('#printLabel').show();//QC#44423
@@ -1812,6 +1813,7 @@ PrintLabel = function() {
 						printLabelResult.push(RowRslt);
 
 					}
+					totalLoadQuantityLM=totalLoadQuantity;
 				}
 				else{
 
@@ -2838,7 +2840,7 @@ PrintLabel = function() {
 				//printLabel.getAoiIpAndPort();
 				formData.append('labelName', document.getElementById('labelname').value.trim());
 				formData.append('shcnumber', document.getElementById('shcnumber').innerHTML.trim());
-				formData.append('DOQty',totalLoadQuantity);
+				formData.append('DOQty',totalLoadQuantityLM);
 				formData.append('labelType', document.getElementById('printLabelPckgType').value.trim());
 				formData.append('mfgPartNum',mfgPartNum);
 				formData.append('dateCode1',DATE_CODE1);
@@ -3423,10 +3425,10 @@ function printLMLabel(aoiId,idRecord){
 		var totalLabelCnt=0;
 				$(".loadQuantities").each(function(){
 					//QC#44423 start
-					if($(this).val() == idRecord.DoQty )
+					if($(this).val() == idRecord.labelPrintQty )
 					multiLabelRowQty.push($(this).val());
 					else
-						multiLabelRowQty.push(idRecord.DoQty);
+						multiLabelRowQty.push(idRecord.labelPrintQty);
 					//QC#44423 end
 					multiNoLabel.push($(this).parent().parent().find(".numberLabel").val());
 					var number=$(this).parent().parent().find(".numberLabel").val();
@@ -3469,29 +3471,6 @@ function printLMLabel(aoiId,idRecord){
 					
 					var elements = document.querySelectorAll('.user-input');
 					Array.prototype.forEach.call(elements, function(el, i) {
-						//QC#44423 start
-							/*if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm == "MFG Part Number")
-						 		mfgPartNum=printLabel.labelFieldsForSelectedLabel[k].userInputStartValue;
-						 	if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm == "DATE_CODE1")
-						 		DATE_CODE1=printLabel.labelFieldsForSelectedLabel[k].userInputStartValue;
-						 	if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm == "LOT_CODE1")
-						 		LOT_CODE1=printLabel.labelFieldsForSelectedLabel[k].userInputStartValue;
-						 	if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm == "CUSTOMER_PART_NUMBER")
-						 		CUSTOMER_PART_NUMBER=printLabel.labelFieldsForSelectedLabel[k].userInputStartValue;
-						 	if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm == "QTY_PER_PACKAGE" && printLabel.labelFieldsForSelectedLabel[k].userInputStartValue!=null)
-						 		QTY_PER_PACKAGE=printLabel.labelFieldsForSelectedLabel[k].userInputStartValue;
-						 	if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm == "MFG_CODE")
-						 		mfgCode=printLabel.labelFieldsForSelectedLabel[k].userInputStartValue;*/
-							if(el.id=='CUSTOMER_PART_NUMBER' && el.value!='')
-								CUSTOMER_PART_NUMBER=el.value;
-							
-							if(el.id=='MFG_PART_NUMBER' && el.value!='')
-								mfgPartNum=el.value;
-							if(el.id=='MFG_CODE' && el.value!='')
-								mfgCode =el.value;
-							if(el.id=='QTY_PER_PACKAGE' && el.value!='')
-								QTY_PER_PACKAGE=el.value;
-						//QC#44423 end
 							//QC#44423 start
 							if(el.id=='DATE_CODE1'){
 								if(idRecord.DC!='' && el.value!=idRecord.DC){
