@@ -1689,9 +1689,10 @@ PrintLabel = function() {
 		printLabel.labelList = result.labelList;
 		// loop over the labels and added them to the screen
 		var flag = false;
-		if (result.labelList != null && result.labelList.length == 1) {
+		//QC51831- comment out check for labels
+		/*if (result.labelList != null && result.labelList.length == 1) {
 			flag = true;
-		}
+		}*/
 		// QC 41345
 		if('Y'==result.defaultLabelAlrt){
 			
