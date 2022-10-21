@@ -2876,7 +2876,7 @@ PrintLabel = function() {
 						/*for (var i = 0; i < result.successMessages.length; i++) {
 							successMessage += result.successMessages[i] + "<br/>";
 						}*/
-						successMessage="Inserted record in table and sent Load No to AOI successfully";
+						successMessage="Sent Load No to AOI successfully";
 						/*document.getElementById('printSuccessMessage').innerHTML = successMessage;
 						document.getElementById('printSuccessMessageDiv').style.display = '';*/
 						checkedLabelsCount += 1;

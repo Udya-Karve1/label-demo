@@ -152,7 +152,7 @@ function websocketLoadSearch(loadNo){
 		}
 		else{
 			worker.port.postMessage(["send",loadNo]);
-			document.getElementById('successMessage').innerHTML = 'Inserted record in table and sent Load No to AOI successfully';
+			document.getElementById('successMessage').innerHTML = 'sent Load No to AOI successfully';
 			document.getElementById('successMessageDiv').style.display = '';
 			return false;
 		}

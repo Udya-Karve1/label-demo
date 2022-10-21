@@ -427,6 +427,7 @@ public interface LabelMapper {
 			@Result(property = "packagingTypeName", column = "NAME_TX"),
 			@Result(property = "activeFl", column = "ACTIVE_FL"),
 			@Result(property = "averageCost", column = "AVERAGE_COST"),
+			@Result(property = "aoiLabelTypeID", column = "AOI_LABEL_TYPE_ID"), //QC#44423
 			@Result(property = "createUser.id", column = "CREATE_USER_ID"),
 			@Result(property = "createUser.avnetGlobalUserId", column = "CREATE_USER_AVNETID"),
 			@Result(property = "createUser.firstNm", column = "CREATE_USER_FIRSTNAME"),
@@ -437,7 +438,7 @@ public interface LabelMapper {
 			@Result(property = "updateUser.lastNm", column = "UPDATE_USER_LASTNAME"),
 			@Result(property = "createDt", column = "CREATE_DT"),
 			@Result(property = "updateDt", column = "UPDATE_DT") })
-	@Select("select lpt.PACKAGING_TYPE_ID, lpt.NAME_TX, lpt.ACTIVE_FL, lpt.AVERAGE_COST, lpt.CREATE_DT, lpt.CREATE_USER_ID, cusr.AVNET_GLOBAL_USER_ID as \"CREATE_USER_AVNETID\", cusr.FIRST_NM as \"CREATE_USER_FIRSTNAME\",cusr.LAST_NM as \"CREATE_USER_LASTNAME\",lpt.UPDATE_USER_ID,lpt.UPDATE_DT,uusr.AVNET_GLOBAL_USER_ID as \"UPDATE_USER_AVNETID\", uusr.FIRST_NM as \"UPDATE_USER_FIRSTNAME\",uusr.LAST_NM as \"UPDATE_USER_LASTNAME\" from LABEL_OWN.LABEL_PACKAGING_TYPE lpt left outer join LABEL_OWN.USERS cusr on lpt.CREATE_USER_ID = cusr.USER_ID left outer join LABEL_OWN.USERS uusr on lpt.UPDATE_USER_ID = uusr.USER_ID")
+	@Select("select lpt.PACKAGING_TYPE_ID, lpt.NAME_TX, lpt.ACTIVE_FL, lpt.AVERAGE_COST,lpt.AOI_LABEL_TYPE_ID, lpt.CREATE_DT, lpt.CREATE_USER_ID, cusr.AVNET_GLOBAL_USER_ID as \"CREATE_USER_AVNETID\", cusr.FIRST_NM as \"CREATE_USER_FIRSTNAME\",cusr.LAST_NM as \"CREATE_USER_LASTNAME\",lpt.UPDATE_USER_ID,lpt.UPDATE_DT,uusr.AVNET_GLOBAL_USER_ID as \"UPDATE_USER_AVNETID\", uusr.FIRST_NM as \"UPDATE_USER_FIRSTNAME\",uusr.LAST_NM as \"UPDATE_USER_LASTNAME\" from LABEL_OWN.LABEL_PACKAGING_TYPE lpt left outer join LABEL_OWN.USERS cusr on lpt.CREATE_USER_ID = cusr.USER_ID left outer join LABEL_OWN.USERS uusr on lpt.UPDATE_USER_ID = uusr.USER_ID")
 	List<LabelPackagingType> getAllPackagingType();
 
 	@Results(id = "activePackagingTypeResults", value = {
@@ -445,6 +446,7 @@ public interface LabelMapper {
 			@Result(property = "packagingTypeName", column = "NAME_TX"),
 			@Result(property = "activeFl", column = "ACTIVE_FL"),
 			@Result(property = "averageCost", column = "AVERAGE_COST"),
+			@Result(property = "aoiLabelTypeID", column = "AOI_LABEL_TYPE_ID"), //QC#44423
 			@Result(property = "createUser.id", column = "CREATE_USER_ID"),
 			@Result(property = "createUser.avnetGlobalUserId", column = "CREATE_USER_AVNETID"),
 			@Result(property = "createUser.firstNm", column = "CREATE_USER_FIRSTNAME"),
@@ -455,7 +457,7 @@ public interface LabelMapper {
 			@Result(property = "updateUser.lastNm", column = "UPDATE_USER_LASTNAME"),
 			@Result(property = "createDt", column = "CREATE_DT"),
 			@Result(property = "updateDt", column = "UPDATE_DT") })
-	@Select("select lpt.PACKAGING_TYPE_ID, lpt.NAME_TX, lpt.ACTIVE_FL, lpt.AVERAGE_COST, lpt.CREATE_DT, lpt.CREATE_USER_ID, cusr.AVNET_GLOBAL_USER_ID as \"CREATE_USER_AVNETID\", cusr.FIRST_NM as \"CREATE_USER_FIRSTNAME\",cusr.LAST_NM as \"CREATE_USER_LASTNAME\",lpt.UPDATE_USER_ID,lpt.UPDATE_DT,uusr.AVNET_GLOBAL_USER_ID as \"UPDATE_USER_AVNETID\", uusr.FIRST_NM as \"UPDATE_USER_FIRSTNAME\",uusr.LAST_NM as \"UPDATE_USER_LASTNAME\" from LABEL_OWN.LABEL_PACKAGING_TYPE lpt left outer join LABEL_OWN.USERS cusr on lpt.CREATE_USER_ID = cusr.USER_ID left outer join LABEL_OWN.USERS uusr on lpt.UPDATE_USER_ID = uusr.USER_ID where lpt.ACTIVE_FL = 'Y'")
+	@Select("select lpt.PACKAGING_TYPE_ID, lpt.NAME_TX, lpt.ACTIVE_FL, lpt.AVERAGE_COST,lpt.AOI_LABEL_TYPE_ID, lpt.CREATE_DT, lpt.CREATE_USER_ID, cusr.AVNET_GLOBAL_USER_ID as \"CREATE_USER_AVNETID\", cusr.FIRST_NM as \"CREATE_USER_FIRSTNAME\",cusr.LAST_NM as \"CREATE_USER_LASTNAME\",lpt.UPDATE_USER_ID,lpt.UPDATE_DT,uusr.AVNET_GLOBAL_USER_ID as \"UPDATE_USER_AVNETID\", uusr.FIRST_NM as \"UPDATE_USER_FIRSTNAME\",uusr.LAST_NM as \"UPDATE_USER_LASTNAME\" from LABEL_OWN.LABEL_PACKAGING_TYPE lpt left outer join LABEL_OWN.USERS cusr on lpt.CREATE_USER_ID = cusr.USER_ID left outer join LABEL_OWN.USERS uusr on lpt.UPDATE_USER_ID = uusr.USER_ID where lpt.ACTIVE_FL = 'Y'")
 	List<LabelPackagingType> getActivePackagingType();
 
 	@Results(id = "packagingTypeByIdResult", value = {
@@ -463,6 +465,7 @@ public interface LabelMapper {
 			@Result(property = "packagingTypeName", column = "NAME_TX"),
 			@Result(property = "activeFl", column = "ACTIVE_FL"),
 			@Result(property = "averageCost", column = "AVERAGE_COST"),
+			@Result(property = "aoiLabelTypeID", column = "AOI_LABEL_TYPE_ID"), //QC#44423
 			@Result(property = "createUser.id", column = "CREATE_USER_ID"),
 			@Result(property = "createUser.avnetGlobalUserId", column = "CREATE_USER_AVNETID"),
 			@Result(property = "createUser.firstNm", column = "CREATE_USER_FIRSTNAME"),
@@ -473,18 +476,18 @@ public interface LabelMapper {
 			@Result(property = "updateUser.lastNm", column = "UPDATE_USER_LASTNAME"),
 			@Result(property = "createDt", column = "CREATE_DT"),
 			@Result(property = "updateDt", column = "UPDATE_DT") })
-	@Select("select lpt.PACKAGING_TYPE_ID, lpt.NAME_TX, lpt.ACTIVE_FL, lpt.AVERAGE_COST, lpt.CREATE_DT, lpt.CREATE_USER_ID, cusr.AVNET_GLOBAL_USER_ID as \"CREATE_USER_AVNETID\", cusr.FIRST_NM as \"CREATE_USER_FIRSTNAME\",cusr.LAST_NM as \"CREATE_USER_LASTNAME\",lpt.UPDATE_USER_ID,lpt.UPDATE_DT,uusr.AVNET_GLOBAL_USER_ID as \"UPDATE_USER_AVNETID\", uusr.FIRST_NM as \"UPDATE_USER_FIRSTNAME\",uusr.LAST_NM as \"UPDATE_USER_LASTNAME\" from LABEL_OWN.LABEL_PACKAGING_TYPE lpt left outer join LABEL_OWN.USERS cusr on lpt.CREATE_USER_ID = cusr.USER_ID left outer join LABEL_OWN.USERS uusr on lpt.UPDATE_USER_ID = uusr.USER_ID where lpt.PACKAGING_TYPE_ID = #{packagingTypeId}")
+	@Select("select lpt.PACKAGING_TYPE_ID, lpt.NAME_TX, lpt.ACTIVE_FL, lpt.AVERAGE_COST,lpt.AOI_LABEL_TYPE_ID, lpt.CREATE_DT, lpt.CREATE_USER_ID, cusr.AVNET_GLOBAL_USER_ID as \"CREATE_USER_AVNETID\", cusr.FIRST_NM as \"CREATE_USER_FIRSTNAME\",cusr.LAST_NM as \"CREATE_USER_LASTNAME\",lpt.UPDATE_USER_ID,lpt.UPDATE_DT,uusr.AVNET_GLOBAL_USER_ID as \"UPDATE_USER_AVNETID\", uusr.FIRST_NM as \"UPDATE_USER_FIRSTNAME\",uusr.LAST_NM as \"UPDATE_USER_LASTNAME\" from LABEL_OWN.LABEL_PACKAGING_TYPE lpt left outer join LABEL_OWN.USERS cusr on lpt.CREATE_USER_ID = cusr.USER_ID left outer join LABEL_OWN.USERS uusr on lpt.UPDATE_USER_ID = uusr.USER_ID where lpt.PACKAGING_TYPE_ID = #{packagingTypeId}")
 	LabelPackagingType getPackagingTypebyId(Integer packagingTypeId);
 
 	/* ALPS Enhancements: Add new packaging type */
-	@Insert("insert into LABEL_OWN.LABEL_PACKAGING_TYPE(NAME_TX,ACTIVE_FL,AVERAGE_COST,CREATE_DT,CREATE_USER_ID,UPDATE_DT,UPDATE_USER_ID) values(#{packagingTypeName},#{activeFl},#{averageCost},cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id},cast(sys_extract_utc(systimestamp) as DATE),#{createUser.id})")
+	@Insert("insert into LABEL_OWN.LABEL_PACKAGING_TYPE(NAME_TX,ACTIVE_FL,AVERAGE_COST,CREATE_DT,CREATE_USER_ID,UPDATE_DT,UPDATE_USER_ID,AOI_LABEL_TYPE_ID) values(#{packagingTypeName},#{activeFl},#{averageCost},cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id},cast(sys_extract_utc(systimestamp) as DATE),#{createUser.id},#{aoiLabelTypeID,jdbcType=INTEGER})") //QC#44423 aoiLabelTypeID
 	@SelectKey(statement = "select max(PACKAGING_TYPE_ID) from LABEL_OWN.LABEL_PACKAGING_TYPE", keyProperty = "id", resultType = int.class, before = false)
 	int insertLabelPackagingType(LabelPackagingType labelPackagingType);
 	
 	 @Select("select PACKAGING_TYPE_ID as packagingTypeId "
 			 + "from label_own.LABEL_PACKAGING_TYPE where NAME_TX=#{name} and CREATE_USER_ID=#{userId}") Integer getLabelPackagingTypeId(String name,Integer userId);
 	/* ALPS Enhancements: update packaging type */
-	@Update("UPDATE LABEL_OWN.LABEL_PACKAGING_TYPE SET NAME_TX = #{packagingTypeName}, ACTIVE_FL = #{activeFl},AVERAGE_COST = #{averageCost}, UPDATE_USER_ID = #{updateUser.id}, UPDATE_DT = cast(sys_extract_utc(systimestamp) as DATE) where PACKAGING_TYPE_ID = #{id}")
+	@Update("UPDATE LABEL_OWN.LABEL_PACKAGING_TYPE SET NAME_TX = #{packagingTypeName}, ACTIVE_FL = #{activeFl},AVERAGE_COST = #{averageCost}, UPDATE_USER_ID = #{updateUser.id}, UPDATE_DT = cast(sys_extract_utc(systimestamp) as DATE),AOI_LABEL_TYPE_ID=#{aoiLabelTypeID,jdbcType=INTEGER} where PACKAGING_TYPE_ID = #{id}") //QC#44423 aoiLabelTypeID
 	void updateLabelPackagingType(LabelPackagingType labelPackagingType);
 
 	/* ALPS Enhancements: Delete packaging type */
@@ -506,6 +509,7 @@ public interface LabelMapper {
 			@Result(property = "packagingTypeName", column = "NAME_TX"),
 			@Result(property = "activeFl", column = "ACTIVE_FL"),
 			@Result(property = "averageCost", column = "AVERAGE_COST"),
+			@Result(property = "aoiLabelTypeID", column = "AOI_LABEL_TYPE_ID"), //QC#44423
 			@Result(property = "createUser.id", column = "CREATE_USER_ID"),
 			@Result(property = "createUser.avnetGlobalUserId", column = "CREATE_USER_AVNETID"),
 			@Result(property = "createUser.firstNm", column = "CREATE_USER_FIRSTNAME"),
@@ -516,7 +520,7 @@ public interface LabelMapper {
 			@Result(property = "updateUser.lastNm", column = "UPDATE_USER_LASTNAME"),
 			@Result(property = "createDt", column = "CREATE_DT"),
 			@Result(property = "updateDt", column = "UPDATE_DT") })
-	@Select("select lpt.PACKAGING_TYPE_ID, lpt.NAME_TX,  lpt.ACTIVE_FL,lpt.AVERAGE_COST, lpt.CREATE_DT, lpt.CREATE_USER_ID, cusr.AVNET_GLOBAL_USER_ID as \"CREATE_USER_AVNETID\", cusr.FIRST_NM as \"CREATE_USER_FIRSTNAME\", cusr.LAST_NM as \"CREATE_USER_LASTNAME\", lpt.UPDATE_USER_ID,lpt.UPDATE_DT, uusr.AVNET_GLOBAL_USER_ID as \"UPDATE_USER_AVNETID\", uusr.FIRST_NM as \"UPDATE_USER_FIRSTNAME\", uusr.LAST_NM as \"UPDATE_USER_LASTNAME\" from LABEL_OWN.LABEL_PACKAGING_TYPE lpt	 Inner join LABEL_OWN.LABEL_PACKAGING_XREF lpx on lpx.PACKAGING_TYPE_ID = lpt.PACKAGING_TYPE_ID	left outer join LABEL_OWN.USERS cusr on lpt.CREATE_USER_ID = cusr.USER_ID	left outer join LABEL_OWN.USERS uusr on lpt.UPDATE_USER_ID = uusr.USER_ID	where lpx.LABEL_ID = #{labelId} and lpt.ACTIVE_FL = 'Y'")
+	@Select("select lpt.PACKAGING_TYPE_ID, lpt.NAME_TX,  lpt.ACTIVE_FL,lpt.AVERAGE_COST,lpt.AOI_LABEL_TYPE_ID, lpt.CREATE_DT, lpt.CREATE_USER_ID, cusr.AVNET_GLOBAL_USER_ID as \"CREATE_USER_AVNETID\", cusr.FIRST_NM as \"CREATE_USER_FIRSTNAME\", cusr.LAST_NM as \"CREATE_USER_LASTNAME\", lpt.UPDATE_USER_ID,lpt.UPDATE_DT, uusr.AVNET_GLOBAL_USER_ID as \"UPDATE_USER_AVNETID\", uusr.FIRST_NM as \"UPDATE_USER_FIRSTNAME\", uusr.LAST_NM as \"UPDATE_USER_LASTNAME\" from LABEL_OWN.LABEL_PACKAGING_TYPE lpt	 Inner join LABEL_OWN.LABEL_PACKAGING_XREF lpx on lpx.PACKAGING_TYPE_ID = lpt.PACKAGING_TYPE_ID	left outer join LABEL_OWN.USERS cusr on lpt.CREATE_USER_ID = cusr.USER_ID	left outer join LABEL_OWN.USERS uusr on lpt.UPDATE_USER_ID = uusr.USER_ID	where lpx.LABEL_ID = #{labelId} and lpt.ACTIVE_FL = 'Y'")
 	List<LabelPackagingType> getPackagingTypesbyLabelId(Integer labelId);
 
 	@Results(id = "labelByPkgIdResult", value = { @Result(property = "id", column = "label_id", id = true),
@@ -1510,7 +1514,7 @@ public interface LabelMapper {
                      	  int getLabelTypeIdLM(String labelTypeCd);
 		                 @Select("SELECT label_id FROM LABEL_OWN.LABEL l WHERE LABEL_NM =#{labelName} and LABEL_TYPE_ID=#{labelTypeId}")
                       	  int getLabelIdLM(String labelName,int labelTypeId);
-		                 @Select("SELECT PACKAGING_TYPE_ID FROM LABEL_OWN.LABEL_PACKAGING_TYPE lpt WHERE NAME_TX=#{packageName}")
+		                 @Select("SELECT AOI_LABEL_TYPE_ID FROM LABEL_OWN.LABEL_PACKAGING_TYPE lpt WHERE NAME_TX=#{packageName}")
                      	  int getPackagingTypeIdLM(String packageName);
 		                 
 		                 @Insert("INSERT INTO AOI_OWN.PRINT_LABEL (ID,PRINTCUSTLABELID,DO,LABELCODE,LABELFORMAT,CPN,APN,PN,DC,LOT,DOQTY,LABELTYPE,PRINTNUM,LABELPRINTQTY,NOOFSETS,SETID,CREATEDON,ISUPDATEDLINE)" 
@@ -1672,6 +1676,12 @@ public interface LabelMapper {
 	                          	@Select("SELECT DELIVERY_LINE_NO"
 	            						+ " FROM LABEL_OWN.JOB" + " WHERE CASE_IDENTIFIER=#{ldNo}")
 	                     		String getDeliveryLineNumber(String ldNo);
-//	                			Code trial for Picking Issues               
+//	                			Code trial for Picking Issues      
+	                          	
+	                          	//CR52095
+	                          	@Select("SELECT * FROM AOI_OWN.print_label WHERE DO=#{loadNo} AND LABELFORMAT =#{labelFormat}")
+	                          	List<PrintLabel> getLoadnoLabelRecord(String loadNo,String labelFormat);
+	                          	@Select("SELECT * FROM AOI_OWN.print_label WHERE DO=#{loadNo}")
+	                     		List<PrintLabel> getLoadnoLRecordTest(String loadNo);
 								//QC44423 end
 }

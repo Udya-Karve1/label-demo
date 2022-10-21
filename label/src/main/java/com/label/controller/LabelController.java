@@ -1967,6 +1967,20 @@ public class LabelController {
 						printLabelSearch.setDelivery(doMap.get("do"));
 						printLabelSearch.setDeliveryLine(doMap.get("line"));
 					}
+					//CR
+					List<PrintLabel> printLabel1 = new ArrayList<>();
+					String labelFormat="";
+					if (StringUtils.isNotBlank(printLabelSearch.getLabelName()))
+						labelFormat=String.valueOf(labelDao.getLabelIdLM(printLabelSearch.getLabelName() + ".btw"));
+					if(labelFormat!=null && printLabelSearch.getLoadNumber()!=null)
+						printLabel1 = labelDao.getLoadnoLabelRecord(printLabelSearch.getLoadNumber(), labelFormat);
+					else
+						errorMessages.add("Load No or LabelId is null.");
+					//CR
+					if(!printLabel1.isEmpty()) {
+						successMessages.add("Record already exist.");
+					}else {
+					
 					PrintLabel printLabel = new PrintLabel();
 
 					if (printLabelSearch.getDelivery() != null) {
@@ -1981,8 +1995,7 @@ public class LabelController {
 						errorMessages.add("Please Provide Load Number");
 
 					if (StringUtils.isNotBlank(printLabelSearch.getLabelName()))
-						printLabel.setLabelFormat(
-								String.valueOf(labelDao.getLabelIdLM(printLabelSearch.getLabelName() + ".btw")));
+						printLabel.setLabelFormat(labelFormat);
 
 					if (StringUtils.isNotBlank(printLabelSearch.getShcnumber()))
 						printLabel.setLabelCode(printLabelSearch.getShcnumber());
@@ -2021,6 +2034,7 @@ public class LabelController {
 					printLabel.setIsUpdatedLine(0);
 				    labelDao.insertPrintLabel(printLabel);
 					successMessages.add("Record Inserted successfully");
+				}
 				} catch (Exception e) {
 					errorMessages.add("Error in inserting row in PrintLabel table");
 					System.out.println(" | " + this.getClass().getName() + ".printLabelMachine() - dbug: " 
@@ -2114,6 +2128,17 @@ public class LabelController {
 					map.put("loadNo", printLabelSearch.getLoadNumber());
 					savePrintJob(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(), user, map);
 					}
+					//CR
+					List<PrintLabel> printLabel1 = new ArrayList<>();
+					if(printLabelSearch.getLoadNumber()!=null)
+						printLabel1 = labelDao.getLoadnoLRecordTest(printLabelSearch.getLoadNumber());
+					else
+						errorMessages.add("Load No is Empty.");
+					//CR
+					if(!printLabel1.isEmpty()) {
+						successMessages.add("Record already exist.");
+					}else {
+					
 					PrintLabel printLabel = new PrintLabel();
 					if (printLabelSearch.getDelivery() != null) {
 						int jobId = labelDao.getJobIdLM(printLabelSearch.getDelivery(),printLabelSearch.getLoadNumber(),user.getId(),LabelType.LABELING_MACHINE);
@@ -2143,7 +2168,7 @@ public class LabelController {
 					if (labelPrintData.getDeliveryQty() != null)
 						printLabel.setDoQty(Integer.valueOf(labelPrintData.getDeliveryQty()));
 					if (StringUtils.isNotBlank(printLabelSearch.getLabelType()))
-						printLabel.setLabelType(Integer.valueOf(printLabelSearch.getLabelType()));
+						printLabel.setLabelType(labelDao.getPackagingTypeIdLM(printLabelSearch.getLabelType()));
 					else
 						errorMessages.add("Label Type is not found");
 					printLabel.setPrintNum(1);
@@ -2153,6 +2178,7 @@ public class LabelController {
 					printLabel.setIsUpdatedLine(0);
 					labelDao.insertPrintLabelWebsocket(printLabel);
 					successMessages.add("Record Inserted successfully");
+				}
 				}
 
 			} catch (Exception e) {

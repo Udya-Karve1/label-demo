@@ -1208,5 +1208,15 @@ public class LabelDao {
 	          return labelMapper.getDeliveryLineNumber(ldNo);
 	      }
 //		Code trial for Picking Issues
+	  	
+	  	//CR52095
+	  	public List<PrintLabel> getLoadnoLabelRecord(String loadNo,String labelFormat)
+	      {
+	          return labelMapper.getLoadnoLabelRecord(loadNo,labelFormat);
+	      }
+	  	public List<PrintLabel> getLoadnoLRecordTest(String loadNo)
+	      {
+	          return labelMapper.getLoadnoLRecordTest(loadNo);
+	      }
 		//QC44423 ends
 }

@@ -9,6 +9,17 @@
 	document.getElementById('savePackagingType').addEventListener('click', labelPackagingType.saveUpdateLabelPackagingType);
 	document.getElementById('cancelButton').addEventListener('click',labelPackagingType.close);
 	//document.getElementById('DeleteButton').addEventListener('click',ConfirmDelete);
+	$('#processingModal').modal({
+		keyboard: false, // block escape from hiding modal
+		show: false, // do not show modal in this call
+		backdrop: 'static' // do not hide modal when user clicks screen
+	});
+	
+	$('#AddNewPackagingModal').modal({
+		keyboard: false, // block escape from hiding modal
+		show: false, // do not show modal in this call
+		backdrop: 'static' // do not hide modal when user clicks screen
+	});
 	
 	packagingTypeTable = $('#packagingTypeTable').DataTable(
 			{
@@ -38,14 +49,19 @@
 							data : "averageCost",
 							orderable : false								
 						},
-						{
+						{ //QC#44423
 							targets : 3, className: "text-center",
+							data : "aoiLabelTypeID",
+							orderable : false								
+						},
+						{
+							targets : 4, className: "text-center",
 							data : "createUser",
 							orderable : false								
 								
 						},
 						{
-							targets : 4, className: "text-center",
+							targets : 5, className: "text-center",
 							data : "createDt",
 							orderable : false,
 						render : function(data,type, row, meta) {
@@ -56,12 +72,12 @@
 															
 						},
 						{
-							targets : 5, className: "text-center",
+							targets : 6, className: "text-center",
 							data : "updateUser",
 							orderable : false								
 						},
 						{
-							targets : 6,className: "text-center",
+							targets : 7,className: "text-center",
 							data : "updateDt",
 							orderable : false,
 							render : function(data,type, row, meta) {
@@ -69,12 +85,12 @@
 								return data; 
 							}
 						},
-						{targets: 7, className: "text-center", orderable: false, data: "id", 
+						{targets: 8, className: "text-center", orderable: false, data: "id", 
 				        	render: function (data, type, row, meta) {
 				        		return '<i class="far fa-edit click-edit" onClick= "displayEditPackagingModal('+data+')"/>';
 				        	}
 				        } ,
-				        {targets: 8, className: "text-center", orderable: false, data: "id", 
+				        {targets: 9, className: "text-center", orderable: false, data: "id", 
 				        	render: function (data, type, row, meta) {
 				        		return '<i class="fas fa-trash-alt" onClick = "confirmDelete('+data+')"/>';
 				        	}
@@ -112,6 +128,7 @@ function fillData(resultnew){
 			packagingTypeName : resultnew.packagingTypes[i].packagingTypeName,
 			activeFl : resultnew.packagingTypes[i].activeFl,
 			averageCost : resultnew.packagingTypes[i].averageCost,
+			aoiLabelTypeID : resultnew.packagingTypes[i].aoiLabelTypeID != null ? resultnew.packagingTypes[i].aoiLabelTypeID : '' ,
 			createUser : resultnew.packagingTypes[i].createUser != null ? resultnew.packagingTypes[i].createUser.avnetGlobalUserId : '' ,
 			createDt : resultnew.packagingTypes[i].createDt,
 			updateUser : resultnew.packagingTypes[i].updateUser != null ? resultnew.packagingTypes[i].updateUser.avnetGlobalUserId : '' ,
@@ -172,7 +189,8 @@ LabelPackagingType = function(){
 	    var formData = new FormData();
 	    
 	    formData.append('packagingTypeName', document.getElementById('name').value.trim());
-	    formData.append('averageCost', document.getElementById('averageCost').value.trim());	
+	    formData.append('averageCost', document.getElementById('averageCost').value.trim());
+	    formData.append('aoiLabelTypeID', document.getElementById('aoiLabelTypeID').value.trim()); //QC#44423
 	    formData.append('activeFl', document.getElementById('activeFl').checked ? 'Y' : 'N');	
 	   	
 	    if(labelPackagingType.savedPackagingType != null && labelPackagingType.savedPackagingType != undefined){
@@ -237,6 +255,7 @@ LabelPackagingType = function(){
     			labelPackagingType.savedPackagingType = result.packagingType;
     			document.getElementById('name').value = labelPackagingType.savedPackagingType.packagingTypeName;
     			document.getElementById('averageCost').value = labelPackagingType.savedPackagingType.averageCost;
+    			document.getElementById('aoiLabelTypeID').value = labelPackagingType.savedPackagingType.aoiLabelTypeID != null ? labelPackagingType.savedPackagingType.aoiLabelTypeID : '' ; //QC#44423
     			document.getElementById('activeFl').checked = (labelPackagingType.savedPackagingType.activeFl == 'Y' ? true : false);
     			
     			$("#AddNewPackagingForm").removeClass('was-validated');
