@@ -26,6 +26,7 @@ import com.label.domain.EnvironmentProperty;
 import com.label.domain.Job;
 import com.label.domain.JobAudit;
 import com.label.domain.JobData;
+import com.label.domain.JobHistoryStatus;
 import com.label.domain.JobLoad;
 import com.label.domain.JobLoadLabel;
 import com.label.domain.JobProcessAuditType;
@@ -54,6 +55,7 @@ import com.label.form.UpdateWarehouseSearch;
 import com.label.model.PrintLabel;
 import com.label.springconfig.YAMLConfig;
 import com.label.domain.JobProcessAudit;
+import com.label.form.JobHistoryStatusSearch;
 import com.label.form.JobProcessAuditSearch;
 
 //import oracle.net.aso.j;
@@ -1218,5 +1220,13 @@ public class LabelDao {
 	      {
 	          return labelMapper.getLoadnoLRecordTest(loadNo);
 	      }
+		//Job History Status
+	  	 public List<JobHistoryStatus> getJobHistoryStatustable(JobHistoryStatusSearch jobHistoryStatusSearch) {
+		        return labelMapper.getJobHistoryStatustable(jobHistoryStatusSearch);
+		        }
+	  	public void updateCurrentStatus(JobHistoryStatus jobHistoryStatus)
+		{
+		labelMapper.updateCurrentStatus(jobHistoryStatus);
+		}
 		//QC44423 ends
 }

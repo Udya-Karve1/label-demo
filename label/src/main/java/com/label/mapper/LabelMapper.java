@@ -39,6 +39,7 @@ import com.label.domain.User;
 import com.label.domain.Job;
 import com.label.domain.JobAudit;
 import com.label.domain.JobData;
+import com.label.domain.JobHistoryStatus;
 import com.label.domain.JobLoad;
 import com.label.domain.JobLoadLabel;
 import com.label.domain.JobProcessAuditType;
@@ -53,6 +54,7 @@ import com.label.form.UpdateUserSearch;
 import com.label.form.UpdateWarehouseSearch;
 import com.label.model.PrintLabel;
 import com.label.domain.JobProcessAudit;
+import com.label.form.JobHistoryStatusSearch;
 import com.label.form.JobProcessAuditSearch;
 
 @Mapper
@@ -1683,5 +1685,22 @@ public interface LabelMapper {
 	                          	List<PrintLabel> getLoadnoLabelRecord(String loadNo,String labelFormat);
 	                          	@Select("SELECT * FROM AOI_OWN.print_label WHERE DO=#{loadNo}")
 	                     		List<PrintLabel> getLoadnoLRecordTest(String loadNo);
+	                          	
+	                        	//Job History Status
+	                          	 @Results(id = "searchStatus", value = {
+		                                 @Result(property = "jobId", column = "job_id"),
+		                                 @Result(property = "loadNmbr", column = "load_id"),
+		                                 @Result(property = "dlvryNo", column = "delivery_no"),
+		                                 @Result(property = "dlvryLnNo", column = "delivery_line_no"),
+		                                 @Result(property = "currentStatus", column = "name_tx"),
+		                                 @Result(property = "createUserNm", column = "createuser_nm"),
+		                                 @Result(property = "createDt", column = "statuscreate_dt"),
+		                                 @Result(property = "completeUserNm", column = "completeuser_nm"),
+		                                 @Result(property = "completeDt", column = "statuscompleted_dt")})
+	                          	 		@SelectProvider(type = UserSqlBuilder.class, method = "buildStatusSearch")
+		                                  List<JobHistoryStatus> getJobHistoryStatustable(JobHistoryStatusSearch jobHistoryStatusSearch);
+	                          	 
+	                          	 @Update("update label_own.JOB_HIST set job_status_id = #{statuschangeId} "
+	        							 + "where job_id = #{jobId}") void updateCurrentStatus(JobHistoryStatus jobHistoryStatus);
 								//QC44423 end
 }
