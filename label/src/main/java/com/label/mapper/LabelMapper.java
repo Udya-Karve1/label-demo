@@ -39,7 +39,6 @@ import com.label.domain.User;
 import com.label.domain.Job;
 import com.label.domain.JobAudit;
 import com.label.domain.JobData;
-import com.label.domain.JobHistoryStatus;
 import com.label.domain.JobLoad;
 import com.label.domain.JobLoadLabel;
 import com.label.domain.JobProcessAuditType;
@@ -54,7 +53,6 @@ import com.label.form.UpdateUserSearch;
 import com.label.form.UpdateWarehouseSearch;
 import com.label.model.PrintLabel;
 import com.label.domain.JobProcessAudit;
-import com.label.form.JobHistoryStatusSearch;
 import com.label.form.JobProcessAuditSearch;
 
 @Mapper
@@ -1647,10 +1645,16 @@ public interface LabelMapper {
 	                               @Select("SELECT SHC_ID"
 	   	   		                        + " FROM LABEL_OWN.CUSTOMER_SHC" +  " WHERE SHC_CODE=#{shcId}") 
 	   	   		                List<String> getCustomerSHCCode(String shcId);
-	   	   		                
-	   	   		             @Select("SELECT APPROVED_PART_ID"
-	            						+ " FROM LABEL_OWN.APPROVED_PART" + " WHERE ACTIVE_FL = 'Y' AND PART_NUMBER=#{partNumber} AND PART_MFG_ID=#{partMfgId} AND CUST_PART_NO=#{custPartNo} AND SUPPLIER_CODE=#{supplierCode}")
-	                     		List<String>getVeoneerPartNumbers(String partNumber,String partMfgId ,String custPartNo, String supplierCode);
+	                               
+	                               @Results(id = "getApprovedPartByPartNo", value = {
+		   			             			@Result(property = "approvedPartId", column = "APPROVED_PART_ID", id = true),
+		   			             			@Result(property = "partNumber", column = "PART_NUMBER"),		 	             			
+		   			             			@Result(property = "partMfgId", column = "PART_MFG_ID"),
+		   			             			@Result(property = "custPartNo", column = "CUST_PART_NO"),
+		   			             			@Result(property = "supplierCode", column = "SUPPLIER_CODE")})   
+	   	   		             @Select("SELECT APPROVED_PART_ID,PART_NUMBER,PART_MFG_ID,CUST_PART_NO,SUPPLIER_CODE"
+	            						+ " FROM LABEL_OWN.APPROVED_PART" + " WHERE ACTIVE_FL = 'Y' AND PART_NUMBER=#{partNumber}")
+	                               ApprovedPart getVeoneerPartNumbers(String partNumber);
 	   	                               
 	                          	 @Insert("insert into label_own.job_hist" +
 	                       			  "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, seconds_diff, "
@@ -1685,22 +1689,5 @@ public interface LabelMapper {
 	                          	List<PrintLabel> getLoadnoLabelRecord(String loadNo,String labelFormat);
 	                          	@Select("SELECT * FROM AOI_OWN.print_label WHERE DO=#{loadNo}")
 	                     		List<PrintLabel> getLoadnoLRecordTest(String loadNo);
-	                          	
-	                        	//Job History Status
-	                          	 @Results(id = "searchStatus", value = {
-		                                 @Result(property = "jobId", column = "job_id"),
-		                                 @Result(property = "loadNmbr", column = "load_id"),
-		                                 @Result(property = "dlvryNo", column = "delivery_no"),
-		                                 @Result(property = "dlvryLnNo", column = "delivery_line_no"),
-		                                 @Result(property = "currentStatus", column = "name_tx"),
-		                                 @Result(property = "createUserNm", column = "createuser_nm"),
-		                                 @Result(property = "createDt", column = "statuscreate_dt"),
-		                                 @Result(property = "completeUserNm", column = "completeuser_nm"),
-		                                 @Result(property = "completeDt", column = "statuscompleted_dt")})
-	                          	 		@SelectProvider(type = UserSqlBuilder.class, method = "buildStatusSearch")
-		                                  List<JobHistoryStatus> getJobHistoryStatustable(JobHistoryStatusSearch jobHistoryStatusSearch);
-	                          	 
-	                          	 @Update("update label_own.JOB_HIST set job_status_id = #{statuschangeId} "
-	        							 + "where job_id = #{jobId}") void updateCurrentStatus(JobHistoryStatus jobHistoryStatus);
 								//QC44423 end
 }

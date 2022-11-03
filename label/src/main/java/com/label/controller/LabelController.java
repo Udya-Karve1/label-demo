@@ -29,6 +29,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 import com.label.fileUpload.FtpHelper;
+import com.label.domain.ApprovedPart;
 import com.label.domain.AvgCostPerLoad;
 import com.label.domain.CodeName;
 import com.label.domain.Country;
@@ -222,32 +223,61 @@ public class LabelController {
 				List<String> CustomerSHCId = labelDao.getCustomerSHCCode(labelPrintData.getSpecialHandlingCode()); // QC#44423 VeoneerPart
 
 				
-				if (openJob != null && ((openJob.getLabelType().equals(LabelType.LABELING_MACHINE)
-						&& printLabelSearch.getSearchLabelTypeCode().equals(LabelType.DELIVERY_BY_SHC))
-						|| (openJob.getLabelType().equals(LabelType.LABELING_MACHINE)
-								&& printLabelSearch.getSearchLabelTypeCode().equals(LabelType.LABELING_MACHINE))
-								&& !openJob.getLoadNo().equals(printLabelSearch.getLoadNumber()))) {
-					errorLM = true;
-					errorMessages.add(messageSource.getMessage("error.open.job.LM",
-							new Object[] { openJob.getLoadNo() }, user.getLocale()));
-				}
-				else if (!errorLM && LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())
+//				if (openJob != null && ((openJob.getLabelType().equals(LabelType.LABELING_MACHINE)
+//						&& printLabelSearch.getSearchLabelTypeCode().equals(LabelType.DELIVERY_BY_SHC))
+//						|| (openJob.getLabelType().equals(LabelType.LABELING_MACHINE)
+//								&& printLabelSearch.getSearchLabelTypeCode().equals(LabelType.LABELING_MACHINE))
+//								&& !openJob.getLoadNo().equals(printLabelSearch.getLoadNumber()))) {
+//					errorLM = true;
+//					errorMessages.add(messageSource.getMessage("error.open.job.LM",
+//							new Object[] { openJob.getLoadNo() }, user.getLocale()));
+//				}
+//				if (openJob != null && (!openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())
+//						|| !openJob.getLabelType().equals(printLabelSearch.getSearchLabelTypeCode()) ||
+//						!openJob.getLoadNo().equals(printLabelSearch.getLoadNumber()))) {
+//					
+//					labelDao.insertJobHist(openJob,user.getId());
+//					//labelDao.deleteJob(openJob);
+//					deletePrintJob(openJob);
+//					//labelDao
+//					
+//				}
+//				else
+				if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())
 						&& (!CustomerSHCId.isEmpty())) {
 					invalidDOShc=true;
 					errorMessages.add(messageSource.getMessage("shc.invalid", null, user.getLocale()));
 				}
-				else if (!errorLM && LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode())
+				else if (LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode())
 						&& (!CustomerSHCId.isEmpty())) {
-					List<String> ApprovedPartId = labelDao.getVeoneerPartNumbers(labelPrintData.getMfgPartNumber(),
-							labelPrintData.getMfgCode(), labelPrintData.getCustomerPartNumber(),
-							labelPrintData.getPoNumber());
-					if (ApprovedPartId.isEmpty()) {
-						match = false;
+					ApprovedPart approvedPart=new ApprovedPart ();
+					if(StringUtils.isNotBlank(labelPrintData.getMfgPartNumber())) {
+						 approvedPart=labelDao.getVeoneerPartNumbers(labelPrintData.getMfgPartNumber());
+						 if(approvedPart!=null) {
+						 if((StringUtils.isBlank(approvedPart.getPartMfgId()) && StringUtils.isBlank(labelPrintData.getMfgCode())) || (!StringUtils.isBlank(approvedPart.getPartMfgId()) && !StringUtils.isBlank(labelPrintData.getMfgCode()) && StringUtils.equals(approvedPart.getPartMfgId(),labelPrintData.getMfgCode()))) {
+							 if((StringUtils.isBlank(approvedPart.getCustPartNo()) && StringUtils.isBlank(labelPrintData.getCustomerPartNumber())) || (!StringUtils.isBlank(approvedPart.getCustPartNo()) && !StringUtils.isBlank(labelPrintData.getCustomerPartNumber()) && StringUtils.equals(approvedPart.getCustPartNo(),labelPrintData.getCustomerPartNumber()))) {
+								 if((StringUtils.isBlank(approvedPart.getSupplierCode()) && StringUtils.isBlank(labelPrintData.getPoNumber())) || (!StringUtils.isBlank(approvedPart.getSupplierCode()) && !StringUtils.isBlank(labelPrintData.getPoNumber()) && StringUtils.equals(approvedPart.getSupplierCode(),labelPrintData.getPoNumber()))) {
+									 match=true;  
+								 }
+								 else
+									 match=false; 
+							 }
+							 else
+								 match=false; 			 
+						 }
+						 else
+							 match=false;
 					}
+				
+				 else
+					 match=false;
+				}
+					else
+						match=false; 	
 				}
 				// QC44423 Veoneer Part end
-				if (!errorLM  && openJob != null && !(openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())
-						&& openJob.getLabelType().equals(printLabelSearch.getSearchLabelTypeCode()))) {// QC#44423
+				if ( openJob != null && !(openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())
+						&& openJob.getLabelType().equals(printLabelSearch.getSearchLabelTypeCode())) && !invalidDOShc) {// QC#44423
 					// Labeling
 					// condition
 					// added
@@ -365,7 +395,7 @@ public class LabelController {
 					// QC#44423 end
 				}
 				// QC44423 Veoneer Part
-				if (!match && !errorLM && !invalidDOShc) {
+				if (!match &&  !invalidDOShc) {
 					int jobId=0;
 					map.put("labelType", printLabelSearch.getSearchLabelTypeCode());
 					map.put("shc", labelPrintData.getSpecialHandlingCode());
@@ -394,7 +424,7 @@ public class LabelController {
 				// QC44423 Veoneer Part ends
 
 				if (openJob != null && openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())
-						&& openJob.getLabelType().equals(printLabelSearch.getSearchLabelTypeCode()) && match && !errorLM && !invalidDOShc) { // QC44423 type
+						&& openJob.getLabelType().equals(printLabelSearch.getSearchLabelTypeCode()) && match &&  !invalidDOShc) { // QC44423 type
 																										// added
 					existingJob = true;
 				}
@@ -461,7 +491,7 @@ public class LabelController {
 
 				// ME: 01/13/2020 - method now returns a boolean so if DO is NOT found it will
 				// not save the job.
-				if (!errorLM && match && !invalidDOShc) { // QC44423
+				if ( match && !invalidDOShc) { // QC44423
 					boolean saveJob = this.printSearchDeliveryBySHC(user, map, errorMessages, successMessages,
 							printLabelSearch);
 					if (!existingJob && map.size() > 0) {

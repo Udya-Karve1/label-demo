@@ -22,9 +22,9 @@
 	});
 	approvedPartTable = $('#approvedPartTable').DataTable(
 			{
-				paging : true,
+				paging : false,
 				info : false,
-				searching : false,									
+				searching : true,									
 				language : {
 					url : "/getDatatableLanguage"
 				},

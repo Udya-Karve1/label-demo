@@ -40,7 +40,7 @@
 	          <a class="dropdown-item" href="/report/LabelReports" th:text="#{label.report.name}" sec:authorize="hasAuthority('REPRT')">Label Report(s)</a>
 	        </div>
 	      </li>
-	      <li class="nav-item dropdown" sec:authorize="hasAnyAuthority('SYSCN','JOBMT','AEAP','SHCT','VSHCM','LM','UM','PTM','APT','JPAT','JPA','PM','LFM','DCSD','JHS')">
+	      <li class="nav-item dropdown" sec:authorize="hasAnyAuthority('SYSCN','JOBMT','AEAP','SHCT','VSHCM','LM','UM','PTM','APT','JPAT','JPA','PM','LFM','DCSD')">
 	        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" th:text="#{admin}">Admin</a>
 	        <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
 	          <!-- <a class="dropdown-item" href="/admin/updateLabel" th:text="#{update.label}" sec:authorize="hasAuthority('EDLAB')">Update Label</a>-->
@@ -59,7 +59,6 @@
               <a class="dropdown-item" href="/admin/getJobStatusType" th:text="#{job.status.type}" sec:authorize="hasAuthority('JSTY')">Job Status Type</a><!--QC44423 Job Status Type -->
                <a class="dropdown-item" href="/admin/getProcessAuditType" th:text="#{jobprocess.audittype}" sec:authorize="hasAuthority('JPAT')">Job Process Audit Type</a>  <!--QC44423  -->
               <a class="dropdown-item" href="/admin/getJobProcessAudit" th:text="#{jobprocess.audit}" sec:authorize="hasAuthority('JPA')">Job Process Audit</a>  <!--QC44423  -->
-               <a class="dropdown-item" href="/admin/getJobHistoryStatus" th:text="#{job.history.status}" sec:authorize="hasAuthority('JHS')">Job History Status</a>  <!--QC44423  -->
 	          <a class="dropdown-item" href="/admin/showEnvProperty" th:text="#{envProperty.maintenance}" sec:authorize="hasAuthority('ACRUD')">Environment Property Maintenance</a>
 	          <a class="dropdown-item" href="/admin/getDateCodeStartDates" th:text="#{date.code.start.dates}" sec:authorize="hasAuthority('DCSD')">Date Code Start Dates</a> <!-- QC49345 -->
 	          <a class="dropdown-item" href="/admin/config" th:text="#{system.config}" sec:authorize="hasAuthority('SYSCN')">System Config</a>

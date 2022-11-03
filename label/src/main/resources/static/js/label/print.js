@@ -3539,7 +3539,7 @@ function printLMLabel(aoiId,idRecord){
 							document.getElementById('printErrorMessage').innerHTML = errorMessage;
 							document.getElementById('printErrorMessageDiv').style.display = '';
 						} else {
-							console.log("Got Load No "+result.LoadNo+" DOQTY "+result.DoQty+" Part No "+result.PN+" from table using id "+id);
+							console.log("Got Load No "+result.LoadNo+" DOQTY "+result.DoQty+" Part No "+result.PN+" from table using id "+aoiId);
 							var successMessage = '';
 							for (var i = 0; i < result.successMessages.length; i++) {
 								successMessage += result.successMessages[i] + "<br/>";
