@@ -350,7 +350,7 @@ function fillData(resultnew){
 	for(var i = 0; i<resultnew.printLabelHisList.length;i++){
 		dataset
 		.push({
-			rePrint :'<input type="button" onClick="printLabel.rePrintLabel('+resultnew.printLabelHisList[i].id+')" class="btn btn-primary" value="Re Print" id="'+resultnew.printLabelHisList[i].id+'"/>',
+			rePrint :'<input type="button" onClick="printLabel.rePrintLabel('+resultnew.printLabelHisList[i].id+')" class="btn btn-primary" value="Re Print"/>',
 			label : resultnew.printLabelHisList[i].labelName,
 			type : resultnew.printLabelHisList[i].labelPackageTypeName,
 			qty : resultnew.printLabelHisList[i].labelQt,
@@ -2731,10 +2731,10 @@ PrintLabel = function() {
 	
 	this.rePrintLabel= function(id){
 		$('#AddNewRePrintModal').modal('hide');
-		var inputQty = document.getElementById('inputQty').value.trim();
+		var labelPrintQty = document.getElementById(id).value.trim();
 		var formData = new FormData();
 		formData.append('id', id);
-
+		formData.append('inputQty', labelPrintQty);
 		var xhr = new XMLHttpRequest();
 		xhr.open('POST', '/label/rePrint', true);
 		xhr.onload = function() {
