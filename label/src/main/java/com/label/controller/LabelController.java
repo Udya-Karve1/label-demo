@@ -2226,52 +2226,7 @@ public class LabelController {
 		}
 
 
-		//QC44423 Handling Re Print start
-		@RequestMapping(value = "/label/getPrintLabelHistory")
-		@ResponseBody
-		public Map<String, Object> getPrintLabelHistory(@ModelAttribute LabelPrintHistDelivery labelPrintHistDelivery, HttpServletRequest request) {
-//			User user = labelDao.getAuthenticatedlUser();
-			String caseIdentifier = labelPrintHistDelivery.getCaseIdentifier();
-			Map<String, Object> params = new HashMap<String, Object>();
-
-			params.put("printLabelHisList", labelDao.getLabelPrintHistDeliveryByLoadNo(caseIdentifier));
-			return params;
-		}
 		
-		@RequestMapping(value = "/label/rePrint")
-		@ResponseBody
-		public Map<String, Object> rePrint(@ModelAttribute LabelPrintHistDelivery labelPrintHistDelivery, HttpServletRequest request) {
-
-			User user = labelDao.getAuthenticatedlUser();
-			Map<String, Object> map = new HashMap<>();
-			List<String> errorMessages = new ArrayList<String>();
-			List<String> successMessages = new ArrayList<String>();
-			LabelResponse labelResponse = null;
-			Integer id = labelPrintHistDelivery.getId();
-			LabelPrintHistDelivery hist = labelDao.getLabelPrintHistDeliveryById(id);
-			if(hist.getRePrintFl() == null || hist.getRePrintFl().equalsIgnoreCase("N")) {
-				hist.setRePrintFl("Y");
-			}
-			String xml = hist.getXml();
-			if(hist.getLabelPackageTypeName().equalsIgnoreCase("DEVICE") || hist.getLabelPackageTypeName().equalsIgnoreCase("INNER")) {
-				labelResponse = bartenderLabelService.rePrint(xml, user);
-			}else {
-				labelResponse = bartenderLabelService.rePrint(xml, user);
-			}
-			if(labelResponse.isSuccess()) {
-				successMessages.add(labelResponse.getMessage());
-			}else {
-				errorMessages.add(labelResponse.getMessage()) ;
-			}
-			hist.setCreateUser(user);
-			
-			if (!errorMessages.isEmpty())
-				map.put("errorMessages", errorMessages);
-			if (!successMessages.isEmpty())
-				map.put("successMessages", successMessages);
-			return map;
-		}
-		//QC44423 Handling Re Print end
 		@RequestMapping(value = "/label/getAOIRecord")
 		@ResponseBody
 		public Map<String, Object> getAOIRecord(@ModelAttribute PrintLabel printLabel, HttpServletRequest request) {

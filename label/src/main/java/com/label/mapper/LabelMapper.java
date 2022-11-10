@@ -1538,61 +1538,7 @@ public interface LabelMapper {
 			             			+ "(#{id}, #{printCustLabelId}, #{DO}, #{labelCode, jdbcType=VARCHAR},#{cpn, jdbcType=VARCHAR},#{apn},#{pn},#{dc},#{Lot},#{DoQty}, #{labelType},#{printNum},#{labelPrintQty},#{noOfSets},#{setId},cast(sys_extract_utc(systimestamp) as DATE),#{isUpdatedLine})")
 			             	@SelectKey(statement = "select AOI_OWN.PRINT_LABEL_ID_SEQ.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
 			             	int insertPrintLabelWebsocket(PrintLabel printLabel);
-		                 
-		                 
-						 
-		                 //QC44423 Handling Re-Print start
-			                 @Results(id = "labelPrintHistDeliveryId", value = {
-			                		 @Result(property = "id", column = "label_print_hist_delivery_id", id = true),
-			             			@Result(property = "deliveryNo", column = "delivery_no"),
-			             			@Result(property = "deliveryLineNo", column = "delivery_line_no"),
-			             			@Result(property = "label.name", column = "label_nm"),
-			             			@Result(property = "labelQt", column = "label_qt"),
-			             			@Result(property = "label.labelType.id", column = "label_type_id"),
-			             			@Result(property = "label.labelType.code", column = "label_type_cd"),
-			             			@Result(property = "label.labelType.name", column = "label_type_nm"),
-			             			@Result(property = "createDt", column = "create_dt"),
-			             			@Result(property = "createUser.avnetGlobalUserId", column = "avnet_global_user_id"),
-			             			@Result(property = "createUser.firstNm", column = "first_nm"),
-			             			@Result(property = "createUser.lastNm", column = "last_nm"),
-			             			@Result(property = "createUser.warehouse.code", column = "whs_cd"),
-			             			@Result(property = "labelName", column = "label_nm"),
-			             			@Result(property = "labelPackageTypeName", column = "name_tx"),
-			             			@Result(property = "caseIdentifier", column = "case_identifier")})
-		  						@Select("SELECT lphd.label_print_hist_delivery_id, lphd.label_qt, lphd.create_dt , lpt.name_tx, l.label_nm" 
-		  									+" FROM label_own.LABEL_PRINT_HIST_DELIVERY lphd JOIN label_own.label_packaging_type lpt"
-		  									+ " ON lphd.label_pckg_type_id = lpt.packaging_type_id JOIN label_own.label l "
-		  									+ " ON lphd.label_id = l.label_id"
-		  									+" WHERE lphd.case_identifier=#{caseIdentifier} ORDER BY lphd.CREATE_DT DESC ") 
-		  									List<LabelPrintHistDelivery> getLabelPrintHistDeliveryByLoadNo(String caseIdentifier);
-		  						
-			                 
-			                 @Results(id = "getLabelPrintHistDeliveryById", value = {
-			             			@Result(property = "id", column = "label_print_hist_delivery_id", id = true),
-			             			@Result(property = "deliveryNo", column = "delivery_no"),
-			             			@Result(property = "deliveryLineNo", column = "delivery_line_no"),
-			             			@Result(property = "label.id", column = "label_id"),
-			             			@Result(property = "xml", column = "LABEL_XML"),
-			             			@Result(property = "createDt", column = "create_dt"),
-			             			@Result(property = "procStrategyCd", column = "PROC_STRATEGY_CD"),
-			             			@Result(property = "soldToAccNo", column = "SOLD_TO_ACCT_NO"),
-			             			@Result(property = "vendorPartNo", column = "VENDOR_PART_NO"),
-			             			@Result(property = "caseIdentifier", column = "CASE_IDENTIFIER"),
-			             			@Result(property = "pieceIdentifier", column = "PIECE_IDENTIFIER"),
-			             			@Result(property = "jobId", column = "JOB_ID"),
-			             			@Result(property = "labelQty", column = "LABEL_QT"),
-			             			@Result(property = "billToCustomer", column = "bill_to_acct_no"),
-			             			@Result(property = "shipToCustomer", column = "ship_to_acct_no"),
-			             			@Result(property = "labelPckgTypeId", column = "LABEL_PCKG_TYPE_ID"),
-			             			@Result(property = "labelPackageTypeName", column = "name_tx"),
-			             			@Result(property = "createUser.avnetGlobalUserId", column = "create_user_id"),
-			             			@Result(property = "rePrintFl", column = "REPRINT_FL")})                       
-			                 @Select(" SELECT lphd.label_print_hist_delivery_id, lphd.delivery_no, lphd.delivery_line_no, lphd.label_id, lphd.create_user_id, lphd.create_dt,"
-			                		 + " lphd.CASE_IDENTIFIER, lphd.PIECE_IDENTIFIER, lphd.JOB_ID, lphd.LABEL_QT, lphd.LABEL_XML, lphd.bill_to_acct_no, lphd.ship_to_acct_no, "
-			                         + "lphd.PROC_STRATEGY_CD, lphd.SOLD_TO_ACCT_NO, lphd.VENDOR_PART_NO, lphd.LABEL_PCKG_TYPE_ID, lphd.REPRINT_FL, lpt.name_tx"
-			                         + " from LABEL_OWN.LABEL_PRINT_HIST_DELIVERY lphd INNER JOIN LABEL_OWN.LABEL_PACKAGING_TYPE lpt ON lphd.LABEL_PCKG_TYPE_ID = lpt.PACKAGING_TYPE_ID WHERE label_print_hist_delivery_id = #{id}"
-			                         ) LabelPrintHistDelivery getLabelPrintHistDeliveryById(Integer id);
-			               //QC44423 Handling Re-Print end
+
 			                 @Select("select APPROVED_PART_TYPE_ID from LABEL_OWN.APPROVED_PART_TYPE where ACTIVE_FL ='N' " )
                              List<Integer>getActiveApprovedPartTypeId();
 			                 @Select("select SHC_TYPE_ID from LABEL_OWN.SHC_TYPE where ACTIVE_FL ='N' " )
@@ -1684,15 +1630,7 @@ public interface LabelMapper {
 	                          	@SelectKey(statement = "select LABEL_OWN.PROCESS_AUDIT_ID.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
 		                          	int insertJobProcessAudit(int jobId , int userId, int processAudit, String notes);
 	                          	
-//	                          	 QC44423 Veoneer part ends
-//	                 			Code trial for Picking Issues
-	                          	  @Select("SELECT DELIVERY_NO"
-		            						+ " FROM LABEL_OWN.JOB" + " WHERE CASE_IDENTIFIER=#{ldNo}")
-		                     		String getDeliveryNumber(String ldNo);
-	                          	@Select("SELECT DELIVERY_LINE_NO"
-	            						+ " FROM LABEL_OWN.JOB" + " WHERE CASE_IDENTIFIER=#{ldNo}")
-	                     		String getDeliveryLineNumber(String ldNo);
-//	                			Code trial for Picking Issues      
+//	                          	 QC44423 Veoneer part ends      
 	                          	
 	                          	//CR52095
 	                          	@Select("SELECT * FROM AOI_OWN.print_label WHERE DO=#{loadNo} AND LABELFORMAT =#{labelFormat}")

@@ -1130,16 +1130,7 @@ public class LabelDao {
 	    }
 
 	  //QC44423 end SHC Type CRUD
-		// QC44423 Handling Re Print start
-		 public List<LabelPrintHistDelivery> getLabelPrintHistDeliveryByLoadNo(String caseIdentifier) 
-		 { 
-			 return labelMapper.getLabelPrintHistDeliveryByLoadNo(caseIdentifier); 
-		 }
-		 public LabelPrintHistDelivery getLabelPrintHistDeliveryById(Integer id) 
-		 { 
-			 return labelMapper.getLabelPrintHistDeliveryById(id); 
-		 }
-		// QC44423 Handling Re Print end
+		
 	    public int getJobIdLM(String deliveryNo,String loadNo,int userId,String labelType)
 	    {
 	   return labelMapper.getJobIdLM(deliveryNo,loadNo,userId,labelType);
@@ -1203,16 +1194,6 @@ public class LabelDao {
 	  		int i = labelMapper.insertJobProcessAudit(jobId , userId, processAudit, notes);
 	  	}
 		//QC44423 Veoneer part ends
-//		Code trial for Picking Issues
-	  	public String getDeliveryNumber(String ldNo)
-	      {
-	          return labelMapper.getDeliveryNumber(ldNo);
-	      }
-	  	public String getDeliveryLineNumber(String ldNo)
-	      {
-	          return labelMapper.getDeliveryLineNumber(ldNo);
-	      }
-//		Code trial for Picking Issues
 	  	
 	  	//CR52095
 	  	public List<PrintLabel> getLoadnoLabelRecord(String loadNo,String labelFormat)

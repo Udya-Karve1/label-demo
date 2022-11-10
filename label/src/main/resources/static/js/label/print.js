@@ -81,7 +81,6 @@ var resultnew;
 $(document)
 .ready(
 		function() {
-//			PrintLabel.callPrintLabelHistory();
 			getWmsType();//QC48068
 			$('#LMDiv').hide(); //QC#44423
 			document.getElementById('DOSHCSearchButton')
@@ -105,10 +104,7 @@ $(document)
 		    });
 		    //QC#44423 end
 			
-//			document.getElementById('rePrintButton')
-//			.addEventListener('click', printLabel.callPrintLabelHistory);
-			document.getElementById('cancelButton1')
-			.addEventListener('click', printLabel.close);
+			
 			$('[data-toggle="tooltip"]').tooltip({
 				placement : 'top',
 				disable : true
@@ -395,74 +391,9 @@ $(document)
 
 
 			//QC48068 end
-			
-			//QC 44423 start printLabelHistoryTable added 
-			printLabelHistoryTable = $('#printLabelHistoryTable').DataTable(
-					{
-						paging : true,
-						info : false,
-						searching : true,
-						language : {
-							url : "/getDatatableLanguage"
-						},
-						order : [ [ 0, "asc" ] ],
-						columnDefs : [
-								{
-									targets : 0, className: "text-center",
-									data : "select",
-									orderable : false
-									
-								},
-								{
-									targets : 1, className: "text-center",
-									data : "label",
-									orderable : false								
-								},
-								{
-									targets : 2, className: "text-center",
-									data : "type",
-									orderable : false								
-								},
-								{
-									targets : 3, className: "text-center",
-									data : "qty",
-									orderable : false								
-								},
-								{
-									targets : 4, className: "text-center",
-									data : "dateTime",
-									type : "date",
-									orderable : false								
-								}
-
-						]
-
-					});
 
 		});
-//QC 44423 printLabelHistoryTable data
-function fillData(resultnew){
-	printLabelHistoryTable.clear();
-	dataset = [];
 
-	for(var i = 0; i<resultnew.printLabelHisList.length;i++){
-		dataset
-		.push({
-			select :'<input type="button" onClick="printLabel.rePrintLabel('+resultnew.printLabelHisList[i].id+')" class="btn btn-primary" value="Re Print" id="'+resultnew.printLabelHisList[i].id+'"/>',
-			label : resultnew.printLabelHisList[i].labelName,
-			type : resultnew.printLabelHisList[i].labelPackageTypeName,
-			qty : resultnew.printLabelHisList[i].labelQt,
-			dateTime : resultnew.printLabelHisList[i].createDt,
-		});
-	}
-
-	printLabelHistoryTable.rows.add(dataset);
-
-	printLabelHistoryTable.order([ 0, "asc" ]);
-	printLabelHistoryTable.draw();
-
-	}
-// QC 44423 end
 
 //QC48068 start
 function getWmsType(){
@@ -533,9 +464,7 @@ PrintLabel = function() {
 	var dcVisible = false;
 	var printedData = [];
 	
-	this.close = function(){
-		$('#AddNewRePrintModal').modal('hide');
-	}
+
 	
 	
 	this.clearAll = function() {
@@ -3281,69 +3210,7 @@ PrintLabel = function() {
 			});
 		}
 
-	//QC 44423 handling reprint start
-	this.callPrintLabelHistory = function(){
-		document.getElementById('rePrintTablediv').style.display = '';
-		var delivery = document.getElementById('delivery').value.trim();
-		var deliveryLine = document.getElementById('deliveryLine').value.trim();
-		var labelname = document.getElementById('labelname').value.trim();
-		var printLabelPckgType = document.getElementById('printLabelPckgType').value.trim();
-		var loadNumber= document.getElementById('loadNumber').value.trim();
-		var formData = new FormData();
-		formData.append('deliveryNo', delivery);
-		formData.append('deliveryLineNo', deliveryLine);
-		formData.append('labelName', labelname);
-		formData.append('labelPackageTypeName', printLabelPckgType);
-		formData.append('caseIdentifier', loadNumber);
-		var xhr = new XMLHttpRequest();
-		xhr.open('POST', '/label/getPrintLabelHistory', true);
-		xhr.onload = function() {
-				var resultnew = JSON.parse(xhr.response);
-				
-				fillData(resultnew);
-			
-			  
-			};
-		xhr.send(formData);	
-		$('#AddNewRePrintModal').modal('show');
-		$('#AddNewRePrintModal').trigger("reset");
-		$("#AddNewRePrintModal").removeClass('was-validated');
-		return false;	
-	}
 	
-	this.rePrintLabel= function(id){
-		var formData = new FormData();
-		formData.append('id', id);
-
-		var xhr = new XMLHttpRequest();
-		xhr.open('POST', '/label/rePrint', true);
-		xhr.onload = function() {
-			$('#processingModal').modal('hide');
-			$('#AddNewRePrintModal').modal('hide');
-			var result = JSON.parse(xhr.response);
-
-			if (result.errorMessages) {
-				var errorMessage = '';
-				for (var i = 0; i < result.errorMessages.length; i++) {
-					errorMessage += result.errorMessages[i] + "<br/>";
-				}
-				document.getElementById('printErrorMessage').innerHTML = errorMessage;
-				document.getElementById('printErrorMessageDiv').style.display = '';
-			} else {
-				var successMessage = '';
-				for (var i = 0; i < result.successMessages.length; i++) {
-					successMessage += result.successMessages[i] + "<br/>";
-				}
-				document.getElementById('printSuccessMessage').innerHTML = successMessage;
-				document.getElementById('printSuccessMessageDiv').style.display = '';
-				PrintLabel.callPrintLabelHistory;
-			}
-		};
-			$('#processingModal').modal('show');
-		xhr.send(formData);
-		return false;
-	}
-	//QC 44423 handling reprint end
 }
 var printLabel = new PrintLabel();
 function timerIncrement() {
