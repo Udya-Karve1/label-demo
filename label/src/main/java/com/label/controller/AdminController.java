@@ -34,6 +34,7 @@ import com.label.domain.DateCodeStartDates;
 import com.label.domain.EnvironmentProperty;
 import com.label.domain.JobAudit;
 import com.label.domain.JobData;
+import com.label.domain.JobHistoryStatus;
 import com.label.domain.JobProcessAuditType;
 import com.label.domain.JobStatusType;
 import com.label.domain.Label;
@@ -56,6 +57,7 @@ import com.label.webservice.LdapPersonVSClient;
 import java.io.IOException;
 import org.springframework.ui.ModelMap;
 import com.label.domain.JobProcessAudit;
+import com.label.form.JobHistoryStatusSearch;
 import com.label.form.JobProcessAuditSearch;
 import com.opencsv.CSVWriter;
 
@@ -1589,6 +1591,16 @@ public class AdminController {
 				if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
 				return map;
 				}
+				@RequestMapping(value = "/admin/getAllApprovedPartType")
+				@ResponseBody
+				public Map<String, Object> getAllApprovedPartType() {
+				User user = labelDao.getAuthenticatedlUser();
+				Map<String, Object> map = new HashMap<>();
+				List<ApprovedPartType> approvedPartTypeList=labelDao.getAllApprovedPartType();
+				map.put("approvedPartTypeList", approvedPartTypeList);
+
+				return map;
+				}
 				@RequestMapping(value = "/admin/getApprovedById")
 				@ResponseBody
 				public Map<String, Object> getApprovedById(@RequestParam(name="approvedPartTypeId") Integer approvedPartTypeId) {
@@ -1977,6 +1989,36 @@ public class AdminController {
 		                csvWriter.close();
 		          }
 		         //QC44423 JOB PROCESS AUDIT ENDS
+		         //QC44423 Job History Status starts
+		         @RequestMapping(value = "/admin/getJobHistoryStatus")
+		         @PreAuthorize("hasAuthority('JHS')")
+		          public ModelAndView getJobHistoryStatus(Model model) {
+		            User user = labelDao.getAuthenticatedlUser();
+		            Map<String, Object> params = new HashMap<>();
+		            params.put("themeTxPath", user.getThemeTxPath());
+		            return new ModelAndView("admin/jobHistoryStatus", params);
+		          }
+		         @RequestMapping(value = "/admin/getJobHistoryStatustable")
+		          @ResponseBody public Map<String, Object> JobHistoryStatustable(@ModelAttribute JobHistoryStatusSearch jobHistoryStatusSearch, HttpServletResponse response) {
+		            Map<String, Object> params = new HashMap<String, Object>();
+		            List<String> errorMessages = new ArrayList<String>();
+		            List<JobHistoryStatus> jobHistoryStatus = labelDao.getJobHistoryStatustable(jobHistoryStatusSearch);
+		            if (null != jobHistoryStatus && jobHistoryStatus.size() > 0) {
+		                params.put("status", jobHistoryStatus);
+		            } else {
+		                errorMessages.add("Job Information did not found");
+		            }
+		            if (!errorMessages.isEmpty())
+		                params.put("errorMessages", errorMessages);
+		            return params;
+		          }
+		         @RequestMapping(value = "/admin/changeStatus")
+					@ResponseBody
+					public Map<String, Object> changeStatus(JobHistoryStatus jobHistoryStatus) {
+						Map<String, Object> params = new HashMap<String, Object>();
+						labelDao.updateCurrentStatus(jobHistoryStatus);
+						return params;
+					}
 				 //QC44423 ends
 		
 		

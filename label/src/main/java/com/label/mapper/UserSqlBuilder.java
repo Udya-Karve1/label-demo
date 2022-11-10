@@ -7,6 +7,7 @@ import java.util.Date;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.jdbc.SQL;
 
+import com.label.form.JobHistoryStatusSearch;
 import com.label.form.JobProcessAuditSearch;
 import com.label.form.LabelPrintHistorySearch;
 import com.label.form.LabelReportSearchFilter;
@@ -537,7 +538,7 @@ public class UserSqlBuilder {
 			}
 		}.toString();
 	}
-//	QC4423
+//	QC44423
 	public static String buildAuditSearch(final JobProcessAuditSearch jobProcessAuditSearch) {
 		return new SQL() {
 			{
@@ -575,5 +576,28 @@ public class UserSqlBuilder {
 				}
 			}
 		}.toString();
-	}	
+	}
+	
+	 public static String buildStatusSearch(final JobHistoryStatusSearch jobHistoryStatusSearch) {
+			return new SQL() {
+				{
+					SELECT("TO_CHAR(jh.create_dt, 'yyyy-mm-dd hh:mm:ss') AS statuscreate_dt,jh.job_id, jh.load_id, jh.delivery_no, jh.delivery_line_no, jst.name_tx, u.first_nm||' '||u.last_nm as createuser_nm,"
+							+ "u1.first_nm||' '||u1.last_nm as completeuser_nm, TO_CHAR(jh.completed_dt, 'yyyy-mm-dd hh:mm:ss') AS statuscompleted_dt");
+					
+				
+					FROM("LABEL_OWN.JOB_HIST jh,LABEL_OWN.JOB_STATUS_TYPE jst,"
+							+ "label_own.users u,label_own.users u1"); 
+					
+					WHERE("jh.JOB_STATUS_ID = jst.JOB_STATUS_ID");
+					WHERE("jh.CREATE_USER_ID = u.USER_ID"); 
+					WHERE("jh.COMPLETED_USER_ID = u1.USER_ID");
+				
+				if (jobHistoryStatusSearch != null) {
+					if(jobHistoryStatusSearch.getLoadNmbrSearch()!=null && !jobHistoryStatusSearch.getLoadNmbrSearch().equalsIgnoreCase("")) {
+						WHERE("jh.LOAD_ID='"+jobHistoryStatusSearch.getLoadNmbrSearch()+"'");
+					}
+				}ORDER_BY("jh.create_dt");
+			}
+		}.toString();
+}
 }

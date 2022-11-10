@@ -24,7 +24,7 @@ $(document).ready(function(){
 
 	jobProcessAudit.auditTable = $('#auditTable').DataTable(
 			{
-			paging : true,
+			paging : false,
 	
 			// scrollCollapse: true,
 			//ordering : false,
@@ -44,7 +44,7 @@ $(document).ready(function(){
 					{
 						targets : 1, className: "text-center",
 						data : "transactionDt",
-						orderable : false								
+						orderable : true								
 					},
 					{
 						targets : 2, className: "text-center",
