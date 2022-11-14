@@ -388,8 +388,8 @@ public class BartenderLabelService {
 		
 		PrintSetupFullType printSetup = new PrintSetupFullType();
 		printSetup.setPrinter(labelRequest.getPrinter());
-		//printSetup.setIdenticalCopiesOfLabel(new BigInteger(labelRequest.getPrintQty().toString()));
-		printSetup.setIdenticalCopiesOfLabel(new BigInteger(labelRequest.getIdenticalCopies().toString()));
+		printSetup.setIdenticalCopiesOfLabel(new BigInteger(labelRequest.getPrintQty().toString()));
+//		printSetup.setIdenticalCopiesOfLabel(new BigInteger(labelRequest.getIdenticalCopies().toString()));
 		print.getFormatOrMediaHandlingOrLicenseServer().add(printSetup);
 		FormatType formatType = new FormatType();
 		formatType.setValue(labelRequest.getLabelFilePath());

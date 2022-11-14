@@ -327,7 +327,7 @@ $(document)
 								},
 								{
 									targets : 5, className: "text-center",
-									data : "inputQty",
+									data : "labelPrintQty",
 									orderable : false								
 								},
 								{
@@ -355,7 +355,7 @@ function fillData(resultnew){
 			type : resultnew.printLabelHisList[i].labelPackageTypeName,
 			qty : resultnew.printLabelHisList[i].labelQt,
 			serialNumber : resultnew.printLabelHisList[i].serialNumber,
-			inputQty : '<input type="number" id="'+resultnew.printLabelHisList[i].id+'" />',
+			labelPrintQty : '<input type="number" id="'+resultnew.printLabelHisList[i].id+'" class="col-md-12"/>', //Added input field for Print Qty
 			dateTime : resultnew.printLabelHisList[i].dateTime,
 		});
 	}
@@ -423,6 +423,7 @@ PrintLabel = function() {
 	var noLabel = 'N';
 	var dcVisible = false;
 	var printedData = [];
+	var serialNumberFlag; //QC49333
 	this.clearAll = function() {
 		printLabel.clear();
 		document.getElementById('printSuccessMessageDiv').style.display = 'none';
@@ -925,6 +926,12 @@ PrintLabel = function() {
 		var onclick = '';
 		var style = 'style="pointer-events: none;"';
 		var href = '';
+		//QC49333 start
+		document.getElementById('autoCalculate').style.display = '';
+	 	document.getElementById('lbqDivMulti').style.display = '';
+	 	document.getElementById('serialNumberDiv').style.display = 'none';
+	 	printLabel.serialNumberFlag = "N";
+	 	//QC49333 end
 		if(printLabel.labelFieldsForSelectedLabel.length != 0){
 			 for (var k = 0; k < printLabel.labelFieldsForSelectedLabel.length; k++) {
 				 var html = '<table id="labelprintlistTable" class="table table-striped table-bordered compact dataTable no-footer" style="width: 100%;" role="grid">';
@@ -939,6 +946,9 @@ PrintLabel = function() {
 					
 					//QC49333 make "Number of Items Needing a Label:"  editable when serial number field selected
 					if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm == "SERIAL_NUMBER"){
+					 	document.getElementById('autoCalculate').style.display = 'none';
+					 	document.getElementById('lbqDivMulti').style.display = 'none';
+					 	document.getElementById('serialNumberDiv').style.display = '';
 					 	document.getElementById('labelQuantity').readOnly = false;
 					}
 				 	fieldToDisp.push(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm);
@@ -1112,7 +1122,7 @@ PrintLabel = function() {
 				document.getElementById("calcTotal").style.border="2px solid green";
 			}
 		}
-		/*this.fillMultipleLabel = function(labelPrintPerLoad) {
+		this.fillMultipleLabel = function(labelPrintPerLoad) {
 			//	var labelPrintPerLoad = $('#nooflabeltoprintperpackage').val();
 				var count = 0;
 				loadQty = totalQuantity;
@@ -1173,9 +1183,9 @@ PrintLabel = function() {
 					
 					printLabel.calculateTotalQty();
 
-			}*/
+			}
 		var labelPrintPerLoad = $('#nooflabeltoprintperpackage').val()==0 ? 1 :$('#nooflabeltoprintperpackage').val();
-//		printLabel.fillMultipleLabel(labelPrintPerLoad);
+		printLabel.fillMultipleLabel(labelPrintPerLoad);
 	
 		var	html = '<div class="col-md-4 p-1 ml-2">';
 		html += '<label for="fieldHelps" class="font-weight-bold" th:text="#{field.helps}">Field Help</label></div>';
@@ -1197,7 +1207,12 @@ PrintLabel = function() {
 		var onclick = '';
 		var style = 'style="pointer-events: none;"';
 		var href = '';
-			
+		//QC49333 start
+		document.getElementById('autoCalculate').style.display = '';
+	 	document.getElementById('lbqDivMulti').style.display = '';
+	 	document.getElementById('serialNumberDiv').style.display = 'none';
+	 	printLabel.serialNumberFlag = "N";
+	 	//QC49333 end
 		var labelPackageTable = printLabel.labelDetailsPerPackageGrp.printLabelByLoad;
 		for (var i = 0; i < labelPackageTable.length; i++) {
 				var html = '<table id="labelprintlistTable" class="table table-striped table-bordered compact dataTable no-footer" style="width: 100%;" role="grid">';
@@ -1212,7 +1227,13 @@ PrintLabel = function() {
 			if(printLabel.labelFieldsForSelectedLabel.length != 0){
 			 for (var k = 0; k < printLabel.labelFieldsForSelectedLabel.length; k++) {
 				 if(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm == "SERIAL_NUMBER"){
+					 //QC49333 start 
+					 	document.getElementById('autoCalculate').style.display = 'none';
+					 	document.getElementById('lbqDivMulti').style.display = 'none';
+					 	document.getElementById('serialNumberDiv').style.display = '';
 					 	document.getElementById('labelQuantity').readOnly = false;
+					 	printLabel.serialNumberFlag = "Y";
+					 	//QC49333 end
 					}
 				 	fieldToDisp.push(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.labelApplicationFieldNm);
 				 	fieldNameToDisp.push(printLabel.labelFieldsForSelectedLabel[k].labelTypeField.displayFieldNm);
@@ -1396,7 +1417,7 @@ PrintLabel = function() {
 			}
 		}
 		//QC49333 remove auto calc functionality
-		/*this.fillMultipleLabel = function(labelPrintPerLoad) {
+		this.fillMultipleLabel = function(labelPrintPerLoad) {
 			//	var labelPrintPerLoad = $('#nooflabeltoprintperpackage').val();
 				var count = 0;
 				var html = '<form id="multipleLabels" class="mb-2" novalidate>';
@@ -1456,9 +1477,9 @@ PrintLabel = function() {
 					
 					printLabel.calculateTotalQty();
 
-			}*/
+			}
 		var labelPrintPerLoad = $('#nooflabeltoprintperpackage').val()==0 ? 1 :$('#nooflabeltoprintperpackage').val();
-//		printLabel.fillMultipleLabel(labelPrintPerLoad);
+		printLabel.fillMultipleLabel(labelPrintPerLoad);
 	
 		var	html = '<div class="col-md-4 p-1 ml-2">';
 		html += '<label for="fieldHelps" class="font-weight-bold" th:text="#{field.helps}">Field Help</label></div>';
@@ -2249,41 +2270,110 @@ PrintLabel = function() {
 	}
 	//QC#49333 - Deleted the Auto Calc Part from the print label page and Added new functionality on Print label page
 	this.print = function(val) {
-		//QC49333 start 
-		var xmlQty = document.getElementById('labelQuantity').value;
-		var labelDQuantity = document.getElementById('labelDQuantity').value;
-		var quantity = document.getElementById('quantity').value;
-		
-		var searchLabelTypeCode = document
-		.getElementById('searchLabelTypeCode').options[document
-			.getElementById('searchLabelTypeCode').selectedIndex].value;
-		if(val=='true'){
-			if(xmlQty == "" || xmlQty > 100 || xmlQty <= 0){
-				alert("Number of Items Needing a Label(S) cannot be more that 100 Or Labels should not be Zero (0) Or Blank Or Negetive");
-				return false;
+		var cnt = 0;
+		var formData = new FormData();
+		if(printLabel.serialNumberFlag === "Y"){
+			var xmlQty = document.getElementById('labelQuantity').value;
+			var identicalCopies = document.getElementById('identicalCopies').value;
+			var quantity = document.getElementById('quantity').value;
+			
+	 
+			var searchLabelTypeCode = document
+			.getElementById('searchLabelTypeCode').options[document
+				.getElementById('searchLabelTypeCode').selectedIndex].value;
+	  
+			if(val=='true'){
+				if(xmlQty == "" || xmlQty > 100 || xmlQty <= 0){
+					alert("Number Of Items Needing a Label(S) cannot be more that 100 Or Labels should not be Zero (0) Or Blank Or Negetive");
+					return false;
+				}
+				if(identicalCopies == "" || identicalCopies > 100 || identicalCopies <= 0){
+					alert("Number Of Duplicate Label(S) cannot be more that 100 Or Labels should not be Zero (0) Or Blank Or Negetive");		   
+					return false;
+				}
+				if(quantity == "" || quantity < 0){
+					alert("Quantity to Appear on Each Label should not Blank Or Negetive");
+					return false;
+				}
+				//QC49333 end
 			}
-			if(labelDQuantity == "" || labelDQuantity > 100 || labelDQuantity <= 0){
-				alert("Number Of Duplicate Label(S) cannot be more that 100 Or Labels should not be Zero (0) Or Blank Or Negetive");
-				return false;
-			}
-			if(quantity == "" || quantity < 0){
-				alert("Quantity to Appear on Each Label should not Blank Or Negetive");
-				return false;
-			}
+			//QC49333 start
+			formData.append('xmlQty', xmlQty);
+			formData.append('identicalCopies', identicalCopies);
+			formData.append('quantity', quantity);
+			formData.append('serialNumberFlag', printLabel.serialNumberFlag);
 			//QC49333 end
+			
 		}else{
-			if($('#totalPackages').val()>100){
-				alert("Total Packages cannot be more that 100");
-				document.getElementById("totalPackages").focus();
-				return false;
-			}else if($('#totalPackages').val() <= 0 || $('#totalPackages').val() == ''){
-				alert("Label(s) cannot be print as Total Packages should not be Zero (0) Or Blank Or Negetive");
-				document.getElementById("totalPackages").focus();
-				return false;
+
+			var searchLabelTypeCode = document
+			.getElementById('searchLabelTypeCode').options[document
+				.getElementById('searchLabelTypeCode').selectedIndex].value;
+			
+			if(val=='true'){
+				var fields=document.getElementById("lbDiv").querySelectorAll("[required]");
+				for (var i = 0; i < fields.length; i++) {
+					var e = fields[i];
+					if(e.value.length==0)
+					{
+						alert("Please fill the mandatory fields");
+						document.getElementById(e.id).focus();
+						return false;
+					}
+				}
+				//QC 42725 Start
+				var returnFlag=true;
+				var zeroLabelFlag = true;
+				var numberLabelObj = $(".numberLabel"); 
+				$(".loadQuantities").each(function(){
+					numberLabelObj=$(this).parent().parent().find(".numberLabel");
+					var packageCountPerLabel=numberLabelObj.val();
+					if(packageCountPerLabel==''){
+						packageCountPerLabel=0;
+					}
+					if(packageCountPerLabel > 100){
+						returnFlag= false;
+						return false;
+						
+					}
+					if(packageCountPerLabel <= 0){
+						zeroLabelFlag= false;
+					}
+				});
+				if(!returnFlag){
+					alert("Number Of Label(S) cannot be more that 100");
+					numberLabelObj.focus();
+					return false;
+				}
+				//QC 42725 End
+				
+				if(!zeroLabelFlag){
+					alert("Label(s) cannot be print as the # Of Labels should not be Zero (0) Or Blank Or Negetive");
+					numberLabelObj.focus();
+					return false;
+				}
+					
+			}else{
+				if($('#totalPackages').val()>100){
+					alert("Total Packages cannot be more that 100");
+					document.getElementById("totalPackages").focus();
+					return false;
+				}else if($('#totalPackages').val() <= 0 || $('#totalPackages').val() == ''){
+					alert("Label(s) cannot be print as Total Packages should not be Zero (0) Or Blank Or Negetive");
+					document.getElementById("totalPackages").focus();
+					return false;
+				}
+			}
+			
+			if (searchLabelTypeCode == 'DOSHC') {
+				if($('#calcTotal').val() != $("#loadOty").val()){
+					if(confirm("Calculated Quantity does not match the Total Quantity. Do you want to print the labels anyway?")){
+					}else{
+						cnt++;
+					}
+				}
 			}
 		}
-		
-		var cnt = 0;
 		
 		if(cnt ==0){
 			$("#printButton").attr("disabled","disabled");	
@@ -2298,12 +2388,6 @@ PrintLabel = function() {
 //			.getElementById('searchLabelTypeCode').options[document
 //				.getElementById('searchLabelTypeCode').selectedIndex].value;
 			var labelIdList = [];
-			var formData = new FormData();
-			//QC49333 start
-			formData.append('xmlQty', xmlQty);
-			formData.append('labelDQuantity', labelDQuantity);
-			formData.append('quantity', quantity);
-			//QC49333 end
 			formData.append('searchLabelTypeCode', searchLabelTypeCode);
 			if (searchLabelTypeCode == 'DOSHC') {
 				formData.append('delivery',document.getElementById('delivery').value.trim());
@@ -2352,7 +2436,7 @@ PrintLabel = function() {
 			// may need changes based on discussion
 			/*formData.append('labelsPerPackage', nooflabeltoprintperpackage);*/
 			var totalLabelCnt=0;
-			/*$(".loadQuantities").each(function(){
+			$(".loadQuantities").each(function(){
 				multiLabelRowQty.push($(this).val());
 				multiNoLabel.push($(this).parent().parent().find(".numberLabel").val());
 				var number=$(this).parent().parent().find(".numberLabel").val();
@@ -2365,7 +2449,7 @@ PrintLabel = function() {
 				}else{
 					totalLabelCnt+= parseInt(number,10);
 				}
-			})*/
+			})
 			//alert(totalLabelCnt);
 			formData.append('multiLabelRowQty', multiLabelRowQty);
 			formData.append('multiNoLabel', multiNoLabel);
@@ -2612,7 +2696,7 @@ PrintLabel = function() {
 
 	}
 	//QC49333 remove auto calc functionality
-	/*this.autoCalculateQty = function(){
+	this.autoCalculateQty = function(){
 		var totalQty = $("#loadOty").val();
 		var totalLabelCnt = 0,reminderval=0,totalRemainder=0,flag=true;
 		$(".numberLabel").each(function(){
@@ -2645,8 +2729,8 @@ PrintLabel = function() {
 
 
 	}
-*/
-	/*this.addRow = function(){
+
+	this.addRow = function(){
 		$(".addIcon").remove();
 		var html = '<tr ><td style = "padding: 0 0.75rem;width:20%"><input type="number" style="width:90%"  onchange="printLabel.calculateTotalQty()" min="1" max="9999999" value=""  class="form-control form-control-sm user-input numberLabel" maxlength="7" required></td><td style = "padding: 0 0.75rem;width:4%">@</td>';
 		html += '<td style = "padding: 0 0.75rem;width:30%"><input type="number" style="width:90%"  onchange="printLabel.calculateTotalQty()" min="0" max="9999999" value=""  class="form-control form-control-sm user-input loadQuantities" maxlength="7" required></td><td style = "padding: 0 0.75rem;width:4%">=</td><td  class="loadTotalQuantities" style ="padding: 0 0.75rem;width:25%"></td>';
@@ -2666,7 +2750,7 @@ PrintLabel = function() {
 			$(".actionTd:last").html('<i class="fas fa-plus-square addIcon" onclick="printLabel.addRow()" style="cursor:pointer;padding:4px"></i><i class="far fa-trash-alt deleteIcon" onclick="printLabel.deleteRow(this)" style="cursor:pointer;padding:4px;float:right"></i>');
 			printLabel.calculateTotalQty();
 		} 
-	}*/
+	}
 	//QC#49325
 	this.staticWHSLabel = function(){
 		$('#processingModal').modal('show');
@@ -2731,10 +2815,10 @@ PrintLabel = function() {
 	
 	this.rePrintLabel= function(id){
 		$('#AddNewRePrintModal').modal('hide');
-		var labelPrintQty = document.getElementById(id).value.trim();
+		var labelPrintQty = document.getElementById(id).value;
 		var formData = new FormData();
 		formData.append('id', id);
-		formData.append('inputQty', labelPrintQty);
+		formData.append('labelPrintQty', labelPrintQty);
 		var xhr = new XMLHttpRequest();
 		xhr.open('POST', '/label/rePrint', true);
 		xhr.onload = function() {

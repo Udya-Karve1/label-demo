@@ -289,12 +289,12 @@
 												style="height: 30px; display: none">
 										</div> -->
 							<!-- QC#47682 changes end -->
-							<!-- <div class="col-md-1">
+							<div id="autoCalculate" class="col-md-1">
 											<input type="button" value="Auto Calc"
 												class="btn btn-primary ml-2"
 												style="height: 30px; line-height: 0px; padding: 0 6px"
 												onclick="printLabel.autoCalculateQty()">
-										</div> -->
+										</div>
 
 						</div>
 					</div>
@@ -309,12 +309,12 @@
 							<div class="col-md-4" id="lbqDiv">
 								<div id="lbqDivMulti"></div>
 								<!-- QC#49333 start -->
-								<div class="col-md-8 p-1 ml-2">
+								<div id="serialNumberDiv" class="col-md-8 p-1 ml-2">
 									<label for="labelQuantity" style="font-weight: bold" th:text="#{number.of.items.needing.on.label}">Number
 										of Items Needing a Label:</label> <input type="number"
 										id="labelQuantity" value="1"> 
-										<label for="labelDQuantity" style="font-weight: bold" th:text="#{duplicate.label.quantity}">Duplicate
-										Label Quantity:</label> <input type="number" id="labelDQuantity"
+										<label for="identicalCopies" style="font-weight: bold" th:text="#{duplicate.label.quantity}">Duplicate
+										Label Quantity:</label> <input type="number" id="identicalCopies"
 										value="1"> 
 										<label for="quantity"
 										style="font-weight: bold" th:text="#{quantity.to.appear.on.each.label}">Quantity to Appear on Each
@@ -371,7 +371,7 @@
 									<th class="text-center" th:text="#{type}">Type</th>
 									<th class="text-center" th:text="#{qty}">Qty</th>
 									<th class="text-center" th:text="#{serial.number}">Serial Number</th>
-									<th class="text-center" th:text="#{serial.number}">Serial Number</th>
+									<th class="text-center" th:text="#{print.qty}">Print Qty</th>
 									<th class="text-center" th:text="#{re.print}">Re Print</th>
 								</tr>
 							</thead>

@@ -34,5 +34,5 @@ public class LabelPrintHistDelivery extends LabelPrintHist {
 	private String labelName;
 	private String labelPackageTypeName;
 	private String dateTime;
-	private Integer inputQty;
+	private Integer labelPrintQty;
 }

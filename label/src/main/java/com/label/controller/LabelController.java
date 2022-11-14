@@ -1,6 +1,5 @@
 package com.label.controller;
 
-import java.io.IOException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -9,7 +8,6 @@ import java.util.Map;
 import java.util.TreeMap;
 
 import javax.servlet.http.HttpServletRequest;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -971,6 +969,7 @@ public class LabelController {
 	 * return map; }
 	 */
 
+	//QC49333 start modified print method for non serialization and serialization labels.
 	@RequestMapping(value = "/label/print")
 	@ResponseBody
 	public Map<String, Object> print(@ModelAttribute PrintLabelSearch printLabelSearch, HttpServletRequest request) {
@@ -982,24 +981,27 @@ public class LabelController {
 		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())) {
 			int printCount = 0;
 			int packageNumber = 0;
-//			int pagesToPrint = printLabelSearch.getMultiNoLabel().length;
-			int pagesToPrint = printLabelSearch.getXmlQty(); //QC 49333 Passing xml quantity
 			printLabelSearch.setLabelsPerPackage(1);
-			for (int i = 0; i < pagesToPrint; i++) {
-				packageNumber++;
-//				String totalPackages = printLabelSearch.getMultiNoLabel()[i];
-				String totalPackages = String.valueOf(printLabelSearch.getXmlQty());
-				int identicalCopies = printLabelSearch.getLabelDQuantity();
-				int totalLabel = this.returnAsInteger(totalPackages) == null ? 0 : this.returnAsInteger(totalPackages);
-//					for(int j=1;j<=totalLabel;j++) {
-//						String packageNumber=String.valueOf(j);
-//						this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request,
-//								printLabelSearch.getMultiLabelRowQty()[i], printCount,totalPackages,packageNumber);
-				this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request,
-						printLabelSearch.getQuantity(), printCount, totalPackages,identicalCopies,packageNumber);
-//						printCount = printCount + 1;
-//					}
+			int pagesToPrint;
+			if("Y".equals(printLabelSearch.getSerialNumberFlag())) {
+				pagesToPrint = printLabelSearch.getXmlQty(); //QC 49333 Passing xml quantity
+				for (int i = 0; i < pagesToPrint; i++) {
+					packageNumber++;
+					int labelPrintQty = printLabelSearch.getIdenticalCopies();
+					String totalPackages = String.valueOf(printLabelSearch.getXmlQty());
+					this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request,
+							printLabelSearch.getQuantity().toString(), printCount, totalPackages,labelPrintQty,packageNumber);
+				}
+			}else {
+				pagesToPrint = printLabelSearch.getMultiNoLabel().length;
+				for (int i = 0; i < pagesToPrint; i++) {
+					packageNumber++;
+					String totalPackages = printLabelSearch.getMultiNoLabel()[i];
+					this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request,
+							printLabelSearch.getMultiLabelRowQty()[i], printCount, totalPackages, new Integer(totalPackages), packageNumber);
+				}
 			}
+			//QC49333 end
 		} else if (LabelType.RECEIVING_WAYBILL.equals(printLabelSearch.getSearchLabelTypeCode())) {
 			this.printReceivingWaybill(user, map, errorMessages, successMessages, printLabelSearch, request);
 		} else if (LabelType.INBOND_LABEL.equals(printLabelSearch.getSearchLabelTypeCode())) {
@@ -1024,7 +1026,7 @@ public class LabelController {
 
 	public void printDeliveryBySHC(User user, Map<String, Object> map, List<String> errorMessages,
 			List<String> successMessages, PrintLabelSearch printLabelSearch, HttpServletRequest request,
-			int quantityOnEachLabel, int printCount, String totalPackages, int identicalCopies, int packNumber) {
+			String quantityOnEachLabel, int printCount, String totalPackages, int labelPrintQty, int packNumber) {
 
 		LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(),
 				printLabelSearch.getDeliveryLine(), user);
@@ -1198,7 +1200,7 @@ public class LabelController {
 
 				}
 //				labelRequest.getNamedSubStringMap().put(LabelField.TOTAL_QUANTITY, labelRequest.getTotalQuantity());
-				userInputStringMap.put("DATE_CODE_QTY1", String.valueOf(quantityOnEachLabel));// quantity
+				userInputStringMap.put("DATE_CODE_QTY1", quantityOnEachLabel);// quantity
 				userInputStringMap.put("TOTAL_PACKAGES", "1");
 				userInputStringMap.put("PACKAGE_NUMBER",String.valueOf(packNumber));
 			} catch (Exception e) {
@@ -1235,11 +1237,10 @@ public class LabelController {
 						labelRequest.setLabel(label);
 						labelRequest.setPrinter(printLabelSearch.getPrinter());
 						labelRequest.setPackageDataList(packageDataList);
-						labelRequest.setPrintQty(printLabelSearch.getLabelDQuantity());
+						labelRequest.setPrintQty(labelPrintQty);
 						labelRequest.setDateCodeBoxData(dateCodeBoxData);
 						labelRequest.setTotalQuantity(labelPrintData.getDeliveryQty());
 						labelRequest.setTotalPackage(new Integer(totalPackages));
-						labelRequest.setIdenticalCopies(identicalCopies);
 						// QC47600
 						labelRequest.setProcStrategyCd(labelPrintData.getProcStrategyCd());
 						labelRequest.setSoldToAccNo(labelPrintData.getSoldToAccNo());
@@ -1305,7 +1306,7 @@ public class LabelController {
 							for (LabelRequest labelRequest : labelRequestList) {
 								LabelPrintHistDelivery hist = new LabelPrintHistDelivery();
 //								hist.setLabelQty(printLabelSearch.getLabelsPerPackage());
-								hist.setLabelQty(printLabelSearch.getLabelDQuantity());//QC49333 set duplicate label qty
+								hist.setLabelQty(labelPrintQty);//QC49333 set duplicate label qty
 								hist.setCreateUser(user);
 								hist.setSerialNumber(labelRequest.getSerialNumber());//QC49333 set Serial Number on Label print hist delivery table
 								// hist.setXml(xml);
@@ -1419,7 +1420,6 @@ public class LabelController {
 					labelRequest.setPrintQty(printLabelSearch.getTotalPackages());
 					// labelRequest.setPrintQty(printLabelSearch.getLabelsPerPackage());
 					labelRequest.setTotalPackage(printLabelSearch.getTotalPackages());
-					labelRequest.setIdenticalCopies(printLabelSearch.getTotalPackages());
 
 					// System.out.println(" | printQty: "+labelRequest.getPrintQty().intValue()+" |
 					// totalPackages: "+labelRequest.getTotalPackage().intValue());
@@ -1495,7 +1495,6 @@ public class LabelController {
 					// labelRequest.setPrintQty(printLabelSearch.getLabelsPerPackage());
 					labelRequest.setPrintQty(printLabelSearch.getTotalPackages());
 					labelRequest.setTotalPackage(printLabelSearch.getTotalPackages());
-					labelRequest.setIdenticalCopies(printLabelSearch.getTotalPackages());
 
 					Map<String, String> namedSubStringMap = new HashMap<String, String>();
 					labelRequest.setNamedSubStringMap(namedSubStringMap);
@@ -1733,14 +1732,17 @@ public class LabelController {
 			List<String> successMessages = new ArrayList<String>();
 			LabelResponse labelResponse = null;
 			Integer id = labelPrintHistDelivery.getId();
-			Integer inputQty = labelPrintHistDelivery.getInputQty();
-			System.out.println(inputQty+"=============================================");
+			Integer labelPrintQty = labelPrintHistDelivery.getLabelPrintQty();
 			LabelPrintHistDelivery hist = labelDao.getLabelPrintHistDeliveryById(id);
 			if(hist.getRePrintFl() == null || hist.getRePrintFl().equalsIgnoreCase("N")) {
 				hist.setRePrintFl("Y");
 			}
-			String xml = hist.getXml();
-			labelResponse = bartenderLabelService.rePrint(xml, user);
+				String xml = hist.getXml();
+				System.out.println(xml.lastIndexOf("<IdenticalCopiesOfLabel>"));
+				String newXml = xml.substring(0, xml.lastIndexOf("<IdenticalCopiesOfLabel>")+"<IdenticalCopiesOfLabel>".length()) + labelPrintQty
+			              + xml.substring((xml.lastIndexOf("<IdenticalCopiesOfLabel>")+"<IdenticalCopiesOfLabel>".length()) +(xml.lastIndexOf("</IdenticalCopiesOfLabel>") -( xml.lastIndexOf("<IdenticalCopiesOfLabel>")+"<IdenticalCopiesOfLabel>".length())));
+				labelResponse = bartenderLabelService.rePrint(newXml, user);
+				
 			if(labelResponse.isSuccess()) {
 				successMessages.add(labelResponse.getMessage());
 			}else {

@@ -21,6 +21,7 @@ public class PrintLabelSearch {
 	private Integer labelPckgTypeId;
 	//QC#49333
 	private Integer xmlQty;
-	private Integer labelDQuantity;
+	private Integer identicalCopies;
 	private Integer quantity;
+	private String serialNumberFlag;
 }
