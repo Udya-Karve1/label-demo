@@ -13,14 +13,14 @@ LdapPersonVSPassword: webship01
 #EvolveFreightCarrierVSURL: http://wmx-svs-test.avnet.com:5555/ws/getEvolveFreightCarrierVS
 EvolveFreightCarrierVSUser: sysWebship
 EvolveFreightCarrierVSPassword: webship1
+#QC48843 moved RP credentials to environment properties page
+#redprairie2012Url: http://rplsevl1t:6500/service 
+#redprairie2012User: GLOBAL_SHOP_FLOOR
+#redprairie2012Password: rpgsf1
 #
-redprairie2012Url: http://rplsevl1t:6500/service
-redprairie2012User: GLOBAL_SHOP_FLOOR
-redprairie2012Password: rpgsf1
-#
-redprairie2009EVUrl: rpiqapp1:5500
-redprairie2009EVUser: GLOBAL_SHOP_FLOOR
-redprairie2009EVPassword: Rpgsf001
+#redprairie2009EVUrl: rpiqapp1:5500
+#redprairie2009EVUser: GLOBAL_SHOP_FLOOR
+#redprairie2009EVPassword: Rpgsf001
 ###
 datasources:
   label:
@@ -60,8 +60,9 @@ datasources:
 spring:
     profiles: dev
 environment: dev
-redprairie2012Url: http://rplsevl1d:6500/service
-redprairie2009EVUrl: rpidapp1:5500
+#QC48843 moved RP credentials to environment properties page
+#redprairie2012Url: http://rplsevl1d:6500/service
+#redprairie2009EVUrl: rpidapp1:5500
 datasources:
   label:
     jdbcUrl: 
@@ -75,9 +76,9 @@ environment: test
 #
 bartenderServer: cis2359dapp
 bartenderServerPort: 5170
-#
-redprairie2012Url: http://rplsevl1t:6500/service
-redprairie2009EVUrl: rpiqapp1:5500
+#QC48843 moved RP credentials to environment properties page
+#redprairie2012Url: http://rplsevl1t:6500/service
+#redprairie2009EVUrl: rpiqapp1:5500
 #ECCShipLabelInstructionsVSURL: http://wmx-svs-test.avnet.com:5555/ws/getECCShipLabelInstructionsVS
 ECCShipLabelInstructionsVSUser: SYSWBSUSER
 ECCShipLabelInstructionsVSPassword: Chacha01
@@ -103,9 +104,9 @@ environment: stage
 #
 bartenderServer: cis2359dapp
 bartenderServerPort: 5170
-#
-redprairie2012Url: http://rplsevc1u:6500/service
-redprairie2009EVUrl: rpirapp1:5500
+#QC48843 moved RP credentials to environment properties page
+#redprairie2012Url: http://rplsevc1u:6500/service
+#redprairie2009EVUrl: rpirapp1:5500
 datasources:
   label:
     jdbcUrl: 
@@ -119,9 +120,9 @@ environment: prod
 #
 bartenderServer: cis2283papp
 bartenderServerPort: 5170
-#
-redprairie2012Url: http://rplschdpusr:6500/service
-redprairie2009EVUrl: rplseve1p:5500
+#QC48843 moved RP credentials to environment properties page
+#redprairie2012Url: http://rplschdpusr:6500/service
+#redprairie2009EVUrl: rplseve1p:5500
 #
 #ECCShipLabelInstructionsVSURL: http://wmx-svs-prod.avnet.com:5555/ws/getECCShipLabelInstructionsVS
 ECCShipLabelInstructionsVSUser: SYSWBSUSER

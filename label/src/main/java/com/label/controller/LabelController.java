@@ -719,9 +719,11 @@ public class LabelController {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
+		LabelPrintData labelPrintData = deliveryDataService.getData(jobReq.getDeliveryNo(),
+				jobReq.getDeliveryLineNo(), user);
 //		labelDao.insertJobHist(job);
 		// DD; 41527
-		labelDao.insertJobHist(job, user.getId());
+		labelDao.insertJobHist(job, user.getId(),labelPrintData.getShipFromCompany());//qc49515 added ShipFromCompany
 		/*
 		 * if(job.getJobLoadList() != null) { labelDao.deleteJobLoad(job.getId());
 		 * for(JobLoad val:job.getJobLoadList()) {

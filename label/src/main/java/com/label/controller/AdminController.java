@@ -150,6 +150,14 @@ public class AdminController {
 		params.put("eccShipLabelInstructionsUrl", labelDao.getEnvPropByName("getECCShipLabelInstructions.url"));
 		params.put("evolveFreightCarrierUrl", labelDao.getEnvPropByName("getEvolveFreightCarrier.url"));
 		params.put("ldapPersonUrl", labelDao.getEnvPropByName("getLdapPerson.url"));
+		//QC48843 start: added RP credentials to environment properties
+		params.put("redprairie2012Url", labelDao.getEnvPropByName("redprairie2012Url"));
+		params.put("redprairie2012User", labelDao.getEnvPropByName("redprairie2012User"));
+		params.put("redprairie2012Password", labelDao.getEnvPropByName("redprairie2012Password"));
+		params.put("redprairie2009EVUrl", labelDao.getEnvPropByName("redprairie2009EVUrl"));
+		params.put("redprairie2009EVUser", labelDao.getEnvPropByName("redprairie2009EVUser"));
+		params.put("redprairie2009EVPassword", labelDao.getEnvPropByName("redprairie2009EVPassword"));
+		//QC48843 end
 		params.put("yamlConfig", yamlConfig);
 		params.put("themeTxPath", user.getThemeTxPath());
 		return new ModelAndView("admin/config", params);
