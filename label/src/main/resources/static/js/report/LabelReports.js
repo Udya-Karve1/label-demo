@@ -359,10 +359,12 @@ function changeSearchFilter(){
 		// Go Button 
 		html +='<div class="form-row mb-2" id="DOSHCDiv"><div class="form-group col-md-6 mb-0"><div class="form-group row mb-1 pl-3">';
 		html +='<button type="button" class="btn btn-primary" id="labelSummaryGO">Go</button>';
-		html +='</div></div></div></div></div>';
+		html +='</div></div></div>';
+		html +='<div><b><label>&#42 The data in this report includes both completed and cancelled jobs.</label></b>'; // QC49515
+		html +='</div></div></div>';
 		// Multi Select dropdown
 		html +='<div class="col-md-4 p-1">';
-		html +='<div class="form-row"><label for="warehouseCd" class="font-weight-bold" style="background: #DFDFE5;padding-top: 46px;margin-bottom: inherit;text-align: center;">WHS CD';
+		html +='<div class="form-row"><label for="warehouseCd" class="font-weight-bold" style="background: #DFDFE5;padding-top: 46px;margin-bottom: inherit;text-align: center;">Site'; //QC49515
 		html +='<br><br> (Hold &lt;Ctrl&gt; key <br> to select multiple)</label><select id="warehouseCd" multiple class="form-control col-md-6 mr-3" size="8"><option></option>';
 		for (const whs of warehouses[0]){
 			html +='<option id="'+whs.id+'">'+whs.code+'</option>' 
@@ -722,6 +724,7 @@ LabelReports = function() {
 				}
 	    		if (result.errorMessages) {
 	    			var errorMessage = '';
+	    			document.getElementById('report4Div').style.display ='none'; //QC 49515
 	    			for (var i=0;i<result.errorMessages.length;i++) {
 	    				errorMessage += result.errorMessages[i] + "<br/>";
 	    			}
