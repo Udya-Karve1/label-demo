@@ -1,0 +1,16 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<title th:text="#{access.denied}">Access Denied</title>
+<!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
+</head>
+<body class="screenshot">
+    <header th:replace="fragments/general.html :: header"></header>
+    
+    <div class='ui-main'>
+		<div class="alert alert-danger" th:text="#{not.authorized.page}">You are not authorized for that page.</div>
+	</div>
+    
+    <th:block th:include="fragments/general.html :: jsScripts"></th:block>
+</body>
+</html>

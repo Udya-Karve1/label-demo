@@ -1,0 +1,119 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<title th:text="#{label.report.name}">Label Report(s)</title>
+<!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
+</head>
+<body class="screenshot">
+    <header th:replace="fragments/general.html :: header"></header>
+    
+    <div class='ui-main'>
+	    <h3 th:text="#{label.report.name}">Label Report(s)</h3>
+		<div class="alert alert-danger col-md-10 p-2" id="errorMessageDiv" style="display: none;">
+			<div id="errorMessage"></div>
+		</div>
+		<div class="form-group col-md-4 mb-1" style="padding-left: 0">
+			<label for="searchLabelReportName" class="font-weight-bold">Report Name</label>
+			<select class="form-control" id="searchLabelReportName" style="width:85%" onchange="changeSearchFilter()">
+				<!-- <option th:each="labelType: ${labelTypeList}" th:value="${labelType.code}" th:text="${labelType.name}"></option> -->
+				<option value="usractivity" selected="selected">User Activity</option>
+				<option value="actsumshc">Label Activity Summary By SHC</option>
+				<option value="actdtl">Label Activity Detail</option>
+				<option value="lblsumm">Label Summary By Site</option><!-- QC49515 added "By Site" -->
+			</select>
+		</div>
+		<select class="form-control" id="searchLabelTypeId_hidden" style="display:none">
+			<option th:value="ALL"></option>
+			<option th:each="labelType: ${labelPackageList}" th:value="${labelType.packageTypeId}" th:text="${labelType.packageName}"></option>
+	    </select>
+		<div id="showfilter"></div>
+		<br>
+		<div id="report1Div" class="col-md-10" style="display: none">
+			<table id="report1Table"
+				class="table table-striped table-bordered compact"
+				style="width: 100%">
+				<thead>
+					<tr>
+						<th class="text-center sortingth">Date</th>
+						<th class="text-center sortingth">User Name</th>
+						<th class="text-center sortingth">WHS CD</th> <!-- QC 47471 - Added Warehouse code column -->
+						<!-- <th class="text-center sortingth" >Label Package Type</th>
+						<th class="text-center sortingth" >Total Job(s) Completed</th>
+						<th class="text-center sortingth" >Total Label(s) Printed</th>
+						<th class="text-center sortingth" >Total Time(Minutes)</th> -->
+						<th class="text-center sortingth" >Inner Labels</th>
+						<th class="text-center sortingth" >Outer Labels</th>
+						<th class="text-center sortingth" >Device Labels</th>
+						<th class="text-center sortingth" >Total Label(s) Printed</th>
+						<th class="text-center sortingth" >Inner Time</th>
+						<th class="text-center sortingth" >Outer Time</th>
+						<th class="text-center sortingth" >Device Time</th>
+						<th class="text-center sortingth" >Total Time</th>
+					</tr>
+				</thead>
+			</table>
+		</div>
+		<div id="report2Div" class="col-md-10" style="display: none">
+			<table id="report2Table"
+				class="table table-striped table-bordered compact"
+				style="width: 100%">
+				<thead>
+					<tr>
+						<th class="text-center sortingth">Date</th>
+						<th class="text-center sortingth">WHS CD</th> <!-- QC 47471 - Added Warehouse code column -->
+						<th class="text-center sortingth" >SHC Code</th>
+						<th class="text-center sortingth" >Label Package Type</th>
+						<th class="text-center sortingth" >Total Label(s) Printed</th>
+					</tr>
+				</thead>
+			</table>
+		</div>
+		<div id="report3Div" class="col-md-10" style="display: none">
+			<table id="report3Table"
+				class="table table-striped table-bordered compact"
+				style="width: 100%">
+				<thead>
+					<tr>
+						<th class="text-center sortingth" >Job ID</th>
+						<th class="text-center sortingth" >DO</th>
+						<th class="text-center sortingth" >DO Line</th>
+						<th class="text-center sortingth" >SHC Code</th>
+						<th class="text-center sortingth">WHS CD</th> <!-- QC 47471 - Added Warehouse code column -->
+						<th class="text-center sortingth" >Bill to Account No</th>
+						<th class="text-center sortingth" >Ship to Account No</th>
+						<th class="text-center sortingth">Sold to Account No</th> <!-- QC 47471 - Added Sold to Account No column -->
+						<th class="text-center sortingth" >Job Start Date</th>
+						<th class="text-center sortingth" >Job Completion Date</th>
+						<th class="text-center sortingth" >Job Minutes Worked</th>
+						<th class="text-center sortingth">Label Name</th>
+						<th class="text-center sortingth" >Label Package Type</th>
+						<th class="text-center sortingth" >Qty Printed</th>
+					</tr>
+				</thead>
+			</table>
+		</div>		
+		<div id="report4Div" class="col-md-10" style="display: none">
+			<table id="report4Table"
+				class="table table-striped table-bordered compact"
+				style="width: 100%">
+				<thead>
+					<tr>
+						<th class="text-center sortingth">Site</th> <!-- QC 47471 - Added Warehouse code column --> <!-- QC49515 - Changed to Site -->
+						<th class="text-center sortingth">Label</th>
+						<th class="text-center sortingth">Last Print Date</th>
+						<th class="text-center sortingth" >Total Print Count</th>
+					</tr>
+				</thead>
+			</table>
+		</div>
+	</div>
+    
+    <input type="hidden" id="enter.search.value" th:value="#{enter.search.value}">
+    
+    <div th:replace="fragments/general.html :: processingModal"></div>
+    <div th:replace="fragments/general.html :: createIncModalDiv"></div>
+    <th:block th:include="fragments/general.html :: jsScripts"></th:block>
+    <!-- <script th:src="@{/js/report/labelPrintHistory.js}"></script> -->
+    <script th:src="@{/js/report/LabelReports.js}"></script>
+</body>
+</html>
