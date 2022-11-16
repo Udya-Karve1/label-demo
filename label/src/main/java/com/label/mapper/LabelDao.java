@@ -427,9 +427,9 @@ public class LabelDao {
 //	}
 	 
 	// DD: 41527 start
-	public void insertJobHist(Job job, Integer userId)
+	public void insertJobHist(Job job, Integer userId, String site)
 	{
-		int i =labelMapper.insertJobHist(job.getId(),job.getCreateUser().getId(),userId);
+		int i =labelMapper.insertJobHist(job.getId(),job.getCreateUser().getId(),userId,site);
 	}
 	 
 	public void insertJobAudit(JobAudit jobAudit)

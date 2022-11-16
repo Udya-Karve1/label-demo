@@ -67,11 +67,7 @@ $(document).ready(function(){
 		var rowTR = $(this).closest('tr');
 		var rowData = updateLabel.labelTable.row(rowTR).data();
 		document.getElementById('serialNumberAttrib').innerHTML = rowData.name;
-		for(var i=0;i < rowData.labelFieldList.length; i++){
-			if(rowData.labelFieldList[i].labelTypeField.labelApplicationFieldNm == "SERIAL_NUMBER"){
 				updateLabel.getSerialNumber(rowData.id);
-			}
-		}
     } );
 	updateLabel.labelTable.on('click', 'i.click-map', function () {
 		var rowTR = $(this).closest('tr');
@@ -823,9 +819,7 @@ UpdateLabel = function() {
 			var result = JSON.parse(xhr.response);
     		if (result.errorMessages) {
     			var errorMessage = '';
-    			for (var i=0;i<result.errorMessages.length;i++) {
-    				errorMessage += result.errorMessages[i] + "<br/>";
-    			}
+    				errorMessage = result.errorMessages;
 				document.getElementById('errorMessage').innerHTML = errorMessage;
 				document.getElementById('errorMessageDiv').style.display = '';
     		} else {
