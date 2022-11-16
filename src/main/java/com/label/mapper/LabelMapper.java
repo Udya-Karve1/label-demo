@@ -27,6 +27,7 @@ import com.label.domain.LabelPackagingType;
 import com.label.domain.LabelPrintAudit;
 import com.label.domain.LabelPrintHistDelivery;
 import com.label.domain.LabelPrinter;
+import com.label.domain.LabelSerialNoAttrib;
 import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
@@ -352,10 +353,11 @@ public interface LabelMapper {
 
 	//QC47600
 	//QC#47682 - Added new column Label_Pckg_Type_Id
+	//QC49333 Added new column REPRINT_FL and SERIAL_NUMBER
 	@Insert("insert into label_own.label_print_hist_delivery "
-			+ "(label_print_hist_delivery_id, delivery_no, delivery_line_no, label_id, create_user_id, create_dt, CASE_IDENTIFIER, PIECE_IDENTIFIER, JOB_ID, LABEL_QT, LABEL_XML, bill_to_acct_no, ship_to_acct_no, PROC_STRATEGY_CD, SOLD_TO_ACCT_NO, VENDOR_PART_NO, LABEL_PCKG_TYPE_ID ) "
+			+ "(label_print_hist_delivery_id, delivery_no, delivery_line_no, label_id, create_user_id, create_dt, CASE_IDENTIFIER, PIECE_IDENTIFIER, JOB_ID, LABEL_QT, LABEL_XML, bill_to_acct_no, ship_to_acct_no, PROC_STRATEGY_CD, SOLD_TO_ACCT_NO, VENDOR_PART_NO, LABEL_PCKG_TYPE_ID, REPRINT_FL, SERIAL_NUMBER) "
 			+ "values "
-			+ "(#{id}, #{deliveryNo}, #{deliveryLineNo}, #{label.id}, #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE),#{caseIdentifier, jdbcType=VARCHAR},#{pieceIdentifier, jdbcType=VARCHAR},#{jobId},#{labelQty},#{xml}, #{billToCustomer, jdbcType=VARCHAR}, #{shipToCustomer, jdbcType=VARCHAR}, #{procStrategyCd, jdbcType=VARCHAR}, #{soldToAccNo, jdbcType=VARCHAR}, #{vendorPartNo, jdbcType=VARCHAR}, #{labelPckgTypeId})")
+			+ "(#{id}, #{deliveryNo}, #{deliveryLineNo}, #{label.id}, #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE),#{caseIdentifier, jdbcType=VARCHAR},#{pieceIdentifier, jdbcType=VARCHAR},#{jobId},#{labelQty},#{xml}, #{billToCustomer, jdbcType=VARCHAR}, #{shipToCustomer, jdbcType=VARCHAR}, #{procStrategyCd, jdbcType=VARCHAR}, #{soldToAccNo, jdbcType=VARCHAR}, #{vendorPartNo, jdbcType=VARCHAR}, #{labelPckgTypeId}, #{rePrintFl}, #{serialNumber})")
 	@SelectKey(statement = "select label_own.label_print_hist_delivery_id.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
 	int insertLabelPrintHistoryDelivery(LabelPrintHistDelivery labelPrintHistDelivery);
 	
@@ -587,13 +589,13 @@ public interface LabelMapper {
 	 // DD: 41527
 	 @Insert("insert into label_own.job_hist" +
 			  "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, seconds_diff, "
-			  + "create_dt, create_user_id, completed_dt, completed_user_id,shc_cd) "
+			  + "create_dt, create_user_id, completed_dt, completed_user_id,shc_cd,ship_from_company_cd) "
 			  + "select" +
 			 " job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, (cast(sys_extract_utc(systimestamp) as DATE) - create_dt)*24*60*60 AS DIFF,"
-			 + " create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{userId,jdbcType=INTEGER}, shc_cd "
+			 + " create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{userId,jdbcType=INTEGER}, shc_cd,#{site,jdbcType=VARCHAR} "
 			  +" from label_own.job where job_id = #{jobId,jdbcType=INTEGER}" )
 			  @SelectKey(statement="select max(job_id) from label_own.job_hist",
-			  keyProperty="id", before=true, resultType=int.class) int insertJobHist(int jobId, int createUserId, int userId);
+			  keyProperty="id", before=true, resultType=int.class) int insertJobHist(int jobId, int createUserId, int userId,String site);
 	 
 		
 	 /** update into label job ***/
@@ -1287,4 +1289,88 @@ public interface LabelMapper {
 				 
 				 @Delete("delete from LABEL_OWN.DATE_CODE_START_DATES where ID = #{id}") int deleteDateCodeStartDate(Integer id);
 				//QC49345 end
+				 
+                 //QC49333 Handling Re-Print start
+                 @Results(id = "labelPrintHistDeliveryId", value = {
+                		 @Result(property = "id", column = "label_print_hist_delivery_id", id = true),
+             			@Result(property = "deliveryNo", column = "delivery_no"),
+             			@Result(property = "deliveryLineNo", column = "delivery_line_no"),
+             			@Result(property = "label.name", column = "label_nm"),
+             			@Result(property = "labelQt", column = "label_qt"),
+             			@Result(property = "serialNumber", column = "serial_number"),
+             			@Result(property = "label.labelType.id", column = "label_type_id"),
+             			@Result(property = "label.labelType.code", column = "label_type_cd"),
+             			@Result(property = "label.labelType.name", column = "label_type_nm"),
+             			@Result(property = "createDt", column = "create_dt"),
+             			@Result(property = "createUser.avnetGlobalUserId", column = "avnet_global_user_id"),
+             			@Result(property = "createUser.firstNm", column = "first_nm"),
+             			@Result(property = "createUser.lastNm", column = "last_nm"),
+             			@Result(property = "createUser.warehouse.code", column = "whs_cd"),
+             			@Result(property = "labelName", column = "label_nm"),
+             			@Result(property = "labelPackageTypeName", column = "name_tx"),
+             			@Result(property = "caseIdentifier", column = "case_identifier")})
+						@Select("SELECT lphd.label_print_hist_delivery_id, lphd.label_qt, lphd.create_dt, lphd.serial_number , lpt.name_tx, l.label_nm" 
+									+" FROM label_own.LABEL_PRINT_HIST_DELIVERY lphd JOIN label_own.label_packaging_type lpt"
+									+ " ON lphd.label_pckg_type_id = lpt.packaging_type_id JOIN label_own.label l "
+									+ " ON lphd.label_id = l.label_id"
+									+" WHERE lphd.case_identifier=#{caseIdentifier} OR lphd.DELIVERY_NO =#{deliveryNo} AND lphd.DELIVERY_LINE_NO =#{deliveryLineNo} ORDER BY lphd.CREATE_DT DESC ") 
+									List<LabelPrintHistDelivery> getLabelPrintHistDeliveryByLoadNo(String caseIdentifier, String deliveryNo, String deliveryLineNo);
+						
+                 
+                 @Results(id = "getLabelPrintHistDeliveryById", value = {
+             			@Result(property = "id", column = "label_print_hist_delivery_id", id = true),
+             			@Result(property = "deliveryNo", column = "delivery_no"),
+             			@Result(property = "deliveryLineNo", column = "delivery_line_no"),
+             			@Result(property = "label.id", column = "label_id"),
+             			@Result(property = "xml", column = "LABEL_XML"),
+             			@Result(property = "createDt", column = "create_dt"),
+             			@Result(property = "procStrategyCd", column = "PROC_STRATEGY_CD"),
+             			@Result(property = "soldToAccNo", column = "SOLD_TO_ACCT_NO"),
+             			@Result(property = "vendorPartNo", column = "VENDOR_PART_NO"),
+             			@Result(property = "caseIdentifier", column = "CASE_IDENTIFIER"),
+             			@Result(property = "pieceIdentifier", column = "PIECE_IDENTIFIER"),
+             			@Result(property = "jobId", column = "JOB_ID"),
+             			@Result(property = "labelQty", column = "LABEL_QT"),
+             			@Result(property = "billToCustomer", column = "bill_to_acct_no"),
+             			@Result(property = "shipToCustomer", column = "ship_to_acct_no"),
+             			@Result(property = "labelPckgTypeId", column = "LABEL_PCKG_TYPE_ID"),
+             			@Result(property = "labelPackageTypeName", column = "name_tx"),
+             			@Result(property = "createUser.avnetGlobalUserId", column = "create_user_id"),
+             			@Result(property = "rePrintFl", column = "REPRINT_FL")})                       
+                 @Select(" SELECT lphd.label_print_hist_delivery_id, lphd.delivery_no, lphd.delivery_line_no, lphd.label_id, lphd.create_user_id, lphd.create_dt,"
+                		 + " lphd.CASE_IDENTIFIER, lphd.PIECE_IDENTIFIER, lphd.JOB_ID, lphd.LABEL_QT, lphd.LABEL_XML, lphd.bill_to_acct_no, lphd.ship_to_acct_no, "
+                         + "lphd.PROC_STRATEGY_CD, lphd.SOLD_TO_ACCT_NO, lphd.VENDOR_PART_NO, lphd.LABEL_PCKG_TYPE_ID, lphd.REPRINT_FL, lpt.name_tx"
+                         + " from LABEL_OWN.LABEL_PRINT_HIST_DELIVERY lphd INNER JOIN LABEL_OWN.LABEL_PACKAGING_TYPE lpt ON lphd.LABEL_PCKG_TYPE_ID = lpt.PACKAGING_TYPE_ID WHERE label_print_hist_delivery_id = #{id}"
+                         ) LabelPrintHistDelivery getLabelPrintHistDeliveryById(Integer id);
+               //QC49333 Handling Re-Print end
+				 
+               //QC#49333 Start
+				 @Results(id = "serialNoByLabelId", value = {
+							@Result(property = "id", column = "ID"),
+							@Result(property = "labelId", column = "LABEL_ID"),
+							@Result(property = "useAlphaPrefix", column = "USE_ALPHA_PREFIX"),
+							@Result(property = "maxSizeOfSn", column = "MAX_SIZE_OF_SN"),
+							@Result(property = "nextAlphaToUse", column = "NEXT_ALPHA_TO_USE"),
+							@Result(property = "labelNm", column = "LABEL_NM")})						  
+						 @Select(" SELECT LSNA.ID,LSNA.LABEL_ID,LSNA.USE_ALPHA_PREFIX, LSNA.MAX_SIZE_OF_SN, LSNA.NEXT_ALPHA_TO_USE, L.LABEL_NM FROM LABEL_OWN.LABEL_SERIAL_NO_ATTRIB LSNA INNER JOIN LABEL_OWN.LABEL L ON LSNA.LABEL_ID=L.LABEL_ID WHERE LSNA.LABEL_ID = #{labelId} "
+						 ) LabelSerialNoAttrib getLabelSerialNoAttrib(Integer labelId);
+				 
+				 @Insert("insert into label_own.label_serial_no_attrib " +
+						  "(id, label_id, max_size_of_sn, use_alpha_prefix, next_alpha_to_use, insert_dt, insert_user_id, update_dt, update_user_id ) "
+						  + "values " +
+						  "(#{id}, #{labelId}, #{maxSizeOfSn}, #{useAlphaPrefix}, #{nextAlphaToUse}, "
+						  +
+						  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
+						  )
+						  @SelectKey(statement="select label_own.label_serial_no_attrib_id.nextval from dual",
+						  keyProperty="id", before=true, resultType=int.class) 
+						  int insertLabelSerialNoAttrib(LabelSerialNoAttrib serialNoAttrib);
+				 
+				 @Select("select label_own.label_serial_no_attrib_id.nextval from dual"
+						 ) long getLabelSerialNoAttribSequence();
+				 
+				 @Update("update label_own.label_serial_no_attrib set  max_size_of_sn = #{maxSizeOfSn}, use_alpha_prefix = #{useAlphaPrefix}, next_alpha_to_use = #{nextAlphaToUse}, update_user_id = #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE) "
+						 + "where id = #{id}") void updateLabelSerialNoAttrib(LabelSerialNoAttrib serialNoAttrib);
+				 
+				//QC#49333 End
 }

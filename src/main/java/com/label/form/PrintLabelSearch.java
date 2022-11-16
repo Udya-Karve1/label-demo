@@ -19,5 +19,9 @@ public class PrintLabelSearch {
 	private String quantityPerPackage;
 	private String[] multiNoLabel; 
 	private Integer labelPckgTypeId;
-	 
+	//QC#49333
+	private Integer xmlQty;
+	private Integer identicalCopies;
+	private Integer quantity;
+	private String serialNumberFlag;
 }

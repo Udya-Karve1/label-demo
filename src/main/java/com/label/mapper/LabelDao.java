@@ -31,6 +31,7 @@ import com.label.domain.LabelPackagingType;
 import com.label.domain.LabelPrintAudit;
 import com.label.domain.LabelPrintHistDelivery;
 import com.label.domain.LabelPrinter;
+import com.label.domain.LabelSerialNoAttrib;
 import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
@@ -995,4 +996,39 @@ public class LabelDao {
 		labelMapper.deleteDateCodeStartDate(id);
 	}
 //	QC49345 end 
+	
+	//QC#49333 - Serialization
+	public LabelSerialNoAttrib getLabelSerialNoAttrib(Integer labelId) {
+		return labelMapper.getLabelSerialNoAttrib(labelId);
+	}
+	public void insertLabelSerialNoAttrib(LabelSerialNoAttrib serialNoAttrib)
+	{
+		labelMapper.insertLabelSerialNoAttrib(serialNoAttrib);
+	}
+	public void updateLabelSerialNoAttrib(LabelSerialNoAttrib serialNoAttrib) 
+	{
+	labelMapper.updateLabelSerialNoAttrib(serialNoAttrib);
+	}
+	
+	public long getLabelSerialNoAttribSequence() 
+	{
+		return labelMapper.getLabelSerialNoAttribSequence();
+	}
+
+	// QC49333 Handling Re Print start
+	public List<LabelPrintHistDelivery> getLabelPrintHistDeliveryByLoadNo(String caseIdentifier, String deliveryNo, String deliveryLineNo) 
+	{ 
+		List<LabelPrintHistDelivery> labelPrintHistDelivery = labelMapper.getLabelPrintHistDeliveryByLoadNo(caseIdentifier, deliveryNo, deliveryLineNo);
+		for(LabelPrintHistDelivery printHistDelivery: labelPrintHistDelivery ) {
+			SimpleDateFormat format = new SimpleDateFormat("MM/dd/yyyy hh:mm:ss");
+			printHistDelivery.setDateTime(format.format(printHistDelivery.getCreateDt()));
+		}
+		return labelPrintHistDelivery;
+//		return labelMapper.getLabelPrintHistDeliveryByLoadNo(caseIdentifier, deliveryNo, deliveryLineNo); 
+	}
+	public LabelPrintHistDelivery getLabelPrintHistDeliveryById(Integer id) 
+	{ 
+		return labelMapper.getLabelPrintHistDeliveryById(id); 
+	}
+		// QC49333 Handling Re Print end
 }

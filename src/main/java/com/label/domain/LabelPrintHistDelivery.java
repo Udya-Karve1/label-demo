@@ -10,13 +10,16 @@ import lombok.ToString;
 @EqualsAndHashCode(callSuper = false)
 @ToString(callSuper = true)
 public class LabelPrintHistDelivery extends LabelPrintHist {
+	private Integer id;
 	private Integer labelQty;
 	private String deliveryNo;
 	private String deliveryLineNo;
+	private Integer labelId;
 	private String billToCustomer;
 	private String shipToCustomer;
 	private String xml;
 	private Integer jobId;
+	private Integer labelQt;
 	private String pieceIdentifier;
 	private String caseIdentifier;
 	// QC47600
@@ -24,5 +27,12 @@ public class LabelPrintHistDelivery extends LabelPrintHist {
 	private String soldToAccNo;
 	private String vendorPartNo;
 	// QC47600
-	private Integer labelPckgTypeId; //QC#47682 
+	private Integer labelPckgTypeId; //QC#47682
+	//QC#49333
+	private String rePrintFl;
+	private String serialNumber;
+	private String labelName;
+	private String labelPackageTypeName;
+	private String dateTime;
+	private Integer labelPrintQty;
 }
