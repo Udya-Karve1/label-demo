@@ -1,0 +1,107 @@
+{
+  "groups": [
+    {
+      "name": "",
+      "type": "com.label.springconfig.YAMLConfig",
+      "sourceType": "com.label.springconfig.YAMLConfig"
+    }
+  ],
+  "properties": [
+    {
+      "name": "bartender-server",
+      "type": "java.lang.String",
+      "sourceType": "com.label.springconfig.YAMLConfig"
+    },
+    {
+      "name": "bartender-server-port",
+      "type": "java.lang.Integer",
+      "sourceType": "com.label.springconfig.YAMLConfig"
+    },
+    {
+      "name": "datasources",
+      "type": "java.util.Map<java.lang.String,java.lang.String>",
+      "sourceType": "com.label.springconfig.YAMLConfig"
+    },
+    {
+      "name": "e-c-c-ship-label-instructions-v-s-password",
+      "type": "java.lang.String",
+      "sourceType": "com.label.springconfig.YAMLConfig"
+    },
+    {
+      "name": "e-c-c-ship-label-instructions-v-s-u-r-l",
+      "type": "java.lang.String",
+      "sourceType": "com.label.springconfig.YAMLConfig"
+    },
+    {
+      "name": "e-c-c-ship-label-instructions-v-s-user",
+      "type": "java.lang.String",
+      "sourceType": "com.label.springconfig.YAMLConfig"
+    },
+    {
+      "name": "environment",
+      "type": "java.lang.String",
+      "sourceType": "com.label.springconfig.YAMLConfig"
+    },
+    {
+      "name": "evolve-freight-carrier-v-s-password",
+      "type": "java.lang.String",
+      "sourceType": "com.label.springconfig.YAMLConfig"
+    },
+    {
+      "name": "evolve-freight-carrier-v-s-u-r-l",
+      "type": "java.lang.String",
+      "sourceType": "com.label.springconfig.YAMLConfig"
+    },
+    {
+      "name": "evolve-freight-carrier-v-s-user",
+      "type": "java.lang.String",
+      "sourceType": "com.label.springconfig.YAMLConfig"
+    },
+    {
+      "name": "ldap-person-v-s-password",
+      "type": "java.lang.String",
+      "sourceType": "com.label.springconfig.YAMLConfig"
+    },
+    {
+      "name": "ldap-person-v-s-u-r-l",
+      "type": "java.lang.String",
+      "sourceType": "com.label.springconfig.YAMLConfig"
+    },
+    {
+      "name": "ldap-person-v-s-user",
+      "type": "java.lang.String",
+      "sourceType": "com.label.springconfig.YAMLConfig"
+    },
+    {
+      "name": "redprairie2009-e-v-password",
+      "type": "java.lang.String",
+      "sourceType": "com.label.springconfig.YAMLConfig"
+    },
+    {
+      "name": "redprairie2009-e-v-url",
+      "type": "java.lang.String",
+      "sourceType": "com.label.springconfig.YAMLConfig"
+    },
+    {
+      "name": "redprairie2009-e-v-user",
+      "type": "java.lang.String",
+      "sourceType": "com.label.springconfig.YAMLConfig"
+    },
+    {
+      "name": "redprairie2012-password",
+      "type": "java.lang.String",
+      "sourceType": "com.label.springconfig.YAMLConfig"
+    },
+    {
+      "name": "redprairie2012-url",
+      "type": "java.lang.String",
+      "sourceType": "com.label.springconfig.YAMLConfig"
+    },
+    {
+      "name": "redprairie2012-user",
+      "type": "java.lang.String",
+      "sourceType": "com.label.springconfig.YAMLConfig"
+    }
+  ],
+  "hints": []
+}

@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema attributeFormDefault="unqualified" elementFormDefault="qualified" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <!-- NOTE "PagesType" is also used by btxmlscript_2.0.xsd. -->
+  <xs:include schemaLocation="XMLPages_2.0.xsd" />
+  <!-- NOTE "FormatChecksumType" is also used by btxmlscript_2.0.xsd. -->
+  <xs:include schemaLocation="XMLFormatChecksum_2.0.xsd" />
+  <!-- NOTE "ExternalInfo" is also used by btxmlscript_internal_2.0.xsd. -->
+  <xs:include schemaLocation="XMLExternalInfo_2.0.xsd" />
+  <xs:complexType name="MessageType">
+    <xs:all maxOccurs="1">
+      <xs:element name="Text" type="xs:string" minOccurs="1" maxOccurs="1" />
+    </xs:all>
+    <xs:attribute name="Id" type="xs:string" use="required" />
+    <xs:attribute name="Guid" type="xs:string" use="required" />
+    <xs:attribute name="Response" type="xs:string" use="required" />
+    <xs:attribute name="Category" use="required">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="Miscellaneous" />
+          <xs:enumeration value="VB Scripting" />
+          <xs:enumeration value="Key" />
+          <xs:enumeration value="Printer" />
+          <xs:enumeration value="Database" />
+          <xs:enumeration value="File" />
+          <xs:enumeration value="Command Line" />
+          <xs:enumeration value="Network Trace" />
+          <xs:enumeration value="Licensing" />
+          <xs:enumeration value="E-Mail" />
+          <xs:enumeration value="Service" />
+          <xs:enumeration value="Verification" />
+          <xs:enumeration value="Automation" />
+          <xs:enumeration value="XML Script" />
+          <xs:enumeration value="Cluster" />
+          <xs:enumeration value="Log To Database" />
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="Severity" use="required">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="Information" />
+          <xs:enumeration value="Warning" />
+          <xs:enumeration value="Error" />
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+  <!-- NOTE "Print" and "Reprint" have very similar return possibilities -->
+  <xs:complexType name="PrintResponseType">
+    <xs:choice maxOccurs="unbounded">
+      <xs:element name="Message" type="MessageType" minOccurs="0" maxOccurs="unbounded" />
+      <xs:element name="JobStatus" minOccurs="0" maxOccurs="1">
+        <xs:complexType>
+          <xs:all maxOccurs="1">
+            <xs:element name="TimeJobStart" type="xs:dateTime" minOccurs="1" maxOccurs="1" />
+            <xs:element name="TimeJobQueued" type="xs:dateTime" minOccurs="1" maxOccurs="1" />
+            <xs:element name="TimeJobSent" type="xs:dateTime" minOccurs="1" maxOccurs="1" />
+            <xs:element name="LastStatus" type="xs:string" minOccurs="1" maxOccurs="1" />
+            <xs:element name="Description" type="xs:string" minOccurs="0" maxOccurs="1" />
+          </xs:all>
+          <xs:attribute name="Completed" type="xs:boolean" use="required" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="PrintData" minOccurs="1" maxOccurs="1">
+        <xs:complexType>
+          <xs:all maxOccurs="1">
+            <xs:element name="Summary" minOccurs="1" maxOccurs="1">
+              <xs:complexType>
+                <xs:all maxOccurs="1">
+                  <xs:element name="FormatName" type="xs:string" minOccurs="1" maxOccurs="1" />
+                  <xs:element name="FormatGUID" type="xs:string" minOccurs="0" maxOccurs="1" />
+                  <xs:element name="FormatLastModified" type="xs:string" minOccurs="0" maxOccurs="1" />
+                  <xs:element name="NumberSerializedLabels" type="xs:positiveInteger" minOccurs="0" maxOccurs="1" />
+                  <xs:element name="NumberIdenticalCopies" type="xs:positiveInteger" minOccurs="0" maxOccurs="1" />
+                  <xs:element name="UseDatabase" type="xs:boolean" minOccurs="0" maxOccurs="1" />
+                  <xs:element name="QueriedRecords" type="xs:string" minOccurs="0" maxOccurs="1" />
+                  <xs:element name="RecordRange" type="xs:string" minOccurs="0" maxOccurs="1" />
+                  <xs:element name="Printer" type="xs:string" minOccurs="0" maxOccurs="1" />
+                  <xs:element name="PrinterModel" type="xs:string" minOccurs="0" maxOccurs="1" />
+                  <xs:element name="PrinterPort" type="xs:string" minOccurs="0" maxOccurs="1" />
+                  <xs:element name="PrinterHost" type="xs:string" minOccurs="0" maxOccurs="1" />
+                  <xs:element name="PrinterComment" type="xs:string" minOccurs="0" maxOccurs="1" />
+                  <xs:element name="Date" type="xs:dateTime" minOccurs="0" maxOccurs="1" />
+                  <xs:element name="LabelWidth" type="xs:positiveInteger" minOccurs="0" maxOccurs="1" />
+                  <xs:element name="LabelHeight" type="xs:positiveInteger" minOccurs="0" maxOccurs="1" />
+                  <xs:element name="PageRows" type="xs:positiveInteger" minOccurs="0" maxOccurs="1" />
+                  <xs:element name="PageColumns" type="xs:positiveInteger" minOccurs="0" maxOccurs="1" />
+                  <xs:element name="TotalLabels" type="xs:nonNegativeInteger" minOccurs="1" maxOccurs="1" />
+                  <xs:element name="TotalPages" type="xs:nonNegativeInteger" minOccurs="1" maxOccurs="1" />
+                  <xs:element name="FormatChecksum" type="FormatChecksumType" minOccurs="0" maxOccurs="1" />
+                  <xs:element name="CommandLine" type="xs:string" minOccurs="0" maxOccurs="1" />
+                  <xs:element name="PrintSetupOptions" minOccurs="0" maxOccurs="1">
+                    <xs:complexType>
+                      <xs:all maxOccurs="1">
+                        <xs:element name="LogPrintJob" type="xs:boolean" minOccurs="1" maxOccurs="1" />
+                        <xs:element name="AutoPrintAgain" type="xs:boolean" minOccurs="1" maxOccurs="1" />
+                        <xs:element name="EnablePrinterCodeModifier" type="xs:boolean" minOccurs="1" maxOccurs="1" />
+                        <xs:element name="PrintToFile" type="xs:boolean" minOccurs="1" maxOccurs="1" />
+                        <xs:element name="ShowPrinterCode" type="xs:boolean" minOccurs="1" maxOccurs="1" />
+                        <xs:element name="EnablePrompting" type="xs:boolean" minOccurs="1" maxOccurs="1" />
+                        <xs:element name="RefreshDatabases" type="xs:boolean" minOccurs="1" maxOccurs="1" />
+                      </xs:all>
+                    </xs:complexType>
+                  </xs:element>
+                  <xs:element name="Performance" type="PerformanceType" minOccurs="0" maxOccurs="1" />
+                  <xs:element name="ObjectPrintMethod" minOccurs="0" maxOccurs="1">
+                    <xs:complexType>
+                      <xs:all maxOccurs="1">
+                        <xs:element name="TrueTypeText" type="xs:string" minOccurs="1" maxOccurs="1" />
+                        <xs:element name="Unsupported1DBarCodes" type="xs:string" minOccurs="1" maxOccurs="1" />
+                        <xs:element name="Unsupported2DBarCodes" type="xs:string" minOccurs="1" maxOccurs="1" />
+                        <xs:element name="Lines" type="xs:string" minOccurs="1" maxOccurs="1" />
+                        <xs:element name="Boxes" type="xs:string" minOccurs="1" maxOccurs="1" />
+                        <xs:element name="Ellipses" type="xs:string" minOccurs="1" maxOccurs="1" />
+                      </xs:all>
+                    </xs:complexType>
+                  </xs:element>
+                  <xs:element name="MediaHandling" type="MediaHandlingType" minOccurs="0" maxOccurs="1" />
+                  <!-- NOTE LicenseServerCheck tag will not be returned by editions of BT below Enterprise. -->
+                  <xs:element name="LicenseServerCheck" minOccurs="0" maxOccurs="1">
+                    <xs:complexType>
+                      <xs:all maxOccurs="1">
+                        <xs:element name="Address" type="xs:string" minOccurs="1" maxOccurs="1" />
+                        <xs:element name="Port" type="xs:nonNegativeInteger" minOccurs="1" maxOccurs="1" />
+                        <xs:element name="CheckResult" type="xs:boolean" minOccurs="1" maxOccurs="1" />
+                        <xs:element name="Timeout" type="xs:nonNegativeInteger" minOccurs="1" maxOccurs="1" />
+                        <xs:element name="Retries" type="xs:nonNegativeInteger" minOccurs="1" maxOccurs="1" />
+                        <xs:element name="AsyncCheck" type="xs:boolean" minOccurs="1" maxOccurs="1" />
+                        <xs:element name="CheckReason" type="xs:nonNegativeInteger" minOccurs="1" maxOccurs="1" />
+                      </xs:all>
+                    </xs:complexType>
+                  </xs:element>
+                  <xs:element name="SendFormat" type="xs:boolean" minOccurs="1" maxOccurs="1" />
+                </xs:all>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="Pages" type="PagesType" minOccurs="0" maxOccurs="1" />
+          </xs:all>
+        </xs:complexType>
+      </xs:element>
+    </xs:choice>
+    <xs:attribute name="JobName" type="xs:string" use="optional" />
+    <xs:attribute name="ID" type="xs:int" use="required" />
+    <xs:attribute name="JobLastStatus" type="xs:string" use="optional" />
+    <xs:attribute name="JobCompleted" type="xs:boolean" use="optional" />
+    <xs:attribute name="GUID" type="xs:string" use="required" />
+  </xs:complexType>
+  <xs:complexType name="ImageDataType">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute name="Page" type="xs:positiveInteger" use="optional" />
+        <xs:attribute name="Label" type="xs:positiveInteger" use="optional" />
+        <xs:attribute name="ImageFormatType" type="xs:string" use="required" />
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:element name="Response">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="User" type="xs:string" minOccurs="1" maxOccurs="1">
+        </xs:element>
+        <xs:element name="Server" type="xs:string" minOccurs="1" maxOccurs="1">
+        </xs:element>
+        <xs:element name="Command" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:choice maxOccurs="unbounded">
+              <xs:element ref="BtSystem" minOccurs="0" maxOccurs="unbounded" />
+              <xs:element name="Print" type="PrintResponseType" minOccurs="0" maxOccurs="unbounded" />
+              <xs:element name="Reprint" type="PrintResponseType" minOccurs="0" maxOccurs="unbounded" />
+              <xs:element name="ExportPrintPreviewToImage" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:choice minOccurs="0" maxOccurs="unbounded">
+                    <xs:element name="Message" type="MessageType" minOccurs="0" maxOccurs="unbounded" />
+                    <xs:element name="ImageData" type="ImageDataType" minOccurs="0" maxOccurs="unbounded" />
+                  </xs:choice>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="ExportPageToImage" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:choice minOccurs="0" maxOccurs="unbounded">
+                    <xs:element name="Message" type="MessageType" minOccurs="0" maxOccurs="unbounded" />
+                    <xs:element name="ImageData" type="ImageDataType" minOccurs="0" maxOccurs="unbounded" />
+                  </xs:choice>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="ExportLabelToImage" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:choice minOccurs="0" maxOccurs="unbounded">
+                    <xs:element name="Message" type="MessageType" minOccurs="0" maxOccurs="unbounded" />
+                    <xs:element name="ImageData" type="ImageDataType" minOccurs="0" maxOccurs="unbounded" />
+                  </xs:choice>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="ReturnChecksum" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:all>
+                    <xs:element name="FormatChecksum" type="FormatChecksumType" minOccurs="1" maxOccurs="1" />
+                  </xs:all>
+                  <xs:attribute name="Name" type="xs:string" use="required" />
+                  <xs:attribute name="Printer" type="xs:string" use="optional" />
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="FormatSetup" minOccurs="0" maxOccurs="unbounded" />
+            </xs:choice>
+            <xs:attribute name="Name" type="xs:string" use="optional" />
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Message" type="MessageType" minOccurs="0" maxOccurs="unbounded" />
+      </xs:choice>
+      <xs:attribute name="Version" type="xs:string" use="required" />
+      <xs:attribute name="Name" type="xs:string" use="optional" />
+      <xs:attribute name="ID" type="xs:int" use="optional" />
+      <xs:attribute name="AppName" type="xs:string" use="required" />
+      <xs:attribute name="AppVersion" type="xs:string" use="required" />
+      <xs:attribute name="AppVersionMajor" type="xs:int" use="required" />
+      <xs:attribute name="AppVersionMinor" type="xs:int" use="required" />
+      <xs:attribute name="AppVersionBuild" type="xs:int" use="required" />
+      <xs:attribute name="AppVersionId" type="xs:int" use="required" />
+      <xs:attribute name="AppInstancePid" type="xs:positiveInteger" use="required" />
+      <xs:attribute name="AppInstanceGuid" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

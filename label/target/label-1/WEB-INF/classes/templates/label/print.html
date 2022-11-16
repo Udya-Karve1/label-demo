@@ -1,0 +1,420 @@
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<title th:text="#{print.label}">Print Label</title>
+<!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
+<style type="text/css">
+.table-striped tbody tr:visible:nth-of-type(odd) {
+	background: rgba(0, 0, 0, 0.05);
+}
+
+.checkboxAlignment {
+	min-height: 1.5rem;
+}
+</style>
+</head>
+<body class="screenshot">
+	<header th:replace="fragments/general.html :: header"></header>
+	<input type="hidden" id="wmsTypeCode" value="">
+	<!-- QC48068 -->
+	<div class='ui-main'>
+		<div class="form-row mb-2">
+			<div class="col-md-6 mb-4">
+				<h3 th:text="#{print.label}">Print label</h3>
+			</div>
+
+			<!-- <div style="float: right; padding-right: 15PX"> -->
+			<div class="col-md-0.5 p-1">
+				<label for="searchLabelTypeCode" class="font-weight-bold"
+					th:text="#{type}">Type</label>
+			</div>
+			<div class="col-md-1.5">
+				<select class="form-control" id="searchLabelTypeCode">
+					<option th:each="labelType: ${labelTypeList}"
+						th:value="${labelType.code}" th:text="${labelType.name}"></option>
+				</select>
+			</div>
+
+			<div class="col-md-0.5 ml-2 p-1">
+				<!-- <div class="form-group col-md-2 mb-1"> -->
+				<label for="labelPrinter" class="font-weight-bold"
+					th:text="#{print.to}">Printer</label>
+			</div>
+			<div class="col-md-2">
+				<select class="form-control" id="labelPrinter" required>
+					<option th:each="labelPrinterVal: ${labelPrinterList}"
+						th:value="${labelPrinterVal.printerNm}"
+						th:text="${labelPrinterVal.printerNm}"
+						th:selected="${labelPrinterVal.printerNm==printerName}"></option>
+				</select>
+			</div>
+			<button type="button" class="btn btn-primary mb-5"
+				id="DOSHCinbndSearchButton" th:text="#{search}"
+				style="display: none;">Search</button>
+		</div>
+	</div>
+	<div class="alert alert-success col-md-12 p-2" id="successMessageDiv"
+		style="display: none;">
+		<div id="successMessage"></div>
+	</div>
+	<div class="alert alert-danger col-md-12 p-2" id="errorMessageDiv"
+		style="display: none;">
+		<div id="errorMessage"></div>
+	</div>
+	<div class="alert alert-danger p-2" id="printErrorMessageDiv"
+		style="display: none;">
+		<div id="printErrorMessage"></div>
+	</div>
+	<div class="alert alert-success p-2" id="printSuccessMessageDiv"
+		style="display: none;">
+		<div id="printSuccessMessage"></div>
+	</div>
+
+	<div class="form-row mb-2 ml-3" id="DOSHCDiv">
+		<!--QC48068 start -->
+
+		<div class="col-md-1 p-1" id="LoadNumberDiv1" style="display: none;">
+			<label for="loadNumber" class="font-weight-bold"
+				th:text="#{load.number}">Load Number</label>
+		</div>
+		<div class="col-md-1" id="LoadNumberDiv2" style="display: none;">
+			<input type="text" class="form-control" id="loadNumber"
+				maxlength="12" th:value="${loadNumber}">
+		</div>
+		<div class="col-md-1.5 p-1" id="LoadNumberDiv3" style="display: none;">
+			<label class="font-weight-bold">OR</label>
+		</div>
+		<!--QC48068 end -->
+		<div class="col-md-1.5 p-1">
+			<label for="delivery" class="font-weight-bold"
+				th:text="#{delivery.line}">Delivery Line</label>
+		</div>
+		<div class="col-md-1.5">
+			<input type="text" class="form-control" id="delivery" maxlength="12"
+				th:value="${delivery}">
+		</div>
+		<!--QC48068 shortened the length of line item -->
+		<div class="col-md-1 p-1">
+			<label for="deliveryLine" class="font-weight-bold"
+				th:text="#{line.item}">Line Item</label>
+		</div>
+		<div class="col-md-1">
+			<input type="text" class="form-control" id="deliveryLine"
+				maxlength="4" th:value="${deliveryLine}">
+		</div>
+		<div class="col-md-1.5">
+			<button type="button" class="btn btn-primary" id="DOSHCSearchButton"
+				th:text="#{search}">Search</button>
+			<button type="button" class="btn btn-primary ml-2"
+				id="DOSHCClearButton" th:text="#{clear}">Clear</button>
+		</div>
+		<div class="col-md-1"></div>
+		<div class="col-md-2" style="text-align: right; padding-right: 0;">
+			<button style="display: none" type="button"
+				class="btn btn-success CompleteCancelbutton" id="completeButton"
+				th:text="#{complete}">complete</button>
+			<button style="display: none" type="button"
+				class="btn btn-primary CompleteCancelbutton" id="cancelButton"
+				th:text="#{cancel}">cancel job</button>
+		</div>
+		<div class="col-md-1"></div>
+	</div>
+
+	<div id="shcDiv" class="col-md-10 p-0 mt-2 ml-3" style="display: none">
+		<div class="card">
+			<div class="card-header p-1">
+				<!-- <label th:text="#{special.handling.instructions}" style="padding-left: 5px;">CII Link:</label>
+					<a id="shcUrl" style="padding-left: 5px;" href="#" target="_blank"></a> -->
+
+				<label th:text="#{special.handling.instructions}"
+					style="padding-left: 5px;">CII Link:</label> <label
+					id="ciiUrlLabel">CII Link:</label><span id="ciiUrlSpan"></span> <label
+					style="float: right; padding-right: 10px;'">SHC :<span
+					id="shcnumber"></span></label>
+			</div>
+			<div class="card-body p-1 pl-2">
+				<div id="shcText" style="line-height: 1;"></div>
+			</div>
+		</div>
+	</div>
+	<div id="inbndLabel" class="col-md-12 p-0 ml-3 mt-2"
+		style="display: none">
+		<div class="col-md-4 m-0 float-left p-0 pr-1 pb-4">
+			<form id="printForm" class="mb-2" novalidate>
+				<div class="card">
+					<div class="card-header p-2" th:text="#{label.data}">Label
+						Data</div>
+					<div class="card-body p-2">
+						<!--QC#49325 start  -->
+						<div id="StaticWHSLabel"></div>
+						<!--QC#49325 end  -->
+						<div class="form-group row m-0 mb-1"
+							id="labelToPrintPerPackageDiv">
+							<label for="totalPackages"
+								class="font-weight-bold col-md-6 text-right"
+								th:text="#{total.packages}">Qty to Print</label> <input
+								type="number" id="totalPackages"
+								class="form-control form-control-sm col-md-2" maxlength="2"
+								required>
+							<div class="invalid-feedback alert alert-danger m-2 ml-3 mr-3"
+								th:text="#{enter.value}">Please enter a value.</div>
+						</div>
+
+						<div id="waybilldiv" class="form-group row m-0 mb-1">
+							<label for="WAYBILL" class="font-weight-bold col-md-6 text-right"
+								id="waybillLabel" th:text="#{waybill}">WayBill</label> <input
+								type="text" id="WAYBILL"
+								class="form-control form-control-sm col-md-4 user-input"
+								maxlength="30" required>
+							<div class="invalid-feedback alert alert-danger m-2 ml-3 mr-3"
+								th:text="#{enter.value}">Please enter a value.</div>
+						</div>
+						<div id="userInputFieldDiv"></div>
+					</div>
+				</div>
+			</form>
+			<button type="button" class="btn btn-primary" id="printWayBillButton"
+				th:text="#{print}">print</button>
+		</div>
+	</div>
+
+	<div id="labelFieldDiv" class="col-md-12 p-0 mt-2 ml-3"
+		style="display: none">
+		<div class="col-md-7 m-0 float-left p-0 pr-1 pb-4">
+			<form id="printForm" class="mb-2" novalidate>
+				<div class="card" style="width: 50%;">
+					<div class="card-header p-2" th:text="#{labels.checked.print}">Labels
+						That Are Checked Will Print</div>
+					<div id="labelListDiv" class="card-body p-2">
+						<table id="labelListTable"
+							class="table table-striped table-bordered compact"
+							style="width: 100% !important;">
+							<thead>
+								<tr>
+									<th th:text="#{label}">Label</th>
+									<th th:text="#{type}">Type</th>
+									<th th:text="Select">Select</th>
+								</tr>
+							</thead>
+						</table>
+					</div>
+					<div class="card-footer alert alert-danger p-2"
+						id="labelsCheckedErrorDiv" style="display: none;">
+						<div id="labelsCheckedError" th:text="#{select.label.to.print}"></div>
+					</div>
+				</div>
+			</form>
+			<button type="button" class="btn btn-primary"
+				id="printButtonfreightCarrier"
+				onClick="printLabel.printfreightData()" th:text="#{print}" disabled>print</button>
+		</div>
+	</div>
+
+
+	<div id="dateCodeListDiv" class="col-md-12 p-0 mt-2 ml-3"
+		style="display: none">
+		<div class="col-md-7 m-0 float-left p-0 pr-1 pb-4">
+			<form id="printForm" class="mb-2" novalidate>
+				<div class="card">
+					<div class="card-header p-2">
+						Load No Search:<input type="text" id="SearchLoadIdText"
+							onkeyup="printLabel.SearchLoadId()" />
+					</div>
+
+					<div class="card-body p-0">
+						<table id="dateCodeListTable"
+							class="table table-striped table-bordered compact"
+							style="width: 100% !important;">
+							<!--	<table id="dateCodeListTable" class="table table-striped table-bordered table-sm" cellspacing="0" width="10%">-->
+							<thead>
+								<tr>
+									<!--<th th:text="#{load.id}"><b>Load ID</b> <i class="fa fa-fw fa-sort" onClick="printLabel.sortTableLabel()"></i></th>-->
+									<th>Select</th>
+									<th th:text="#{case.Identifier}">UCL Load #</th>
+									<th th:text="#{date.code}">Date Code</th>
+									<th th:text="#{lot.code}">Lot Code</th>
+									<th th:text="#{country.of.origin}">Country Of Origin</th>
+									<th th:text="#{quantity}">Quantity</th>
+									<th th:text="#{bill.to.customer}">Build To Customer</th>
+
+									<th th:text="#{ship.to.customer}">Ship To Customer</th>
+									<th th:text="#{piece.Identifier}">piece Identifier</th>
+									<th>Ship Line Id</th>
+									<th th:text="#{load.id}">Load ID</th>
+									<th></th>
+								</tr>
+							</thead>
+						</table>
+					</div>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<div id="labelPrintDiv" class="col-md-12 p-0 mt-2 ml-3"
+		style="display: none">
+		<div class="col-md-10 m-0 float-left p-0 pr-1 pb-4">
+			<form id="LabelprintForm" class="mb-2" novalidate>
+				<div class="card">
+					<div class="card-header p-1 ml-2" style="height: 40px;">
+						<div class="form-row mb-2" id="lbprDiv">
+							<div class="col-md-1.5 p-1">
+								<label for="labelname" class="font-weight-bold"
+									th:text="#{label.name}">Label Name</label>
+							</div>
+							<div class="col-md-2">
+								<input type="text" class="form-control" id="labelname"
+									maxlength="12"
+									style="height: 30px; color: limegreen; font-weight: bold;">
+							</div>
+							<!-- QC#47682 changes start -->
+							<div class="col-md-1.5 p-1">
+								<label for="printLabelPckgType" class="font-weight-bold"
+									th:text="#{print.label.type}">Label Type :</label>
+							</div>
+							<div class="col-md-3">
+								<input type="text" class="form-control" id="printLabelPckgType"
+									style="height: 30px; color: limegreen; font-weight: bold;">
+							</div>
+							<div class="col-md-3 p-1"></div>
+							<!-- <div class="col-md-3 p-1">
+											<label for="nooflabeltoprintperpackage" style="display: none"
+												class="font-weight-bold text-right"
+												th:text="#{no.of.label.to.print.per.package}">No of
+												label to print per package</label>
+										</div>
+										<div class="col-md-1">
+											<input type="text" class="form-control"
+												id="nooflabeltoprintperpackage" maxlength="4"
+												style="height: 30px; display: none">
+										</div> -->
+							<!-- QC#47682 changes end -->
+							<div id="autoCalculate" class="col-md-1">
+											<input type="button" value="Auto Calc"
+												class="btn btn-primary ml-2"
+												style="height: 30px; line-height: 0px; padding: 0 6px"
+												onclick="printLabel.autoCalculateQty()">
+										</div>
+
+						</div>
+					</div>
+					<div id="labelListDiv" class="card-body p-2">
+						<div class="form-row mb-2" id="lblDiv">
+							<div class="alert alert-danger col-md-12 p-2" id="LabelErrorDiv"
+								th:text="#{label.does.not.have.any.fields.selected.chose.another.label}">Please
+								enter a value.</div>
+							<div class="col-md-8" id="lbDiv">
+								<div style="border: 2px solid black;"></div>
+							</div>
+							<div class="col-md-4" id="lbqDiv">
+								<div id="lbqDivMulti"></div>
+								<!-- QC#49333 start -->
+								<div id="serialNumberDiv" class="col-md-8 p-1 ml-2">
+									<label for="labelQuantity" style="font-weight: bold" th:text="#{number.of.items.needing.on.label}">Number
+										of Items Needing a Label:</label> <input type="number"
+										id="labelQuantity" value="1"> 
+										<label for="identicalCopies" style="font-weight: bold" th:text="#{duplicate.label.quantity}">Duplicate
+										Label Quantity:</label> <input type="number" id="identicalCopies"
+										value="1"> 
+										<label for="quantity"
+										style="font-weight: bold" th:text="#{quantity.to.appear.on.each.label}">Quantity to Appear on Each
+										Label:</label> <input type="number" id="quantity">
+								</div>
+								<!-- QC#49333 end -->
+								<div id="lbqHelpDiv"></div>
+							</div>
+						</div>
+					</div>
+					<div class="card-footer" align="left">
+						<button type="button" class="btn btn-primary" id="printButton"
+							onClick="printLabel.print('true')" th:text="#{print}">print</button>
+						<!-- <button type="button" class="btn btn-primary ml-2" id="cancelprintButton" th:text="#{cancel}">cancel</button> -->
+						<button type="button" class="btn btn-primary ml-2"
+							id="cancelprintButton" th:text="#{goback}">goback</button>
+						<button type="button" class="btn btn-primary ml-2"
+							id="rePrintButton" th:text="#{re.print}">Re Print</button>
+						<!-- QC 49333 re Print button added -->
+					</div>
+				</div>
+
+			</form>
+		</div>
+	</div>
+	<!-- QC#49333 start -->
+	<div class="modal" id="AddNewRePrintModal" tabindex="-1" role="dialog"
+		aria-labelledby="AddNewPackagingModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-lg" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h4 class="modal-title" id="AddNewRePrintModalLabel"
+						th:text="#{re.print.label}">Re Print Label</h4>
+					<button type="button" class="close" data-dismiss="modal"
+						aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body">
+					<div class="alert alert-danger p-2" id="errorMessageDiv"
+						style="display: none;">
+						<div id="errorMessage"></div>
+					</div>
+					<div id="rePrintTablediv" class="col-md-12" style="display: none;">
+						<table id="printLabelHistoryTable"
+							class="table table-striped table-bordered compact"
+							style="width: 100%">
+							<thead>
+								<tr>
+									<!-- <th class="text-center sortingth" th:text="#{id}">Id</th> -->
+									
+									<th class="text-center sorting" th:text="#{date.time}">Date/Time</th>
+									<th class="text-center" th:text="#{label}">Label</th>
+									<th class="text-center" th:text="#{type}">Type</th>
+									<th class="text-center" th:text="#{qty}">Qty</th>
+									<th class="text-center" th:text="#{serial.number}">Serial Number</th>
+									<th class="text-center" th:text="#{print.qty}">Print Qty</th>
+									<th class="text-center" th:text="#{re.print}">Re Print</th>
+								</tr>
+							</thead>
+						</table>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-primary" id="cancelRePrintButton"
+						th:text="#{cancel1}">Cancel</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- QC#49333 end -->
+	<input type="hidden" id="enter.search.value"
+		th:value="#{enter.search.value}">
+	<input type="hidden" id="enter.label.printer"
+		th:value="#{enter.label.printer}">
+	<input type="hidden" id="enter.value" th:value="#{enter.value}">
+	<input type="hidden" id="select.value" th:value="#{select.value}">
+	<input type="hidden" id="package.count.do.not.match"
+		th:value="#{package.count.do.not.match}">
+	<input type="hidden" id="data.missing.from.package"
+		th:value="#{data.missing.from.package}">
+	<input type="hidden" id="row.already.exist.in.table"
+		th:value="#{row.already.exist.in.table}">
+	<input type="hidden" id="total.packages.cannot.be.zero"
+		th:value="#{total.packages.cannot.be.zero}">
+	<input type="hidden" id="rpm.label.note" th:value="#{rpm.label.note}">
+	<div class="col-md-3 p-1">
+		<label for="nooflabeltoprintperpackage" style="display: none"
+			class="font-weight-bold text-right"
+			th:text="#{no.of.label.to.print.per.package}">No of label to
+			print per package</label>
+	</div>
+	<div class="col-md-1">
+		<input type="text" class="form-control"
+			id="nooflabeltoprintperpackage" maxlength="4"
+			style="height: 30px; display: none">
+	</div>
+	<div th:replace="fragments/general.html :: processingModal"></div>
+	<div th:replace="fragments/general.html :: createIncModalDiv"></div>
+	<th:block th:include="fragments/general.html :: jsScripts"></th:block>
+	<script th:src="@{/js/label/print.js}"></script>
+</body>
+</html>
