@@ -137,7 +137,7 @@ public class UserSqlBuilder {
 //	}
 	// DC : 41084
 		public static String buildreportOneSearch(final LabelReportSearchFilter searchFilter) {
-			return new SQL() {
+		return new SQL() {
 				{
 				//47682
 					SELECT("to_char(jh.completed_dt,'MM/DD/YYYY') as job_date, u.first_nm||' '||u.last_nm as user_name,"
@@ -163,13 +163,15 @@ public class UserSqlBuilder {
 							+"(nvl((select count(phd.label_id) from label_own.label_print_hist_delivery phd "
 							+"where job_id = jh.job_id  and phd.LABEL_PCKG_TYPE_ID = 3),0))"
 							+"/(nvl((select count(label_id) from label_own.label_print_hist_delivery where job_id = jh.job_id),0))),0)),4),0)) as device_time,"
-							+"w.warehouse_cd as whs_cd");//QC 47471 added warehouse code
-					//47682 end
+							//+"w.warehouse_cd as whs_cd");//QC 47471 added warehouse code
+							+"jh.SHIP_FROM_COMPANY_CD as whs_cd ");//QC 49515 warehouse code table changed 
+					//47682 end to label_print_hist_delivery
 					
-					FROM("label_own.job_hist jh, label_own.users u, label_own.warehouse w"); //QC 47471 added warehouse table to fetch warehouse code
+					//FROM("label_own.job_hist jh, label_own.users u, label_own.warehouse w");//QC 47471 added warehouse table to fetch warehouse code
+					FROM("label_own.job_hist jh, label_own.users u"); //QC 49515 warehouse table removed
 					
 					WHERE("jh.completed_user_id = u.user_id");
-					WHERE("w.warehouse_id = u.warehouse_id"); //QC 47471 added this clause
+					//WHERE("lp.ship_from_company_cd = u.warehouse_id"); //QC 47471 added this clause
 					WHERE("jh.job_id in (select job_id from label_own.label_print_hist_delivery where job_id = jh.job_id)");
 //					WHERE("phd.label_id = px.label_id");
 //					WHERE("px.packaging_type_id = pt.packaging_type_id");
@@ -186,10 +188,12 @@ public class UserSqlBuilder {
 							WHERE("jh.completed_dt between TO_DATE('"+fromDate+" 00:00:01','MM/DD/YYYY HH24:MI:SS') AND TO_DATE('"+toDate+" 23:59:59','MM/DD/YYYY HH24:MI:SS') ");
 						}
 					}
-					GROUP_BY("to_char(jh.completed_dt,'MM/DD/YYYY'), u.first_nm||' '||u.last_nm, w.warehouse_cd");//QC 47471 added warehouse code
+					//GROUP_BY("to_char(jh.completed_dt,'MM/DD/YYYY'), u.first_nm||' '||u.last_nm, w.warehouse_cd");//QC 47471 added warehouse code
+					GROUP_BY("to_char(jh.completed_dt,'MM/DD/YYYY'), u.first_nm||' '||u.last_nm, jh.SHIP_FROM_COMPANY_CD");//QC 49515 warehouse table removed
 					ORDER_BY("1, 2");
 				}
 			}.toString();
+			
 		}
 		
 		//QC #44840
@@ -220,12 +224,15 @@ public class UserSqlBuilder {
 							+"(nvl((select count(phd.label_id) from label_own.label_print_hist_delivery phd "
 							+"where job_id = jh.job_id  and phd.LABEL_PCKG_TYPE_ID = 3),0))"
 							+"/(nvl((select count(label_id) from label_own.label_print_hist_delivery where job_id = jh.job_id),0))),0)),4),0)) as device_time,"
-							+"w.warehouse_cd as whs_cd");//QC 47471 added warehouse code
+//							+"w.warehouse_cd as whs_cd");//QC 47471 added warehouse code
+							+"jh.SHIP_FROM_COMPANY_CD as whs_cd");//QC 49515 warehouse code table changed 
 					//QC47682 end
-					FROM("label_own.job_hist jh, label_own.users u, label_own.warehouse w"); //QC 47471 added warehouse table to fetch warehouse code
+//					FROM("label_own.job_hist jh, label_own.users u, label_own.warehouse w"); //QC 47471 added warehouse table to fetch warehouse code
+					FROM("label_own.job_hist jh, label_own.users u"); //QC 49515 warehouse table removed
+
 					
 					WHERE("jh.completed_user_id = u.user_id");
-					WHERE("w.warehouse_id = u.warehouse_id"); //QC 47471 added this clause
+//					WHERE("w.warehouse_id = u.warehouse_id"); //QC 47471 added this clause
 					WHERE("jh.job_id in (select job_id from label_own.label_print_hist_delivery where job_id = jh.job_id)");
 //					WHERE("phd.label_id = px.label_id");
 //					WHERE("px.packaging_type_id = pt.packaging_type_id");
@@ -242,19 +249,25 @@ public class UserSqlBuilder {
 							WHERE("jh.completed_dt between TO_DATE('"+fromDate+" 00:00:01','MM/DD/YYYY HH24:MI:SS') AND TO_DATE('"+toDate+" 23:59:59','MM/DD/YYYY HH24:MI:SS') ");
 						}
 					}
-					GROUP_BY("to_char(jh.completed_dt,'MM/DD/YYYY'), u.first_nm||' '||u.last_nm, w.warehouse_cd");//QC 47471 added warehouse code
+//					GROUP_BY("to_char(jh.completed_dt,'MM/DD/YYYY'), u.first_nm||' '||u.last_nm, w.warehouse_cd");//QC 47471 added warehouse code
+					GROUP_BY("to_char(jh.completed_dt,'MM/DD/YYYY'), u.first_nm||' '||u.last_nm, jh.SHIP_FROM_COMPANY_CD");//QC 49515 warehouse table removed
 					ORDER_BY("1, 2");
 				}
 			}.toString();
+			
 		}
 		
 	// DC : 41084
 	public static String buildreportTwoSearch(final LabelReportSearchFilter searchFilter) {
 		return new SQL() {
 			{
+				/*SELECT("TO_CHAR(jh.completed_dt, 'MM/DD/YYYY') AS job_date, jh.shc_cd,pt.name_tx AS package_type,"
+						+ "COUNT(phd.label_id) AS total_labels_printed, w.warehouse as whs_cd");//QC 47471 Added warehouse code
+				 */
 				SELECT("TO_CHAR(jh.completed_dt, 'MM/DD/YYYY') AS job_date, jh.shc_cd,pt.name_tx AS package_type,"
-						+ "COUNT(phd.label_id) AS total_labels_printed, w.warehouse_cd as whs_cd ");//QC 47471 Added warehouse code
-				
+						+ "COUNT(phd.label_id) AS total_labels_printed, jh.ship_from_company_cd as whs_cd");//QC 47471 Added warehouse code
+				//QC 49515 warehouse code table changed
+
 				/*
 				 * FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label_packaging_xref px,"
 				 * +
@@ -262,8 +275,11 @@ public class UserSqlBuilder {
 				 * );
 				 */ //QC 47471 Added users and warehouse table
 				
+				/* FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,"
+				 *		+ "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w"); //QC47682
+				 */
 				FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,"
-						+ "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w"); //QC47682
+						+ "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w"); 
 				
 				WHERE("jh.job_id = phd.job_id");
 				//QC47682
@@ -271,8 +287,9 @@ public class UserSqlBuilder {
 				//WHERE("px.packaging_type_id = pt.packaging_type_id");
 				WHERE("phd.LABEL_PCKG_TYPE_ID = pt.packaging_type_id"); 
 				//QC47682 end
-				WHERE("phd.create_user_id = u.user_id"); //QC 47471 Added this clause
-				WHERE("u.warehouse_id = w.warehouse_id"); //QC 47471 Added this clause
+				//WHERE("phd.create_user_id = u.user_id"); //QC 47471 Added this clause
+				//WHERE("u.warehouse_id = w.warehouse_id"); //QC 47471 Added this clause
+				WHERE("jh.ship_from_company_cd = w.warehouse_cd"); //QC 49515 
 				
 				if (searchFilter != null) {
 					if(searchFilter.getSearchPackageTypeId()!=null && !searchFilter.getSearchPackageTypeId().equalsIgnoreCase("ALL")) {
@@ -290,23 +307,32 @@ public class UserSqlBuilder {
 					//QC 47471 Added below clause
 					if(searchFilter.getSelectedWarehouses()!=null && !searchFilter.getSelectedWarehouses().equalsIgnoreCase("")) {
 						WHERE("w.warehouse_id in ("+searchFilter.getSelectedWarehouses() +")");
-					}
+							}
 				}
-				GROUP_BY("TO_CHAR(jh.completed_dt, 'MM/DD/YYYY'),jh.shc_cd,pt.name_tx, w.warehouse_cd "); //QC 47471 Added warehouse code
+				//GROUP_BY("TO_CHAR(jh.completed_dt, 'MM/DD/YYYY'),jh.shc_cd,pt.name_tx, w.warehouse_cd "); //QC 47471 Added warehouse code
+				GROUP_BY("TO_CHAR(jh.completed_dt, 'MM/DD/YYYY'),jh.shc_cd,pt.name_tx, jh.ship_from_company_cd "); //QC 49515 removed warehouse
 				ORDER_BY("1, 2, 3");
 			}
 		}.toString();
 	}
-	
 	//QC #44840
 	public static String buildreportTwoSearchNew(final LabelReportSearchFilter searchFilter) {
 		return new SQL() {
 			{
 				SELECT("TO_CHAR(jh.completed_dt, 'MM/DD/YYYY') AS job_date, jh.shc_cd,pt.name_tx AS package_type,"
-						+ "sum(phd.LABEL_QT) AS total_labels_printed, w.warehouse_cd as whs_cd ");//QC 47471 Added warehouse code
+						+ "sum(phd.LABEL_QT) AS total_labels_printed, jh.ship_from_company_cd as whs_cd ");//QC 47471 Added warehouse code
+				//QC 49515 warehouse code table changed
 				
+				/*FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,"
+				 *		+ "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w"); //QC 47471 Added users and warehouse table
+				 */
+				/*
+				 * FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd," +
+				 * "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w"
+				 * ); //QC 49515 warehouse table removed
+				 */
 				FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,"
-						+ "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w"); //QC 47471 Added users and warehouse table
+						+ "label_own.label_packaging_type pt, label_own.warehouse w"); //QC 49515 removed users table
 				
 				WHERE("jh.job_id = phd.job_id");
 				//QC47682
@@ -314,8 +340,11 @@ public class UserSqlBuilder {
 				//WHERE("px.packaging_type_id = pt.packaging_type_id");
 				WHERE("phd.LABEL_PCKG_TYPE_ID = pt.packaging_type_id"); 
 				//QC47682 end
-				WHERE("phd.create_user_id = u.user_id"); //QC 47471 Added this clause
-				WHERE("u.warehouse_id = w.warehouse_id"); //QC 47471 Added this clause
+				/*
+				 * WHERE("phd.create_user_id = u.user_id"); //QC 47471 Added this clause
+				 * WHERE("u.warehouse_id = w.warehouse_id"); //QC 47471 Added this clause
+				 */
+				WHERE("jh.ship_from_company_cd = w.warehouse_cd");//QC 49515 changed warehouse table where clause to compare to job history table
 				
 				if (searchFilter != null) {
 					if(searchFilter.getSearchPackageTypeId()!=null && !searchFilter.getSearchPackageTypeId().equalsIgnoreCase("ALL")) {
@@ -335,7 +364,8 @@ public class UserSqlBuilder {
 						WHERE("w.warehouse_id in ("+searchFilter.getSelectedWarehouses() +")");
 					}
 				}
-				GROUP_BY("TO_CHAR(jh.completed_dt, 'MM/DD/YYYY'),jh.shc_cd,pt.name_tx, w.warehouse_cd "); //QC 47471 Added warehouse code
+				GROUP_BY("TO_CHAR(jh.completed_dt, 'MM/DD/YYYY'),jh.shc_cd,pt.name_tx, jh.ship_from_company_cd "); //QC 47471 Added warehouse code
+				//QC 49515 removed warehouse
 				ORDER_BY("1, 2, 3");
 			}
 		}.toString();
@@ -357,8 +387,8 @@ public class UserSqlBuilder {
 						+", to_char(FROM_TZ((CAST(jh.completed_dt AS TIMESTAMP)), 'UTC') AT TIME ZONE 'America/Phoenix','MM/DD/YYYY HH:MI AM') AS job_completion_dt"
 						+", round(((jh.completed_dt - jh.create_dt) *24 * 60), 2) AS job_total_time_minutes"
 						+", count(l.label_nm) as qty_printed"
-						+", w.warehouse_cd as whs_cd, phd.sold_to_acct_no"); //QC 47471 Added warehouse code and sold to account no
-				
+				//		+", w.warehouse_cd as whs_cd, phd.sold_to_acct_no"); //QC 47471 Added warehouse code and sold to account no
+						+", jh.ship_from_company_cd as whs_cd, phd.sold_to_acct_no"); //QC 49515 warehouse code table changed
 				
 				/*
 				 * FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label l,label_own.label_packaging_xref px,"
@@ -367,8 +397,12 @@ public class UserSqlBuilder {
 				 * );
 				 */ //QC 47471 Added users and warehouse table
 				
+				 /* FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label l,"
+				  *		+ "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w"); //QC47682
+				  */
+				
 				FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label l,"
-						+ "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w"); //QC47682
+						+ "label_own.label_packaging_type pt, label_own.users u"); //QC 49515 warehouse table removed
 				
 				WHERE("jh.job_id = phd.job_id");
 				WHERE("phd.label_id = l.label_id");
@@ -378,7 +412,8 @@ public class UserSqlBuilder {
 				WHERE("phd.LABEL_PCKG_TYPE_ID = pt.packaging_type_id"); 
 				// QC47682 end
 				WHERE("phd.create_user_id = u.user_id"); //QC 47471 Added this clause
-				WHERE("u.warehouse_id = w.warehouse_id"); //QC 47471 Added this clause
+				//WHERE("u.warehouse_id = w.warehouse_id"); //QC 47471 Added this clause
+				//QC 49515 removed this clause
 				
 				if (searchFilter != null) {
 					if(searchFilter.getFromdatepicker() != null && searchFilter.getTodatepicker()!=null) {
@@ -399,8 +434,8 @@ public class UserSqlBuilder {
 				}
 				GROUP_BY("jh.job_id, jh.delivery_no, jh.delivery_line_no, jh.shc_cd,"
 						 +"phd.bill_to_acct_no, phd.ship_to_acct_no, jh.create_dt, jh.completed_dt"
-						 +", round(((jh.completed_dt - jh.create_dt)*24*60),2), l.label_nm, pt.name_tx, w.warehouse_cd,phd.sold_to_acct_no ");//QC 47471 Added warehouse code and sold to account no
-				
+						 +", round(((jh.completed_dt - jh.create_dt)*24*60),2), l.label_nm, pt.name_tx, jh.ship_from_company_cd,phd.sold_to_acct_no ");//QC 47471 Added warehouse code and sold to account no
+				//qc49515 ship_from_company added to group by
 				ORDER_BY("jh.job_id");
 			}
 		}.toString();
@@ -422,8 +457,8 @@ public class UserSqlBuilder {
 						+", to_char(FROM_TZ((CAST(jh.completed_dt AS TIMESTAMP)), 'UTC') AT TIME ZONE 'America/Phoenix','MM/DD/YYYY HH:MI AM') AS job_completion_dt"
 						+", round(((jh.completed_dt - jh.create_dt) *24 * 60), 2) AS job_total_time_minutes"
 						+", phd.LABEL_QT as qty_printed "
-						+", w.warehouse_cd as whs_cd, phd.sold_to_acct_no"); //QC 47471 Added warehouse code and sold to account no
-				
+						//+", w.warehouse_cd as whs_cd, phd.sold_to_acct_no"); //QC 47471 Added warehouse code and sold to account no
+						+", jh.ship_from_company_cd as whs_cd, phd.sold_to_acct_no"); //QC 49515 warehouse code table changed
 				
 				/*
 				 * FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label l,label_own.label_packaging_xref px,"
@@ -432,9 +467,12 @@ public class UserSqlBuilder {
 				 * );
 				 */ //QC 47471 Added users and warehouse table
 				
+				/*FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label l,"
+				 *		+ "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w");
+				 */
 				FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label l,"
-						+ "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w");
-				
+						+ "label_own.label_packaging_type pt, label_own.users u"); //QC 49515 warehouse table removed
+					
 				WHERE("jh.job_id = phd.job_id");
 				WHERE("phd.label_id = l.label_id");
 				//QC47682
@@ -443,7 +481,8 @@ public class UserSqlBuilder {
 				WHERE("phd.LABEL_PCKG_TYPE_ID = pt.packaging_type_id"); 
 				// QC47682 end
 				WHERE("phd.create_user_id = u.user_id"); //QC 47471 Added this clause
-				WHERE("u.warehouse_id = w.warehouse_id"); //QC 47471 Added this clause
+				//WHERE("u.warehouse_id = w.warehouse_id"); //QC 47471 Added this clause
+				//QC 49515 removed this clause
 				
 				if (searchFilter != null) {
 					if(searchFilter.getFromdatepicker() != null && searchFilter.getTodatepicker()!=null) {

@@ -426,9 +426,8 @@ public class LabelDao {
 //	}
 	 
 	// DD: 41527 start
-	public void insertJobHist(Job job, Integer userId)
-	{
-		int i =labelMapper.insertJobHist(job.getId(),job.getCreateUser().getId(),userId);
+	public void insertJobHist(Job job, Integer userId,String site) {
+		int i =labelMapper.insertJobHist(job.getId(),job.getCreateUser().getId(),userId,site);
 	}
 	 
 	public void insertJobAudit(JobAudit jobAudit)
@@ -995,4 +994,5 @@ public class LabelDao {
 		labelMapper.deleteDateCodeStartDate(id);
 	}
 //	QC49345 end 
+
 }
