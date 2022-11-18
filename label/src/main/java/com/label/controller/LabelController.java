@@ -174,9 +174,9 @@ public class LabelController {
 		List<JobLoad> printedLoads1 = null;
 		List<JobLoad> printedLoads2 = new ArrayList<>();
 		// QC48068 start
-		if (StringUtils.isNotBlank(printLabelSearch.getLoadNumber())
-				&& !StringUtils.isNotBlank(printLabelSearch.getDelivery())
-				&& !StringUtils.isNotBlank(printLabelSearch.getDeliveryLine())) {
+		if (StringUtils.isNotBlank(printLabelSearch.getLoadNumber())){
+//				&& !StringUtils.isNotBlank(printLabelSearch.getDelivery())
+//				&& !StringUtils.isNotBlank(printLabelSearch.getDeliveryLine())) {//QC49516 removed these 2 conditions so Load Number search always takes precedence
 			Map<String, String> doMap = new HashMap<>();
 			String delivery = null;
 			String line = null;
@@ -467,7 +467,19 @@ public class LabelController {
 					map.put("packageWeightRequired", packageWeightRequired);
 					map.put("dcPerPackage", dcPerPackage);
 					if (labelPrintData.getDateCodeList() != null && labelPrintData.getDateCodeList().size() > 0) {
-						map.put("dateCodeList", labelPrintData.getDateCodeList());
+						// QC49516 start 
+						// Check for an existing load number and only populate that load number if it exists
+						if (printLabelSearch.getLoadNumber() != null) {
+							List <DateCode> dateCodeSearch = new ArrayList<>();
+							for (DateCode dateCode : labelPrintData.getDateCodeList()) {
+								if (printLabelSearch.getLoadNumber().equals(dateCode.getCaseIdentifier())) {
+									dateCodeSearch.add(dateCode);
+									map.put("dateCodeList", dateCodeSearch);
+								}
+							}
+						} else {
+								map.put("dateCodeList", labelPrintData.getDateCodeList());
+						} // QC49516 end
 					}
 				} else {
 					map.put("noLabel", "N");
