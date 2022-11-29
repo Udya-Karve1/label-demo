@@ -636,7 +636,22 @@ public class LabelController {
 					map.put("packageWeightRequired", packageWeightRequired);
 					map.put("dcPerPackage", dcPerPackage);
 					if (labelPrintData.getDateCodeList() != null && labelPrintData.getDateCodeList().size() > 0) {
-						map.put("dateCodeList", labelPrintData.getDateCodeList());
+						//map.put("dateCodeList", labelPrintData.getDateCodeList());
+
+						// QC49516 start 
+						// Check for an existing load number and only populate that load number if it exists
+						if (printLabelSearch.getLoadNumber() != null) {
+							List <DateCode> dateCodeSearch = new ArrayList<>();
+							for (DateCode dateCode : labelPrintData.getDateCodeList()) {
+								if (printLabelSearch.getLoadNumber().equals(dateCode.getCaseIdentifier())) {
+									dateCodeSearch.add(dateCode);
+									map.put("dateCodeList", dateCodeSearch);
+								}
+							}
+						} else {
+								map.put("dateCodeList", labelPrintData.getDateCodeList());
+						} // QC49516 end
+					
 					}
 				}
 			}
