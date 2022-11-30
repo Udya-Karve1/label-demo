@@ -2817,6 +2817,10 @@ PrintLabel = function() {
 	this.rePrintLabel= function(id){
 		$('#AddNewRePrintModal').modal('hide');
 		var labelPrintQty = document.getElementById(id).value;
+		if(labelPrintQty == "" || labelPrintQty <= 0 ){
+			alert("Number Of Print Qty should not be Zero (0) Or Blank Or Negetive");
+			return;
+		}
 		var formData = new FormData();
 		formData.append('id', id);
 		formData.append('labelPrintQty', labelPrintQty);

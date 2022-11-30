@@ -844,7 +844,8 @@ UpdateLabel = function() {
 	}
 	
 	this.saveLabelSerialNoAttrib = function() {
-		if(document.getElementById('maxSizeOfSn').value.trim() == ""){
+		var maxSizeOfSn = document.getElementById('maxSizeOfSn').value.trim();
+		if(maxSizeOfSn == "" || maxSizeOfSn <= 0 ){
 			alert($("#alertForMaxSizeOfSN").text());
 			return;
 		}
