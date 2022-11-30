@@ -1016,9 +1016,9 @@ public class LabelDao {
 	}
 
 	// QC49333 Handling Re Print start
-	public List<LabelPrintHistDelivery> getLabelPrintHistDeliveryByLoadNo(String caseIdentifier, String deliveryNo, String deliveryLineNo) 
+	public List<LabelPrintHistDelivery> getLabelPrintHistDeliveryList(String caseIdentifier, String deliveryNo, String deliveryLineNo) 
 	{ 
-		List<LabelPrintHistDelivery> labelPrintHistDelivery = labelMapper.getLabelPrintHistDeliveryByLoadNo(caseIdentifier, deliveryNo, deliveryLineNo);
+		List<LabelPrintHistDelivery> labelPrintHistDelivery = labelMapper.getLabelPrintHistDeliveryList(caseIdentifier, deliveryNo, deliveryLineNo);
 		for(LabelPrintHistDelivery printHistDelivery: labelPrintHistDelivery ) {
 			SimpleDateFormat format = new SimpleDateFormat("MM/dd/yyyy hh:mm:ss");
 			printHistDelivery.setDateTime(format.format(printHistDelivery.getCreateDt()));

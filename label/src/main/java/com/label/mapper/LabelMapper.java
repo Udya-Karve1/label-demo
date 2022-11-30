@@ -1309,12 +1309,8 @@ public interface LabelMapper {
              			@Result(property = "labelName", column = "label_nm"),
              			@Result(property = "labelPackageTypeName", column = "name_tx"),
              			@Result(property = "caseIdentifier", column = "case_identifier")})
-						@Select("SELECT lphd.label_print_hist_delivery_id, lphd.label_qt, lphd.create_dt, lphd.serial_number , lpt.name_tx, l.label_nm" 
-									+" FROM label_own.LABEL_PRINT_HIST_DELIVERY lphd JOIN label_own.label_packaging_type lpt"
-									+ " ON lphd.label_pckg_type_id = lpt.packaging_type_id JOIN label_own.label l "
-									+ " ON lphd.label_id = l.label_id"
-									+" WHERE lphd.case_identifier=#{caseIdentifier} OR lphd.DELIVERY_NO =#{deliveryNo} AND lphd.DELIVERY_LINE_NO =#{deliveryLineNo} ORDER BY lphd.CREATE_DT DESC ") 
-									List<LabelPrintHistDelivery> getLabelPrintHistDeliveryByLoadNo(String caseIdentifier, String deliveryNo, String deliveryLineNo);
+                 		@SelectProvider(type = UserSqlBuilder.class, method = "buildLabelPrintHistDeliveryByLoadNo")
+						List<LabelPrintHistDelivery> getLabelPrintHistDeliveryList(String caseIdentifier, String deliveryNo, String deliveryLineNo);
 						
                  
                  @Results(id = "getLabelPrintHistDeliveryById", value = {

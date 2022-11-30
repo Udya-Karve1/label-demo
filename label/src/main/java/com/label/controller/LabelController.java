@@ -1747,7 +1747,7 @@ public class LabelController {
 			String deliveryLineNo = labelPrintHistDelivery.getDeliveryLineNo();
 			Map<String, Object> params = new HashMap<String, Object>();
 
-			params.put("printLabelHisList", labelDao.getLabelPrintHistDeliveryByLoadNo(caseIdentifier, deliveryNo, deliveryLineNo));
+			params.put("printLabelHisList", labelDao.getLabelPrintHistDeliveryList(caseIdentifier, deliveryNo, deliveryLineNo));
 			return params;
 		}
 		
