@@ -1781,7 +1781,7 @@ public class AdminController {
 							jobStatusType.setUpdateUser(user);
 							labelDao.insertJobStatusType(jobStatusType);
 							
-							successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+							successMessages.add(messageSource.getMessage("add.successful", null, user.getLocale()));
 						} else {
 							
 							jobStatusType.setUpdateUser(user);
