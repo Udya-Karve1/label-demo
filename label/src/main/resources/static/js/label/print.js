@@ -91,7 +91,7 @@ $(document)
 			.addEventListener('click', printLabel.cancelPrint);
 			 //QC#44423 start
 			document.getElementById('LBClearButton')
-			.addEventListener('click', printLabel.cancelPrint);
+			.addEventListener('click', printLabel.clearLMAll);
 			 // Increment the idle time counter every minute.
 		    var idleInterval = setInterval(timerIncrement, 60000); 
 
@@ -482,6 +482,14 @@ PrintLabel = function() {
 		else{
 			$('#loadNumber').focus();
 		}
+	}
+	
+	this.clearLMAll = function() {
+		printLabel.clear();
+		document.getElementById('printSuccessMessageDiv').style.display = 'none';
+		document.getElementById('printErrorMessageDiv').style.display = 'none';
+		document.getElementById('loadNumberLM').value = '';
+			$('#loadNumber').focus();
 	}
 
 	this.autoFillDeliveryData = function() {
