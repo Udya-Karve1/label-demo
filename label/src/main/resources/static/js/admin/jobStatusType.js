@@ -108,7 +108,6 @@ JobStatusType = function(){
 	this.saveUpdateJobStatusType = function() {
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
-		$('#AddNewJobStatusTypeModal').modal('hide');
 	    var form = $("#AddNewJobStatusTypeForm");
 	    if (form[0].checkValidity() === false) {
 	    	form.addClass('was-validated');
@@ -122,6 +121,7 @@ JobStatusType = function(){
 	    if(JobStatusType.savedJobStatusType != null && JobStatusType.savedJobStatusType != undefined){
 	    	formData.append('jobStatusId', JobStatusType.savedJobStatusType.jobStatusId);
 	    }
+	    JobStatusType.close();
 		$('#processingModal').modal('show');
 		
 		var xhr = new XMLHttpRequest();

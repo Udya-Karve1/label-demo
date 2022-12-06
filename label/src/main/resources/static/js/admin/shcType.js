@@ -108,7 +108,6 @@ SHCType = function(){
 	this.saveUpdateSHCCode = function() {
 		document.getElementById('errorMessageDiv').style.display = 'none';
 		document.getElementById('successMessageDiv').style.display = 'none';
-		$('#AddNewSHCTypeModal').modal('hide');
 	    var form = $("#AddNewSHCTypeForm");
 	    if (form[0].checkValidity() === false) {
 	    	form.addClass('was-validated');
@@ -122,6 +121,7 @@ SHCType = function(){
 	    if(SHCType.savedSHCType != null && SHCType.savedSHCType != undefined){
 	    	formData.append('shcTypeId', SHCType.savedSHCType.shcTypeId);
 	    }
+	    SHCType.close();
 		$('#processingModal').modal('show');
 		
 		var xhr = new XMLHttpRequest();
