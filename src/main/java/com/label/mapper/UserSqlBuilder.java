@@ -575,4 +575,26 @@ public class UserSqlBuilder {
 			}
 		}.toString();
 	}
+	
+	public static String buildLabelPrintHistDeliveryByLoadNo(String caseIdentifier, String deliveryNo, String deliveryLineNo) {
+		return new SQL() {
+			{
+				SELECT("lphd.label_print_hist_delivery_id, lphd.label_qt, lphd.create_dt, lphd.serial_number , lpt.name_tx, l.label_nm"); 
+				
+				
+				FROM("label_own.LABEL_PRINT_HIST_DELIVERY lphd"); 
+				INNER_JOIN("label_own.label_packaging_type lpt\r\n" + 
+						" ON lphd.label_pckg_type_id = lpt.packaging_type_id");
+				INNER_JOIN("label_own.label l \r\n" + 
+						" ON lphd.label_id = l.label_id");
+				if(!caseIdentifier.equals("") || !caseIdentifier.isEmpty()) {
+					WHERE("lphd.case_identifier='"+caseIdentifier+"'");
+				}
+				else {
+					WHERE("lphd.DELIVERY_NO='"+deliveryNo+"' AND lphd.DELIVERY_LINE_NO='"+deliveryLineNo+"'");
+				}
+				ORDER_BY("lphd.CREATE_DT DESC");
+			}
+		}.toString();
+	}
 }
