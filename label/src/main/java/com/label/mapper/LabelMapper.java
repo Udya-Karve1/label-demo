@@ -683,7 +683,7 @@ public interface LabelMapper {
 	 
 	
 	 @Select("select label_printer_id as labelPrinterId, printer_nm as printerNm, network_nm as networkNm ,network_ip_addr as networkIpAddr ,active_fl as activeFl, notes_tx as notesTx "
-	  + "from label_own.LABEL_PRINTER where ACTIVE_FL = 'Y'")
+	  + "from label_own.LABEL_PRINTER where ACTIVE_FL = 'Y' ORDER BY  upper(printer_nm)") //QC#50485 
 	 List<LabelPrinter> getActiveLabelPrinter();
 	 
 	 
@@ -1246,7 +1246,7 @@ public interface LabelMapper {
 						@Result(property = "name", column = "label_nm"),						
 						@Result(property = "id", column = "LABEL_ID")})
 				@Select("SELECT DISTINCT label_nm,lm.LABEL_ID FROM LABEL_OWN.LABEL l INNER JOIN LABEL_OWN.LABEL_MAP lm ON lm.LABEL_ID =l.LABEL_ID "
-						+ "WHERE lm.LABEL_MAP_TYPE_ID='2' AND lm.LABEL_MAP_VALUE_TX =#{userWarehouse}")
+						+ "WHERE lm.LABEL_MAP_TYPE_ID='2' AND lm.LABEL_MAP_VALUE_TX =#{userWarehouse} ORDER BY UPPER(label_nm)") //QC#50485
 				List<Label> getLabelWHS( String userWarehouse);
 				
 				@Select("SELECT label_id FROM LABEL_OWN.LABEL l WHERE l.LABEL_NM  =#{labelName}")
