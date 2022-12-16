@@ -99,11 +99,20 @@ function sendName() {
 	//This is needed if you want to pass JSON data
    /* var data = JSON.stringify({
 		'name' : jq("#name").val()
+		
 	})*/
-	
+	document.getElementById('errorMessageDiv').style.display = 'none';
+	document.getElementById('successMessageDiv').style.display = 'none';
+	if(jq("#name").val().trim()=='')
+	{
+		document.getElementById('errorMessage').innerHTML ='You must enter a DO Number to search';
+		document.getElementById('errorMessageDiv').style.display = '';
+	}	
+	else{	
 	timeInc=false;	
 	var data = jq("#name").val();
-	websocketLoadSearch(data);
+	websocketLoadSearch(data);	
+	}
 //	ws.send(data);
     
     

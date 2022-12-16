@@ -1779,9 +1779,9 @@ PrintLabel = function() {
 				}
 					
 					if(errorMessage.includes("not found") && !errorMessage.includes("approved parts")){
-						errorMessage = errorMessage + "Complete or Cancel this job.";
+						//errorMessage = errorMessage + "Complete or Cancel this job.";
 						document.getElementById('errorMessage').innerHTML = errorMessage;
-						$(".CompleteCancelbutton").show();
+						//$(".CompleteCancelbutton").show();
 						document.getElementById('errorMessageDiv').style.display = '';						
 					}
 					else if(errorMessage.includes("jump")){ //QC44423 labelling open job
