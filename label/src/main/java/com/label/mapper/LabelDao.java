@@ -38,6 +38,7 @@ import com.label.domain.LabelPackagingType;
 import com.label.domain.LabelPrintAudit;
 import com.label.domain.LabelPrintHistDelivery;
 import com.label.domain.LabelPrinter;
+import com.label.domain.LabelSerialNoAttrib;
 import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
@@ -440,9 +441,9 @@ public class LabelDao {
 //	}
 	 
 	// DD: 41527 start
-	public void insertJobHist(Job job, Integer userId)
+	public void insertJobHist(Job job, Integer userId, String site)
 	{
-		int i =labelMapper.insertJobHist(job.getId(),job.getCreateUser().getId(),userId);
+		int i =labelMapper.insertJobHist(job.getId(),job.getCreateUser().getId(),userId,site);
 	}
 	 
 	public void insertJobAudit(JobAudit jobAudit)
@@ -1009,6 +1010,40 @@ public class LabelDao {
 		labelMapper.deleteDateCodeStartDate(id);
 	}
 //	QC49345 end 
+//QC#49333 - Serialization
+	public LabelSerialNoAttrib getLabelSerialNoAttrib(Integer labelId) {
+		return labelMapper.getLabelSerialNoAttrib(labelId);
+	}
+	public void insertLabelSerialNoAttrib(LabelSerialNoAttrib serialNoAttrib)
+	{
+		labelMapper.insertLabelSerialNoAttrib(serialNoAttrib);
+	}
+	public void updateLabelSerialNoAttrib(LabelSerialNoAttrib serialNoAttrib) 
+	{
+	labelMapper.updateLabelSerialNoAttrib(serialNoAttrib);
+	}
+	
+	public long getLabelSerialNoAttribSequence() 
+	{
+		return labelMapper.getLabelSerialNoAttribSequence();
+	}
+
+	// QC49333 Handling Re Print start
+	public List<LabelPrintHistDelivery> getLabelPrintHistDeliveryList(String caseIdentifier, String deliveryNo, String deliveryLineNo) 
+	{ 
+		List<LabelPrintHistDelivery> labelPrintHistDelivery = labelMapper.getLabelPrintHistDeliveryList(caseIdentifier, deliveryNo, deliveryLineNo);
+		for(LabelPrintHistDelivery printHistDelivery: labelPrintHistDelivery ) {
+			SimpleDateFormat format = new SimpleDateFormat("MM/dd/yyyy hh:mm:ss");
+			printHistDelivery.setDateTime(format.format(printHistDelivery.getCreateDt()));
+		}
+		return labelPrintHistDelivery;
+//		return labelMapper.getLabelPrintHistDeliveryByLoadNo(caseIdentifier, deliveryNo, deliveryLineNo); 
+	}
+	public LabelPrintHistDelivery getLabelPrintHistDeliveryById(Integer id) 
+	{ 
+		return labelMapper.getLabelPrintHistDeliveryById(id); 
+	}
+		// QC49333 Handling Re Print end
 	//QC44423 start
 		public List<ApprovedPart> getApprovedPartsList()
 		{ 
