@@ -10,6 +10,7 @@ import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import com.label.mapper.LabelDao;
 import com.label.model.DateCode;
 import com.label.springconfig.YAMLConfig;
 import com.redprairie.moca.MocaResults;
@@ -28,6 +29,9 @@ public class RedPrairie2009EVService {
 
 	@Autowired
 	private YAMLConfig yamlConfig;
+	
+	@Autowired
+	private LabelDao labelDao;
 	
 	public List<DateCode> getPickDetailsByDelivery(String deliveryNo, String deliveryLineNo) {
 		MocaConnection conn = null;
@@ -72,8 +76,8 @@ public class RedPrairie2009EVService {
 	private MocaConnection getRedPrairieConnection() {
 		MocaConnection conn = null;
 		try {
-			conn = ConnectionUtils.createConnection(yamlConfig.getRedprairie2009EVUrl(), null);
-			ConnectionUtils.login(conn, yamlConfig.getRedprairie2009EVUser(), yamlConfig.getRedprairie2009EVPassword());
+			conn = ConnectionUtils.createConnection(labelDao.getEnvPropByName("redprairie2009EVUrl"), null);//QC 48843 changed yamlconfig to labelDao
+			ConnectionUtils.login(conn, labelDao.getEnvPropByName("redprairie2009EVUser"), labelDao.getEnvPropByName("redprairie2009EVPassword"));//QC 48843 changed yamlconfig to labelDao
 		} catch (Exception e) {
 			log.error("Error opening RP connection", e);
 		}
