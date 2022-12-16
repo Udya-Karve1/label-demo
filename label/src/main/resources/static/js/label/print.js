@@ -1896,9 +1896,11 @@ PrintLabel = function() {
 					}
 
 			}
+		}
 			if(result.labelList){
 				printLabel.labelList = result.labelList;
 			}
+			
 
 
 			// printLabelResult = result;
@@ -2721,7 +2723,19 @@ PrintLabel = function() {
 				}
 			}
 		}
-		
+		//QC#44423 start
+        if (searchLabelTypeCode == 'LBLMH') {
+               if(document.getElementById('printLabelPckgType').value != 'OUTER' && aoiConnection != '1'){ //QC#44423
+                     printLabel.getAoiIpAndPort();
+               }
+               if($('#calcTotal').val() != $("#loadOty").val()){
+                     if(confirm("Calculated Quantity does not match the Total Quantity. Do you want to print the labels anyway?")){
+                     }else{
+                            cnt++;
+                     }
+               }                                 
+        }
+        //QC#44423 end
 		if(cnt ==0){
 			$("#printButton").attr("disabled","disabled");	
 			document.getElementById('errorMessageDiv').style.display = 'none';

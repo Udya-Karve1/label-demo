@@ -1734,5 +1734,15 @@ public interface LabelMapper {
 	                          	 
 	                          	 @Update("update label_own.JOB_HIST set job_status_id = #{statuschangeId} "
 	        							 + "where job_id = #{jobId}") void updateCurrentStatus(JobHistoryStatus jobHistoryStatus);
+	                          	 
+	                          	 @Insert("insert into label_own.job_hist" +
+	                       			  "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, seconds_diff, "
+	                       			  + "create_dt, create_user_id, completed_dt, completed_user_id,shc_cd,load_id,label_type) "
+	                       			  + "select" +
+	                       			 " job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, (cast(sys_extract_utc(systimestamp) as DATE) - create_dt)*24*60*60 AS DIFF,"
+	                       			 + " create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{userId,jdbcType=INTEGER}, shc_cd,case_identifier,label_type "
+	                       			  +" from label_own.job where job_id = #{jobId,jdbcType=INTEGER}" )
+	                       			  @SelectKey(statement="select max(job_id) from label_own.job_hist",
+	                       			  keyProperty="id", before=true, resultType=int.class) int insertJobHistLm(int jobId, int createUserId, int userId); //Added new columns for QC44423
 								//QC44423 end
 }

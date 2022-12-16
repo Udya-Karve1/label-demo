@@ -376,7 +376,7 @@ public class LabelController {
 					// labelDao.insertJobHist(job);
 					// DD; 41527
 
-					labelDao.insertJobHist(openJob, user.getId());
+					labelDao.insertJobHistLm(openJob, user.getId());
 					/*
 					 * if(job.getJobLoadList() != null) { labelDao.deleteJobLoad(job.getId());
 					 * for(JobLoad val:job.getJobLoadList()) {
@@ -2264,7 +2264,7 @@ public class LabelController {
 			List<String> successMessages = new ArrayList<String>();
 			Job openJob = labelDao.getOpenJobByUser(user);
 			if(openJob!=null && !(openJob.getLoadNo().equals(printLabelSearch.getLoadNumber()) && openJob.getLabelType().equals(LabelType.LABELING_MACHINE))) {
-				labelDao.insertJobHist(openJob, user.getId());
+				labelDao.insertJobHistLm(openJob, user.getId());
 				deletePrintJob(openJob);
 			}
 			
@@ -2449,50 +2449,31 @@ public class LabelController {
     				errorMessages.add(messageSource.getMessage("pickingissues.errmsg", null, user.getLocale()));
                     	
                     }
-                    else {
-                			int printCount = 0;
-                			int pagesToPrint = printLabelSearch.getMultiNoLabel().length;
-                			printLabelSearch.setLabelsPerPackage(1);
-                		//	request.setAttribute("dateCode", printLabel1.getDc());
-                		//	request.setAttribute("lotCode", printLabel1.getLot());
-                		//	request.setAttribute("quantity", printLabel1.getDoQty());
-//                			try {
-//                				String dcPackageListJSON = request.getParameter("dcPackageListJSON");
-//                				if (StringUtils.isNotBlank(dcPackageListJSON)) {
-//                					JSONArray dcPackageListArray = new JSONArray(dcPackageListJSON);
-//                					for (int i = 0; i < dcPackageListArray.length(); i++) {
-//                						JSONObject obj = dcPackageListArray.getJSONObject(i);
-//                					//	obj.put("dateCode", printLabel1.getDc().toString());
-//                						//obj.put("lotCode", printLabel1.getLot().toString());
-//                						dcPackageListArray.getJSONObject(i).put("dateCode", printLabel1.getDc().toString());
-//                						dcPackageListArray.getJSONObject(i).put("lotCode", printLabel1.getLot().toString());
-//                					//	dc.setQuantity(obj.getInt("quantity"));
-//                					
-//
-//                					}
-//                					 request.setAttribute("dcPackageListJSONLM", dcPackageListArray);
-//                					 
-//                				}
-//	
-//                			} catch (Exception e) {
-//                				log.error("Problem parsing JSON string for label IDs", e);
-//                				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
-//                				errorMessages.add(e.toString());
-//                			}
-
-                			for (int i = 0; i < pagesToPrint; i++) {
-                				String totalPackages = printLabelSearch.getMultiNoLabel()[i];
-                				int totalLabel = this.returnAsInteger(totalPackages) == null ? 0 : this.returnAsInteger(totalPackages);
-//                					for(int j=1;j<=totalLabel;j++) {
-//                						String packageNumber=String.valueOf(j);
-//                						this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request,
-//                								printLabelSearch.getMultiLabelRowQty()[i], printCount,totalPackages,packageNumber);
-                				this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request,
-                						printLabelSearch.getMultiLabelRowQty()[i], printCount, totalPackages);
-//                						printCount = printCount + 1;
-//                					}
-                			}                 	
-                    }
+                    else { // QC#44423
+            			int printCount = 0;
+            			int packageNumber = 0;
+            			printLabelSearch.setLabelsPerPackage(1);
+            			int pagesToPrint;
+            			if("Y".equals(printLabelSearch.getSerialNumberFlag())) {
+            				pagesToPrint = printLabelSearch.getXmlQty(); //QC 49333 Passing xml quantity
+            				for (int i = 0; i < pagesToPrint; i++) {
+            					packageNumber++;
+            					int labelPrintQty = printLabelSearch.getIdenticalCopies();
+            					String totalPackages = String.valueOf(printLabelSearch.getXmlQty());
+            					this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request,
+            							printLabelSearch.getQuantity().toString(), printCount, totalPackages,labelPrintQty,packageNumber);
+            				}
+            			}else {
+            				pagesToPrint = printLabelSearch.getMultiNoLabel().length;
+            				for (int i = 0; i < pagesToPrint; i++) {
+            					packageNumber++;
+            					String totalPackages = printLabelSearch.getMultiNoLabel()[i];
+            					this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request,
+            							printLabelSearch.getMultiLabelRowQty()[i], printCount, totalPackages, new Integer(totalPackages), packageNumber);
+            				}
+            			}
+            			//QC49333 end
+            		}
 		}
 		if (!errorMessages.isEmpty())
 			map.put("errorMessages", errorMessages);
