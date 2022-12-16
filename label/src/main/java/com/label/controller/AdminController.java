@@ -42,6 +42,7 @@ import com.label.domain.LabelField;
 import com.label.domain.LabelMap;
 import com.label.domain.LabelPackagingType;
 import com.label.domain.LabelPrinter;
+import com.label.domain.LabelSerialNoAttrib;
 import com.label.domain.LabelTypeField;
 import com.label.domain.SHCType;
 import com.label.domain.User;
@@ -164,6 +165,14 @@ public class AdminController {
 		params.put("eccShipLabelInstructionsUrl", labelDao.getEnvPropByName("getECCShipLabelInstructions.url"));
 		params.put("evolveFreightCarrierUrl", labelDao.getEnvPropByName("getEvolveFreightCarrier.url"));
 		params.put("ldapPersonUrl", labelDao.getEnvPropByName("getLdapPerson.url"));
+		//QC48843 start: added RP credentials to environment properties
+		params.put("redprairie2012Url", labelDao.getEnvPropByName("redprairie2012Url"));
+		params.put("redprairie2012User", labelDao.getEnvPropByName("redprairie2012User"));
+		params.put("redprairie2012Password", labelDao.getEnvPropByName("redprairie2012Password"));
+		params.put("redprairie2009EVUrl", labelDao.getEnvPropByName("redprairie2009EVUrl"));
+		params.put("redprairie2009EVUser", labelDao.getEnvPropByName("redprairie2009EVUser"));
+		params.put("redprairie2009EVPassword", labelDao.getEnvPropByName("redprairie2009EVPassword"));
+		//QC48843 end
 		params.put("yamlConfig", yamlConfig);
 		params.put("themeTxPath", user.getThemeTxPath());
 		return new ModelAndView("admin/config", params);
@@ -238,6 +247,9 @@ public class AdminController {
 
 		updateLabelSearch.setLanguageId(user.getLanguage().getId());
 		List<Label> labelList = labelDao.searchLabels(updateLabelSearch);
+		for(Label label : labelList) {
+			label.setLabelFieldList(labelDao.getLabelFieldListByLabelId(label.getId(), user.getLanguage().getId()));
+		}
 		map.put("labelList", labelList);
 
 		successMessages.add("Got to controller " + labelList.size());
@@ -1325,6 +1337,60 @@ public class AdminController {
 			return map;
 		}
 //			QC49345 end 
+//QC#49333 start
+		@RequestMapping(value = "/admin/getLabelSerialNoAttrib")
+		@ResponseBody
+		public Map<String, Object> getLabelSerialNoAttrib(@RequestParam(name = "labelId") Integer labelId) {
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> map = new HashMap<>();
+			String errorMessages="";
+			try {
+				LabelSerialNoAttrib serialNoAttrib = labelDao.getLabelSerialNoAttrib(labelId);
+				map.put("labelSerialNoAttrib", serialNoAttrib);
+				
+			} catch (Exception e) {
+				log.error("Problem in getting Date Code start Date", e);
+				errorMessages = messageSource.getMessage("error.contact.support", null, user.getLocale());
+			}
+			if (StringUtils.isNotBlank(errorMessages))
+				map.put("errorMessages", errorMessages);
+
+			return map;
+		}
+		
+		@RequestMapping(value = "/admin/saveLabelSerialNoAttrib")
+		@ResponseBody
+		public Map<String,Object> saveLabelSerialNoAttrib(@ModelAttribute LabelSerialNoAttrib serialNoAttrib,  HttpServletRequest request) {
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> map = new HashMap<>();
+			
+			String errorMessages="";
+			String successMessages="";
+			
+			try {
+				if(serialNoAttrib.getId() == null) {
+					System.out.println(serialNoAttrib.getLabelIdS());
+					serialNoAttrib.setLabelId(Integer.parseInt(serialNoAttrib.getLabelIdS()));
+					serialNoAttrib.setCreateUser(user);
+					serialNoAttrib.setUpdateUser(user);
+					labelDao.insertLabelSerialNoAttrib(serialNoAttrib);
+					
+					successMessages = messageSource.getMessage("save.successful", null, user.getLocale());
+				} else {
+					serialNoAttrib.setUpdateUser(user);
+					labelDao.updateLabelSerialNoAttrib(serialNoAttrib);
+					successMessages = messageSource.getMessage("update.successful", null, user.getLocale());
+				}
+			} 
+			catch (Exception e) {
+				log.error("Problem in saving Label Serial No Attrib", e);
+				errorMessages = messageSource.getMessage("error.contact.support", null, user.getLocale());
+			}
+			if (StringUtils.isNotBlank(errorMessages)) map.put("errorMessages", errorMessages);
+			if (StringUtils.isNotBlank(successMessages)) map.put("successMessages", successMessages);
+			return map;
+		}
+		//QC#49333 end
 		// QC44423 start
 				@RequestMapping(value = "/admin/getApprovedPart")
 				@PreAuthorize("hasAuthority('AEAP')")
