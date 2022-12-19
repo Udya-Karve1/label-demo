@@ -1220,9 +1220,9 @@ public class LabelDao {
 		{ 
 	 		return labelMapper.getVeoneerPartNumbers(partNumber);
 			} 
-	  	public void insertJobHistory(Integer jobId,String loadId ,Integer jobStatusId,Integer userId)
+	  	public void insertJobHistory(Integer jobId,String loadId ,Integer jobStatusId,Integer userId,String site)
 	  	{
-	  		int i = labelMapper.insertJobHistory(jobId, loadId,jobStatusId,userId);
+	  		int i = labelMapper.insertJobHistory(jobId, loadId,jobStatusId,userId,site);
 	  	}
 	  	public void insertJobProcessAudit(Integer jobId, Integer userId,Integer processAudit,String notes)
 	  	{
@@ -1247,10 +1247,6 @@ public class LabelDao {
 	  	public void updateCurrentStatus(JobHistoryStatus jobHistoryStatus)
 		{
 		labelMapper.updateCurrentStatus(jobHistoryStatus);
-		}
-	  	public void insertJobHistLm(Job job, Integer userId)
-		{
-			int i =labelMapper.insertJobHistLm(job.getId(),job.getCreateUser().getId());
 		}
 		//QC44423 ends
 }

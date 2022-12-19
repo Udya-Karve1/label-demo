@@ -376,7 +376,7 @@ public class LabelController {
 					// labelDao.insertJobHist(job);
 					// DD; 41527
 
-					labelDao.insertJobHistLm(openJob, user.getId());
+					labelDao.insertJobHist(openJob, user.getId(),labelPrintData.getShipFromCompany());
 					/*
 					 * if(job.getJobLoadList() != null) { labelDao.deleteJobLoad(job.getId());
 					 * for(JobLoad val:job.getJobLoadList()) {
@@ -417,7 +417,7 @@ public class LabelController {
 					int processAudit = 1;
 					int jobStatusId = 2;
 					String loadId = printLabelSearch.getLoadNumber();
-					labelDao.insertJobHistory(jobId, loadId, jobStatusId, userId);
+					labelDao.insertJobHistory(jobId, loadId, jobStatusId, userId,labelPrintData.getShipFromCompany());
 					labelDao.deleteJob(jobId);
 					labelDao.insertJobProcessAudit(jobId, userId, processAudit, notes);
 					errorMessages.add(messageSource.getMessage("veoneerpart.errmsg", null, user.getLocale()));
@@ -1248,36 +1248,70 @@ public class LabelController {
 	@RequestMapping(value = "/label/print")
 	@ResponseBody
 	public Map<String, Object> print(@ModelAttribute PrintLabelSearch printLabelSearch, HttpServletRequest request) {
-
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> map = new HashMap<>();
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
 		if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())
-				||(LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode()) && printLabelSearch.getLabelPckgTypeId().equals(2)) ) { // QC#44423
+				|| (LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode())
+						&& printLabelSearch.getLabelPckgTypeId().equals(2))) { // QC#44423
 			int printCount = 0;
 			int packageNumber = 0;
 			printLabelSearch.setLabelsPerPackage(1);
 			int pagesToPrint;
-			if("Y".equals(printLabelSearch.getSerialNumberFlag())) {
-				pagesToPrint = printLabelSearch.getXmlQty(); //QC 49333 Passing xml quantity
+			if ("Y".equals(printLabelSearch.getSerialNumberFlag())) {
+				pagesToPrint = printLabelSearch.getXmlQty(); // QC 49333 Passing xml quantity
 				for (int i = 0; i < pagesToPrint; i++) {
 					packageNumber++;
 					int labelPrintQty = printLabelSearch.getIdenticalCopies();
 					String totalPackages = String.valueOf(printLabelSearch.getXmlQty());
+					// QC#44423 start
+
+					if (LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode())) {
+						Map<String, String> doMap = new HashMap<>();
+						doMap = redPrairieService.getDoByLoadNumberRP2021(printLabelSearch.getLoadNumber());
+						if (doMap.isEmpty()) {
+							printLabelSearch.setDelivery("");
+							printLabelSearch.setDeliveryLine("");
+						} else {
+							printLabelSearch.setDelivery(doMap.get("do"));
+							printLabelSearch.setDeliveryLine(doMap.get("line"));
+
+						}
+					}
+
+					// QC#44423 end
 					this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request,
-							printLabelSearch.getQuantity().toString(), printCount, totalPackages,labelPrintQty,packageNumber);
+							printLabelSearch.getQuantity().toString(), printCount, totalPackages, labelPrintQty,
+							packageNumber);
 				}
-			}else {
+			} else {
 				pagesToPrint = printLabelSearch.getMultiNoLabel().length;
 				for (int i = 0; i < pagesToPrint; i++) {
 					packageNumber++;
 					String totalPackages = printLabelSearch.getMultiNoLabel()[i];
+					// QC#44423 start
+
+					if (LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode())) {
+						Map<String, String> doMap = new HashMap<>();
+						doMap = redPrairieService.getDoByLoadNumberRP2021(printLabelSearch.getLoadNumber());
+						if (doMap.isEmpty()) {
+							printLabelSearch.setDelivery("");
+							printLabelSearch.setDeliveryLine("");
+						} else {
+							printLabelSearch.setDelivery(doMap.get("do"));
+							printLabelSearch.setDeliveryLine(doMap.get("line"));
+
+						}
+					}
+
+					// QC#44423 end
 					this.printDeliveryBySHC(user, map, errorMessages, successMessages, printLabelSearch, request,
-							printLabelSearch.getMultiLabelRowQty()[i], printCount, totalPackages, new Integer(totalPackages), packageNumber);
+							printLabelSearch.getMultiLabelRowQty()[i], printCount, totalPackages,
+							new Integer(totalPackages), packageNumber);
 				}
 			}
-			//QC49333 end
+			// QC49333 end
 		} else if (LabelType.RECEIVING_WAYBILL.equals(printLabelSearch.getSearchLabelTypeCode())) {
 			this.printReceivingWaybill(user, map, errorMessages, successMessages, printLabelSearch, request);
 		} else if (LabelType.INBOND_LABEL.equals(printLabelSearch.getSearchLabelTypeCode())) {
@@ -1290,8 +1324,7 @@ public class LabelController {
 			map.put("errorMessages", errorMessages);
 		if (!successMessages.isEmpty())
 			map.put("successMessages", successMessages);
-		return map;
-	}
+		return map;}
 
 	/*
 	 * private int getTotalPrintPage(String[] multiNoLabel) { Integer sum=null; int
@@ -2209,6 +2242,8 @@ public class LabelController {
 					printLabel.setPrintNum(1);
 					if (printLabelSearch.getQtyPerPackage() != 0)
 						printLabel.setLabelPrintQty(printLabelSearch.getQtyPerPackage());
+					else if (printLabelSearch.getQuantity()!=0)
+						printLabel.setLabelPrintQty(printLabelSearch.getQuantity());
 
 					printLabel.setNoOfSets(1);
 					printLabel.setIsUpdatedLine(0);
@@ -2263,10 +2298,7 @@ public class LabelController {
 			List<String> errorMessages = new ArrayList<String>();
 			List<String> successMessages = new ArrayList<String>();
 			Job openJob = labelDao.getOpenJobByUser(user);
-			if(openJob!=null && !(openJob.getLoadNo().equals(printLabelSearch.getLoadNumber()) && openJob.getLabelType().equals(LabelType.LABELING_MACHINE))) {
-				labelDao.insertJobHistLm(openJob, user.getId());
-				deletePrintJob(openJob);
-			}
+			
 			
 			if (StringUtils.isNotBlank(printLabelSearch.getLoadNumber())
 					&& !StringUtils.isNotBlank(printLabelSearch.getDelivery())
@@ -2292,6 +2324,7 @@ public class LabelController {
 			}
 
 			int dbug = 0;
+			
 			try {
 				LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(),
 						printLabelSearch.getDeliveryLine(), user);
@@ -2300,7 +2333,12 @@ public class LabelController {
 					errorMessages.add(messageSource.getMessage("error.delivery.line.not.found",
 							new Object[] { printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine() },
 							user.getLocale()));
-				} else {
+				}
+				else {
+					if(openJob!=null && !(openJob.getLoadNo().equals(printLabelSearch.getLoadNumber()) && openJob.getLabelType().equals(LabelType.LABELING_MACHINE))) {
+						labelDao.insertJobHist(openJob, user.getId(),labelPrintData.getShipFromCompany());
+						deletePrintJob(openJob);
+					}
 					Job openJob1 = labelDao.getOpenJobByUser(user);
 					if(openJob1==null) {
 					map.put("shc", labelPrintData.getSpecialHandlingCode());
@@ -2443,7 +2481,7 @@ public class LabelController {
     						+ " Job was automatically cancelled");
     				int processAudit = 2; //
     				int jobStatusId = 2; //
-    				labelDao.insertJobHistory(jobId, printLabelSearch.getLoadNumber(), jobStatusId, userId);
+    				labelDao.insertJobHistory(jobId, printLabelSearch.getLoadNumber(), jobStatusId, userId,labelPrintData.getShipFromCompany());
     				labelDao.deleteJob(jobId);
     				labelDao.insertJobProcessAudit(jobId, userId, processAudit, notes);
     				errorMessages.add(messageSource.getMessage("pickingissues.errmsg", null, user.getLocale()));

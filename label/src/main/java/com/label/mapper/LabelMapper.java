@@ -1694,13 +1694,13 @@ public interface LabelMapper {
 	   	                               
 	                          	 @Insert("insert into label_own.job_hist" +
 	                       			  "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, seconds_diff, "
-	                       			  + "create_dt, create_user_id, completed_dt, completed_user_id,shc_cd,job_status_id,load_id,label_type) "
+	                       			  + "create_dt, create_user_id, completed_dt, completed_user_id,shc_cd,ship_from_company_cd,job_status_id,load_id,label_type) "
 	                       			  + "select" +
 	                       			 " job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, (cast(sys_extract_utc(systimestamp) as DATE) - create_dt)*24*60*60 AS DIFF,"
-	                       			 + " create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{userId,jdbcType=INTEGER}, shc_cd,#{jobStatusId,jdbcType=INTEGER}, #{loadId,jdbcType=VARCHAR},label_type "
+	                       			 + " create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{userId,jdbcType=INTEGER}, shc_cd,#{site,jdbcType=VARCHAR},#{jobStatusId,jdbcType=INTEGER}, #{loadId,jdbcType=VARCHAR},label_type "
 	                       			  +" from label_own.job where job_id = #{jobId,jdbcType=INTEGER}" )
 	                       			  @SelectKey(statement="select max(job_id) from label_own.job_hist",
-	                       			  keyProperty="id", before=true, resultType=int.class) int insertJobHistory(int jobId ,String loadId,int jobStatusId, int userId);
+	                       			  keyProperty="id", before=true, resultType=int.class) int insertJobHistory(int jobId ,String loadId,int jobStatusId, int userId,String site);
 	                          	 
 	                          	 @Insert("insert into label_own.job_process_audit" +
 		                       			  "(PROCESS_AUDIT_ID,job_id, PROCESS_AUDIT_TYPE_ID, TRANSACTION_USER_ID, TRANSACTION_DT, NOTES_TX, CREATE_DT, CREATE_USER_ID) "
@@ -1744,5 +1744,6 @@ public interface LabelMapper {
 	                       			  +" from label_own.job where job_id = #{jobId,jdbcType=INTEGER}" )
 	                       			  @SelectKey(statement="select max(job_id) from label_own.job_hist",
 	                       			  keyProperty="id", before=true, resultType=int.class) int insertJobHistLm(int jobId, int createUserId, int userId); //Added new columns for QC44423
-								//QC44423 end
+	                          	 
+	                          	//QC#44423 end
 }

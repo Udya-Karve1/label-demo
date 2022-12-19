@@ -75,9 +75,6 @@ worker.port.start();
 //QC#44423 end
 
 //
-var printLabelHistoryTable;
-var resultnew;
-
 $(document)
 .ready(
 		function() {
@@ -559,9 +556,9 @@ PrintLabel = function() {
 			$('#loadNumber').focus();
 		}
 	}
-	this.close = function(){
+		this.close = function(){
 		$('#AddNewRePrintModal').modal('hide');
-	}	
+	}
 	this.clearLMAll = function() {
 		printLabel.clear();
 		document.getElementById('printSuccessMessageDiv').style.display = 'none';
@@ -1474,10 +1471,6 @@ PrintLabel = function() {
 					{
 						userInputStartValue = printLabel.metaData[0].batch;
 					}
-					/*else if(fieldToDisp[k] =="SERIAL_NUMBER")
-					{
-						userInputStartValue = printLabel.serialNo;
-					}*/
 
 	onclick = ' onClick = "printLabel.enableUserInput(\''+fieldToDisp[k]+'\',\''+userInputStartValue+'\')"';
 	href = ' href="#"';
@@ -1895,13 +1888,12 @@ PrintLabel = function() {
 
 					}
 
+				}
+
 			}
-		}
-			if(result.labelList){
+	if(result.labelList){
 				printLabel.labelList = result.labelList;
 			}
-			
-
 
 			// printLabelResult = result;
 			if (result.errorMessages) {
@@ -2750,7 +2742,6 @@ PrintLabel = function() {
 //			.getElementById('searchLabelTypeCode').options[document
 //				.getElementById('searchLabelTypeCode').selectedIndex].value;
 			var labelIdList = [];
-			var formData = new FormData();
 			formData.append('searchLabelTypeCode', searchLabelTypeCode);
 			if (searchLabelTypeCode == 'DOSHC') {
 				formData.append('delivery',document.getElementById('delivery').value.trim());
@@ -2952,7 +2943,7 @@ PrintLabel = function() {
 				formData.append('dateCode1',DATE_CODE1);
 				formData.append('lotCode1',LOT_CODE1);
 				formData.append('customerPartNo',CUSTOMER_PART_NUMBER);
-				formData.append('qtyPerPackage',QTY_PER_PACKAGE);
+				formData.append('qtyPerPackage',$("#loadOty").val());
 				formData.append('mfgCode',mfgCode);
 				
 				var xhr = new XMLHttpRequest();
@@ -3071,7 +3062,7 @@ PrintLabel = function() {
 				} else {
 					var successMessage = '';
 					for (var i = 0; i < result.successMessages.length; i++) {
-						successMessage += result.successMessages[i] + "<br/>";
+						successMessage = result.successMessages[i] + "<br/>";
 					}
 					document.getElementById('printSuccessMessage').innerHTML = successMessage;
 					document.getElementById('printSuccessMessageDiv').style.display = '';
@@ -3409,8 +3400,8 @@ PrintLabel = function() {
 		return false;
 	}
 	//QC 49333 handling reprint end
-	//QC#44423
   
+	//QC#44423
 	this.connect = function(obj){
 		//var url = 'ws://' + $('#aoiIpAddress').val() + ':' + $('#aoiPort').val();
 		timeInc=false;
