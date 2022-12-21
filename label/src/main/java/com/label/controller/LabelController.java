@@ -1510,7 +1510,7 @@ public class LabelController {
 				}
 //				labelRequest.getNamedSubStringMap().put(LabelField.TOTAL_QUANTITY, labelRequest.getTotalQuantity());
 				userInputStringMap.put("DATE_CODE_QTY1", quantityOnEachLabel);// quantity
-				userInputStringMap.put("TOTAL_PACKAGES", "1");
+				userInputStringMap.put("TOTAL_PACKAGES", totalPackages);
 				userInputStringMap.put("PACKAGE_NUMBER",String.valueOf(packNumber));
 			} catch (Exception e) {
 				log.error("Problem parsing JSON string for user input fields", e);
@@ -2050,7 +2050,6 @@ public class LabelController {
 				hist.setRePrintFl("Y");
 			}
 				String xml = hist.getXml();
-				System.out.println(xml.lastIndexOf("<IdenticalCopiesOfLabel>"));
 				String newXml = xml.substring(0, xml.lastIndexOf("<IdenticalCopiesOfLabel>")+"<IdenticalCopiesOfLabel>".length()) + labelPrintQty
 			              + xml.substring((xml.lastIndexOf("<IdenticalCopiesOfLabel>")+"<IdenticalCopiesOfLabel>".length()) +(xml.lastIndexOf("</IdenticalCopiesOfLabel>") -( xml.lastIndexOf("<IdenticalCopiesOfLabel>")+"<IdenticalCopiesOfLabel>".length())));
 				labelResponse = bartenderLabelService.rePrint(newXml, user);

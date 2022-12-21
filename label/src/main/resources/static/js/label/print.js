@@ -2902,6 +2902,10 @@ PrintLabel = function() {
 					.push({
 						"packageNumber" : 1,
 						"dateCode" : printLabel.metaData[0].DateCode,
+						"dateCodeYYYYMMDD" : printLabel.metaData[0].DateCodeYYYYMMDD,  //QC49345
+						//QC#52295 Added CaseIdentifier and PieceIdentifier
+						"caseIdentifier" : printLabel.metaData[0].caseIdentifier,
+						"pieceIdentifier" : printLabel.metaData[0].pieceIdentifier,
 						"lotCode" : printLabel.metaData[0].LotCode,
 						"coo" : printLabel.metaData[0].COO,
 						"quantity" : printLabel.labelDetailsPerPackageGrp.printLabelByLoad[0].printLabelByLoadHeader['loadQty'],
