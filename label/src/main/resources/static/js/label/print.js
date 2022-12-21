@@ -817,6 +817,9 @@ PrintLabel = function() {
 			'COO': eachitem[0].coo ? eachitem[0].coo : '',
 					'DateCode':	eachitem[0].dateCode ? eachitem[0].dateCode : '',
 						'DateCodeYYYYMMDD':	eachitem[0].dateCodeYYYYMMDD ? eachitem[0].dateCodeYYYYMMDD : '',//QC49345
+							//QC#52295 Added CaseIdentifier and PieceIdentifier
+							'caseIdentifier':eachitem[0].caseIdentifier ? eachitem[0].caseIdentifier : '',
+							'pieceIdentifier':eachitem[0].pieceIdentifier ? eachitem[0].pieceIdentifier : '',
 							'LotCode':eachitem[0].lotCode ? eachitem[0].lotCode : '',
 									'LoadId':eachitem[0].loadId?eachitem[0].loadId:'',
 											'uid' :eachitem[0].uid,
@@ -1550,7 +1553,15 @@ PrintLabel = function() {
 					{
 						userInputStartValue = printLabel.metaData[0].batch;
 					}
-
+					//QC#52295 Added CaseIdentifier and PieceIdentifier
+					else if(fieldToDisp[k] =="CASE_IDENTIFIER")
+					{
+						userInputStartValue = printLabel.metaData[0].caseIdentifier;
+					}
+					else if(fieldToDisp[k] =="PIECE_IDENTIFIER")
+					{
+						userInputStartValue = printLabel.metaData[0].pieceIdentifier;
+					}
 	onclick = ' onClick = "printLabel.enableUserInput(\''+fieldToDisp[k]+'\',\''+userInputStartValue+'\')"';
 	href = ' href="#"';
 	//alert("before if"+userInputStartValue);
@@ -2868,6 +2879,9 @@ PrintLabel = function() {
 					"packageNumber" : 1,
 					"dateCode" : printLabel.metaData[0].DateCode,
 					"dateCodeYYYYMMDD" : printLabel.metaData[0].DateCodeYYYYMMDD,  //QC49345
+					//QC#52295 Added CaseIdentifier and PieceIdentifier
+					"caseIdentifier" : printLabel.metaData[0].caseIdentifier,
+					"pieceIdentifier" : printLabel.metaData[0].pieceIdentifier,
 					"lotCode" : printLabel.metaData[0].LotCode,
 					"coo" : printLabel.metaData[0].COO,
 					"quantity" : printLabel.labelDetailsPerPackageGrp.printLabelByLoad[0].printLabelByLoadHeader['loadQty'],
