@@ -244,13 +244,15 @@ public class LabelController {
 //					
 //				}
 //				else
-				if (LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())
-						&& (!CustomerSHCId.isEmpty())) {
-					invalidDOShc=true;
-					errorMessages.add(messageSource.getMessage("shc.invalid", null, user.getLocale()));
-				}
-				else if (LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode())
-						&& (!CustomerSHCId.isEmpty())) {
+				String veoneerSHCFlag = labelDao.getEnvPropByName("VeoneerSHCFlag");
+				
+//				if (StringUtils.isNotBlank(veoneerSHCFlag) && StringUtils.equalsIgnoreCase("N", veoneerSHCFlag) && LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())
+//						&& (!CustomerSHCId.isEmpty())) {
+//					invalidDOShc=true;
+//					errorMessages.add(messageSource.getMessage("shc.invalid", null, user.getLocale()));
+//				}
+			if (StringUtils.isNotBlank(veoneerSHCFlag) && LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode())
+						&& (!CustomerSHCId.isEmpty())) { //CR52789 veoneerSHCFlag
 					ApprovedPart approvedPart=new ApprovedPart ();
 					if(StringUtils.isNotBlank(labelPrintData.getMfgPartNumber())) {
 						 approvedPart=labelDao.getVeoneerPartNumbers(labelPrintData.getMfgPartNumber());
@@ -276,6 +278,10 @@ public class LabelController {
 					else
 						match=false; 	
 				}
+			else if(StringUtils.isNotBlank(veoneerSHCFlag) && StringUtils.equalsIgnoreCase("Y", veoneerSHCFlag) && LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode()) 	&& (!CustomerSHCId.isEmpty())) {
+				invalidDOShc=true;
+				errorMessages.add(messageSource.getMessage("shc.invalid", null, user.getLocale()));
+			} //CR52789 veoneerSHCFlag
 				// QC44423 Veoneer Part end
 				if ( openJob != null && !(openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())
 						&& openJob.getLabelType().equals(printLabelSearch.getSearchLabelTypeCode())) && !invalidDOShc) {// QC#44423
