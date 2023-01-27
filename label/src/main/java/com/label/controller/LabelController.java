@@ -1030,9 +1030,27 @@ public class LabelController {
 		List<String> successMessages = new ArrayList<String>();
 		User user = labelDao.getAuthenticatedlUser();
 		job.setCreateUser(user);
+		// QC44423 start
+		try {
+		int jobStatusId = 2; // cancel
+		LabelPrintData labelPrintData = deliveryDataService.getData(job.getDeliveryNo(), job.getDeliveryLineNo(), user);
+		if (labelPrintData == null) {
+			errorMessages.add(messageSource.getMessage("error.delivery.line.not.found",
+					new Object[] { job.getDeliveryNo(), job.getDeliveryLineNo() }, user.getLocale()));
+		} else {
+			int jobId = getJobId(job.getDeliveryNo(), job.getDeliveryLineNo(), job.getCreateUser().getId());
+			labelDao.insertCancelJobHist(jobId,user.getId(),
+					labelPrintData.getShipFromCompany(), jobStatusId);
 
-		deletePrintJob(job);
-		successMessages.add("Label job history added successfully");
+			// QC44423 end
+			deletePrintJob(job);
+			successMessages.add("Label job history added successfully");
+		}
+		} catch (Exception e) {
+			log.error("Problem while cancelling a job. Error on: LabelController.java file, Method: deleteJobByAdmin ",
+					e);
+			errorMessages.add(e.toString());
+		}
 		if (!errorMessages.isEmpty())
 			map.put("errorMessages", errorMessages);
 		if (!successMessages.isEmpty())
@@ -1975,6 +1993,18 @@ public class LabelController {
 		jobAudit.setCreateUser(user);
 		try {
 			labelDao.insertJobAudit(jobAudit);
+			//QC44423 end
+			int jobStatusId = 2;
+			LabelPrintData labelPrintData = deliveryDataService.getData(job.getDeliveryNo(), job.getDeliveryLineNo(),
+					user);
+			if (labelPrintData == null) {
+				errorMessages.add(messageSource.getMessage("error.delivery.line.not.found",
+						new Object[] { job.getDeliveryNo(), job.getDeliveryLineNo() }, user.getLocale()));
+			} else {
+				labelDao.insertCancelJobHist(Integer.parseInt(jobId), user.getId(), labelPrintData.getShipFromCompany(),
+						jobStatusId);
+			}
+			//QC44423 end
 			labelDao.deleteJob(Integer.parseInt(jobId));
 			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
 		} catch (Exception e) {

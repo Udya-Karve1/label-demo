@@ -1248,5 +1248,9 @@ public class LabelDao {
 		{
 		labelMapper.updateCurrentStatus(jobHistoryStatus);
 		}
+	  	public void insertCancelJobHist(int jobId, Integer userId, String site,int jobStatusId)
+		{
+			int i =labelMapper.insertCancelJobHist(jobId,userId,site,jobStatusId);
+		}
 		//QC44423 ends
 }
