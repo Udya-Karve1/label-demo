@@ -252,31 +252,43 @@ public class LabelController {
 //					errorMessages.add(messageSource.getMessage("shc.invalid", null, user.getLocale()));
 //				}
 			if (StringUtils.isNotBlank(veoneerSHCFlag) && LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode())
-						&& (!CustomerSHCId.isEmpty())) { //CR52789 veoneerSHCFlag
-					ApprovedPart approvedPart=new ApprovedPart ();
-					if(StringUtils.isNotBlank(labelPrintData.getMfgPartNumber())) {
-						 approvedPart=labelDao.getVeoneerPartNumbers(labelPrintData.getMfgPartNumber());
-						 if(approvedPart!=null) {
-						 if((StringUtils.isBlank(approvedPart.getPartMfgId()) && StringUtils.isBlank(labelPrintData.getMfgCode())) || (!StringUtils.isBlank(approvedPart.getPartMfgId()) && !StringUtils.isBlank(labelPrintData.getMfgCode()) && StringUtils.equals(approvedPart.getPartMfgId(),labelPrintData.getMfgCode()))) {
-							 if((StringUtils.isBlank(approvedPart.getCustPartNo()) && StringUtils.isBlank(labelPrintData.getCustomerPartNumber())) || (!StringUtils.isBlank(approvedPart.getCustPartNo()) && !StringUtils.isBlank(labelPrintData.getCustomerPartNumber()) && StringUtils.equals(approvedPart.getCustPartNo(),labelPrintData.getCustomerPartNumber()))) {
-								 if((StringUtils.isBlank(approvedPart.getSupplierCode()) && StringUtils.isBlank(labelPrintData.getPoNumber())) || (!StringUtils.isBlank(approvedPart.getSupplierCode()) && !StringUtils.isBlank(labelPrintData.getPoNumber()) && StringUtils.equals(approvedPart.getSupplierCode(),labelPrintData.getPoNumber()))) {
-									 match=true;  
-								 }
-								 else
-									 match=false; 
-							 }
-							 else
-								 match=false; 			 
-						 }
-						 else
-							 match=false;
-					}
-				
-				 else
-					 match=false;
-				}
-					else
-						match=false; 	
+						&& (!CustomerSHCId.isEmpty())) { // CR52789 veoneerSHCFlag
+					ApprovedPart approvedPart = new ApprovedPart();
+					if (StringUtils.isNotBlank(labelPrintData.getMfgPartNumber())
+							&& StringUtils.isNotBlank(labelPrintData.getMfgCode())
+							&& StringUtils.isNotBlank(labelPrintData.getCustomerPartNumber())
+							&& StringUtils.isNotBlank(labelPrintData.getPoNumber())) { //QC52909
+						approvedPart = labelDao.getVeoneerPartNumbers(labelPrintData.getMfgPartNumber(),
+								labelPrintData.getMfgCode(), labelPrintData.getCustomerPartNumber(),
+								labelPrintData.getPoNumber());
+						if (approvedPart != null) {
+//							/*
+//							 * if((StringUtils.isBlank(approvedPart.getPartMfgId()) &&
+//							 * StringUtils.isBlank(labelPrintData.getMfgCode())) ||
+//							 * (!StringUtils.isBlank(approvedPart.getPartMfgId()) &&
+//							 * !StringUtils.isBlank(labelPrintData.getMfgCode()) &&
+//							 * StringUtils.equals(approvedPart.getPartMfgId(),labelPrintData.getMfgCode())))
+//							 * { if((StringUtils.isBlank(approvedPart.getCustPartNo()) &&
+//							 * StringUtils.isBlank(labelPrintData.getCustomerPartNumber())) ||
+//							 * (!StringUtils.isBlank(approvedPart.getCustPartNo()) &&
+//							 * !StringUtils.isBlank(labelPrintData.getCustomerPartNumber()) &&
+//							 * StringUtils.equals(approvedPart.getCustPartNo(),labelPrintData.
+//							 * getCustomerPartNumber()))) {
+//							 * if((StringUtils.isBlank(approvedPart.getSupplierCode()) &&
+//							 * StringUtils.isBlank(labelPrintData.getPoNumber())) ||
+//							 * (!StringUtils.isBlank(approvedPart.getSupplierCode()) &&
+//							 * !StringUtils.isBlank(labelPrintData.getPoNumber()) &&
+//							 * StringUtils.equals(approvedPart.getSupplierCode(),labelPrintData.getPoNumber(
+//							 * )))) { match=true; } else match=false; } else match=false; } else
+//							 * match=false;
+//							 */
+							match = true;
+						}
+
+						else
+							match = false;
+					} else
+						match = false;
 				}
 			else if(StringUtils.isNotBlank(veoneerSHCFlag) && StringUtils.equalsIgnoreCase("Y", veoneerSHCFlag) && LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode()) 	&& (!CustomerSHCId.isEmpty())) {
 				invalidDOShc=true;

@@ -1216,10 +1216,10 @@ public class LabelDao {
 	      {
 	          return labelMapper.getCustomerSHCCode(shcId);
 	      }
-	    public ApprovedPart getVeoneerPartNumbers(String partNumber)
+	    public ApprovedPart getVeoneerPartNumbers(String partNumber,String mfgCode, String customerPartNo,String supplierCode) //QC52909
 		{ 
-	 		return labelMapper.getVeoneerPartNumbers(partNumber);
-			} 
+	 		return labelMapper.getVeoneerPartNumbers(partNumber,mfgCode,customerPartNo,supplierCode);
+		} 
 	  	public void insertJobHistory(Integer jobId,String loadId ,Integer jobStatusId,Integer userId,String site)
 	  	{
 	  		int i = labelMapper.insertJobHistory(jobId, loadId,jobStatusId,userId,site);
