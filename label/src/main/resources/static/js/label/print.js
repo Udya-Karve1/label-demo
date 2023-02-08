@@ -1813,8 +1813,13 @@ PrintLabel = function() {
 		}
       }
 	
-	this.refresh = function() {   //QC44423 Veoneer Part
-		window.location.replace("/label/printScreen");
+	this.refresh = function() {   //QC44423 Veoneer Part //QC52909
+		//window.location.replace("/label/printScreen");
+		$('#ErrorMessageShow').modal('hide');
+		document
+		.getElementById('searchLabelTypeCode').selectedIndex=1;
+		printLabel.searchLabelTypeCodeChange();
+		document.getElementById('loadNumberLM').value = '';
 	}
 	
 	this.search = function() {
