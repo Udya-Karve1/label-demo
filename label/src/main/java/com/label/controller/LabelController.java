@@ -209,9 +209,9 @@ public class LabelController {
 				|| LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode())) { // QC44423
 			Job openJob = labelDao.getOpenJobByUser(user);
 			// Edited for QC44423
-			boolean errorLM = false;
-			boolean match = true;
+			boolean match = true; 
 			boolean invalidDOShc=false;
+			boolean differentOpenJob=false; //QC52909
 			LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(),
 					printLabelSearch.getDeliveryLine(), user);
 			if (labelPrintData == null) {
@@ -295,8 +295,19 @@ public class LabelController {
 				errorMessages.add(messageSource.getMessage("shc.invalid", null, user.getLocale()));
 			} //CR52789 veoneerSHCFlag
 				// QC44423 Veoneer Part end
-				if ( openJob != null && !(openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())
-						&& openJob.getLabelType().equals(printLabelSearch.getSearchLabelTypeCode())) && !invalidDOShc) {// QC#44423
+			if(openJob !=null && openJob.getLabelType() != null && printLabelSearch.getSearchLabelTypeCode() != null ) { //QC52909
+				if(!openJob.getLabelType().equals(printLabelSearch.getSearchLabelTypeCode()))
+					differentOpenJob=true;
+				else if(openJob.getLabelType().equals(LabelType.DELIVERY_BY_SHC) && 
+					LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())
+					&& openJob.getDeliveryNo()!=null && printLabelSearch.getDelivery()!=null  && !openJob.getDeliveryNo().equals(printLabelSearch.getDelivery()))
+					differentOpenJob=true;
+				else if(openJob.getLabelType().equals(LabelType.LABELING_MACHINE) && LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode()) 
+						&& openJob.getLoadNo()!=null && printLabelSearch.getLoadNumber()!=null && !openJob.getLoadNo().equals(printLabelSearch.getLoadNumber()))
+					differentOpenJob=true;
+					
+			}
+			if ( differentOpenJob && !invalidDOShc) {// QC#44423
 					// Labeling
 					// condition
 					// added
@@ -441,12 +452,22 @@ public class LabelController {
 					errorMessages.add(messageSource.getMessage("veoneerpart.errmsg", null, user.getLocale()));
 				}
 				// QC44423 Veoneer Part ends
-
-				if (openJob != null && openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())
-						&& openJob.getLabelType().equals(printLabelSearch.getSearchLabelTypeCode()) && match &&  !invalidDOShc) { // QC44423 type
-																										// added
-					existingJob = true;
+				if(openJob !=null && openJob.getLabelType() != null && printLabelSearch.getSearchLabelTypeCode() != null 
+						&& openJob.getLabelType().equals(printLabelSearch.getSearchLabelTypeCode()) && match &&  !invalidDOShc) { //QC52909
+					if(openJob.getLabelType().equals(LabelType.DELIVERY_BY_SHC) && 
+						LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())
+						&& openJob.getDeliveryNo()!=null && printLabelSearch.getDelivery()!=null  && openJob.getDeliveryNo().equals(printLabelSearch.getDelivery()))
+						existingJob=true;
+					else if(openJob.getLabelType().equals(LabelType.LABELING_MACHINE) && LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode()) 
+							&& openJob.getLoadNo()!=null && printLabelSearch.getLoadNumber()!=null && openJob.getLoadNo().equals(printLabelSearch.getLoadNumber()))
+						existingJob=true;
+						
 				}
+//				if (openJob != null && openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())
+//						&& openJob.getLabelType().equals(printLabelSearch.getSearchLabelTypeCode()) && match &&  !invalidDOShc) { // QC44423 type
+//																										// added
+//					existingJob = true;
+//				}//QC52909
 				if (openJob != null) {
 					map.put("openJob", openJob);
 					// QC 41341
@@ -2345,6 +2366,7 @@ public class LabelController {
 			List<String> errorMessages = new ArrayList<String>();
 			List<String> successMessages = new ArrayList<String>();
 			Job openJob = labelDao.getOpenJobByUser(user);
+			boolean differentOpenJob=false; //QC52909
 			
 			
 			if (StringUtils.isNotBlank(printLabelSearch.getLoadNumber())
@@ -2367,7 +2389,7 @@ public class LabelController {
 				map.put("deliveryNumber", delivery);
 				map.put("deliveryLineNumber", line);
 			} else {
-				errorMessages.add("Label type " + printLabelSearch.getSearchLabelTypeCode() + " not ready.");
+				errorMessages.add("Label type not ready.");
 			}
 
 			int dbug = 0;
@@ -2382,7 +2404,15 @@ public class LabelController {
 							user.getLocale()));
 				}
 				else {
-					if(openJob!=null && !(openJob.getLoadNo().equals(printLabelSearch.getLoadNumber()) && openJob.getLabelType().equals(LabelType.LABELING_MACHINE))) {
+					if(openJob !=null && openJob.getLabelType() != null) { //QC52909
+						if(openJob.getLabelType().equals(LabelType.DELIVERY_BY_SHC))
+							differentOpenJob=true;
+						else if(openJob.getLabelType().equals(LabelType.LABELING_MACHINE) 
+								&& openJob.getLoadNo()!=null && printLabelSearch.getLoadNumber()!=null && !openJob.getLoadNo().equals(printLabelSearch.getLoadNumber()))
+							differentOpenJob=true;
+							
+					}
+					if(differentOpenJob) {
 						labelDao.insertJobHist(openJob, user.getId(),labelPrintData.getShipFromCompany());
 						deletePrintJob(openJob);
 					}
