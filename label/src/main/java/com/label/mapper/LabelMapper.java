@@ -1610,13 +1610,13 @@ public interface LabelMapper {
 		                 @Insert("INSERT INTO AOI_OWN.PRINT_LABEL (ID,PRINTCUSTLABELID,DO,LABELCODE,LABELFORMAT,CPN,APN,PN,DC,LOT,DOQTY,LABELTYPE,PRINTNUM,LABELPRINTQTY,NOOFSETS,SETID,CREATEDON,ISUPDATEDLINE)" 
 		                 		+"values"
 		             			+ "(#{id}, #{printCustLabelId}, #{DO}, #{labelCode, jdbcType=VARCHAR},#{labelFormat, jdbcType=VARCHAR},#{cpn, jdbcType=VARCHAR},#{apn, jdbcType=VARCHAR},#{pn},#{dc, jdbcType=VARCHAR},#{Lot, jdbcType=VARCHAR},#{DoQty, jdbcType=NUMERIC}, #{labelType},#{printNum},0,#{noOfSets},#{setId},cast(sys_extract_utc(systimestamp) as DATE),#{isUpdatedLine})") //QC52910
-		             	@SelectKey(statement = "select AOI_OWN.PRINT_LABEL_ID_SEQ.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
+		             	@SelectKey(statement = "select AOI_OWN.S_PRINT_LABEL.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
 		             	int insertPrintLabel(PrintLabel printLabel);
 		                 
 		                 @Insert("INSERT INTO AOI_OWN.PRINT_LABEL (ID,PRINTCUSTLABELID,DO,LABELCODE,CPN,APN,PN,DC,LOT,DOQTY,LABELTYPE,PRINTNUM,LABELPRINTQTY,NOOFSETS,SETID,CREATEDON,ISUPDATEDLINE)" 
 			                 		+"values"
 			             			+ "(#{id}, #{printCustLabelId}, #{DO}, #{labelCode, jdbcType=VARCHAR},#{cpn, jdbcType=VARCHAR},#{apn, jdbcType=VARCHAR},#{pn},#{dc, jdbcType=VARCHAR},#{Lot, jdbcType=VARCHAR},#{DoQty, jdbcType=NUMERIC}, #{labelType},#{printNum},0,#{noOfSets},#{setId},cast(sys_extract_utc(systimestamp) as DATE),#{isUpdatedLine})") //QC52910
-			             	@SelectKey(statement = "select AOI_OWN.PRINT_LABEL_ID_SEQ.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
+			             	@SelectKey(statement = "select AOI_OWN.S_PRINT_LABEL.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
 			             	int insertPrintLabelWebsocket(PrintLabel printLabel);
 
 			                 @Select("select APPROVED_PART_TYPE_ID from LABEL_OWN.APPROVED_PART_TYPE where ACTIVE_FL ='N' " )
