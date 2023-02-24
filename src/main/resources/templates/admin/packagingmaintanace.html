@@ -48,6 +48,7 @@
 								<th class="text-center sortingth" th:text="#{name}">Name</th>
 								<th class="text-center sortingth" th:text="#{active}">IsActive</th>
 								<th class="text-center sortingth" th:text="#{avg.Cost}">Average Cost</th>
+								<th class="text-center sortingth" th:text="#{aoi.label.type}">AOI Label Type</th> <!--QC#44423-->
 								<th class="text-center sortingth" th:text="#{CreatedBy}">Created
 									By</th>
 								<th class="text-center sortingth" th:text="#{CreatedDate}">Created
@@ -121,6 +122,13 @@
 								<input type="text" class="form-control" id="averageCost"
 									maxlength="100" required style="width: 260px;">
 							</div>
+							 <!--QC#44423-->
+							<div class="form-group">
+								<label for="aoiLabelTypeID" class="font-weight-bold" th:text="#{aoi.label.type}">AOI Label Type</label>
+								<input type="text" class="form-control" id="aoiLabelTypeID"
+									maxlength="100" required style="width: 260px;">
+							</div>
+							 <!--QC#44423-->
 							<div class="form-group">
 								<div class="inner_div" style="padding: 25px">
 									<div class="custom-control custom-checkbox">

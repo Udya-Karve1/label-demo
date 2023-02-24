@@ -2,6 +2,8 @@ package com.label.form;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 
 @Data @NoArgsConstructor
 public class PrintLabelSearch {
@@ -24,4 +26,21 @@ public class PrintLabelSearch {
 	private Integer identicalCopies;
 	private Integer quantity;
 	private String serialNumberFlag;
+	//QC#44423 
+	private String labelName;
+	private String shcnumber; 
+	private int DOQty;
+	private String labelType;
+	private String mfgPartNum;
+	private String dateCode1;
+	private String lotCode1;
+	private String customerPartNo;
+	private int qtyPerPackage;
+	private String mfgCode;
+	private String poNumber;
+	private int aoiId; //AOI inserted ID
 }
+
+	
+	
+	 

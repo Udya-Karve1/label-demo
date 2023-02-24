@@ -14,10 +14,13 @@ import org.apache.ibatis.annotations.SelectProvider;
 import org.apache.ibatis.annotations.Update;
 import org.springframework.cache.annotation.CacheEvict;
 
+import com.label.domain.ApprovedPart;
+import com.label.domain.ApprovedPartType;
 import com.label.domain.AvgCostPerLoad;
 import com.label.domain.AvgCostXref;
 import com.label.domain.CodeName;
 import com.label.domain.Country;
+import com.label.domain.CustomerSHC;
 import com.label.domain.DateCodeStartDates;
 import com.label.domain.EnvironmentProperty;
 import com.label.domain.Label;
@@ -32,19 +35,28 @@ import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
 import com.label.domain.ReportData;
+import com.label.domain.SHCType;
 import com.label.domain.User;
 import com.label.domain.Job;
 import com.label.domain.JobAudit;
 import com.label.domain.JobData;
+import com.label.domain.JobHistoryStatus;
 import com.label.domain.JobLoad;
 import com.label.domain.JobLoadLabel;
+import com.label.domain.JobProcessAuditType;
+import com.label.domain.JobStatusType;
 import com.label.domain.Warehouse;
 import com.label.domain.WmsType;
 import com.label.form.LabelPrintHistorySearch;
 import com.label.form.LabelReportSearchFilter;
+import com.label.form.PrintLabelSearch;
 import com.label.form.UpdateLabelSearch;
 import com.label.form.UpdateUserSearch;
 import com.label.form.UpdateWarehouseSearch;
+import com.label.model.PrintLabel;
+import com.label.domain.JobProcessAudit;
+import com.label.form.JobHistoryStatusSearch;
+import com.label.form.JobProcessAuditSearch;
 
 @Mapper
 public interface LabelMapper {
@@ -135,11 +147,12 @@ public interface LabelMapper {
 			+ "order by nvl(lmtl.label_map_type_nm, lmt.label_map_type_nm)")
 	List<CodeName> getLabelMapTypeList(Integer languageId);
 
-	@Select("select o.operation_id as id, o.operation_cd as code, nvl(ol.operation_nm, o.operation_nm) as name "
-			+ "from label_own.operation o "
-			+ "left outer join label_own.operation_lang ol on ol.operation_id = o.operation_id and ol.language_id = #{languageId} "
-			+ "order by nvl(ol.operation_nm, o.operation_nm)")
-	List<CodeName> getOperationList(Integer languageId);
+	@Select("select uro.user_role_id as id, nvl(ol.operation_nm, o.operation_nm) as name "
+            + "from label_own.operation o "
+            + "inner join label_own.user_role_operation uro on uro.operation_id = o.operation_id "
+            + "left outer join label_own.operation_lang ol on ol.operation_id = o.operation_id and ol.language_id = #{languageId} "
+            + "order by nvl(ol.operation_nm, o.operation_nm)")
+    List<CodeName> getOperationList(Integer languageId); //Edited for QC44423
 
 	@Results(id = "labelTypeFieldResult", value = { @Result(property = "id", column = "label_type_field_id", id = true),
 			@Result(property = "displayFieldNm", column = "display_field_nm"),
@@ -214,17 +227,12 @@ public interface LabelMapper {
 	User getUserByAvnetGlobalUserId(String avnetGlobalUserId, Integer languageId);
 
 	@Select("select o.operation_id as id, o.operation_cd as code, nvl(ol.operation_nm, o.operation_nm) as name "
-			+ "from label_own.users u "
-			+ "inner join label_own.user_role_operation uro on uro.user_role_id = u.user_role_id "
-			+ "inner join label_own.operation o on o.operation_id = uro.operation_id "
-			+ "left outer join label_own.operation_lang ol on ol.operation_id = o.operation_id and ol.language_id = #{languageId} "
-			+ "where u.user_id = #{id} " + "union "
-			+ "select o.operation_id as id, o.operation_cd as code, nvl(ol.operation_nm, o.operation_nm) as name "
-			+ "from label_own.user_operation uo "
-			+ "inner join label_own.operation o on o.operation_id = uo.operation_id "
-			+ "left outer join label_own.operation_lang ol on ol.operation_id = o.operation_id and ol.language_id = #{languageId} "
-			+ "where uo.user_id = #{id}")
-	List<CodeName> getPermissionsByUserId(int id, Integer languageId);
+            + "from label_own.users u "
+            + "inner join label_own.user_role_operation uro on uro.user_role_id = u.user_role_id "
+            + "inner join label_own.operation o on o.operation_id = uro.operation_id "
+            + "left outer join label_own.operation_lang ol on ol.operation_id = o.operation_id and ol.language_id = #{languageId} "
+            + "where u.user_id = #{id} ")
+    List<CodeName> getPermissionsByUserId(int id, Integer languageId); //Edited for QC44423
 
 	@Insert("insert into label_own.users "
 			+ "(user_id, active_fl, avnet_global_user_id, user_role_id, first_nm, last_nm, language_id, create_user_id, create_dt, update_user_id, update_dt) "
@@ -388,14 +396,17 @@ public interface LabelMapper {
 	@SelectProvider(type = UserSqlBuilder.class, method = "buildUserSearch")
 	List<User> searchUsers(UpdateUserSearch updateUserSearch);
 
-	@Delete("delete from label_own.user_operation where user_id = #{userId}")
-	int deleteAllUserOperations(Integer userId);
-
-	@Insert("insert into label_own.user_operation "
-			+ "(user_operation_id, user_id, operation_id, create_user_id, create_dt, update_user_id, update_dt) "
-			+ "values "
-			+ "(label_own.user_operation_id.nextval, #{forUserId}, #{operationId}, #{saveUserId}, cast(sys_extract_utc(systimestamp) as DATE), #{saveUserId}, cast(sys_extract_utc(systimestamp) as DATE))")
-	int insertUserOperation(Integer forUserId, Integer operationId, Integer saveUserId);
+	/* commented for QC44423
+	 * @Delete("delete from label_own.user_operation where user_id = #{userId}") int
+	 * deleteAllUserOperations(Integer userId);
+	 * 
+	 * @Insert("insert into label_own.user_operation " +
+	 * "(user_operation_id, user_id, operation_id, create_user_id, create_dt, update_user_id, update_dt) "
+	 * + "values " +
+	 * "(label_own.user_operation_id.nextval, #{forUserId}, #{operationId}, #{saveUserId}, cast(sys_extract_utc(systimestamp) as DATE), #{saveUserId}, cast(sys_extract_utc(systimestamp) as DATE))"
+	 * ) int insertUserOperation(Integer forUserId, Integer operationId, Integer
+	 * saveUserId);
+	 */
 
 	@SelectProvider(type = UserSqlBuilder.class, method = "buildWarehouseSearch")
 	List<Warehouse> searchWarehouse(UpdateWarehouseSearch updateWarehouseSearch);
@@ -419,6 +430,7 @@ public interface LabelMapper {
 			@Result(property = "packagingTypeName", column = "NAME_TX"),
 			@Result(property = "activeFl", column = "ACTIVE_FL"),
 			@Result(property = "averageCost", column = "AVERAGE_COST"),
+			@Result(property = "aoiLabelTypeID", column = "AOI_LABEL_TYPE_ID"), //QC#44423
 			@Result(property = "createUser.id", column = "CREATE_USER_ID"),
 			@Result(property = "createUser.avnetGlobalUserId", column = "CREATE_USER_AVNETID"),
 			@Result(property = "createUser.firstNm", column = "CREATE_USER_FIRSTNAME"),
@@ -429,7 +441,7 @@ public interface LabelMapper {
 			@Result(property = "updateUser.lastNm", column = "UPDATE_USER_LASTNAME"),
 			@Result(property = "createDt", column = "CREATE_DT"),
 			@Result(property = "updateDt", column = "UPDATE_DT") })
-	@Select("select lpt.PACKAGING_TYPE_ID, lpt.NAME_TX, lpt.ACTIVE_FL, lpt.AVERAGE_COST, lpt.CREATE_DT, lpt.CREATE_USER_ID, cusr.AVNET_GLOBAL_USER_ID as \"CREATE_USER_AVNETID\", cusr.FIRST_NM as \"CREATE_USER_FIRSTNAME\",cusr.LAST_NM as \"CREATE_USER_LASTNAME\",lpt.UPDATE_USER_ID,lpt.UPDATE_DT,uusr.AVNET_GLOBAL_USER_ID as \"UPDATE_USER_AVNETID\", uusr.FIRST_NM as \"UPDATE_USER_FIRSTNAME\",uusr.LAST_NM as \"UPDATE_USER_LASTNAME\" from LABEL_OWN.LABEL_PACKAGING_TYPE lpt left outer join LABEL_OWN.USERS cusr on lpt.CREATE_USER_ID = cusr.USER_ID left outer join LABEL_OWN.USERS uusr on lpt.UPDATE_USER_ID = uusr.USER_ID")
+	@Select("select lpt.PACKAGING_TYPE_ID, lpt.NAME_TX, lpt.ACTIVE_FL, lpt.AVERAGE_COST,lpt.AOI_LABEL_TYPE_ID, lpt.CREATE_DT, lpt.CREATE_USER_ID, cusr.AVNET_GLOBAL_USER_ID as \"CREATE_USER_AVNETID\", cusr.FIRST_NM as \"CREATE_USER_FIRSTNAME\",cusr.LAST_NM as \"CREATE_USER_LASTNAME\",lpt.UPDATE_USER_ID,lpt.UPDATE_DT,uusr.AVNET_GLOBAL_USER_ID as \"UPDATE_USER_AVNETID\", uusr.FIRST_NM as \"UPDATE_USER_FIRSTNAME\",uusr.LAST_NM as \"UPDATE_USER_LASTNAME\" from LABEL_OWN.LABEL_PACKAGING_TYPE lpt left outer join LABEL_OWN.USERS cusr on lpt.CREATE_USER_ID = cusr.USER_ID left outer join LABEL_OWN.USERS uusr on lpt.UPDATE_USER_ID = uusr.USER_ID")
 	List<LabelPackagingType> getAllPackagingType();
 
 	@Results(id = "activePackagingTypeResults", value = {
@@ -437,6 +449,7 @@ public interface LabelMapper {
 			@Result(property = "packagingTypeName", column = "NAME_TX"),
 			@Result(property = "activeFl", column = "ACTIVE_FL"),
 			@Result(property = "averageCost", column = "AVERAGE_COST"),
+			@Result(property = "aoiLabelTypeID", column = "AOI_LABEL_TYPE_ID"), //QC#44423
 			@Result(property = "createUser.id", column = "CREATE_USER_ID"),
 			@Result(property = "createUser.avnetGlobalUserId", column = "CREATE_USER_AVNETID"),
 			@Result(property = "createUser.firstNm", column = "CREATE_USER_FIRSTNAME"),
@@ -447,7 +460,7 @@ public interface LabelMapper {
 			@Result(property = "updateUser.lastNm", column = "UPDATE_USER_LASTNAME"),
 			@Result(property = "createDt", column = "CREATE_DT"),
 			@Result(property = "updateDt", column = "UPDATE_DT") })
-	@Select("select lpt.PACKAGING_TYPE_ID, lpt.NAME_TX, lpt.ACTIVE_FL, lpt.AVERAGE_COST, lpt.CREATE_DT, lpt.CREATE_USER_ID, cusr.AVNET_GLOBAL_USER_ID as \"CREATE_USER_AVNETID\", cusr.FIRST_NM as \"CREATE_USER_FIRSTNAME\",cusr.LAST_NM as \"CREATE_USER_LASTNAME\",lpt.UPDATE_USER_ID,lpt.UPDATE_DT,uusr.AVNET_GLOBAL_USER_ID as \"UPDATE_USER_AVNETID\", uusr.FIRST_NM as \"UPDATE_USER_FIRSTNAME\",uusr.LAST_NM as \"UPDATE_USER_LASTNAME\" from LABEL_OWN.LABEL_PACKAGING_TYPE lpt left outer join LABEL_OWN.USERS cusr on lpt.CREATE_USER_ID = cusr.USER_ID left outer join LABEL_OWN.USERS uusr on lpt.UPDATE_USER_ID = uusr.USER_ID where lpt.ACTIVE_FL = 'Y'")
+	@Select("select lpt.PACKAGING_TYPE_ID, lpt.NAME_TX, lpt.ACTIVE_FL, lpt.AVERAGE_COST,lpt.AOI_LABEL_TYPE_ID, lpt.CREATE_DT, lpt.CREATE_USER_ID, cusr.AVNET_GLOBAL_USER_ID as \"CREATE_USER_AVNETID\", cusr.FIRST_NM as \"CREATE_USER_FIRSTNAME\",cusr.LAST_NM as \"CREATE_USER_LASTNAME\",lpt.UPDATE_USER_ID,lpt.UPDATE_DT,uusr.AVNET_GLOBAL_USER_ID as \"UPDATE_USER_AVNETID\", uusr.FIRST_NM as \"UPDATE_USER_FIRSTNAME\",uusr.LAST_NM as \"UPDATE_USER_LASTNAME\" from LABEL_OWN.LABEL_PACKAGING_TYPE lpt left outer join LABEL_OWN.USERS cusr on lpt.CREATE_USER_ID = cusr.USER_ID left outer join LABEL_OWN.USERS uusr on lpt.UPDATE_USER_ID = uusr.USER_ID where lpt.ACTIVE_FL = 'Y'")
 	List<LabelPackagingType> getActivePackagingType();
 
 	@Results(id = "packagingTypeByIdResult", value = {
@@ -455,6 +468,7 @@ public interface LabelMapper {
 			@Result(property = "packagingTypeName", column = "NAME_TX"),
 			@Result(property = "activeFl", column = "ACTIVE_FL"),
 			@Result(property = "averageCost", column = "AVERAGE_COST"),
+			@Result(property = "aoiLabelTypeID", column = "AOI_LABEL_TYPE_ID"), //QC#44423
 			@Result(property = "createUser.id", column = "CREATE_USER_ID"),
 			@Result(property = "createUser.avnetGlobalUserId", column = "CREATE_USER_AVNETID"),
 			@Result(property = "createUser.firstNm", column = "CREATE_USER_FIRSTNAME"),
@@ -465,18 +479,18 @@ public interface LabelMapper {
 			@Result(property = "updateUser.lastNm", column = "UPDATE_USER_LASTNAME"),
 			@Result(property = "createDt", column = "CREATE_DT"),
 			@Result(property = "updateDt", column = "UPDATE_DT") })
-	@Select("select lpt.PACKAGING_TYPE_ID, lpt.NAME_TX, lpt.ACTIVE_FL, lpt.AVERAGE_COST, lpt.CREATE_DT, lpt.CREATE_USER_ID, cusr.AVNET_GLOBAL_USER_ID as \"CREATE_USER_AVNETID\", cusr.FIRST_NM as \"CREATE_USER_FIRSTNAME\",cusr.LAST_NM as \"CREATE_USER_LASTNAME\",lpt.UPDATE_USER_ID,lpt.UPDATE_DT,uusr.AVNET_GLOBAL_USER_ID as \"UPDATE_USER_AVNETID\", uusr.FIRST_NM as \"UPDATE_USER_FIRSTNAME\",uusr.LAST_NM as \"UPDATE_USER_LASTNAME\" from LABEL_OWN.LABEL_PACKAGING_TYPE lpt left outer join LABEL_OWN.USERS cusr on lpt.CREATE_USER_ID = cusr.USER_ID left outer join LABEL_OWN.USERS uusr on lpt.UPDATE_USER_ID = uusr.USER_ID where lpt.PACKAGING_TYPE_ID = #{packagingTypeId}")
+	@Select("select lpt.PACKAGING_TYPE_ID, lpt.NAME_TX, lpt.ACTIVE_FL, lpt.AVERAGE_COST,lpt.AOI_LABEL_TYPE_ID, lpt.CREATE_DT, lpt.CREATE_USER_ID, cusr.AVNET_GLOBAL_USER_ID as \"CREATE_USER_AVNETID\", cusr.FIRST_NM as \"CREATE_USER_FIRSTNAME\",cusr.LAST_NM as \"CREATE_USER_LASTNAME\",lpt.UPDATE_USER_ID,lpt.UPDATE_DT,uusr.AVNET_GLOBAL_USER_ID as \"UPDATE_USER_AVNETID\", uusr.FIRST_NM as \"UPDATE_USER_FIRSTNAME\",uusr.LAST_NM as \"UPDATE_USER_LASTNAME\" from LABEL_OWN.LABEL_PACKAGING_TYPE lpt left outer join LABEL_OWN.USERS cusr on lpt.CREATE_USER_ID = cusr.USER_ID left outer join LABEL_OWN.USERS uusr on lpt.UPDATE_USER_ID = uusr.USER_ID where lpt.PACKAGING_TYPE_ID = #{packagingTypeId}")
 	LabelPackagingType getPackagingTypebyId(Integer packagingTypeId);
 
 	/* ALPS Enhancements: Add new packaging type */
-	@Insert("insert into LABEL_OWN.LABEL_PACKAGING_TYPE(NAME_TX,ACTIVE_FL,AVERAGE_COST,CREATE_DT,CREATE_USER_ID,UPDATE_DT,UPDATE_USER_ID) values(#{packagingTypeName},#{activeFl},#{averageCost},cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id},cast(sys_extract_utc(systimestamp) as DATE),#{createUser.id})")
+	@Insert("insert into LABEL_OWN.LABEL_PACKAGING_TYPE(NAME_TX,ACTIVE_FL,AVERAGE_COST,CREATE_DT,CREATE_USER_ID,UPDATE_DT,UPDATE_USER_ID,AOI_LABEL_TYPE_ID) values(#{packagingTypeName},#{activeFl},#{averageCost},cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id},cast(sys_extract_utc(systimestamp) as DATE),#{createUser.id},#{aoiLabelTypeID,jdbcType=INTEGER})") //QC#44423 aoiLabelTypeID
 	@SelectKey(statement = "select max(PACKAGING_TYPE_ID) from LABEL_OWN.LABEL_PACKAGING_TYPE", keyProperty = "id", resultType = int.class, before = false)
 	int insertLabelPackagingType(LabelPackagingType labelPackagingType);
 	
 	 @Select("select PACKAGING_TYPE_ID as packagingTypeId "
 			 + "from label_own.LABEL_PACKAGING_TYPE where NAME_TX=#{name} and CREATE_USER_ID=#{userId}") Integer getLabelPackagingTypeId(String name,Integer userId);
 	/* ALPS Enhancements: update packaging type */
-	@Update("UPDATE LABEL_OWN.LABEL_PACKAGING_TYPE SET NAME_TX = #{packagingTypeName}, ACTIVE_FL = #{activeFl},AVERAGE_COST = #{averageCost}, UPDATE_USER_ID = #{updateUser.id}, UPDATE_DT = cast(sys_extract_utc(systimestamp) as DATE) where PACKAGING_TYPE_ID = #{id}")
+	@Update("UPDATE LABEL_OWN.LABEL_PACKAGING_TYPE SET NAME_TX = #{packagingTypeName}, ACTIVE_FL = #{activeFl},AVERAGE_COST = #{averageCost}, UPDATE_USER_ID = #{updateUser.id}, UPDATE_DT = cast(sys_extract_utc(systimestamp) as DATE),AOI_LABEL_TYPE_ID=#{aoiLabelTypeID,jdbcType=INTEGER} where PACKAGING_TYPE_ID = #{id}") //QC#44423 aoiLabelTypeID
 	void updateLabelPackagingType(LabelPackagingType labelPackagingType);
 
 	/* ALPS Enhancements: Delete packaging type */
@@ -498,6 +512,7 @@ public interface LabelMapper {
 			@Result(property = "packagingTypeName", column = "NAME_TX"),
 			@Result(property = "activeFl", column = "ACTIVE_FL"),
 			@Result(property = "averageCost", column = "AVERAGE_COST"),
+			@Result(property = "aoiLabelTypeID", column = "AOI_LABEL_TYPE_ID"), //QC#44423
 			@Result(property = "createUser.id", column = "CREATE_USER_ID"),
 			@Result(property = "createUser.avnetGlobalUserId", column = "CREATE_USER_AVNETID"),
 			@Result(property = "createUser.firstNm", column = "CREATE_USER_FIRSTNAME"),
@@ -508,7 +523,7 @@ public interface LabelMapper {
 			@Result(property = "updateUser.lastNm", column = "UPDATE_USER_LASTNAME"),
 			@Result(property = "createDt", column = "CREATE_DT"),
 			@Result(property = "updateDt", column = "UPDATE_DT") })
-	@Select("select lpt.PACKAGING_TYPE_ID, lpt.NAME_TX,  lpt.ACTIVE_FL,lpt.AVERAGE_COST, lpt.CREATE_DT, lpt.CREATE_USER_ID, cusr.AVNET_GLOBAL_USER_ID as \"CREATE_USER_AVNETID\", cusr.FIRST_NM as \"CREATE_USER_FIRSTNAME\", cusr.LAST_NM as \"CREATE_USER_LASTNAME\", lpt.UPDATE_USER_ID,lpt.UPDATE_DT, uusr.AVNET_GLOBAL_USER_ID as \"UPDATE_USER_AVNETID\", uusr.FIRST_NM as \"UPDATE_USER_FIRSTNAME\", uusr.LAST_NM as \"UPDATE_USER_LASTNAME\" from LABEL_OWN.LABEL_PACKAGING_TYPE lpt	 Inner join LABEL_OWN.LABEL_PACKAGING_XREF lpx on lpx.PACKAGING_TYPE_ID = lpt.PACKAGING_TYPE_ID	left outer join LABEL_OWN.USERS cusr on lpt.CREATE_USER_ID = cusr.USER_ID	left outer join LABEL_OWN.USERS uusr on lpt.UPDATE_USER_ID = uusr.USER_ID	where lpx.LABEL_ID = #{labelId} and lpt.ACTIVE_FL = 'Y'")
+	@Select("select lpt.PACKAGING_TYPE_ID, lpt.NAME_TX,  lpt.ACTIVE_FL,lpt.AVERAGE_COST,lpt.AOI_LABEL_TYPE_ID, lpt.CREATE_DT, lpt.CREATE_USER_ID, cusr.AVNET_GLOBAL_USER_ID as \"CREATE_USER_AVNETID\", cusr.FIRST_NM as \"CREATE_USER_FIRSTNAME\", cusr.LAST_NM as \"CREATE_USER_LASTNAME\", lpt.UPDATE_USER_ID,lpt.UPDATE_DT, uusr.AVNET_GLOBAL_USER_ID as \"UPDATE_USER_AVNETID\", uusr.FIRST_NM as \"UPDATE_USER_FIRSTNAME\", uusr.LAST_NM as \"UPDATE_USER_LASTNAME\" from LABEL_OWN.LABEL_PACKAGING_TYPE lpt	 Inner join LABEL_OWN.LABEL_PACKAGING_XREF lpx on lpx.PACKAGING_TYPE_ID = lpt.PACKAGING_TYPE_ID	left outer join LABEL_OWN.USERS cusr on lpt.CREATE_USER_ID = cusr.USER_ID	left outer join LABEL_OWN.USERS uusr on lpt.UPDATE_USER_ID = uusr.USER_ID	where lpx.LABEL_ID = #{labelId} and lpt.ACTIVE_FL = 'Y'")
 	List<LabelPackagingType> getPackagingTypesbyLabelId(Integer labelId);
 
 	@Results(id = "labelByPkgIdResult", value = { @Result(property = "id", column = "label_id", id = true),
@@ -519,9 +534,9 @@ public interface LabelMapper {
 	/* * APLS ENHANCEMENT TO GET ALL JOBS *****/
 	/*** get the job list *****/
 	
-	 @Select("select job_id as jobId, delivery_no as deliveryNo ,delivery_line_no as deliveryLineNo ,bill_to_acct_no as billToAcctNo, ship_to_acct_no as shipToAcctNo,send_to_lsc_fl as sendToLscFl, send_to_wms_fl as sendToWmsFl "
+	 @Select("select job_id as jobId, delivery_no as deliveryNo ,delivery_line_no as deliveryLineNo ,bill_to_acct_no as billToAcctNo, ship_to_acct_no as shipToAcctNo,send_to_lsc_fl as sendToLscFl, send_to_wms_fl as sendToWmsFl,label_type as labelType,case_Identifier as loadNo "
 	 + "from label_own.job order by job_id") List<Job>
-	 getJobList();
+	 getJobList();  // Added columns for QC44423
 	 
 	 /*** insert into job ******/
 	 /** get job id if delivery num is given***/
@@ -531,16 +546,16 @@ public interface LabelMapper {
 	 
 	  
 	  @Insert("insert into label_own.job" +
-	  "(delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, create_dt, create_user_id,shc_cd ) "
+	  "(delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, create_dt, create_user_id,case_identifier,shc_cd,label_type ) "
 	  + "values " +
 	  "(#{deliveryNo}, #{deliveryLineNo}, #{billToAcctNo, jdbcType=VARCHAR}, #{shipToAcctNo, jdbcType=VARCHAR}, "
 	  +
-	  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id},#{shcCode,jdbcType=VARCHAR})"
+	  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id},#{loadNo, jdbcType=VARCHAR},#{shcCode,jdbcType=VARCHAR},#{labelType, jdbcType=VARCHAR})"
 	  )
 	  
 	  @SelectKey(statement="select max(job_id) from label_own.job",
 	  keyProperty="id", before=true, resultType=int.class) int
-	  insertJob(Job Job);
+	  insertJob(Job Job); //Added new columns for QC44423
 	  
 	/** update into job ***/
  
@@ -555,9 +570,9 @@ public interface LabelMapper {
 	
 	/*** get the job list *****/
 	
-	  @Select("select job_id as jobId, delivery_no as deliveryNo ,delivery_line_no as deliveryLineNo ,bill_to_acct_no as billToAcctNo ,ship_to_acct_no as shipToAcctNo, sent_to_lsc_fl as sendToLscFl, sent_to_wms_fl as sendToWmsFl, seconds_diff as secondsDiff "
+	  @Select("select job_id as jobId, delivery_no as deliveryNo ,delivery_line_no as deliveryLineNo ,bill_to_acct_no as billToAcctNo ,ship_to_acct_no as shipToAcctNo, sent_to_lsc_fl as sendToLscFl, sent_to_wms_fl as sendToWmsFl, seconds_diff as secondsDiff,label_type as labelType,load_id as loadNo "
 	  + "from label_own.job_hist order by job_id") List<Job>
-	  getJobHistList();
+	  getJobHistList(); //Added new columns for QC44423
 	  
 	 /*** insert into label job hist******/
 	/*
@@ -589,13 +604,13 @@ public interface LabelMapper {
 	 // DD: 41527
 	 @Insert("insert into label_own.job_hist" +
 			  "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, seconds_diff, "
-			  + "create_dt, create_user_id, completed_dt, completed_user_id,shc_cd,ship_from_company_cd) "
+			  + "create_dt, create_user_id, completed_dt, completed_user_id,shc_cd,ship_from_company_cd,load_id,label_type) "
 			  + "select" +
 			 " job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, (cast(sys_extract_utc(systimestamp) as DATE) - create_dt)*24*60*60 AS DIFF,"
-			 + " create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{userId,jdbcType=INTEGER}, shc_cd,#{site,jdbcType=VARCHAR} "
+			 + " create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{userId,jdbcType=INTEGER}, shc_cd,#{site,jdbcType=VARCHAR},case_identifier,label_type "
 			  +" from label_own.job where job_id = #{jobId,jdbcType=INTEGER}" )
 			  @SelectKey(statement="select max(job_id) from label_own.job_hist",
-			  keyProperty="id", before=true, resultType=int.class) int insertJobHist(int jobId, int createUserId, int userId,String site);
+			  keyProperty="id", before=true, resultType=int.class) int insertJobHist(int jobId, int createUserId, int userId,String site); //Added new columns for QC44423
 	 
 		
 	 /** update into label job ***/
@@ -757,9 +772,11 @@ public interface LabelMapper {
 					@Result(property = "sentToLscFl", column = "SENT_TO_LSC_FL"),
 					@Result(property = "sentToWmsFl", column = "SENT_TO_WMS_FL"),
 					@Result(property = "createUser.id", column = "CREATE_USER_ID"),
-					@Result(property = "createDt", column = "CREATE_DT") })
-		@Select("select JOB_ID, DELIVERY_NO,DELIVERY_LINE_NO,BILL_TO_ACCT_NO,SHIP_TO_ACCT_NO,SENT_TO_LSC_FL,SENT_TO_WMS_FL,CREATE_USER_ID,CREATE_DT from LABEL_OWN.JOB WHERE CREATE_USER_ID=#{id}")
-		List<Job> getOpenJobByUser(User user);
+					@Result(property = "createDt", column = "CREATE_DT"),
+					@Result(property = "labelType", column = "LABEL_TYPE"),
+					@Result(property = "loadNo", column = "CASE_IDENTIFIER")})
+		@Select("select JOB_ID, DELIVERY_NO,DELIVERY_LINE_NO,BILL_TO_ACCT_NO,SHIP_TO_ACCT_NO,SENT_TO_LSC_FL,SENT_TO_WMS_FL,CREATE_USER_ID,CREATE_DT,CASE_IDENTIFIER,LABEL_TYPE from LABEL_OWN.JOB WHERE CREATE_USER_ID=#{id}")
+		List<Job> getOpenJobByUser(User user); //Added new columns for QC44423
 		
 		 @Select("select jl.LOAD_ID as loadId, jll.LABEL_QT as labelQt from label_own.job j LEFT OUTER join label_own.job_load jl on j.JOB_ID = jl.JOB_ID LEFT OUTER join label_own.job_load_label jll on jl.JOB_LOAD_ID = jll.JOB_LOAD_ID")
 	
@@ -1134,10 +1151,12 @@ public interface LabelMapper {
 						@Result(property = "sentToLscFl", column = "SENT_TO_LSC_FL"),
 						@Result(property = "sentToWmsFl", column = "SENT_TO_WMS_FL"),
 						@Result(property = "createUser.id", column = "CREATE_USER_ID"),
-						@Result(property = "createDt", column = "CREATE_DT") })
-			@Select("select JOB_ID, DELIVERY_NO,DELIVERY_LINE_NO,BILL_TO_ACCT_NO,SHIP_TO_ACCT_NO,SENT_TO_LSC_FL,SENT_TO_WMS_FL,CREATE_USER_ID,CREATE_DT from LABEL_OWN.JOB "
+						@Result(property = "createDt", column = "CREATE_DT"),
+						@Result(property = "labelType", column = "LABEL_TYPE"),
+						@Result(property = "loadNo", column = "CASE_IDENTIFIER")})
+			@Select("select JOB_ID, DELIVERY_NO,DELIVERY_LINE_NO,BILL_TO_ACCT_NO,SHIP_TO_ACCT_NO,SENT_TO_LSC_FL,SENT_TO_WMS_FL,CREATE_USER_ID,CREATE_DT,CASE_IDENTIFIER,LABEL_TYPE from LABEL_OWN.JOB "
 					+ "WHERE JOB_ID=#{jobId} and DELIVERY_NO=#{deliveryNo} and DELIVERY_LINE_NO=#{deliveryLineNo}")
-			List<Job> getAllOpenJob(String jobId, String deliveryNo, String deliveryLineNo);
+			List<Job> getAllOpenJob(String jobId, String deliveryNo, String deliveryLineNo); //Added new columns for QC44423
 			  
 			  @Results(id = "jobsOverXMin", value = {
 						@Result(property = "jobId", column = "JOB_ID"),
@@ -1180,12 +1199,14 @@ public interface LabelMapper {
 						@Result(property = "shipToAcctNo", column = "ship_to_acct_no"),
 						@Result(property = "sentToLscFl", column = "sent_to_lsc_fl"),
 						@Result(property = "sentToLscFl", column = "SENT_TO_WMS_FL"),
-						@Result(property = "createUser.id", column = "CREATE_USER_ID")})
+						@Result(property = "createUser.id", column = "CREATE_USER_ID"),
+						@Result(property = "labelType", column = "LABEL_TYPE"),
+						@Result(property = "loadNo", column = "CASE_IDENTIFIER")})
 			  @Select("select j.job_id, j.delivery_no, j.delivery_line_no, j.bill_to_acct_no, "
-			  		+ "j.ship_to_acct_no, j.sent_to_lsc_fl, j.sent_to_wms_fl, j.CREATE_USER_ID " + 
+			  		+ "j.ship_to_acct_no, j.sent_to_lsc_fl, j.sent_to_wms_fl, j.CREATE_USER_ID ,j.CASE_IDENTIFIER,j.LABEL_TYPE" + 
 			  		" from label_own.job j " +
 			  		"where job_id= #{jobId}")
-			  Job getJobById(Integer jobId);
+			  Job getJobById(Integer jobId); //Added new columns for QC44423
 			  
 			//DD: 41527 end
 			  
@@ -1289,8 +1310,7 @@ public interface LabelMapper {
 				 
 				 @Delete("delete from LABEL_OWN.DATE_CODE_START_DATES where ID = #{id}") int deleteDateCodeStartDate(Integer id);
 				//QC49345 end
-				 
-                 //QC49333 Handling Re-Print start
+				//QC49333 Handling Re-Print start
                  @Results(id = "labelPrintHistDeliveryId", value = {
                 		 @Result(property = "id", column = "label_print_hist_delivery_id", id = true),
              			@Result(property = "deliveryNo", column = "delivery_no"),
@@ -1369,4 +1389,370 @@ public interface LabelMapper {
 						 + "where id = #{id}") void updateLabelSerialNoAttrib(LabelSerialNoAttrib serialNoAttrib);
 				 
 				//QC#49333 End
+				//QC44423 start
+				 @Results(id = "approvedPartsId", value = {
+							@Result(property = "approvedPartId", column = "APPROVED_PART_ID"),
+							@Result(property = "approvedPartTypeId", column = "APPROVED_PART_TYPE_ID"),
+							@Result(property = "partNumber", column = "PART_NUMBER"),
+							@Result(property = "partMfgId", column = "PART_MFG_ID"),
+							@Result(property = "custPartNo", column = "CUST_PART_NO"),
+							@Result(property = "supplierCode", column = "SUPPLIER_CODE"),
+							@Result(property = "activeFl", column = "ACTIVE_FL") })
+				@Select("SELECT APPROVED_PART_ID,APPROVED_PART_TYPE_ID,PART_NUMBER,PART_MFG_ID,CUST_PART_NO,SUPPLIER_CODE,ACTIVE_FL"
+						+ " FROM LABEL_OWN.APPROVED_PART") List<ApprovedPart>
+						 getApprovedParts();
+				 
+				 @Results(id = "approvedPartsById", value = {
+							@Result(property = "approvedPartId", column = "APPROVED_PART_ID"),
+							@Result(property = "approvedPartTypeId", column = "APPROVED_PART_TYPE_ID"),
+							@Result(property = "partNumber", column = "PART_NUMBER"),
+							@Result(property = "partMfgId", column = "PART_MFG_ID"),
+							@Result(property = "custPartNo", column = "CUST_PART_NO"),
+							@Result(property = "supplierCode", column = "SUPPLIER_CODE"),
+							@Result(property = "activeFl", column = "ACTIVE_FL") })						  
+						 @Select(" SELECT APPROVED_PART_ID,APPROVED_PART_TYPE_ID,PART_NUMBER,PART_MFG_ID,CUST_PART_NO,SUPPLIER_CODE,ACTIVE_FL FROM LABEL_OWN.APPROVED_PART where APPROVED_PART_ID = #{approvedPartId} "
+						 ) ApprovedPart getApprovedPartById(Integer approvedPartId);
+				 
+				 @Insert("insert into LABEL_OWN.APPROVED_PART " +
+						  "(APPROVED_PART_ID,APPROVED_PART_TYPE_ID,PART_NUMBER,PART_MFG_ID,CUST_PART_NO,SUPPLIER_CODE,ACTIVE_FL,CREATE_DT,CREATE_USER_ID,UPDATE_DT,UPDATE_USER_ID) "
+						  + "values " +
+						  "(#{approvedPartId}, #{approvedPartTypeId}, #{partNumber}, #{partMfgId},#{custPartNo},#{supplierCode}, #{activeFl}, "
+						  +
+						  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
+						  )
+				 @SelectKey(statement="select LABEL_OWN.APPROVED_PART_ID.nextval from dual",
+						  keyProperty="approvedPartId", before=true, resultType=int.class) 
+						  int insertApprovedPart(ApprovedPart approvedPart);
+				 
+				 @Update("update label_own.APPROVED_PART set APPROVED_PART_TYPE_ID = #{approvedPartTypeId}, PART_NUMBER = #{partNumber}, PART_MFG_ID = #{partMfgId}, CUST_PART_NO = #{custPartNo},SUPPLIER_CODE = #{supplierCode}, active_fl = #{activeFl}, "
+						 + "UPDATE_USER_ID = #{updateUser.id}, UPDATE_DT = cast(sys_extract_utc(systimestamp) as DATE) where APPROVED_PART_ID = #{approvedPartId}") void updateApprovedPart(ApprovedPart approvedPart);
+				 @Update("update label_own.APPROVED_PART set active_fl ='N' where APPROVED_PART_ID = #{approvedPartId}") void deleteApprovedPart(Integer approvedPartId);
+				
+				 @Results(id = "JobProcessAuditTypeIds", value = {
+							@Result(property = "processAuditTypeId", column = "PROCESS_AUDIT_TYPE_ID"),
+							@Result(property = "nameTx", column = "NAME_TX"),
+							@Result(property = "activeFl", column = "ACTIVE_FL") })
+				@Select("SELECT PROCESS_AUDIT_TYPE_ID,NAME_TX,ACTIVE_FL"
+						+ " FROM LABEL_OWN.JOB_PROCESS_AUDIT_TYPE") List<JobProcessAuditType>
+						 getJobProcessAuditType();
+				 
+				 @Results(id = "JobProcessAuditTypeById", value = {
+							@Result(property = "processAuditTypeId", column = "PROCESS_AUDIT_TYPE_ID"),
+							@Result(property = "nameTx", column = "NAME_TX"),
+							@Result(property = "activeFl", column = "ACTIVE_FL") })						  
+						 @Select(" SELECT PROCESS_AUDIT_TYPE_ID,NAME_TX,ACTIVE_FL FROM LABEL_OWN.JOB_PROCESS_AUDIT_TYPE where PROCESS_AUDIT_TYPE_ID = #{processAuditTypeId} "
+						 ) JobProcessAuditType getAuditTypeById(Integer processAuditTypeId);
+				 
+				 @Insert("insert into LABEL_OWN.JOB_PROCESS_AUDIT_TYPE " +
+						  "(PROCESS_AUDIT_TYPE_ID,NAME_TX,ACTIVE_FL,CREATE_DT,CREATE_USER_ID,UPDATE_DT,UPDATE_USER_ID) "
+						  + "values " +
+						  "(#{processAuditTypeId}, #{nameTx}, #{activeFl}, "
+						  +
+						  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
+						  )
+				 @SelectKey(statement="select LABEL_OWN.PROCESS_AUDIT_TYPE_ID.nextval from dual",
+						  keyProperty="processAuditTypeId", before=true, resultType=int.class) 
+						  int insertAuditType(JobProcessAuditType jobProcessAuditType);
+				 
+				 @Update("update label_own.JOB_PROCESS_AUDIT_TYPE set PROCESS_AUDIT_TYPE_ID = #{processAuditTypeId}, NAME_TX =  #{nameTx}, active_fl = #{activeFl},UPDATE_USER_ID = #{updateUser.id}, UPDATE_DT = cast(sys_extract_utc(systimestamp) as DATE) "
+						 + " where PROCESS_AUDIT_TYPE_ID = #{processAuditTypeId} ") void updateAuditType(JobProcessAuditType jobProcessAuditType);
+				 
+				 @Delete("delete from LABEL_OWN.JOB_PROCESS_AUDIT_TYPE where PROCESS_AUDIT_TYPE_ID = #{processAuditTypeId}") int deleteAuditType(Integer id);
+				 
+				//QC 44423
+				 @Results(id = "ApprovedPartTypeIds", value = {
+				 @Result(property = "approvedPartTypeId", column = "APPROVED_PART_TYPE_ID"),
+				 @Result(property = "partTypeName", column = "NAME_TX"),
+				 @Result(property = "activeFl", column = "ACTIVE_FL")
+				 })
+				 @Select("SELECT APPROVED_PART_TYPE_ID,NAME_TX,ACTIVE_FL"
+				 + " FROM LABEL_OWN.APPROVED_PART_TYPE") List<ApprovedPartType>
+				 getApprovedPartTypeList();
+
+
+				 @Results(id = "ApprovedPartTypeResult", value = {
+				 @Result(property = "approvedPartTypeId", column = "APPROVED_PART_TYPE_ID"),
+				 @Result(property = "partTypeName", column = "NAME_TX"),
+				 @Result(property = "activeFl", column = "ACTIVE_FL")
+				 })
+				 @Select("SELECT APPROVED_PART_TYPE_ID,NAME_TX,ACTIVE_FL"
+				 + " FROM LABEL_OWN.APPROVED_PART_TYPE where APPROVED_PART_TYPE_ID = #{approvedPartTypeId}")
+				 ApprovedPartType getApprovedbyId(Integer approvedPartTypeId);
+				 
+				 @Results(id = "approvedPartTypeList", value = {
+							@Result(property = "approvedPartTypeId", column = "APPROVED_PART_TYPE_ID"),
+							@Result(property = "partTypeName", column = "NAME_TX"),
+							@Result(property = "activeFl", column = "ACTIVE_FL") })
+				 @Select("SELECT APPROVED_PART_TYPE_ID,NAME_TX,ACTIVE_FL"
+						 + " FROM LABEL_OWN.APPROVED_PART_TYPE where ACTIVE_FL ='Y'")
+						 List<ApprovedPartType> getAllApprovedPartType();
+
+				 @Update("update label_own.APPROVED_PART_TYPE set NAME_TX = #{partTypeName}, active_fl = #{activeFl},UPDATE_USER_ID = #{updateUser.id}, UPDATE_DT = cast(sys_extract_utc(systimestamp) as DATE) "
+				 + "where APPROVED_PART_TYPE_ID = #{approvedPartTypeId}") void updateApprovedPartType(ApprovedPartType approvedPartType);
+
+				 @Delete("delete from label_own.APPROVED_PART_TYPE where APPROVED_PART_TYPE_ID = #{approvedPartTypeId}") void deleteApprovedPartType(Integer approvedPartTypeId);
+
+				 @Insert("insert into LABEL_OWN.APPROVED_PART_TYPE " +
+				 "(APPROVED_PART_TYPE_ID,NAME_TX,ACTIVE_FL,CREATE_DT,CREATE_USER_ID,UPDATE_DT,UPDATE_USER_ID) "
+				 + "values " +
+				 "(#{approvedPartTypeId},#{partTypeName}, #{activeFl}, "
+				 +
+				 "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
+				 )
+				 @SelectKey(statement="select LABEL_OWN.APPROVED_PART_TYPE_ID.nextval from dual",
+				 keyProperty="approvedPartTypeId", before=true, resultType=int.class)
+				 int insertApprovedPartType(ApprovedPartType approvedPartType);
+				 
+//					QC44423 Job Status Type
+					 @Results(id = "jobStatusTypesId", value = {
+								@Result(property = "jobStatusId", column = "JOB_STATUS_ID"),
+								@Result(property = "nameTx", column = "NAME_TX"),
+								@Result(property = "activeFl", column = "ACTIVE_FL") })
+					@Select("SELECT JOB_STATUS_ID,NAME_TX,ACTIVE_FL"
+							+ " FROM LABEL_OWN.JOB_STATUS_TYPE") List<JobStatusType>
+					 getJobStatusTypeList();
+					 
+					 @Insert("insert into label_own.JOB_STATUS_TYPE " +
+							  "(job_status_id,name_tx, active_fl, create_dt, create_user_id, update_dt, update_user_id ) "
+							  + "values " +
+							  "(#{jobStatusId}, #{nameTx}, #{activeFl}, "
+							  +
+							  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
+							  )
+							  @SelectKey(statement="select LABEL_OWN.JOB_STATUS_ID.nextval from dual",
+							  keyProperty="jobStatusId", before=true, resultType=int.class) 
+							  int insertJobStatusType(JobStatusType jobStatusType);
+					 
+					 @Update("update label_own.JOB_STATUS_TYPE set name_tx = #{nameTx}, active_fl = #{activeFl}, update_user_id = #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE) "
+							 + "where job_status_id = #{jobStatusId}") void updateJobStatusType(JobStatusType jobStatusType);
+					 
+					 @Results(id = "jobStatusTypesById", value = {
+								@Result(property = "jobStatusId", column = "JOB_STATUS_ID"),
+								@Result(property = "nameTx", column = "NAME_TX"),
+								@Result(property = "activeFl", column = "ACTIVE_FL") })						  
+							 @Select(" SELECT JOB_STATUS_ID,NAME_TX,ACTIVE_FL FROM LABEL_OWN.JOB_STATUS_TYPE where JOB_STATUS_ID = #{jobStatusId} "
+							 ) JobStatusType getJobStatusTypeById(Integer jobStatusId);
+					 
+					 @Delete("delete from LABEL_OWN.JOB_STATUS_TYPE where JOB_STATUS_ID = #{jobStatusId}") int deleteJobStatusType(Integer jobStatusId);
+					 
+//						QC44423 SHC Type
+						 @Results(id = "shcTypesId", value = {
+									@Result(property = "shcTypeId", column = "SHC_TYPE_ID"),
+									@Result(property = "nameTx", column = "NAME_TX"),
+									@Result(property = "activeFl", column = "ACTIVE_FL") })
+						@Select("SELECT SHC_TYPE_ID,NAME_TX,ACTIVE_FL"
+								+ " FROM LABEL_OWN.SHC_TYPE") List<SHCType>
+						 getSHCTypeList();
+						 
+						 @Insert("insert into label_own.SHC_TYPE " +
+								  "(shc_type_id,name_tx, active_fl, create_dt, create_user_id, update_dt, update_user_id ) "
+								  + "values " +
+								  "(#{shcTypeId}, #{nameTx}, #{activeFl}, "
+								  +
+								  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
+								  )
+								  @SelectKey(statement="select LABEL_OWN.SHC_TYPE_ID.nextval from dual",
+								  keyProperty="shcTypeId", before=true, resultType=int.class) 
+								  int insertSHCType(SHCType shcType);
+						 
+						 @Update("update label_own.SHC_TYPE set name_tx = #{nameTx}, active_fl = #{activeFl}, update_user_id = #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE) "
+								 + "where shc_type_id = #{shcTypeId}") void updateSHCType(SHCType shcType);
+						 
+						 @Results(id = "shcTypesById", value = {
+									@Result(property = "shcTypeId", column = "SHC_TYPE_ID"),
+									@Result(property = "nameTx", column = "NAME_TX"),
+									@Result(property = "activeFl", column = "ACTIVE_FL") })						  
+								 @Select(" SELECT SHC_TYPE_ID,NAME_TX,ACTIVE_FL FROM LABEL_OWN.SHC_TYPE where SHC_TYPE_ID = #{shcTypeId} "
+								 ) SHCType getSHCTypeById(Integer shcTypeId);
+						 
+						 @Delete("delete from LABEL_OWN.SHC_TYPE where SHC_TYPE_ID = #{shcTypeId}") int deleteSHCType(Integer shcTypeId);
+						 
+						//#QC44423 CustomerSHC
+		                 @Results(id = "CustomerSHCId", value = {
+		                            @Result(property = "customerSHCID", column = "SHC_ID"),
+		                            @Result(property = "customerSHCTypeID", column = "SHC_TYPE_ID"),
+		                            @Result(property = "customerSHCCode", column = "SHC_CODE") })
+		                @Select("SELECT SHC_ID,SHC_TYPE_ID,SHC_CODE"
+		                        + " FROM LABEL_OWN.CUSTOMER_SHC") List<CustomerSHC>
+		                         getCustomerSHCs();
+
+		                 @Update("update label_own.CUSTOMER_SHC set SHC_TYPE_ID = #{customerSHCTypeID}, SHC_CODE = #{customerSHCCode},UPDATE_USER_ID = #{updateUser.id}, UPDATE_DT = cast(sys_extract_utc(systimestamp) as DATE) "
+		                         + "where SHC_ID = #{customerSHCID}") void updateCustomerSHC(CustomerSHC customerSHC);
+
+		                 @Results(id = "customerSHCsById", value = {
+		                            @Result(property = "customerSHCID", column = "SHC_ID"),
+		                            @Result(property = "customerSHCTypeID", column = "SHC_TYPE_ID"),
+		                            @Result(property = "customerSHCCode", column = "SHC_CODE") })                        
+		                         @Select(" SELECT SHC_ID,SHC_TYPE_ID,SHC_CODE FROM LABEL_OWN.CUSTOMER_SHC where SHC_ID = #{customerSHCID} "
+		                         ) CustomerSHC getCustomerSHCByID(Integer customerSHCID);
+
+		                 @Insert("insert into LABEL_OWN.CUSTOMER_SHC " +
+		                          "(SHC_ID,SHC_TYPE_ID,SHC_CODE,CREATE_DT,CREATE_USER_ID,UPDATE_DT,UPDATE_USER_ID) "
+		                          + "values " +
+		                          "(#{customerSHCID}, #{customerSHCTypeID}, #{customerSHCCode}, "
+		                          +
+		                          "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
+		                          )
+		                 @SelectKey(statement="select LABEL_OWN.SHC_ID.nextval from dual",
+		                          keyProperty="customerSHCID", before=true, resultType=int.class)
+		                          int insertCustomerSHC(CustomerSHC customerSHC);
+		                 @Delete("delete from label_own.CUSTOMER_SHC where SHC_ID = #{customerSHCID}") void deleteCustomerSHC(Integer customerSHCID);
+		                
+		                 @Select("SELECT JOB_ID FROM LABEL_OWN.JOB j WHERE DELIVERY_NO =#{deliveryNo} AND CASE_IDENTIFIER =#{loadNo} AND CREATE_USER_ID =#{userId} AND LABEL_TYPE =#{labelType}")
+		                       	  int getJobIdLM(String deliveryNo,String loadNo,int userId,String labelType);
+		                 @Select("SELECT label_type_id FROM LABEL_OWN.LABEL_TYPE lt WHERE LABEL_TYPE_CD =#{labelTypeCd}")
+                     	  int getLabelTypeIdLM(String labelTypeCd);
+		                 @Select("SELECT label_id FROM LABEL_OWN.LABEL l WHERE LABEL_NM =#{labelName} and LABEL_TYPE_ID=#{labelTypeId}")
+                      	  int getLabelIdLM(String labelName,int labelTypeId);
+		                 @Select("SELECT AOI_LABEL_TYPE_ID FROM LABEL_OWN.LABEL_PACKAGING_TYPE lpt WHERE NAME_TX=#{packageName}")
+                     	  int getPackagingTypeIdLM(String packageName);
+		                 
+		                 @Insert("INSERT INTO AOI_OWN.PRINT_LABEL (ID,PRINTCUSTLABELID,DO,LABELCODE,LABELFORMAT,CPN,APN,PN,DC,LOT,DOQTY,LABELTYPE,PRINTNUM,LABELPRINTQTY,NOOFSETS,SETID,CREATEDON,ISUPDATEDLINE)" 
+		                 		+"values"
+		             			+ "(#{id}, #{printCustLabelId}, #{DO}, #{labelCode, jdbcType=VARCHAR},#{labelFormat, jdbcType=VARCHAR},#{cpn, jdbcType=VARCHAR},#{apn, jdbcType=VARCHAR},#{pn},#{dc, jdbcType=VARCHAR},#{Lot, jdbcType=VARCHAR},#{DoQty, jdbcType=NUMERIC}, #{labelType},#{printNum},0,#{noOfSets},#{setId},cast(sys_extract_utc(systimestamp) as DATE),#{isUpdatedLine})") //QC52910
+		             	@SelectKey(statement = "select AOI_OWN.S_PRINT_LABEL.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
+		             	int insertPrintLabel(PrintLabel printLabel);
+		                 
+		                 @Insert("INSERT INTO AOI_OWN.PRINT_LABEL (ID,PRINTCUSTLABELID,DO,LABELCODE,CPN,APN,PN,DC,LOT,DOQTY,LABELTYPE,PRINTNUM,LABELPRINTQTY,NOOFSETS,SETID,CREATEDON,ISUPDATEDLINE)" 
+			                 		+"values"
+			             			+ "(#{id}, #{printCustLabelId}, #{DO}, #{labelCode, jdbcType=VARCHAR},#{cpn, jdbcType=VARCHAR},#{apn, jdbcType=VARCHAR},#{pn},#{dc, jdbcType=VARCHAR},#{Lot, jdbcType=VARCHAR},#{DoQty, jdbcType=NUMERIC}, #{labelType},#{printNum},0,#{noOfSets},#{setId},cast(sys_extract_utc(systimestamp) as DATE),#{isUpdatedLine})") //QC52910
+			             	@SelectKey(statement = "select AOI_OWN.S_PRINT_LABEL.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
+			             	int insertPrintLabelWebsocket(PrintLabel printLabel);
+
+			                 @Select("select APPROVED_PART_TYPE_ID from LABEL_OWN.APPROVED_PART_TYPE where ACTIVE_FL ='N' " )
+                             List<Integer>getActiveApprovedPartTypeId();
+			                 @Select("select SHC_TYPE_ID from LABEL_OWN.SHC_TYPE where ACTIVE_FL ='N' " )
+			                    List<Integer>getActiveCustomerSHCId();
+			                 //QC44423  JobProcessAudit
+	                         @Results(id = "getProcessAuditName", value = {
+	                                 @Result(property = "processAuditTypeId", column = "PROCESS_AUDIT_TYPE_ID"),
+	                                 @Result(property = "nameTx", column = "NAME_TX")})
+	                                 @Select("select PROCESS_AUDIT_TYPE_ID,NAME_TX from LABEL_OWN.JOB_PROCESS_AUDIT_TYPE where ACTIVE_FL ='Y' " )
+	                                 List<JobProcessAuditType>getFullProcessAuditList();
+	                         
+	                               @Results(id = "searchAudit", value = {
+	                                 @Result(property = "processAuditId", column = "process_audit_id"),
+	                                 @Result(property = "transactionDt", column = "trans_date"),
+	                                 @Result(property = "transactionUser", column = "trans_user"),
+	                                 @Result(property = "jobId", column = "job_id"),
+	                                 @Result(property = "doNo", column = "delivery_no"),
+	                                 @Result(property = "loadNo", column = "LOAD_ID"),
+	                                 @Result(property = "nameTx", column = "process_audit_type"),
+	                                 @Result(property = "notesTx", column = "notes_tx")})
+	                                 @SelectProvider(type = UserSqlBuilder.class, method = "buildAuditSearch")
+	                                 List<JobProcessAudit> getJobProcessAudittable(JobProcessAuditSearch jobProcessAuditSearch); 
+	                               
+	                               
+	                               
+	                               @Results(id = "getPrintLabelById", value = {
+		   			             			@Result(property = "id", column = "ID", id = true),
+		   			             			@Result(property = "printCustLabelId", column = "PRINTCUSTLABELID"),
+		   			             			@Result(property = "DO", column = "DO"),
+		   			             			@Result(property = "labelCode", column = "LABELCODE"),
+		   			             			@Result(property = "labelFormat", column = "LABELFORMAT"),
+		   			             			@Result(property = "cpn", column = "CPN"),
+		   			             			@Result(property = "apn", column = "APN"),
+		   			             			@Result(property = "pn", column = "PN"),
+		   			             			@Result(property = "dc", column = "DC"),
+		   			             			@Result(property = "lot", column = "LOT"),
+		   			             			@Result(property = "DoQty", column = "DOQTY"),
+		   			             			@Result(property = "labelType", column = "LABELTYPE"),
+		   			             			@Result(property = "printNum", column = "PRINTNUM"),
+		   			             			@Result(property = "labelPrintQty", column = "LABELPRINTQTY"),
+		   			             			@Result(property = "noOfSets", column = "NOOFSETS"),
+		   			             			@Result(property = "setId", column = "SETID"),
+		   			             			@Result(property = "vendorLot", column = "VENDORLOT"),
+		   			             			@Result(property = "attribute1", column = "ATTRIBUTE1"),
+		   			             			@Result(property = "attribute2", column = "ATTRIBUTE2"),
+		   			             			@Result(property = "attribute3", column = "ATTRIBUTE3"),
+		   			             			@Result(property = "attribute4", column = "ATTRIBUTE4"),
+		   			             			@Result(property = "attribute5", column = "ATTRIBUTE5"),
+		   			             			@Result(property = "createdOn", column = "CREATEDON"),
+		   			             			@Result(property = "isUpdatedLine", column = "ISUPDATEDLINE"),
+		   			             			@Result(property = "validationResult", column = "VALIDATIONRESULT"),
+		   			             			@Result(property = "failureReason", column = "FAILUREREASON")})
+		                               @Select("select pl.ID,pl.PRINTCUSTLABELID,pl.DO,pl.LABELCODE,pl.LABELFORMAT,pl.CPN,pl.APN,pl.PN,pl.DC,pl.LOT,pl.DOQTY,pl.LABELTYPE,pl.PRINTNUM,"
+		                               		+ "pl.LABELPRINTQTY,pl.NOOFSETS,pl.SETID,pl.VENDORLOT,pl.ATTRIBUTE1,pl.ATTRIBUTE2,pl.ATTRIBUTE3,pl.ATTRIBUTE4,pl.ATTRIBUTE5,"
+		                               		+ "pl.CREATEDON,pl.ISUPDATEDLINE,pl.VALIDATIONRESULT,pl.FAILUREREASON from AOI_OWN.PRINT_LABEL pl where pl.id = #{aoiIid}")
+		                               PrintLabel getAOIRecord(Integer aoiIid);
+	                               
+	                            //QC44423 Veoneer Part
+	                               
+	                               @Select("SELECT SHC_ID"
+	   	   		                        + " FROM LABEL_OWN.CUSTOMER_SHC" +  " WHERE SHC_CODE=#{shcId}") 
+	   	   		                List<String> getCustomerSHCCode(String shcId);
+	                               
+	                               @Results(id = "getApprovedPartByPartNo", value = {
+		   			             			@Result(property = "approvedPartId", column = "APPROVED_PART_ID", id = true),
+		   			             			@Result(property = "partNumber", column = "PART_NUMBER"),		 	             			
+		   			             			@Result(property = "partMfgId", column = "PART_MFG_ID"),
+		   			             			@Result(property = "custPartNo", column = "CUST_PART_NO"),
+		   			             			@Result(property = "supplierCode", column = "SUPPLIER_CODE")})   
+	   	   		             @Select("SELECT APPROVED_PART_ID,PART_NUMBER,PART_MFG_ID,CUST_PART_NO,SUPPLIER_CODE"
+	            						+ " FROM LABEL_OWN.APPROVED_PART" + " WHERE ACTIVE_FL = 'Y' AND PART_NUMBER=#{partNumber,jdbcType=VARCHAR} AND PART_MFG_ID=#{mfgCode,jdbcType=VARCHAR} AND CUST_PART_NO=#{customerPartNo,jdbcType=VARCHAR} AND SUPPLIER_CODE=#{supplierCode,jdbcType=VARCHAR}")
+	                               ApprovedPart getVeoneerPartNumbers(String partNumber,String mfgCode, String customerPartNo,String supplierCode); //QC52909
+	   	                               
+	                          	 @Insert("insert into label_own.job_hist" +
+	                       			  "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, seconds_diff, "
+	                       			  + "create_dt, create_user_id, completed_dt, completed_user_id,shc_cd,ship_from_company_cd,job_status_id,load_id,label_type) "
+	                       			  + "select" +
+	                       			 " job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, (cast(sys_extract_utc(systimestamp) as DATE) - create_dt)*24*60*60 AS DIFF,"
+	                       			 + " create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{userId,jdbcType=INTEGER}, shc_cd,#{site,jdbcType=VARCHAR},#{jobStatusId,jdbcType=INTEGER}, #{loadId,jdbcType=VARCHAR},label_type "
+	                       			  +" from label_own.job where job_id = #{jobId,jdbcType=INTEGER}" )
+	                       			  @SelectKey(statement="select max(job_id) from label_own.job_hist",
+	                       			  keyProperty="id", before=true, resultType=int.class) int insertJobHistory(int jobId ,String loadId,int jobStatusId, int userId,String site);
+	                          	 
+	                          	 @Insert("insert into label_own.job_process_audit" +
+		                       			  "(PROCESS_AUDIT_ID,job_id, PROCESS_AUDIT_TYPE_ID, TRANSACTION_USER_ID, TRANSACTION_DT, NOTES_TX, CREATE_DT, CREATE_USER_ID) "
+		                       			  + "select" +
+		                       			 "#{id},job_id,#{processAudit,jdbcType=INTEGER}, #{userId,jdbcType=INTEGER}, cast(sys_extract_utc(systimestamp) as DATE), #{notes,jdbcType=VARCHAR}, create_dt, create_user_id "
+		                       			  +" from label_own.job_hist where job_id = #{jobId,jdbcType=INTEGER}" )
+	                          	@SelectKey(statement = "select LABEL_OWN.PROCESS_AUDIT_ID.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
+		                          	int insertJobProcessAudit(int jobId , int userId, int processAudit, String notes);
+	                          	
+//	                          	 QC44423 Veoneer part ends      
+	                          	
+	                          	//CR52095
+	                          	@Select("SELECT * FROM AOI_OWN.print_label WHERE DO=#{loadNo} AND LABELFORMAT =#{labelFormat}")
+	                          	List<PrintLabel> getLoadnoLabelRecord(String loadNo,String labelFormat);
+	                          	@Select("SELECT * FROM AOI_OWN.print_label WHERE DO=#{loadNo}")
+	                     		List<PrintLabel> getLoadnoLRecordTest(String loadNo);
+	                          	
+	                          //Job History Status
+	                          	 @Results(id = "searchStatus", value = {
+		                                 @Result(property = "jobId", column = "job_id"),
+		                                 @Result(property = "loadNmbr", column = "load_id"),
+		                                 @Result(property = "dlvryNo", column = "delivery_no"),
+		                                 @Result(property = "dlvryLnNo", column = "delivery_line_no"),
+		                                 @Result(property = "currentStatus", column = "name_tx"),
+		                                 @Result(property = "createUserNm", column = "createuser_nm"),
+		                                 @Result(property = "createDt", column = "statuscreate_dt"),
+		                                 @Result(property = "completeUserNm", column = "completeuser_nm"),
+		                                 @Result(property = "completeDt", column = "statuscompleted_dt")})
+	                          	 		@SelectProvider(type = UserSqlBuilder.class, method = "buildStatusSearch")
+		                                  List<JobHistoryStatus> getJobHistoryStatustable(JobHistoryStatusSearch jobHistoryStatusSearch);
+	                          	 
+	                          	 @Update("update label_own.JOB_HIST set job_status_id = #{statuschangeId} "
+	        							 + "where job_id = #{jobId}") void updateCurrentStatus(JobHistoryStatus jobHistoryStatus);
+	                          	 
+	                          	 @Insert("insert into label_own.job_hist" +
+	                       			  "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, seconds_diff, "
+	                       			  + "create_dt, create_user_id, completed_dt, completed_user_id,shc_cd,load_id,label_type) "
+	                       			  + "select" +
+	                       			 " job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, (cast(sys_extract_utc(systimestamp) as DATE) - create_dt)*24*60*60 AS DIFF,"
+	                       			 + " create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{userId,jdbcType=INTEGER}, shc_cd,case_identifier,label_type "
+	                       			  +" from label_own.job where job_id = #{jobId,jdbcType=INTEGER}" )
+	                       			  @SelectKey(statement="select max(job_id) from label_own.job_hist",
+	                       			  keyProperty="id", before=true, resultType=int.class) int insertJobHistLm(int jobId, int createUserId, int userId); //Added new columns for QC44423
+	                          	 
+	                          	 @Insert("insert into label_own.job_hist" +
+	                       			  "(job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, seconds_diff, "
+	                       			  + "create_dt, create_user_id, completed_dt, completed_user_id,shc_cd,ship_from_company_cd,load_id,label_type,job_status_id) "
+	                       			  + "select" +
+	                       			 " job_id, delivery_no, delivery_line_no, bill_to_acct_no, ship_to_acct_no, sent_to_lsc_fl, sent_to_wms_fl, (cast(sys_extract_utc(systimestamp) as DATE) - create_dt)*24*60*60 AS DIFF,"
+	                       			 + " create_dt, create_user_id,cast(sys_extract_utc(systimestamp) as DATE), #{userId,jdbcType=INTEGER}, shc_cd,#{site,jdbcType=VARCHAR},case_identifier,label_type,#{jobStatusId,jdbcType=INTEGER} "
+	                       			  +" from label_own.job where job_id = #{jobId,jdbcType=INTEGER}" )
+	                       			  @SelectKey(statement="select max(job_id) from label_own.job_hist",
+	                       			  keyProperty="id", before=true, resultType=int.class) int insertCancelJobHist(int jobId, int userId,String site,int jobStatusId); //Added new columns for QC44423
+	                          	//QC#44423 end
 }

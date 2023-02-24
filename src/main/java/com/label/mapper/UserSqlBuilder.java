@@ -7,6 +7,8 @@ import java.util.Date;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.jdbc.SQL;
 
+import com.label.form.JobHistoryStatusSearch;
+import com.label.form.JobProcessAuditSearch;
 import com.label.form.LabelPrintHistorySearch;
 import com.label.form.LabelReportSearchFilter;
 import com.label.form.UpdateLabelSearch;
@@ -137,7 +139,7 @@ public class UserSqlBuilder {
 //	}
 	// DC : 41084
 		public static String buildreportOneSearch(final LabelReportSearchFilter searchFilter) {
-		return new SQL() {
+			return new SQL() {
 				{
 				//47682
 					SELECT("to_char(jh.completed_dt,'MM/DD/YYYY') as job_date, u.first_nm||' '||u.last_nm as user_name,"
@@ -254,7 +256,6 @@ public class UserSqlBuilder {
 					ORDER_BY("1, 2");
 				}
 			}.toString();
-			
 		}
 		
 	// DC : 41084
@@ -390,6 +391,7 @@ public class UserSqlBuilder {
 				//		+", w.warehouse_cd as whs_cd, phd.sold_to_acct_no"); //QC 47471 Added warehouse code and sold to account no
 						+", jh.ship_from_company_cd as whs_cd, phd.sold_to_acct_no"); //QC 49515 warehouse code table changed
 				
+				
 				/*
 				 * FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label l,label_own.label_packaging_xref px,"
 				 * +
@@ -459,6 +461,7 @@ public class UserSqlBuilder {
 						+", phd.LABEL_QT as qty_printed "
 						//+", w.warehouse_cd as whs_cd, phd.sold_to_acct_no"); //QC 47471 Added warehouse code and sold to account no
 						+", jh.ship_from_company_cd as whs_cd, phd.sold_to_acct_no"); //QC 49515 warehouse code table changed
+				
 				
 				/*
 				 * FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label l,label_own.label_packaging_xref px,"
@@ -575,7 +578,6 @@ public class UserSqlBuilder {
 			}
 		}.toString();
 	}
-	
 	public static String buildLabelPrintHistDeliveryByLoadNo(String caseIdentifier, String deliveryNo, String deliveryLineNo) {
 		return new SQL() {
 			{
@@ -597,4 +599,66 @@ public class UserSqlBuilder {
 			}
 		}.toString();
 	}
+//	QC44423
+	public static String buildAuditSearch(final JobProcessAuditSearch jobProcessAuditSearch) {
+		return new SQL() {
+			{
+				SELECT("TO_CHAR(jpa.transaction_dt, 'MM/DD/YYYY') AS trans_date, jpa.process_audit_id,jpa.job_id,jpa.notes_tx,jh.LOAD_ID,jh.delivery_no,jpat.name_tx AS process_audit_type,"
+						+ "u.first_nm||' '||u.last_nm as trans_user");
+				
+			
+				FROM("label_own.job_process_audit jpa,label_own.job_hist jh,label_own.job_process_audit_type jpat,"
+						+ "label_own.users u"); 
+				
+				WHERE("jh.job_id = jpa.job_id");
+				WHERE("jpa.process_audit_type_id = jpat.process_audit_type_id"); 
+				WHERE("jpa.transaction_user_id = u.user_id");
+				WHERE("jpat.active_fl ='Y'");
+				
+				
+				
+				if (jobProcessAuditSearch != null) {
+					if(jobProcessAuditSearch.getProcessAuditTypeID()!=null && !jobProcessAuditSearch.getProcessAuditTypeID().equalsIgnoreCase("ALL")) {
+						WHERE("jpa.PROCESS_AUDIT_TYPE_ID="+jobProcessAuditSearch.getProcessAuditTypeID());
+					}
+					if(jobProcessAuditSearch.getFromdatepicker() != null && jobProcessAuditSearch.getTodatepicker()!=null) {
+						DateFormat dateFormat = new SimpleDateFormat("MM/dd/yyyy"); 
+						String fromDate=dateFormat.format(jobProcessAuditSearch.getFromdatepicker());
+						String toDate=dateFormat.format(jobProcessAuditSearch.getTodatepicker());
+						WHERE("jpa.transaction_dt between TO_DATE('"+fromDate+" 00:00:01','MM/DD/YYYY HH24:MI:SS') AND TO_DATE('"+toDate+" 23:59:59','MM/DD/YYYY HH24:MI:SS') ");
+					}
+					if(jobProcessAuditSearch.getLoadNumberSearch()!=null && !jobProcessAuditSearch.getLoadNumberSearch().equalsIgnoreCase("")) {
+						WHERE("jh.LOAD_ID='"+jobProcessAuditSearch.getLoadNumberSearch()+"'");
+					}
+					
+					if(jobProcessAuditSearch.getDoNumber()!=null && !jobProcessAuditSearch.getDoNumber().equalsIgnoreCase("")) {
+						WHERE("jh.delivery_no="+jobProcessAuditSearch.getDoNumber());
+					}
+				}
+			}
+		}.toString();
+	}
+	
+	 public static String buildStatusSearch(final JobHistoryStatusSearch jobHistoryStatusSearch) {
+			return new SQL() {
+				{
+					SELECT("TO_CHAR(jh.create_dt, 'yyyy-mm-dd hh:mm:ss') AS statuscreate_dt,jh.job_id, jh.load_id, jh.delivery_no, jh.delivery_line_no, jst.name_tx, u.first_nm||' '||u.last_nm as createuser_nm,"
+							+ "u1.first_nm||' '||u1.last_nm as completeuser_nm, TO_CHAR(jh.completed_dt, 'yyyy-mm-dd hh:mm:ss') AS statuscompleted_dt");
+					
+				
+					FROM("LABEL_OWN.JOB_HIST jh,LABEL_OWN.JOB_STATUS_TYPE jst,"
+							+ "label_own.users u,label_own.users u1"); 
+					
+					WHERE("jh.JOB_STATUS_ID = jst.JOB_STATUS_ID");
+					WHERE("jh.CREATE_USER_ID = u.USER_ID"); 
+					WHERE("jh.COMPLETED_USER_ID = u1.USER_ID");
+				
+				if (jobHistoryStatusSearch != null) {
+					if(jobHistoryStatusSearch.getLoadNmbrSearch()!=null && !jobHistoryStatusSearch.getLoadNmbrSearch().equalsIgnoreCase("")) {
+						WHERE("jh.LOAD_ID='"+jobHistoryStatusSearch.getLoadNmbrSearch()+"'");
+					}
+				}ORDER_BY("jh.create_dt");
+			}
+		}.toString();
+}
 }

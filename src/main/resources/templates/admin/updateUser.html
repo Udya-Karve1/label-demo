@@ -87,7 +87,7 @@
 									</div>
 									<div class="form-group">
 										<label for="userRoleId" class="font-weight-bold" th:text="#{role}">Role</label>
-										<select class="form-control" id="userRoleId" required>
+										<select class="form-control" id="userRoleId" onchange="getSelectValue();" required>
 											<option value="" th:text="#{select.role}">Select Role</option>
 											<option th:each="userRole: ${userRoleList}" th:value="${userRole.id}" th:text="${userRole.name}"></option>
 										</select>
@@ -106,8 +106,8 @@
 							<table id="userOperationTable" class="table table-striped table-bordered compact" style="width:100%">
 								<thead>
 									<tr>
-										<th th:text="#{select}">Select</th>
-										<th th:text="#{add.operation.to.role}">Additional Operations to the Role</th>
+					<!-- 				<th th:text="#{select}">Select</th>  -->
+										<th th:text="#{add.operation.to.role}">Operations for the selected Role</th>
 									</tr>
 								</thead>
 							</table>
