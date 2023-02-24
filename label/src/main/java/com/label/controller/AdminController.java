@@ -26,11 +26,17 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
+import com.label.domain.ApprovedPart;
+import com.label.domain.ApprovedPartType;
 import com.label.domain.CodeName;
+import com.label.domain.CustomerSHC;
 import com.label.domain.DateCodeStartDates;
 import com.label.domain.EnvironmentProperty;
 import com.label.domain.JobAudit;
 import com.label.domain.JobData;
+import com.label.domain.JobHistoryStatus;
+import com.label.domain.JobProcessAuditType;
+import com.label.domain.JobStatusType;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
 import com.label.domain.LabelMap;
@@ -38,6 +44,7 @@ import com.label.domain.LabelPackagingType;
 import com.label.domain.LabelPrinter;
 import com.label.domain.LabelSerialNoAttrib;
 import com.label.domain.LabelTypeField;
+import com.label.domain.SHCType;
 import com.label.domain.User;
 import com.label.domain.Warehouse;
 import com.label.form.UpdateLabelSearch;
@@ -48,6 +55,14 @@ import com.label.service.ServerEnvironmentUtil;
 import com.label.springconfig.YAMLConfig;
 import com.label.webservice.ECCShipLabelInstructionsVSClient;
 import com.label.webservice.LdapPersonVSClient;
+import java.io.IOException;
+import org.springframework.ui.ModelMap;
+import com.label.domain.JobProcessAudit;
+import com.label.form.JobHistoryStatusSearch;
+import com.label.form.JobProcessAuditSearch;
+import com.opencsv.CSVWriter;
+
+
 
 @Controller
 public class AdminController {
@@ -211,7 +226,7 @@ public class AdminController {
 	}
 
 	@RequestMapping(value = "/admin/updateLabel")
-	// @PreAuthorize("hasAuthority('EDLAB')")
+	@PreAuthorize("hasAuthority('LM')") //QC44423
 	public ModelAndView updateLabel(Model model) {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
@@ -424,7 +439,7 @@ public class AdminController {
 	}
 
 	@RequestMapping(value = "/admin/updateUser")
-	// @PreAuthorize("hasAuthority('EDUSR')")
+	@PreAuthorize("hasAuthority('UM')") //QC44423
 	public ModelAndView updateUser(Model model) {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
@@ -463,25 +478,20 @@ public class AdminController {
 		List<String> errorMessages = new ArrayList<String>();
 		List<String> successMessages = new ArrayList<String>();
 
-		List<CodeName> operationList = new ArrayList<CodeName>();
-		saveUser.setOperationList(operationList);
-		String userOperationIdListJSON = request.getParameter("userOperationIdListJSON");
-		if (StringUtils.isNotBlank(userOperationIdListJSON)) {
-			try {
-				JSONArray userOperationIdListArray = new JSONArray(userOperationIdListJSON);
-				for (int i = 0; i < userOperationIdListArray.length(); i++) {
-					CodeName operation = new CodeName();
-					operation.setId(userOperationIdListArray.getInt(i));
-					operationList.add(operation);
-				}
-			} catch (Exception e) {
-				log.error("Problem parsing JSON string for operation IDs", e);
-				errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
-				errorMessages.add(e.toString());
-			}
-		}
+		/* commented for QC44423
+		 * List<CodeName> operationList = new ArrayList<CodeName>();
+		 * saveUser.setOperationList(operationList); String userOperationIdListJSON =
+		 * request.getParameter("userOperationIdListJSON"); if
+		 * (StringUtils.isNotBlank(userOperationIdListJSON)) { try { JSONArray
+		 * userOperationIdListArray = new JSONArray(userOperationIdListJSON); for (int i
+		 * = 0; i < userOperationIdListArray.length(); i++) { CodeName operation = new
+		 * CodeName(); operation.setId(userOperationIdListArray.getInt(i));
+		 * operationList.add(operation); } } catch (Exception e) {
+		 * log.error("Problem parsing JSON string for operation IDs", e);
+		 * errorMessages.add(messageSource.getMessage("error.contact.support", null,
+		 * user.getLocale())); errorMessages.add(e.toString()); } }
+		 */
 
-		if (errorMessages.isEmpty()) {
 			User exisitngUser = labelDao.getUserByAvnetGlobalUserId(saveUser.getAvnetGlobalUserId(),
 					user.getLanguage().getId());
 			if (saveUser.getId() == null) {
@@ -513,7 +523,7 @@ public class AdminController {
 				labelDao.updateUser(saveUser);
 				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
 			}
-		}
+		
 
 		if (!errorMessages.isEmpty())
 			map.put("errorMessages", errorMessages);
@@ -691,6 +701,7 @@ public class AdminController {
 	}
 
 	@RequestMapping(value = "/admin/getPackagingTypes")
+	@PreAuthorize("hasAuthority('PTM')") //QC44423
 	public ModelAndView getPackagingTypes(Model model) {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
@@ -798,6 +809,7 @@ public class AdminController {
 	}
 
 	@RequestMapping(value = "/admin/getlabelPrinter")
+	@PreAuthorize("hasAuthority('PM')") //QC44423
 	public ModelAndView getLabelPrinter(Model model) {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
@@ -909,6 +921,7 @@ public class AdminController {
 	 */
 	/* Controller methods for Label field type */
 	@RequestMapping(value = "/admin/getlabeltypefield")
+	@PreAuthorize("hasAuthority('LFM')") //QC44423
 	public ModelAndView getLabelFieldType(Model model) {
 		User user = labelDao.getAuthenticatedlUser();
 		Map<String, Object> params = new HashMap<>();
@@ -1324,8 +1337,7 @@ public class AdminController {
 			return map;
 		}
 //			QC49345 end 
-
-		//QC#49333 start
+//QC#49333 start
 		@RequestMapping(value = "/admin/getLabelSerialNoAttrib")
 		@ResponseBody
 		public Map<String, Object> getLabelSerialNoAttrib(@RequestParam(name = "labelId") Integer labelId) {
@@ -1379,4 +1391,701 @@ public class AdminController {
 			return map;
 		}
 		//QC#49333 end
+		// QC44423 start
+				@RequestMapping(value = "/admin/getApprovedPart")
+				@PreAuthorize("hasAuthority('AEAP')")
+				public ModelAndView getApprovedParts(Model model) {
+					User user = labelDao.getAuthenticatedlUser();
+					Map<String, Object> params = new HashMap<>();
+					params.put("themeTxPath", user.getThemeTxPath());
+					params.put("approvedParts", labelDao.getApprovedPartsList());
+					return new ModelAndView("admin/approvedPart", params);
+				}
+
+				@RequestMapping(value = "/admin/getUpdatedApprovedPart")
+				@ResponseBody
+				public Map<String, Object> getUpdatedApprovedPart() {
+					// User user = labelDao.getAuthenticatedlUser();
+					Map<String, Object> params = new HashMap<String, Object>();
+					params.put("approvedParts", labelDao.getApprovedPartsList());
+				    params.put("activeApprovedPartTypeId", labelDao.getActiveApprovedPartTypeId());
+					return params;
+				}
+
+				@RequestMapping(value = "/admin/getApprovedPartById")
+				@ResponseBody
+				public Map<String, Object> getApprovedPartById(@RequestParam(name = "approvedPartId") Integer approvedPartId) {
+					User user = labelDao.getAuthenticatedlUser();
+					Map<String, Object> map = new HashMap<>();
+					List<String> errorMessages = new ArrayList<String>();
+					List<String> successMessages = new ArrayList<String>();
+					try {
+						map.put("approvedPart", labelDao.getApprovedPartById(approvedPartId));
+					} catch (Exception e) {
+						log.error("Problem in getting Approved Part", e);
+						errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+					}
+					if (!errorMessages.isEmpty())
+						map.put("errorMessages", errorMessages);
+					if (!successMessages.isEmpty())
+						map.put("successMessages", successMessages);
+
+					return map;
+				}
+
+				@RequestMapping(value = "/admin/saveApprovedPart")
+				@ResponseBody
+				public Map<String, Object> saveApprovedPart(@ModelAttribute ApprovedPart approvedPart, HttpServletRequest request) {
+					User user = labelDao.getAuthenticatedlUser();
+					Map<String, Object> map = new HashMap<>();
+
+					List<String> errorMessages = new ArrayList<String>();
+					List<String> successMessages = new ArrayList<String>();
+					if (approvedPart.getPartNumber() == null || approvedPart.getApprovedPartTypeId() == null
+							|| approvedPart.getCustPartNo() == null || approvedPart.getPartMfgId() == null
+							|| approvedPart.getSupplierCode() == null) {
+						errorMessages.add(messageSource.getMessage("blank.empty.package.name", new Object[] {}, user.getLocale()));
+					}
+					try {
+
+						if (approvedPart.getApprovedPartId() == null) {
+							approvedPart.setCreateUser(user);
+							approvedPart.setUpdateUser(user);
+							labelDao.insertApprovedPart(approvedPart);
+
+							successMessages.add(messageSource.getMessage("add.successful", null, user.getLocale()));
+						} else {
+
+							approvedPart.setUpdateUser(user);
+							labelDao.updateApprovedPart(approvedPart);
+
+							successMessages.add(messageSource.getMessage("update.successful", null, user.getLocale()));
+						}
+					} catch (Exception e) {
+						log.error("Problem in saving Approved Part", e);
+						errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+					}
+
+					if (!errorMessages.isEmpty())
+						map.put("errorMessages", errorMessages);
+					if (!successMessages.isEmpty())
+						map.put("successMessages", successMessages);
+					return map;
+				}
+
+				@RequestMapping(value = "/admin/deleteApprovedPart")
+				@ResponseBody
+				public Map<String, Object> deleteApprovedPart(@RequestParam(name = "approvedPartId") Integer approvedPartId) {
+					User user = labelDao.getAuthenticatedlUser();
+					Map<String, Object> map = new HashMap<>();
+
+					List<String> errorMessages = new ArrayList<String>();
+					List<String> successMessages = new ArrayList<String>();
+					try {
+						if (approvedPartId == null) {
+							errorMessages.add("ApprovedPart Id cannot be null");
+
+						} else {
+							labelDao.deleteApprovedPart(approvedPartId);
+							  successMessages.add(messageSource.getMessage("delete.successful", null, user.getLocale()));
+						}
+					} catch (Exception e) {
+						log.error("Problem in deleting Approved Part", e);
+						errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+					}
+
+					if (!errorMessages.isEmpty())
+						map.put("errorMessages", errorMessages);
+					if (!successMessages.isEmpty())
+						map.put("successMessages", successMessages);
+					return map;
+				}
+				@RequestMapping(value = "/admin/getProcessAuditType")
+				@PreAuthorize("hasAuthority('JPAT')")
+				public ModelAndView getProcessAuditTypes(Model model) {
+					User user = labelDao.getAuthenticatedlUser();
+					Map<String, Object> params = new HashMap<>();
+					params.put("themeTxPath", user.getThemeTxPath());
+					params.put("auditTypes", labelDao.getJobProcessAuditType());
+					return new ModelAndView("admin/jobProcessAuditType", params);
+				}
+				@RequestMapping(value = "/admin/getUpdatedProcessAuditTypes")
+				@ResponseBody
+				public Map<String, Object> getUpdatedProcessAuditType() {
+					// User user = labelDao.getAuthenticatedlUser();
+					Map<String, Object> params = new HashMap<String, Object>();
+					params.put("auditTypes", labelDao.getJobProcessAuditType());
+					return params;
+				}
+				@RequestMapping(value = "/admin/getAuditTypeById")
+				@ResponseBody
+				public Map<String, Object> getAuditTypeById(@RequestParam(name = "processAuditTypeId") Integer processAuditTypeId) {
+					User user = labelDao.getAuthenticatedlUser();
+					Map<String, Object> map = new HashMap<>();
+					List<String> errorMessages = new ArrayList<String>();
+					List<String> successMessages = new ArrayList<String>();
+					try {
+						map.put("jobProcessAuditType", labelDao.getAuditTypeById(processAuditTypeId));
+					} catch (Exception e) {
+						log.error("Problem in getting Audit Type", e);
+						errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+					}
+					if (!errorMessages.isEmpty())
+						map.put("errorMessages", errorMessages);
+					if (!successMessages.isEmpty())
+						map.put("successMessages", successMessages);
+
+					return map;
+				}
+				@RequestMapping(value = "/admin/saveAuditType")
+				@ResponseBody
+				public Map<String, Object> saveAuditTypes(@ModelAttribute JobProcessAuditType jobProcessAuditType, HttpServletRequest request) {
+					User user = labelDao.getAuthenticatedlUser();
+					Map<String, Object> map = new HashMap<>();
+
+					List<String> errorMessages = new ArrayList<String>();
+					List<String> successMessages = new ArrayList<String>();
+					if (jobProcessAuditType.getNameTx()==null) {
+						errorMessages.add(messageSource.getMessage("blank.empty.package.name", new Object[] {}, user.getLocale()));
+					}
+					try {
+
+						if (jobProcessAuditType.getProcessAuditTypeId() == null) {
+							jobProcessAuditType.setCreateUser(user);
+							jobProcessAuditType.setUpdateUser(user);
+							labelDao.insertAuditType(jobProcessAuditType);
+
+							successMessages.add(messageSource.getMessage("add.successful", null, user.getLocale()));
+						} else {
+
+							jobProcessAuditType.setUpdateUser(user);
+							labelDao.updateAuditType(jobProcessAuditType);
+
+							successMessages.add(messageSource.getMessage("update.successful", null, user.getLocale()));
+						}
+					} catch (Exception e) {
+						log.error("Problem in saving Audit Type", e);
+						errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+					}
+
+					if (!errorMessages.isEmpty())
+						map.put("errorMessages", errorMessages);
+					if (!successMessages.isEmpty())
+						map.put("successMessages", successMessages);
+					return map;
+				}
+				@RequestMapping(value = "/admin/deleteAuditType")
+				@ResponseBody
+				public Map<String, Object> deleteAuditType(@RequestParam(name = "processAuditTypeId") Integer processAuditTypeId) {
+					User user = labelDao.getAuthenticatedlUser();
+					Map<String, Object> map = new HashMap<>();
+
+					List<String> errorMessages = new ArrayList<String>();
+					List<String> successMessages = new ArrayList<String>();
+					try {
+						if (processAuditTypeId == null) {
+							errorMessages.add("processAuditType Id cannot be null");
+
+						} else {
+							labelDao.deleteAuditType(processAuditTypeId);
+							successMessages.add(messageSource.getMessage("delete.successful", null, user.getLocale()));
+						}
+					} catch (Exception e) {
+						log.error("Problem in deleting Audit Type", e);
+						errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+					}
+
+					if (!errorMessages.isEmpty())
+						map.put("errorMessages", errorMessages);
+					if (!successMessages.isEmpty())
+						map.put("successMessages", successMessages);
+					return map;
+				}
+				@RequestMapping(value = "/admin/getApprovedPartTypes")
+				@PreAuthorize("hasAuthority('APT')")
+				public ModelAndView getApprovedPartType(Model model) {
+				User user = labelDao.getAuthenticatedlUser();
+				Map<String, Object> params = new HashMap<>();
+				params.put("themeTxPath", user.getThemeTxPath());
+
+				params.put("approvedPartTypes", labelDao.getApprovedPartTypeList());
+
+				return new ModelAndView("admin/ApprovedPartType", params);
+				}
+				@RequestMapping(value = "/admin/getUpdatedApprovedPartType")
+				@ResponseBody
+				public Map<String, Object> getUpdatedApprovedPartType() {
+				//User user = labelDao.getAuthenticatedlUser();
+				Map<String, Object> params = new HashMap<String,Object>();
+
+				params.put("approvedPartTypes", labelDao.getApprovedPartTypeList());
+				return params;
+				}
+				@RequestMapping(value = "/admin/saveApprovedPartType")
+				@ResponseBody
+				public Map<String,Object> saveApprovedPartType(@ModelAttribute ApprovedPartType approvedPartType, HttpServletRequest request) {
+				User user = labelDao.getAuthenticatedlUser();
+				Map<String, Object> map = new HashMap<>();
+
+				List<String> errorMessages = new ArrayList<String>();
+				List<String> successMessages = new ArrayList<String>();
+				
+				if(approvedPartType.getPartTypeName() == null) {
+				errorMessages.add(messageSource.getMessage("blank.empty.package.name", new Object []{}, user.getLocale()));
+				}
+				try {		
+				if(approvedPartType.getApprovedPartTypeId() == null) {
+				approvedPartType.setCreateUser(user);
+				approvedPartType.setUpdateUser(user);
+				labelDao.insertApprovedPartType(approvedPartType);
+				successMessages.add(messageSource.getMessage("add.successful", null, user.getLocale()));
+				} else {
+
+				approvedPartType.setUpdateUser(user);
+				labelDao.updateApprovedPartType(approvedPartType);
+
+				successMessages.add(messageSource.getMessage("update.successful", null, user.getLocale()));
+				}
+				}
+				 catch (Exception e) {
+						log.error("Problem in saving Approved Part Type", e);
+						errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+					}
+
+
+				if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+				if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+				return map;
+				}
+				@RequestMapping(value = "/admin/getAllApprovedPartType")
+				@ResponseBody
+				public Map<String, Object> getAllApprovedPartType() {
+				User user = labelDao.getAuthenticatedlUser();
+				Map<String, Object> map = new HashMap<>();
+				List<ApprovedPartType> approvedPartTypeList=labelDao.getAllApprovedPartType();
+				map.put("approvedPartTypeList", approvedPartTypeList);
+
+				return map;
+				}
+				@RequestMapping(value = "/admin/getApprovedById")
+				@ResponseBody
+				public Map<String, Object> getApprovedById(@RequestParam(name="approvedPartTypeId") Integer approvedPartTypeId) {
+				User user = labelDao.getAuthenticatedlUser();
+				Map<String, Object> map = new HashMap<>();
+
+				map.put("approvedPartType", labelDao.getApprovedbyId(approvedPartTypeId));
+
+				return map;
+				}
+				@RequestMapping(value = "/admin/deleteApprovedPartType")
+				@ResponseBody
+				public Map<String,Object> deleteApprovedPartType(@RequestParam(name="approvedPartTypeId") Integer approvedPartTypeId) {
+				User user = labelDao.getAuthenticatedlUser();
+				Map<String, Object> map = new HashMap<>();
+
+				List<String> errorMessages = new ArrayList<String>();
+				List<String> successMessages = new ArrayList<String>();
+				try {
+					if (approvedPartTypeId == null) {
+						errorMessages.add("Packaging Id cannot be null");
+
+					} else {
+						labelDao.deleteApprovedPartType(approvedPartTypeId);
+						successMessages.add(messageSource.getMessage("delete.successful", null, user.getLocale()));
+					}
+				} catch (Exception e) {
+					log.error("Problem in deleting Approved Part type", e);
+					errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+				}
+
+				if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+				if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+				return map;
+				}
+
+				// QC44423 end
+//				QC44423 start SHC Type CRUD
+				@RequestMapping(value = "/admin/getSHCTypeCode")
+				@PreAuthorize("hasAuthority('SHCT')")
+				public ModelAndView getVeoneerCode(Model model) {
+					User user = labelDao.getAuthenticatedlUser();
+					Map<String, Object> params = new HashMap<>();
+					params.put("themeTxPath", user.getThemeTxPath());
+					
+					params.put("shcTypes", labelDao.getSHCTypeList());
+					
+					return new ModelAndView("admin/shcType", params);
+				} 
+				@RequestMapping(value = "/admin/getUpdatedSHCType")
+				@ResponseBody
+				public Map<String, Object> getUpdatedSHCType() {
+					// User user = labelDao.getAuthenticatedlUser();
+					Map<String, Object> params = new HashMap<String, Object>();
+
+					params.put("shcTypes", labelDao.getSHCTypeList());
+					return params;
+				}
+				@RequestMapping(value = "/admin/saveSHCType")
+				@ResponseBody
+				public Map<String,Object> saveSHCType(@ModelAttribute SHCType shcType,  HttpServletRequest request) {
+					User user = labelDao.getAuthenticatedlUser();
+					Map<String, Object> map = new HashMap<>();
+					
+					List<String> errorMessages = new ArrayList<String>();
+					List<String> successMessages = new ArrayList<String>();
+					if(shcType.getNameTx() == null) {
+						errorMessages.add(messageSource.getMessage("blank.empty.package.name", new Object []{}, user.getLocale()));
+					}
+					
+					try {
+						if(shcType.getShcTypeId() == null) {
+							shcType.setCreateUser(user);
+							shcType.setUpdateUser(user);
+							labelDao.insertSHCType(shcType);
+							
+							successMessages.add(messageSource.getMessage("add.successful", null, user.getLocale()));
+						} else {
+							
+							shcType.setUpdateUser(user);
+							labelDao.updateSHCType(shcType);
+							
+							successMessages.add(messageSource.getMessage("update.successful", null, user.getLocale()));
+						}
+					} catch (Exception e) {
+						log.error("Problem in saving SHC Type", e);
+						errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+					}
+					if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+					if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+					return map;
+				}
+				@RequestMapping(value = "/admin/getSHCTypeById")
+				@ResponseBody
+				public Map<String, Object> getSHCTypeById(@RequestParam(name = "shcTypeId") Integer shcTypeId) {
+					User user = labelDao.getAuthenticatedlUser();
+					Map<String, Object> map = new HashMap<>();
+					List<String> errorMessages = new ArrayList<String>();
+					List<String> successMessages = new ArrayList<String>();
+					try {
+						map.put("shcType", labelDao.getSHCTypeById(shcTypeId));
+					} catch (Exception e) {
+						log.error("Problem in getting SHC Type", e);
+						errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+					}
+					if (!errorMessages.isEmpty())
+						map.put("errorMessages", errorMessages);
+					if (!successMessages.isEmpty())
+						map.put("successMessages", successMessages);
+
+					return map;
+				}
+				@RequestMapping(value = "/admin/deleteSCHTpye")
+				@ResponseBody
+				public Map<String, Object> deleteSCHTpye(@RequestParam(name = "shcTypeId") Integer shcTypeId) {
+					User user = labelDao.getAuthenticatedlUser();
+					Map<String, Object> map = new HashMap<>();
+
+					List<String> errorMessages = new ArrayList<String>();
+					List<String> successMessages = new ArrayList<String>();
+					try {
+						if (shcTypeId == null) {
+							errorMessages.add("SHC Type Id cannot be null");
+
+						} else {
+							labelDao.deleteSHCType(shcTypeId);
+							successMessages.add(messageSource.getMessage("delete.successful", null, user.getLocale()));
+						}
+					} catch (Exception e) {
+						log.error("Problem in deleting SHC Type", e);
+						errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+					}
+
+					if (!errorMessages.isEmpty())
+						map.put("errorMessages", errorMessages);
+					if (!successMessages.isEmpty())
+						map.put("successMessages", successMessages);
+					return map;
+				}
+//					QC44423 end SHC Type CRUD
+				
+//				QC44423 start Job Status Type CRUD
+				@RequestMapping(value = "/admin/getJobStatusType")
+				@PreAuthorize("hasAuthority('JSTY')")
+				public ModelAndView getJobStatusType(Model model) {
+					User user = labelDao.getAuthenticatedlUser();
+					Map<String, Object> params = new HashMap<>();
+					params.put("themeTxPath", user.getThemeTxPath());
+					
+					params.put("jobStatusTypes", labelDao.getJobStatusTypeList());
+					
+					return new ModelAndView("admin/jobStatusType", params);
+				} 
+				@RequestMapping(value = "/admin/getUpdatedJobStatusType")
+				@ResponseBody
+				public Map<String, Object> getUpdatedJobStatusType() {
+					// User user = labelDao.getAuthenticatedlUser();
+					Map<String, Object> params = new HashMap<String, Object>();
+
+					params.put("jobStatusTypes", labelDao.getJobStatusTypeList());
+					return params;
+				}
+				@RequestMapping(value = "/admin/saveJobStatusType")
+				@ResponseBody
+				public Map<String,Object> saveJobStatusType(@ModelAttribute JobStatusType jobStatusType,  HttpServletRequest request) {
+					User user = labelDao.getAuthenticatedlUser();
+					Map<String, Object> map = new HashMap<>();
+					
+					List<String> errorMessages = new ArrayList<String>();
+					List<String> successMessages = new ArrayList<String>();
+					if(jobStatusType.getNameTx() == null) {
+						errorMessages.add(messageSource.getMessage("blank.empty.package.name", new Object []{}, user.getLocale()));
+					}
+					
+					try {
+						if(jobStatusType.getJobStatusId() == null) {
+							jobStatusType.setCreateUser(user);
+							jobStatusType.setUpdateUser(user);
+							labelDao.insertJobStatusType(jobStatusType);
+							
+							successMessages.add(messageSource.getMessage("add.successful", null, user.getLocale()));
+						} else {
+							
+							jobStatusType.setUpdateUser(user);
+							labelDao.updateJobStatusType(jobStatusType);
+							
+							successMessages.add(messageSource.getMessage("update.successful", null, user.getLocale()));
+						}
+					} catch (Exception e) {
+						log.error("Problem in saving Job Status Type", e);
+						errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+					}
+					if (!errorMessages.isEmpty()) map.put("errorMessages", errorMessages);
+					if (!successMessages.isEmpty()) map.put("successMessages", successMessages);
+					return map;
+				}
+				@RequestMapping(value = "/admin/getJobStatusTypeById")
+				@ResponseBody
+				public Map<String, Object> getJobStatusTypeById(@RequestParam(name = "jobStatusId") Integer jobStatusId) {
+					User user = labelDao.getAuthenticatedlUser();
+					Map<String, Object> map = new HashMap<>();
+					List<String> errorMessages = new ArrayList<String>();
+					List<String> successMessages = new ArrayList<String>();
+					try {
+						map.put("jobStatusType", labelDao.getJobStatusTypeById(jobStatusId));
+					} catch (Exception e) {
+						log.error("Problem in getting Job Status Type", e);
+						errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+					}
+					if (!errorMessages.isEmpty())
+						map.put("errorMessages", errorMessages);
+					if (!successMessages.isEmpty())
+						map.put("successMessages", successMessages);
+
+					return map;
+				}
+				@RequestMapping(value = "/admin/deleteJobStatusTpye")
+				@ResponseBody
+				public Map<String, Object> deleteJobStatusTpye(@RequestParam(name = "jobStatusId") Integer jobStatusId) {
+					User user = labelDao.getAuthenticatedlUser();
+					Map<String, Object> map = new HashMap<>();
+
+					List<String> errorMessages = new ArrayList<String>();
+					List<String> successMessages = new ArrayList<String>();
+					try {
+						if (jobStatusId == null) {
+							errorMessages.add("Job Status Id cannot be null");
+
+						} else {
+							labelDao.deleteJobStatusType(jobStatusId);
+							successMessages.add(messageSource.getMessage("delete.successful", null, user.getLocale()));
+						}
+					} catch (Exception e) {
+						log.error("Problem in deleting Job Status Type", e);
+						errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+					}
+
+					if (!errorMessages.isEmpty())
+						map.put("errorMessages", errorMessages);
+					if (!successMessages.isEmpty())
+						map.put("successMessages", successMessages);
+					return map;
+				}
+//					QC44423 end Job Status Type CRUD
+				 @RequestMapping(value = "/admin/getcustomerSHC")
+				 @PreAuthorize("hasAuthority('VSHCM')")
+			        public ModelAndView getCustomerSHCs(Model model) {
+			            User user = labelDao.getAuthenticatedlUser();
+			            Map<String, Object> params = new HashMap<>();
+			            params.put("themeTxPath", user.getThemeTxPath());
+			            params.put("customerSHCs", labelDao.getCustomerSHCsList());
+			            return new ModelAndView("admin/customerSHC", params);
+			        }
+			        @RequestMapping(value = "/admin/getUpdatedCustomerSHC")
+			        @ResponseBody
+			        public Map<String, Object> getUpdatedCustomerSHC() {
+			            // User user = labelDao.getAuthenticatedlUser();
+			            Map<String, Object> params = new HashMap<String, Object>();
+			            params.put("customerSHCs", labelDao.getCustomerSHCsList());
+			            params.put("activeCustomerSHCId", labelDao.getActiveCustomerSHCId());
+			            return params;
+			        }
+			        @RequestMapping(value = "/admin/getCustomerSHCByID")
+			        @ResponseBody
+			        public Map<String, Object> getCustomerSHCByID(@RequestParam(name = "customerSHCID") Integer customerSHCID) {
+			            User user = labelDao.getAuthenticatedlUser();
+			            Map<String, Object> map = new HashMap<>();
+			            List<String> errorMessages = new ArrayList<String>();
+			            List<String> successMessages = new ArrayList<String>();
+			            try {
+			                map.put("customerSHC", labelDao.getCustomerSHCByID(customerSHCID));
+			            } catch (Exception e) {
+			                log.error("Problem in getting Customer SHC", e);
+			                errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+			            }
+			            if (!errorMessages.isEmpty())
+			                map.put("errorMessages", errorMessages);
+			            if (!successMessages.isEmpty())
+			                map.put("successMessages", successMessages);
+
+			            return map;
+			        }
+			        @RequestMapping(value = "/admin/saveCustomerSHC")
+			        @ResponseBody
+			        public Map<String, Object> saveCustomerSHC(@ModelAttribute CustomerSHC customerSHC, HttpServletRequest request) {
+			            User user = labelDao.getAuthenticatedlUser();
+			            Map<String, Object> map = new HashMap<>();
+
+			            List<String> errorMessages = new ArrayList<String>();
+			            List<String> successMessages = new ArrayList<String>();
+			            if (customerSHC.getCustomerSHCCode() == null || customerSHC.getCustomerSHCTypeID() == null) {
+			                errorMessages.add(messageSource.getMessage("blank.empty.package.name", new Object[] {}, user.getLocale()));
+			            }
+			            try {
+
+			                if (customerSHC.getCustomerSHCID() == null) {
+			                    customerSHC.setCreateUser(user);
+			                    customerSHC.setUpdateUser(user);
+			                    labelDao.insertCustomerSHC(customerSHC);
+
+			                    successMessages.add(messageSource.getMessage("add.successful", null, user.getLocale()));
+			                } else {
+
+			                    customerSHC.setUpdateUser(user);
+			                    labelDao.updateCustomerSHC(customerSHC);
+
+			                    successMessages.add(messageSource.getMessage("update.successful", null, user.getLocale()));
+			                }
+			            } catch (Exception e) {
+			                log.error("Problem in saving Customer SHC", e);
+			                errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+			            }
+
+			            if (!errorMessages.isEmpty())
+			                map.put("errorMessages", errorMessages);
+			            if (!successMessages.isEmpty())
+			                map.put("successMessages", successMessages);
+			            return map;
+			        }
+			        @RequestMapping(value = "/admin/deleteCustomerSHC")
+			        @ResponseBody
+			        public Map<String, Object> deleteCustomerSHC(@RequestParam(name = "customerSHCID") Integer customerSHCID) {
+			            User user = labelDao.getAuthenticatedlUser();
+			            Map<String, Object> map = new HashMap<>();
+
+			            List<String> errorMessages = new ArrayList<String>();
+			            List<String> successMessages = new ArrayList<String>();
+			            try {
+			                if (customerSHCID == null) {
+			                    errorMessages.add("CustomerSHC ID cannot be null");
+
+			                } else {
+			                    labelDao.deleteCustomerSHC(customerSHCID);
+			                    successMessages.add(messageSource.getMessage("delete.successful", null, user.getLocale()));
+			                }
+			            } catch (Exception e) {
+			                log.error("Problem in deleting Customer SHC", e);
+			                errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
+			            }
+
+			            if (!errorMessages.isEmpty())
+			                map.put("errorMessages", errorMessages);
+			            if (!successMessages.isEmpty())
+			                map.put("successMessages", successMessages);
+			            return map;
+			        }
+//		          QC44423 JobprocessAudit
+		          @RequestMapping(value = "/admin/getJobProcessAudit")
+		          @PreAuthorize("hasAuthority('JPA')")
+		          public ModelAndView getJobProcessAudit(Model model) {
+		            User user = labelDao.getAuthenticatedlUser();
+		            Map<String, Object> params = new HashMap<>();
+		            params.put("fullProcessAuditList", labelDao.getFullProcessAuditList());
+		            params.put("themeTxPath", user.getThemeTxPath());
+		            return new ModelAndView("admin/jobProcessAudit", params);
+		          }
+		         @RequestMapping(value = "/admin/getJobProcessAudittable")
+		          @ResponseBody public Map<String, Object> JobProcessAudittable(@ModelAttribute JobProcessAuditSearch jobProcessAuditSearch, HttpServletResponse response) {
+		            Map<String, Object> params = new HashMap<String, Object>();
+		            List<String> errorMessages = new ArrayList<String>();
+		            List<JobProcessAudit> jobProcessAuditList = labelDao.getJobProcessAudittable(jobProcessAuditSearch);
+		            if (null != jobProcessAuditList && jobProcessAuditList.size() > 0) {
+		                params.put("audit", jobProcessAuditList);
+		            } else {
+		                errorMessages.add("Job Information did not found");
+		            }
+		            if (!errorMessages.isEmpty())
+		                params.put("errorMessages", errorMessages);
+		            return params;
+		          }
+		         @RequestMapping(value = "/admin/getexporttocsv")
+		          public void exporttocsv(@ModelAttribute JobProcessAuditSearch jobProcessAuditSearch, HttpServletResponse response) throws IOException{
+		                  response.setContentType("text/csv");
+		                String auditName = "Job Process Audit.csv";
+		                response.setHeader("Content-disposition", "attachment;filename=" + auditName);
+		                List<JobProcessAudit> jobProcessAuditList = labelDao.getJobProcessAudittable(jobProcessAuditSearch);
+		                CSVWriter csvWriter = new CSVWriter(response.getWriter(), CSVWriter.DEFAULT_SEPARATOR,
+		                        CSVWriter.NO_QUOTE_CHARACTER, CSVWriter.DEFAULT_ESCAPE_CHARACTER, CSVWriter.DEFAULT_LINE_END);
+		                String[] CSV_HEADER = { "ID", "Trans Date", "Trans User", "Job ID", "DO","Load No","Type","Notes"};
+		                csvWriter.writeNext(CSV_HEADER);
+		                for (JobProcessAudit user : jobProcessAuditList) {
+		                    String[] data = { user.getProcessAuditId().toString(),String.valueOf(user.getTransactionDt()),user.getTransactionUser(), user.getJobId().toString(), user.getDoNo(),user.getLoadNo(),user.getNameTx(),
+		                                      user.getNotesTx()};
+		                    csvWriter.writeNext(data);
+		                }
+		                csvWriter.close();
+		          }
+		         //QC44423 JOB PROCESS AUDIT ENDS
+		         //QC44423 Job History Status starts
+		         @RequestMapping(value = "/admin/getJobHistoryStatus")
+		         @PreAuthorize("hasAuthority('JHS')")
+		          public ModelAndView getJobHistoryStatus(Model model) {
+		            User user = labelDao.getAuthenticatedlUser();
+		            Map<String, Object> params = new HashMap<>();
+		            params.put("themeTxPath", user.getThemeTxPath());
+		            return new ModelAndView("admin/jobHistoryStatus", params);
+		          }
+		         @RequestMapping(value = "/admin/getJobHistoryStatustable")
+		          @ResponseBody public Map<String, Object> JobHistoryStatustable(@ModelAttribute JobHistoryStatusSearch jobHistoryStatusSearch, HttpServletResponse response) {
+		            Map<String, Object> params = new HashMap<String, Object>();
+		            List<String> errorMessages = new ArrayList<String>();
+		            List<JobHistoryStatus> jobHistoryStatus = labelDao.getJobHistoryStatustable(jobHistoryStatusSearch);
+		            if (null != jobHistoryStatus && jobHistoryStatus.size() > 0) {
+		                params.put("status", jobHistoryStatus);
+		            } else {
+		                errorMessages.add("Job Information did not found");
+		            }
+		            if (!errorMessages.isEmpty())
+		                params.put("errorMessages", errorMessages);
+		            return params;
+		          }
+		         @RequestMapping(value = "/admin/changeStatus")
+					@ResponseBody
+					public Map<String, Object> changeStatus(JobHistoryStatus jobHistoryStatus) {
+						Map<String, Object> params = new HashMap<String, Object>();
+						labelDao.updateCurrentStatus(jobHistoryStatus);
+						return params;
+					}
+				 //QC44423 ends
+		
+		
 }

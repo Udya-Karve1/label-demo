@@ -16,5 +16,7 @@ public class Job extends CodeName {
 	private String sentToLscFl;
 	private String sentToWmsFl;
 	private List<JobLoad> jobLoadList;
+	private String labelType; //QC#44423
+	private String loadNo; //QC#44423
 
 }

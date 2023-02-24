@@ -48,44 +48,54 @@ $(document).ready(function(){
 	
 	document.getElementById('userTableDiv').style.display = 'none';
 	// userTable - END
-	
+	getSelectValue = function() 
+	{
+		updateUser.userOperationTable.clear();
+		var selectedValue = document.getElementById("userRoleId").value;
+
+		if (updateUser.savedUser == null) {
+		for(var i =0; i < updateUser.operationList.length ; i++ ) {
+
+			if( selectedValue == updateUser.operationList[i].id) {
+				var data = {
+				operationNm: updateUser.operationList[i].name	
+				}
+				updateUser.userOperationTable.row.add(data);
+
+			}
+			}
+		} else {
+				for (var k = 0; k < updateUser.operationList.length; k++) {
+					if( selectedValue == updateUser.operationList[k].id) {
+			    	var data = {
+			    			
+			    		operationNm: updateUser.operationList[k].name,
+			    	}
+			    		updateUser.userOperationTable.row.add(data);
+		}
+		}
+		}
+		updateUser.userOperationTable.order([ 0, "asc" ]);
+		updateUser.userOperationTable.draw();
+		
+	}
 	// userOperationTable - START
 	updateUser.userOperationTable = $('#userOperationTable').DataTable( {
 		info: false,
 		searching: false,
+		paging : true,
 		pageLength: 10,
 		bLengthChange : false, // hide the length dropdown
 		language: { url: "/getDatatableLanguage" },
-		order: [[ 1, "asc" ]],
+		order: [[ 0, "asc" ]],
     	columnDefs: [ 
-	        {targets: 0, className: "text-center", data: "selected", 
-	        	render: function (data, type, row, meta) {
-	        		if (type === 'display' || type === 'filter') {
-		        		return "<div class='custom-control custom-checkbox'>" +
-		        			"<input type='checkbox' value='Y' class='custom-control-input editor-selected' id='selected-" + row.operationId + "'>" +
-		        			"<label class='custom-control-label' for='selected-" + row.operationId + "'>&nbsp;</label>" +
-		        			"</div>";
-	        		}
-	        		return data; // this will be used for sorting
-	        	}
-	        },
-    		{targets: 1, data: "operationNm"}
+    		{targets: 0, data: "operationNm"}
         ],
         rowCallback: function (row, data) {
-        	// Set the checked state of the checkbox in the table
-        	$('input.editor-selected', row).prop('checked', data.selected == 'Y');
+
         }
     } );
 	
-	updateUser.userOperationTable.on('change', 'input.editor-selected', function () {
-		var rowTR = $(this).closest('tr');
-		var rowData = updateUser.userOperationTable.row(rowTR).data();
-		rowData.selected = $(this).prop('checked') ? 'Y' : 'N';
-		updateUser.userOperationTable.row(rowTR).data(rowData).draw(false);
-    } );
-	// userOperationTable - END
-	
-	// Load the list of user operations from the HTML
 	updateUser.operationList = JSON.parse(document.getElementById('operationList').value);
 });
 
@@ -150,32 +160,11 @@ UpdateUser = function() {
 		document.getElementById("updateUserForm").reset();
 		document.getElementById('activeFl').checked = true;
 		updateUser.savedUser = null;
-		updateUser.updateUserOperationTable();
+		updateUser.userOperationTable.clear();
+		getSelectValue();
 		$("#updateUserForm").removeClass('was-validated');
 		$('#updateUserModalLabel').text("Add User");
 		$('#updateUserModal').modal('show');
-	}
-	
-	this.updateUserOperationTable = function() {
-		updateUser.userOperationTable.clear();
-		for (var i = 0; i < updateUser.operationList.length; i++) {
-	    	var data = {
-	    		operationId: updateUser.operationList[i].id,
-	    		operationNm: updateUser.operationList[i].name,
-	    		selected: 'N'
-        	}
-			if (updateUser.savedUser != null) {
-				for (var f=0;f<updateUser.savedUser.operationList.length;f++) {
-					if (updateUser.savedUser.operationList[f].id == updateUser.operationList[i].id) {
-						data.selected = 'Y';
-						break;
-					}
-				}
-			}
-	    	updateUser.userOperationTable.row.add(data);
-		}
-		updateUser.userOperationTable.order([ 1, "asc" ]);
-		updateUser.userOperationTable.draw();
 	}
 	
 	this.saveUpdateUser = function() {
@@ -194,23 +183,14 @@ UpdateUser = function() {
 	    formData.append('firstNm', document.getElementById('firstNm').value.trim());
 	    formData.append('lastNm', document.getElementById('lastNm').value.trim());
 	    formData.append('activeFl', document.getElementById('activeFl').checked ? 'Y' : 'N');
-
-		var userOperationIdList = [];
-		updateUser.userOperationTable.rows().eq(0).each(function (index) {
-			var rowData = updateUser.userOperationTable.row(index).data();
-			if (rowData.selected == 'Y') {
-				userOperationIdList.push(rowData.operationId);
-			}
-		});
-		formData.append('userOperationIdListJSON', JSON.stringify(userOperationIdList));
-		
+	    $('#updateUserModal').modal('hide');
 		$('#processingModal').modal('show');
 		
 		var xhr = new XMLHttpRequest();
 		xhr.open('POST', '/admin/updateUserSave', true);
 		xhr.onload = function () {
 			$('#processingModal').modal('hide');
-			
+			updateUser.search();
 			var result = JSON.parse(xhr.response);
     		if (result.errorMessages) {
     			var errorMessage = '';
@@ -258,16 +238,15 @@ UpdateUser = function() {
 				document.getElementById('errorMessageDiv').style.display = '';
     		} else {
     			updateUser.savedUser = result.user;
-    			updateUser.updateUserOperationTable();
     			//$('#btnJournalVoucherEditGrid-label').text("Edit Journal Voucher")
     			$('#updateUserModalLabel').text("Edit User");
-    			//document.getElementById('updateUserModalLabel').value = "Edit User";
+    			updateUser.userOperationTable.clear();
     			document.getElementById('avnetGlobalUserId').value = updateUser.savedUser.avnetGlobalUserId;
     			document.getElementById('firstNm').value = updateUser.savedUser.firstNm;
     			document.getElementById('lastNm').value = updateUser.savedUser.lastNm;
     			document.getElementById('userRoleId').value = updateUser.savedUser.userRole.id;
     			document.getElementById('activeFl').checked = (updateUser.savedUser.activeFl == 'Y' ? true : false);
-    			
+    			getSelectValue();
     			$("#updateUserForm").removeClass('was-validated');
     			$('#updateUserModal').modal('show');
     		}

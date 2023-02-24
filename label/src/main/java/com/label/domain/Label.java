@@ -11,6 +11,7 @@ import lombok.ToString;
 public class Label extends CodeName {
 
 	private String defaultLabelFl;
+	private String customerSHCCode;
 	private LabelType labelType;
 	private List<LabelField> labelFieldList;
 	/*ALPS Enhancements: added for saving packagingTypes for label*/

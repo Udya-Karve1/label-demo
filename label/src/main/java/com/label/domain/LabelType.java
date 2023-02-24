@@ -11,6 +11,7 @@ public class LabelType extends CodeName {
 	public static final String DELIVERY_BY_SHC = "DOSHC";
 	public static final String RECEIVING_WAYBILL = "RECWY";
 	public static final String INBOND_LABEL = "INBND";
+	public static final String LABELING_MACHINE = "LBLMH"; //QC#44423
 	
 	private String directoryPathTx;
 }

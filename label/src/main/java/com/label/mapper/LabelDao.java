@@ -7,23 +7,30 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.IntStream;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
+import com.label.domain.ApprovedPart;
+import com.label.domain.ApprovedPartType;
 import com.label.domain.AvgCostPerLoad;
 import com.label.domain.AvgCostXref;
 import com.label.domain.CodeName;
 import com.label.domain.Country;
+import com.label.domain.CustomerSHC;
 import com.label.domain.DateCodeStartDates;
 import com.label.domain.EnvironmentProperty;
 import com.label.domain.Job;
 import com.label.domain.JobAudit;
 import com.label.domain.JobData;
+import com.label.domain.JobHistoryStatus;
 import com.label.domain.JobLoad;
 import com.label.domain.JobLoadLabel;
+import com.label.domain.JobProcessAuditType;
+import com.label.domain.JobStatusType;
 import com.label.domain.Label;
 import com.label.domain.LabelField;
 import com.label.domain.LabelMap;
@@ -36,15 +43,21 @@ import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
 import com.label.domain.ReportData;
+import com.label.domain.SHCType;
 import com.label.domain.User;
 import com.label.domain.Warehouse;
 import com.label.domain.WmsType;
 import com.label.form.LabelPrintHistorySearch;
 import com.label.form.LabelReportSearchFilter;
+import com.label.form.PrintLabelSearch;
 import com.label.form.UpdateLabelSearch;
 import com.label.form.UpdateUserSearch;
 import com.label.form.UpdateWarehouseSearch;
+import com.label.model.PrintLabel;
 import com.label.springconfig.YAMLConfig;
+import com.label.domain.JobProcessAudit;
+import com.label.form.JobHistoryStatusSearch;
+import com.label.form.JobProcessAuditSearch;
 
 //import oracle.net.aso.j;
 
@@ -160,11 +173,11 @@ public class LabelDao {
 
 	public void insertUser(User user) {
 		labelMapper.insertUser(user);
-		if (user.getOperationList() != null) {
-			for (CodeName operation : user.getOperationList()) {
-				labelMapper.insertUserOperation(user.getId(), operation.getId(), user.getCreateUser().getId());
-			}
-		}
+		/* commented for QC44423
+		 * if (user.getOperationList() != null) { for (CodeName operation :
+		 * user.getOperationList()) { labelMapper.insertUserOperation(user.getId(),
+		 * operation.getId(), user.getCreateUser().getId()); } }
+		 */
 	}
 
 	public void updateUserSettings(User user) {
@@ -173,12 +186,12 @@ public class LabelDao {
 
 	public void updateUser(User user) {
 		labelMapper.updateUser(user);
-		labelMapper.deleteAllUserOperations(user.getId());
-		if (user.getOperationList() != null) {
-			for (CodeName operation : user.getOperationList()) {
-				labelMapper.insertUserOperation(user.getId(), operation.getId(), user.getUpdateUser().getId());
-			}
-		}
+		/* commented for QC44423
+		 * labelMapper.deleteAllUserOperations(user.getId()); if
+		 * (user.getOperationList() != null) { for (CodeName operation :
+		 * user.getOperationList()) { labelMapper.insertUserOperation(user.getId(),
+		 * operation.getId(), user.getUpdateUser().getId()); } }
+		 */
 	}
 
 	public void updateUserLstLoginDate(Integer id) {
@@ -365,7 +378,7 @@ public class LabelDao {
 		 return labelMapper.getJobList();
 	 } 
 	 public void insertJob(Job job)
-	 { 
+	 {  
 		 labelMapper.insertJob(job);
 	 }
 	 public void updateJob(Job job) {
@@ -404,6 +417,7 @@ public class LabelDao {
 	{
 	labelMapper.deleteLabelPrinter(labelPrinterId);
 	}
+	
 //	QC- 48067
 	public void deleteWarehouse(Integer id) {
 		labelMapper.deleteAvgCostXref(id);
@@ -996,8 +1010,7 @@ public class LabelDao {
 		labelMapper.deleteDateCodeStartDate(id);
 	}
 //	QC49345 end 
-	
-	//QC#49333 - Serialization
+//QC#49333 - Serialization
 	public LabelSerialNoAttrib getLabelSerialNoAttrib(Integer labelId) {
 		return labelMapper.getLabelSerialNoAttrib(labelId);
 	}
@@ -1031,4 +1044,213 @@ public class LabelDao {
 		return labelMapper.getLabelPrintHistDeliveryById(id); 
 	}
 		// QC49333 Handling Re Print end
+	//QC44423 start
+		public List<ApprovedPart> getApprovedPartsList()
+		{ 
+			return labelMapper.getApprovedParts();
+		} 
+		public ApprovedPart getApprovedPartById(Integer approvedPartId) {
+			return labelMapper.getApprovedPartById(approvedPartId);
+		}
+		public void insertApprovedPart(ApprovedPart approvedPart)
+		{
+			labelMapper.insertApprovedPart(approvedPart);
+		}
+		public void updateApprovedPart(ApprovedPart approvedPart) 
+		{
+		labelMapper.updateApprovedPart(approvedPart);
+		}
+		public void deleteApprovedPart(Integer approvedPart) 
+		{
+		labelMapper.deleteApprovedPart(approvedPart);
+		}
+		public List<JobProcessAuditType> getJobProcessAuditType()
+		{ 
+			return labelMapper.getJobProcessAuditType();
+		}
+		public JobProcessAuditType getAuditTypeById(Integer processAuditTypeId) {
+			return labelMapper.getAuditTypeById(processAuditTypeId);
+		}
+		public void insertAuditType(JobProcessAuditType jobProcessAuditType)
+		{
+			labelMapper.insertAuditType(jobProcessAuditType);
+		}
+		public void updateAuditType(JobProcessAuditType jobProcessAuditType) 
+		{
+		labelMapper.updateAuditType(jobProcessAuditType);
+		}
+		public void deleteAuditType(Integer processAuditTypeId) 
+		{
+		labelMapper.deleteAuditType(processAuditTypeId);
+		}
+		public List<ApprovedPartType> getApprovedPartTypeList()
+		{
+		return labelMapper.getApprovedPartTypeList();
+		}
+		public void insertApprovedPartType(ApprovedPartType approvedPartType)
+		{
+		labelMapper.insertApprovedPartType(approvedPartType);
+		}
+		public void updateApprovedPartType(ApprovedPartType approvedPartType)
+		{
+		labelMapper.updateApprovedPartType(approvedPartType);
+		}
+
+		public void deleteApprovedPartType(Integer approvedPartTypeId)
+		{
+		labelMapper.deleteApprovedPartType(approvedPartTypeId);
+		}
+		public ApprovedPartType getApprovedbyId(Integer approvedPartTypeId) {
+		return labelMapper.getApprovedbyId(approvedPartTypeId);
+		}
+//		QC44423 start SHC Type CRUD
+		public List<SHCType> getSHCTypeList()
+		{ 
+			return labelMapper.getSHCTypeList();
+		}
+		public void insertSHCType(SHCType shcType)
+		{
+			labelMapper.insertSHCType(shcType);
+		}
+		public void updateSHCType(SHCType shcType) 
+		{
+		labelMapper.updateSHCType(shcType);
+		}
+		public SHCType getSHCTypeById(Integer shcTypeId) {
+			return labelMapper.getSHCTypeById(shcTypeId);
+		}
+		public void deleteSHCType(Integer shcTypeId) 
+		{
+		labelMapper.deleteSHCType(shcTypeId);
+		}
+//		QC44423 end SHC Type CRUD
+//		QC44423 start Job Status Type CRUD
+		public List<JobStatusType> getJobStatusTypeList()
+		{ 
+			return labelMapper.getJobStatusTypeList();
+		}
+		public void insertJobStatusType(JobStatusType jobStatusType)
+		{
+			labelMapper.insertJobStatusType(jobStatusType);
+		}
+		public void updateJobStatusType(JobStatusType jobStatusType) 
+		{
+		labelMapper.updateJobStatusType(jobStatusType);
+		}
+		public JobStatusType getJobStatusTypeById(Integer jobStatusId) {
+			return labelMapper.getJobStatusTypeById(jobStatusId);
+		}
+		public void deleteJobStatusType(Integer jobStatusId) 
+		{
+		labelMapper.deleteJobStatusType(jobStatusId);
+		}
+		public List<CustomerSHC> getCustomerSHCsList()
+	    {
+	        return labelMapper.getCustomerSHCs();
+	    }
+	    public void updateCustomerSHC(CustomerSHC customerSHC)
+	    {
+	    labelMapper.updateCustomerSHC(customerSHC);
+	    }
+	    public CustomerSHC getCustomerSHCByID(Integer customerSHCID) {
+	        return labelMapper.getCustomerSHCByID(customerSHCID);
+	    }
+	    public void insertCustomerSHC(CustomerSHC customerSHC)
+	    {
+	        labelMapper.insertCustomerSHC(customerSHC);
+	    }
+	    public void deleteCustomerSHC(Integer customerSHCID)
+	    {
+	    labelMapper.deleteCustomerSHC(customerSHCID);
+	    }
+
+	  //QC44423 end SHC Type CRUD
+		
+	    public int getJobIdLM(String deliveryNo,String loadNo,int userId,String labelType)
+	    {
+	   return labelMapper.getJobIdLM(deliveryNo,loadNo,userId,labelType);
+	    }
+	    public int getLabelIdLM(String labelName)
+	    {
+	   int labelTypeId= labelMapper.getLabelTypeIdLM(LabelType.LABELING_MACHINE);
+	   return labelMapper.getLabelIdLM(labelName,labelTypeId);
+	    }
+	    public int getPackagingTypeIdLM(String packageName)
+	    {
+	   return labelMapper.getPackagingTypeIdLM(packageName);
+	    }
+	    public void insertPrintLabel(PrintLabel printLabel) {
+			labelMapper.insertPrintLabel(printLabel);
+		}
+	    public void insertPrintLabelWebsocket(PrintLabel printLabel) {
+			labelMapper.insertPrintLabelWebsocket(printLabel);
+		}
+	    public List<Integer> getActiveApprovedPartTypeId()
+	    {
+	        return labelMapper.getActiveApprovedPartTypeId();
+	    }
+	    public List<ApprovedPartType> getAllApprovedPartType(){
+	    	return labelMapper.getAllApprovedPartType();
+	    }
+	    public List<Integer> getActiveCustomerSHCId()
+	    {
+	        return labelMapper.getActiveCustomerSHCId();
+	    }
+	    public PrintLabel getAOIRecord(int id)
+	    {
+	        PrintLabel printLabel =  labelMapper.getAOIRecord(id);
+	        return printLabel;
+	        
+	    }
+	    //QC44423 JobProcess Audit
+	    public List<JobProcessAuditType> getFullProcessAuditList() {
+	        return labelMapper.getFullProcessAuditList();
+	    }
+	    public List<JobProcessAudit> getJobProcessAudittable(JobProcessAuditSearch jobProcessAuditSearch) {
+	        return labelMapper.getJobProcessAudittable(jobProcessAuditSearch);
+	        
+	    }
+	    //QC44423 JobProcess Audit ends
+	    //QC44423 Veoneer Part
+	    public List<String> getCustomerSHCCode(String shcId)
+	      {
+	          return labelMapper.getCustomerSHCCode(shcId);
+	      }
+	    public ApprovedPart getVeoneerPartNumbers(String partNumber,String mfgCode, String customerPartNo,String supplierCode) //QC52909
+		{ 
+	 		return labelMapper.getVeoneerPartNumbers(partNumber,mfgCode,customerPartNo,supplierCode);
+		} 
+	  	public void insertJobHistory(Integer jobId,String loadId ,Integer jobStatusId,Integer userId,String site)
+	  	{
+	  		int i = labelMapper.insertJobHistory(jobId, loadId,jobStatusId,userId,site);
+	  	}
+	  	public void insertJobProcessAudit(Integer jobId, Integer userId,Integer processAudit,String notes)
+	  	{
+	  		int i = labelMapper.insertJobProcessAudit(jobId , userId, processAudit, notes);
+	  	}
+		//QC44423 Veoneer part ends
+	  	
+	  	//CR52095
+	  	public List<PrintLabel> getLoadnoLabelRecord(String loadNo,String labelFormat)
+	      {
+	          return labelMapper.getLoadnoLabelRecord(loadNo,labelFormat);
+	      }
+	  	public List<PrintLabel> getLoadnoLRecordTest(String loadNo)
+	      {
+	          return labelMapper.getLoadnoLRecordTest(loadNo);
+	      }
+	  	
+	  //Job History Status
+	  	 public List<JobHistoryStatus> getJobHistoryStatustable(JobHistoryStatusSearch jobHistoryStatusSearch) {
+		        return labelMapper.getJobHistoryStatustable(jobHistoryStatusSearch);
+		        }
+	  	public void updateCurrentStatus(JobHistoryStatus jobHistoryStatus)
+		{
+		labelMapper.updateCurrentStatus(jobHistoryStatus);
+		}
+	  	public void insertCancelJobHist(int jobId, Integer userId, String site,int jobStatusId)
+		{
+			int i =labelMapper.insertCancelJobHist(jobId,userId,site,jobStatusId);
+		}
+		//QC44423 ends
 }

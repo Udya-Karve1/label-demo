@@ -1,0 +1,108 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<title th:text="#{jobprocess.audit}">Job Process Audit</title>
+<!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
+</head>
+<body class="screenshot">
+	<header th:replace="fragments/general.html :: header"></header>
+
+	<div class='ui-main'>
+		<h3 th:text="#{jobprocess.audit}">Job Process Audit</h3>
+		<div class="alert alert-danger col-md-12 p-2" id="errorMessageDiv"
+			style="display: none;">
+			<div id="errorMessage"></div>
+		</div>
+			<div class="card">
+				<div class="form-row">
+					<div class="col-md-10 p-2">
+						<div class="card-body p-1">
+
+							<div class="form-row mb-1">
+						<div class="form-group col-md-3 mb-1">
+						<label for="searchAuditId" class="font-weight-bold" th:text="#{audit.type}">Process Audit Type</label>
+						<select class="form-control col-md-8 mr-6" id="searchAuditId">
+							<option value="ALL" th:text="#{all.audit.type}">ALL</option>
+							<option th:each="processAudit: ${fullProcessAuditList}" th:value="${processAudit.processAuditTypeId}" th:text="${processAudit.nameTx}"></option>
+						</select>
+					</div>
+								<div class="form-group col-md-3 mb-1">
+									<label for="searchloadnumber" class="font-weight-bold">Load
+										number</label> <input type="text" class="form-control col-md-8 mr-6"
+										id="searchloadnumber">
+								</div>
+									<div class="form-group col-md-3 mb-1">
+								<label for="searchdeliverynumber" class="font-weight-bold">DO</label> <input
+									type="text" class="form-control col-md-8 mr-6" id="searchdeliverynumber">
+							</div>
+						</div>
+					</div>
+ 						<div class="form-row mb-1">
+							<div class="col-md-6 col-sm-6 col-xs-12">
+								<label for="fromdatepicker" class="font-weight-bold">Transaction
+									Start Date</label> <input type="text" name="fromdatepicker"
+									class="form-control"
+									style="width: 80%;display:inline !important"
+									id="fromdatepicker" ng-required="true" placeholder="MM/DD/YYYY">
+									<i id="fromdatepicker" class="fas fa-calendar-alt fromdatepicker" 
+									style="font-size: 28px; margin-left: 5px"></i>
+							</div>
+							<div class="col-md-6 col-sm-6 col-xs-12">
+								<label for="todatepicker" class="font-weight-bold">Transaction
+									End Date</label> <input type="text" name="todatepicker"
+									class="form-control"
+									style="width: 80%;display:inline !important"
+									id="todatepicker" ng-required="true" placeholder="MM/DD/YYYY">
+								<span id="todatepicker" class="fas fa-calendar-alt todatepicker"
+									style="font-size: 28px; margin-left: 5px"></span>	
+							</div>
+						</div> 
+						<div>
+							<input type="radio" id="showauditdata" name="datatoshow"
+								value="showauditgrid" checked> <label for="showauditdata"
+								style="margin-right: 20px">show grid</label> <input type="radio"
+								id="exportauditdata" name="datatoshow" value="showauditcsv"><label
+								for="exportauditdata">export to csv</label>
+						</div>
+
+						<div class="form-row mb-2" id="DOSHCDiv">
+							<div class="form-group col-md-6 mb-0">
+								<div class="form-group row mb-1 pl-3">
+									<button type="button" class="btn btn-primary"
+										id="jobProcessAuditGO">Go</button>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div id="auditDiv" class="col-md-10" style="display: none">
+			<table id="auditTable"
+				class="table table-striped table-bordered compact"
+				style="width: 120%">
+				<thead>
+					<tr>
+						<th class="text-center sortingth">ID</th>
+						<th class="text-center sortingth">Trans Date</th>
+						<!-- QC 47471 - Added Warehouse code column -->
+						<th class="text-center sortingth">Trans User</th>
+						<th class="text-center sortingth">Job ID</th>
+						<th class="text-center sortingth">DO</th>
+						<th class="text-center sortingth">Load No</th>
+						<th class="text-center sortingth">Type</th>
+						<th class="text-center sortingth">Notes</th>
+					</tr>
+				</thead>
+			</table>
+		</div>
+	<input type="hidden" id="enter.search.value"
+		th:value="#{enter.search.value}">
+
+	<div th:replace="fragments/general.html :: processingModal"></div>
+	<div th:replace="fragments/general.html :: createIncModalDiv"></div>
+	<th:block th:include="fragments/general.html :: jsScripts"></th:block>
+	<script th:src="@{/js/admin/jobProcessAudit.js}"></script>
+</body>
+</html>
