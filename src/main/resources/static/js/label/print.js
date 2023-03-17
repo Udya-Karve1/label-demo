@@ -159,12 +159,12 @@ $(document)
 				backdrop : 'static' // do not hide modal when user
 					// clicks screen
 			});
-			$('#ErrorMessageShowPart').modal({  //QC44423 Picking Part
-				keyboard : false, // block escape from hiding modal
-				show : false, // do not show modal in this call
-				backdrop : 'static' // do not hide modal when user
-					// clicks screen
-			});
+//			$('#ErrorMessageShowPart').modal({  //QC44423 Picking Part
+//				keyboard : false, // block escape from hiding modal
+//				show : false, // do not show modal in this call
+//				backdrop : 'static' // do not hide modal when user
+//					// clicks screen
+//			}); //QC52946
 
 			$('#processingModal').modal({
 				keyboard : false, // block escape from hiding modal
@@ -3706,37 +3706,45 @@ function printLMLabel(aoiId,idRecord){
 					formData.append('labelIdListJSON', JSON.stringify(labelIdList));
 					
 					var elements = document.querySelectorAll('.user-input');
+					//QC52946 start
+					var dc1='';
+					var lc1='';
+					var mfgPartNo='';
+					//QC52946 end
 					Array.prototype.forEach.call(elements, function(el, i) {
 							//QC#44423 start
+						
 							if(el.id=='DATE_CODE1'){
-								if(idRecord.DC!='' && el.value!=idRecord.DC){
-									//el.value=idRecord.DC;
-									DATE_CODE1=idRecord.DC;
-								}
-									
-								else if(el.value!='')
-									DATE_CODE1=el.value;
-								userInputList.push({
-									"name" : el.id,
-									"value" : DATE_CODE1
-								});
+								if(idRecord.DC!=null)
+									dc1=idRecord.DC;
+									userInputList.push({
+										"name" : el.id,
+										"value" : dc1
+									});
+								
 							}
 								
 							if(el.id=='LOT_CODE1')
 							{
-								if(idRecord.LC!='' && el.value!=idRecord.LC){
-									//el.value=idRecord.LC;
-									LOT_CODE1=idRecord.LC;
-								}									
-								else if(el.value!='')
-									LOT_CODE1=el.value;
+								if(idRecord.LC!=null )
+									lc1=idRecord.LC;									
 								userInputList.push({
 									"name" : el.id,
-									"value" : LOT_CODE1
+									"value" : lc1
 								});
 							}
+							if(el.id=='MFG_PART_NUMBER') //QC52946
+							{
+								if(idRecord.PN!=null)
+									mfgPartNo=idRecord.PN;								
+								userInputList.push({
+									"name" : el.id,
+									"value" : mfgPartNo
+								});
+								
+							}
 							//QC#44423 end	
-						if(!(el.id=='LOT_CODE1' ||el.id=='DATE_CODE1')){
+						if(!(el.id=='LOT_CODE1' ||el.id=='DATE_CODE1' || el.id=='MFG_PART_NUMBER')){
 						userInputList.push({
 							"name" : el.id,
 							"value" : el.value
@@ -3762,16 +3770,16 @@ function printLMLabel(aoiId,idRecord){
 							for (var i = 0; i < result.errorMessages.length; i++) {
 								errorMessage += result.errorMessages[i] + "<br/>";
 							}
-							if(errorMessage.includes("match Red Prairie")){ //QC44423 Picking Issue Part
-								$('#processingModal').modal('hide');
-								document.getElementById('successMessageDiv').style.display = 'none';
-								//document.getElementById("ErrorMessageShow").innerText = "Part number picked does not match Red Prairie. Please take parts to the Trouble Table. This print job will be cancelled.";
-								$('#ErrorMessageShowPart').modal('show');
-								$('#ErrorMessageShowPart').trigger("reset");
-								$("#ErrorMessageShowPart").removeClass('was-validated');								
-								return false;
-								//QC44423 Picking Issue Part
-						}
+//							if(errorMessage.includes("match Red Prairie")){ //QC44423 Picking Issue Part
+//								$('#processingModal').modal('hide');
+//								document.getElementById('successMessageDiv').style.display = 'none';
+//								//document.getElementById("ErrorMessageShow").innerText = "Part number picked does not match Red Prairie. Please take parts to the Trouble Table. This print job will be cancelled.";
+//								$('#ErrorMessageShowPart').modal('show');
+//								$('#ErrorMessageShowPart').trigger("reset");
+//								$("#ErrorMessageShowPart").removeClass('was-validated');								
+//								return false;
+//								//QC44423 Picking Issue Part
+//						} //QC52946
 							document.getElementById('printErrorMessage').innerHTML = errorMessage;
 							document.getElementById('printErrorMessageDiv').style.display = '';
 						} else {

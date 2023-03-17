@@ -2550,21 +2550,25 @@ public class LabelController {
 					new Object[] { printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine() },
 					user.getLocale()));
 		} else {
-                    if(!labelPrintData.getMfgPartNumber().equals(printLabel1.getPn())) {
-                    	int jobId = labelDao.getJobId(labelPrintData.getDeliveryNumber(), labelPrintData.getDeliveryLineNumber(),
-    							user.getId());
-    					int userId = user.getId();
-    				String notes = ("Part number "+ labelPrintData.getMfgPartNumber()+" picked does not match Red Prairie." 
-    						+ " Job was automatically cancelled");
-    				int processAudit = 2; //
-    				int jobStatusId = 2; //
-    				labelDao.insertJobHistory(jobId, printLabelSearch.getLoadNumber(), jobStatusId, userId,labelPrintData.getShipFromCompany());
-    				labelDao.deleteJob(jobId);
-    				labelDao.insertJobProcessAudit(jobId, userId, processAudit, notes);
-    				errorMessages.add(messageSource.getMessage("pickingissues.errmsg", null, user.getLocale()));
-                    	
-                    }
-                    else { // QC#44423
+		//	if (!labelPrintData.getMfgPartNumber().equals(printLabel1.getPn())) { //QC52946
+				/*
+				 * int jobId = labelDao.getJobId(labelPrintData.getDeliveryNumber(),
+				 * labelPrintData.getDeliveryLineNumber(), user.getId()); int userId =
+				 * user.getId(); String notes = ("Part number "+
+				 * labelPrintData.getMfgPartNumber()+" picked does not match Red Prairie." +
+				 * " Job was automatically cancelled"); int processAudit = 2; // int jobStatusId
+				 * = 2; // labelDao.insertJobHistory(jobId, printLabelSearch.getLoadNumber(),
+				 * jobStatusId, userId,labelPrintData.getShipFromCompany());
+				 * labelDao.deleteJob(jobId); labelDao.insertJobProcessAudit(jobId, userId,
+				 * processAudit, notes);
+				 * errorMessages.add(messageSource.getMessage("pickingissues.errmsg", null,
+				 * user.getLocale()));
+				 * 
+				 */
+			//	warningMessages.add(messageSource.getMessage("pickingissues.errmsg", null,
+			//			  user.getLocale()));
+			//	}
+                    // QC#44423
             			int printCount = 0;
             			int packageNumber = 0;
             			printLabelSearch.setLabelsPerPackage(1);
@@ -2588,7 +2592,7 @@ public class LabelController {
             				}
             			}
             			//QC49333 end
-            		}
+            		
 		}
 		if (!errorMessages.isEmpty())
 			map.put("errorMessages", errorMessages);
