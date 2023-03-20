@@ -555,6 +555,7 @@ UpdateLabel = function() {
     			$("#packagingTypes").html(packagingTypeOptions);
     			$("#updateLabelForm").removeClass('was-validated');
     			$('#updateLabelModal').modal('show');
+    			updateLabel.loadLabelTypeFields(); //QC52682
     		}
 		};
 		xhr.send(formData);

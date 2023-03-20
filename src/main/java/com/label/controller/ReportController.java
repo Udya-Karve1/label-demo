@@ -97,7 +97,7 @@ public class ReportController {
 	  
 	  // DC : 41084
 	  @RequestMapping(value = "/report/getReportOneCSV") 
-	  private void getReportOneCSV(@ModelAttribute LabelReportSearchFilter searchFilter, HttpServletResponse response) throws IOException {
+	  public void getReportOneCSV(@ModelAttribute LabelReportSearchFilter searchFilter, HttpServletResponse response) throws IOException {
 		response.setContentType("text/csv");
 		String reportName = "User Activity Report.csv";
 		response.setHeader("Content-disposition", "attachment;filename=" + reportName);
@@ -137,7 +137,7 @@ public class ReportController {
 	  }
 	  // DC : 41084
 	  @RequestMapping(value = "/report/getReportTwoCSV") 
-	  private void getReportTwoCSV(@ModelAttribute LabelReportSearchFilter searchFilter, HttpServletResponse response) throws IOException {
+	  public void getReportTwoCSV(@ModelAttribute LabelReportSearchFilter searchFilter, HttpServletResponse response) throws IOException {
 		response.setContentType("text/csv");
 		String reportName = "Label Activity Summary.csv";
 		response.setHeader("Content-disposition", "attachment;filename=" + reportName);
@@ -171,7 +171,7 @@ public class ReportController {
 	  }
 	  // DC : 41084
 	  @RequestMapping(value = "/report/getReportThreeCSV") 
-	  private void getReportThreeCSV(@ModelAttribute LabelReportSearchFilter searchFilter, HttpServletResponse response) throws IOException {
+	  public void getReportThreeCSV(@ModelAttribute LabelReportSearchFilter searchFilter, HttpServletResponse response) throws IOException {
 		response.setContentType("text/csv");
 		String reportName = "Label Activity Detail.csv";
 		response.setHeader("Content-disposition", "attachment;filename=" + reportName);
@@ -215,7 +215,7 @@ public class ReportController {
 	  
 	  // DC : 41084
 	  @RequestMapping(value = "/report/getReportFourCSV") 
-	  private void getReportFourCSV(@ModelAttribute LabelReportSearchFilter searchFilter, HttpServletResponse response) throws IOException {
+	  public void getReportFourCSV(@ModelAttribute LabelReportSearchFilter searchFilter, HttpServletResponse response) throws IOException {
 		response.setContentType("text/csv");
 		String reportName = "Label Summary Report.csv";
 		response.setHeader("Content-disposition", "attachment;filename=" + reportName);
