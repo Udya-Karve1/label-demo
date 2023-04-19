@@ -433,7 +433,8 @@ function validateDate(){
 	}
 	if(!(date_regex.test(fromdate)))
        {
-              document.getElementById('errorMessage').innerHTML = 'Stat Date should be in MM/DD/YYYY format';
+			  //QC 52650 "Start" was a typo
+              document.getElementById('errorMessage').innerHTML = 'Start Date should be in MM/DD/YYYY format';
       		  document.getElementById('errorMessageDiv').style.display = '';
               document.getElementById('fromdatepicker').focus();
               return false;
@@ -558,7 +559,10 @@ LabelReports = function() {
 //		return false;
 //	}
 	this.userActivityGo = function() {
-		validateDate();
+		//QC 52650 added if statement around validate date check function
+		if(!validateDate()){
+			return false;
+		}
 		var  action=$('input[name="datatoshow"]:checked').val();
 		var formData = new FormData();
 //		formData.append('searchPackageTypeId', document.getElementById('searchLabelTypeCode').options[document.getElementById('searchLabelTypeCode').selectedIndex].value);
@@ -598,7 +602,10 @@ LabelReports = function() {
 		return false;
 	}
 	this.activeSummaryShcGO = function() {
-		validateDate();
+		//QC 52650 added if statement around validate date check function
+		if(!validateDate()){
+			return false;
+		}
 		var  action=$('input[name="datatoshow"]:checked').val();
 		var formData = new FormData();
 		formData.append('searchPackageTypeId', document.getElementById('searchLabelTypeCode').options[document.getElementById('searchLabelTypeCode').selectedIndex].value);
@@ -648,7 +655,10 @@ LabelReports = function() {
 		return false;
 	}
 	this.activeDetailGO =function() {
-		validateDate();
+		//QC 52650 added if statement around validate date check function
+		if(!validateDate()){
+			return false;
+		}
 		var  action=$('input[name="datatoshow"]:checked').val();
 		var formData = new FormData();
 		formData.append('deliveryNo',document.getElementById('deliveryNo').value.trim());
@@ -690,7 +700,10 @@ LabelReports = function() {
 		return false;
 	}
 	this.labelSummaryGO =function() {
-		validateDate();
+		//QC 52650 added if statement around validate date check function
+		if(!validateDate()){
+			return false;
+		}
 		var  action=$('input[name="datatoshow"]:checked').val();
 		var formData = new FormData();
 		formData.append('fromdatepicker', document.getElementById('fromdatepicker').value.trim());

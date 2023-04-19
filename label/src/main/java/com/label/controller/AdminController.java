@@ -2087,5 +2087,13 @@ public class AdminController {
 					}
 				 //QC44423 ends
 		
-		
+		//QC 53052	
+	@RequestMapping(value = "/admin/getServerName")
+	@ResponseBody
+	public Map<String, Object> addAttributes(Model model) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("serverName", ServerEnvironmentUtil.getServerName());
+		return params;
+	}
 }
+
