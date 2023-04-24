@@ -71,10 +71,12 @@
 	      </li> -->
 	      <a href="#" class="nav-link" onclick="createIncModal();" id="createIncLink">Create ALPS Incident
 			</a>
-	      <!-- SNOW Autonation End -->
-	      <!-- QC 53052 -->
+	      <!-- SNOW Autonation End --> 	   
+	    </ul>
+	    <ul class="nav navbar-nav ml-auto">
+	    <!-- QC 53052 added server name to navbar-->
 	      <li>
-	      	<a id="server" class="nav-text" onclick="getServerName()" style="color:white;" th:text="#{serverName}">
+	      	<a id="server" class="nav-text" style="color:white;" th:text="#{serverName}" align="right">
 			</a>
 	      </li>
 	    </ul>
