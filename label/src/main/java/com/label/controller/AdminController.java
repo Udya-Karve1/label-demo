@@ -282,6 +282,7 @@ public class AdminController {
 			map.put("labelTypeFieldList",
 					labelDao.getLabelTypeFieldList(label.getLabelType().getId(), user.getLanguage().getId()));
 			map.put("packagingTypes", labelDao.getActiveLabelPackagingTypes());
+			map.put("labelMapList", labelDao.getLabelMapList(labelId, user.getLanguage().getId()));  //QC53326
 		} else {
 			List<String> errorMessages = new ArrayList<String>();
 			errorMessages
