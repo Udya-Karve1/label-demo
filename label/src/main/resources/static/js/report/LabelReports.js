@@ -446,6 +446,17 @@ function validateDate(){
               document.getElementById('todatepicker').focus();
               return false;
        }
+	//QC 52650 inserted a check for if the start date is after the end date
+	if(fromdate > todate){
+		  document.getElementById('errorMessage').innerHTML = 'End Date should be after the Start Date';
+	      document.getElementById('errorMessageDiv').style.display = '';
+          document.getElementById('todatepicker').focus();
+		return false;
+	}
+	//QC 52650 added true return statement to prevent accidental false
+	else{
+		return true;
+	}
 }
 function generateCSV(xhr,url){
 	xhr.open('POST', url, true);
@@ -561,6 +572,7 @@ LabelReports = function() {
 	this.userActivityGo = function() {
 		//QC 52650 added if statement around validate date check function
 		if(!validateDate()){
+			document.getElementById('report1Div').style.display ='none';
 			return false;
 		}
 		var  action=$('input[name="datatoshow"]:checked').val();
@@ -604,6 +616,7 @@ LabelReports = function() {
 	this.activeSummaryShcGO = function() {
 		//QC 52650 added if statement around validate date check function
 		if(!validateDate()){
+			document.getElementById('report2Div').style.display ='none';
 			return false;
 		}
 		var  action=$('input[name="datatoshow"]:checked').val();
@@ -657,6 +670,7 @@ LabelReports = function() {
 	this.activeDetailGO =function() {
 		//QC 52650 added if statement around validate date check function
 		if(!validateDate()){
+			document.getElementById('report3Div').style.display ='none';
 			return false;
 		}
 		var  action=$('input[name="datatoshow"]:checked').val();
@@ -702,6 +716,7 @@ LabelReports = function() {
 	this.labelSummaryGO =function() {
 		//QC 52650 added if statement around validate date check function
 		if(!validateDate()){
+			document.getElementById('report4Div').style.display ='none';
 			return false;
 		}
 		var  action=$('input[name="datatoshow"]:checked').val();

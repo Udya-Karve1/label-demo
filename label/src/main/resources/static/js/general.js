@@ -79,9 +79,8 @@ General = function() {
 }
 var general = new General(); 
 
-//QC 53052
+//QC 53052 added a display for the current server name onto the nav bar
 function getServerName() {
-	console.log("here");
 	$.ajax({
 		  url: '/admin/getServerName',
 		  dataSrc:"serverName",
@@ -89,7 +88,6 @@ function getServerName() {
 		  dataType:'html',
 		  success: function(dataSrc){
 			  const server = JSON.parse(dataSrc);
-			  console.log(server.serverName);
 			  document.getElementById("server").innerHTML = server.serverName;
 		  }
 			  
