@@ -256,6 +256,7 @@ public class LabelDao {
 		if (label != null) {
 			label.setLabelFieldList(labelMapper.getLabelFieldList(labelId, languageId));
 			label.setPackagingTypeList(labelMapper.getPackagingTypesbyLabelId(labelId));
+			label.setLabelMapList(labelMapper.getLabelMapList(labelId, languageId)); //QC53326
 		}
 		return label;
 	}

@@ -518,6 +518,35 @@ UpdateLabel = function() {
     			document.getElementById('defaultLabelFl').checked = (updateLabel.savedLabel.defaultLabelFl == 'Y' ? true : false);
     			document.getElementById('updateLabelTypeId').value = updateLabel.savedLabel.labelType.id;
     			updateLabel.processLabelTypeFields(result.labelTypeFieldList);
+    			// QC53326 start -->
+    			var labelTypeId = updateLabel.savedLabel.labelType.id;
+    			var checkWarehouse = result.labelMapList;
+    			var ware = '';
+    			const arr = [];
+    			if(labelTypeId == '41')
+    			{
+    				for (var x = 0;x < checkWarehouse.length;x++)
+    				{
+    					arr[x] = checkWarehouse[x].labelMapValueTx;
+    				}
+    				$('#packagingTypes').hide();
+    				ware +='<div class="col-md-4 p-1">';
+    				ware +='<div class="form-row"><label for="whsCdId" class="font-weight-bold" style="background: #DFDFE5;padding-top: 73px;margin-bottom: inherit;text-align: center;">WHS CD';
+    				ware +='<br><br> (Hold &lt;Ctrl&gt; key <br> to select multiple)</label><select id="whsCdId" multiple class="form-control col-md-6 mr-3" size="11"><option></option>';
+    				for (const whs of warehouses[0]){
+    					ware +='<option id="'+whs.code+'">'+whs.code+'</option>' 
+    				}
+    				ware +='</select></div></div> </div></div>';
+    				$('#warehouseMultipledrop').html(ware);
+    				$('#warehouseMultipledrop').show();
+    						var element = document.getElementById('whsCdId');
+        					for (var i = 0; i < element.options.length; i++) {
+        						element.options[i].selected = arr.indexOf(element.options[i].value) >= 0;
+        				}
+    				
+    			} else {
+    				$('#warehouseMultipledrop').hide();
+//    				// QC53326 end -->
     			var packagingTypeOptions = '<label class="font-weight-bold">Label Packaging Type</label>';
     			for (var i = 0;i < updateLabel.activePackagingTypes.length;i++){
     				var checkedFlag = false;
@@ -553,9 +582,10 @@ UpdateLabel = function() {
     				}
     			}
     			$("#packagingTypes").html(packagingTypeOptions);
+    			$('#packagingTypes').show();
+    		}
     			$("#updateLabelForm").removeClass('was-validated');
     			$('#updateLabelModal').modal('show');
-    			updateLabel.loadLabelTypeFields(); //QC52682
     		}
 		};
 		xhr.send(formData);
