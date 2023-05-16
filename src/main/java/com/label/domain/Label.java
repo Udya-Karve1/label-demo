@@ -16,7 +16,7 @@ public class Label extends CodeName {
 	private List<LabelField> labelFieldList;
 	/*ALPS Enhancements: added for saving packagingTypes for label*/
 	private List<LabelPackagingType> packagingTypeList;
-	
+	private List<LabelMap> labelMapList; //QC53326
 	public LabelField getMultiOccurrenceField() {
 		if (labelFieldList != null) {
 			for (LabelField labelField : labelFieldList) {

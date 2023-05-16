@@ -3,6 +3,7 @@ $(document).ready(function() {
 	general.locale = window.navigator.userLanguage || window.navigator.language;
 	// This will pass the numbers hours from UTC.  All dates are stored in the database as UTC.
 	general.timezoneOffest = (new Date()).getTimezoneOffset()/60;
+	getServerName();
 });
 
 General = function() {
@@ -74,5 +75,23 @@ General = function() {
 		date.setHours(date.getHours() - general.timezoneOffest);
 		return date;
 	}
+	
 }
-var general = new General();
+var general = new General(); 
+
+//QC 53052 added a display for the current server name onto the nav bar
+function getServerName() {
+	$.ajax({
+		  url: '/admin/getServerName',
+		  dataSrc:"serverName",
+		  type:'GET',
+		  dataType:'html',
+		  success: function(dataSrc){
+			  const server = JSON.parse(dataSrc);
+			  document.getElementById("server").innerHTML = server.serverName;
+		  }
+			  
+	});
+
+}
+

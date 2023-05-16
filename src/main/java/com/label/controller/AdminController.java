@@ -282,6 +282,7 @@ public class AdminController {
 			map.put("labelTypeFieldList",
 					labelDao.getLabelTypeFieldList(label.getLabelType().getId(), user.getLanguage().getId()));
 			map.put("packagingTypes", labelDao.getActiveLabelPackagingTypes());
+			map.put("labelMapList", labelDao.getLabelMapList(labelId, user.getLanguage().getId()));  //QC53326
 		} else {
 			List<String> errorMessages = new ArrayList<String>();
 			errorMessages
@@ -2087,5 +2088,13 @@ public class AdminController {
 					}
 				 //QC44423 ends
 		
-		
+		//QC 53052	
+	@RequestMapping(value = "/admin/getServerName")
+	@ResponseBody
+	public Map<String, Object> addAttributes(Model model) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("serverName", ServerEnvironmentUtil.getServerName());
+		return params;
+	}
 }
+
