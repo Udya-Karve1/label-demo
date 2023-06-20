@@ -1632,7 +1632,9 @@ public class LabelController {
 											 serialNumber = serialNoAttrib.getNextAlphaToUse();
 											 this.updateNextAlphaToUse(serialNoAttrib);
 										 }else {
-											 int resetVal = this.getResetVal(serialNoAttrib.getMaxSizeOfSn()-1);
+											 //qc54097 change int to long value
+											 //int resetVal = this.getResetVal(serialNoAttrib.getMaxSizeOfSn()-1);
+											 long resetVal = this.getResetVal(serialNoAttrib.getMaxSizeOfSn()-1);
 											 String counter =this.getCounterWithReset(labelDao.getLabelSerialNoAttribSequence(),resetVal);
 											 serialNumber = serialNoAttrib.getNextAlphaToUse()+counter;
 							            	  int c = Integer.parseInt(counter);
@@ -1642,7 +1644,9 @@ public class LabelController {
 										 }
 										 
 						              }else {
-						            	  int resetVal = this.getResetVal(serialNoAttrib.getMaxSizeOfSn());
+						            	  //qc54097 change int to long value
+						            	  //int resetVal = this.getResetVal(serialNoAttrib.getMaxSizeOfSn());
+						            	  long resetVal = this.getResetVal(serialNoAttrib.getMaxSizeOfSn());
 						            	  serialNumber = this.getCounterWithReset(labelDao.getLabelSerialNoAttribSequence(),resetVal);
 						              }
 									labelRequest.setSerialNumber(serialNumber);
@@ -2138,7 +2142,9 @@ public class LabelController {
 		}
 		//QC49333 Handling Re Print end
 	//QC49333 start
-	public String getCounterWithReset(long num, int resetVal) throws Exception {
+		//qc54097 change int resetVal to long resetVal
+	//public String getCounterWithReset(long num, int resetVal) throws Exception {
+	public String getCounterWithReset(long num, long resetVal) throws Exception {
 		long retVal = 0;
         String counter="";
         try {
@@ -2151,12 +2157,13 @@ public class LabelController {
         }
         return counter;
  }
-	public int getResetVal(int maxSize) {
+	//QC54097 change int to long value
+	public long getResetVal(long maxSize) {
 		String resetVal ="";
 		 for(int i=1; i<=maxSize; i++) {
 			 resetVal+="9";
 	        }
-		 return Integer.parseInt(resetVal);
+		 return Long.parseLong(resetVal);
 	}
 	public void updateNextAlphaToUse(LabelSerialNoAttrib labelSerialNoAttrib) {
 		User user = labelDao.getAuthenticatedlUser();
