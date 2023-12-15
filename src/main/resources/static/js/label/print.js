@@ -1160,6 +1160,8 @@ PrintLabel = function() {
 						 	document.getElementById('identicalCopies').readOnly = false;
 						 	document.getElementById('quantity').readOnly = false;
 						 	document.getElementById('quantity').value='';
+						 	//QC#56484 add serial number flag so that multiple serialized labels can be printed in one click
+						 	printLabel.serialNumberFlag = "Y";
 						}
 					 	
 					}
