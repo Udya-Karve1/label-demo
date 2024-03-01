@@ -12,6 +12,7 @@
 	document.getElementById('savePart').addEventListener('click', ApprovedPart.addUpdatePart);
 	document.getElementById('addPart').addEventListener('click', ApprovedPart.addUpdatePart);
 	document.getElementById('cancelButton').addEventListener('click', ApprovedPart.close);
+	document.getElementById('exportBtn').addEventListener('click', ApprovedPart.exportActiveApprovedPartsToCSV);//QC53749
 	
 	$('#processingModal').modal({
 		keyboard: false, // block escape from hiding modal
@@ -38,33 +39,33 @@
 							targets : 0, className: "text-center",
 							data : "partNumber"
 						},
-						{
+						/*{
 							targets : 1, className: "text-center",
 							data : "approvedPartTypeId"
-						},
+						},*/
 						{
-							targets : 2, className: "text-center",
+							targets : 1, className: "text-center",
 							data : "partMfgId"
 						},
 						{
-							targets : 3, className: "text-center",
+							targets : 2, className: "text-center",
 							data : "custPartNo"							
 						},
 						{
-							targets : 4, className: "text-center",
+							targets : 3, className: "text-center",
 							data : "supplierCode"							
 						},	
 						{
-							targets : 5, className: "text-center",
+							targets : 4, className: "text-center",
 							data : "activeFl",
 							orderable : false								
 						},
-						{targets: 6, className: "text-center", orderable: false, data: "approvedPartId", 
+						{targets: 5, className: "text-center", orderable: false, data: "approvedPartId", 
 				        	render: function (data, type, row, meta) {
 				        		return '<i class="far fa-edit click-edit" onClick= "displayEditPartModal('+data+')"/>';
 				        	}
 				        },
-				        {targets: 7, className: "text-center", orderable: false, data: "approvedPartId", 
+				        {targets: 6, className: "text-center", orderable: false, data: "approvedPartId", 
 				        	render: function (data, type, row, meta) {
 				        		return '<i class="fas fa-trash-alt" onClick = "confirmDelete('+data+')"/>';
 				        	}
@@ -342,6 +343,66 @@ ApprovedPart = function(){
 			});
 
 	}
+	//QC53749 start
+	this.exportActiveApprovedPartsToCSV=function(){
+		var formData = new FormData();
+		var xhr = new XMLHttpRequest();
+		generateCSV(xhr,'/admin/getActiveApprovedPartCSV');
+		xhr.send(formData);
+		return false;
+	}
+	function generateCSV(xhr,url){
+		xhr.open('POST', url, true);
+//		xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+		xhr.setRequestHeader('Accept','text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3');
+		xhr.onload = function () {
+			$('#processingModal').modal('hide');
+			if (this.status === 200) {var filename = "";
+		    var disposition = xhr.getResponseHeader('Content-Disposition');
+		    if (disposition && disposition.indexOf('attachment') !== -1) {
+		        var filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+		        var matches = filenameRegex.exec(disposition);
+		        if (matches != null && matches[1]) filename = matches[1].replace(/['"]/g, '');
+		    }
+		    var type = xhr.getResponseHeader('Content-Type');
+
+		    var blob;
+		    if (typeof File === 'function') {
+		        try {
+		            blob = new File([this.response], filename, { type: type });
+		        } catch (e) { /* Edge */ }
+		    }
+		    if (typeof blob === 'undefined') {
+		        blob = new Blob([this.response], { type: type });
+		    }
+
+		    if (typeof window.navigator.msSaveBlob !== 'undefined') {
+		        // IE workaround for "HTML7007: One or more blob URLs were revoked by closing the blob for which they were created. These URLs will no longer resolve as the data backing the URL has been freed."
+		        window.navigator.msSaveBlob(blob, filename);
+		    } else {
+		        var URL = window.URL || window.webkitURL;
+		        var downloadUrl = URL.createObjectURL(blob);
+
+		        if (filename) {
+		            // use HTML5 a[download] attribute to specify filename
+		            var a = document.createElement("a");
+		            // safari doesn't support this yet
+		            if (typeof a.download === 'undefined') {
+		                window.location = downloadUrl;
+		            } else {
+		                a.href = downloadUrl;
+		                a.download = filename;
+		                a.click();
+		            }
+		        } else {
+		            window.location = downloadUrl;
+		        }
+
+		        //setTimeout(function () { URL.revokeObjectURL(downloadUrl); }, 100); // cleanup
+		    }}
+		};
+	}
+	//QC53749 end
 }
 
 var ApprovedPart = new ApprovedPart();

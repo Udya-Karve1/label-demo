@@ -44,6 +44,7 @@ import com.label.domain.LabelPackagingType;
 import com.label.domain.LabelPrinter;
 import com.label.domain.LabelSerialNoAttrib;
 import com.label.domain.LabelTypeField;
+import com.label.domain.ReportData;
 import com.label.domain.SHCType;
 import com.label.domain.User;
 import com.label.domain.Warehouse;
@@ -60,6 +61,7 @@ import org.springframework.ui.ModelMap;
 import com.label.domain.JobProcessAudit;
 import com.label.form.JobHistoryStatusSearch;
 import com.label.form.JobProcessAuditSearch;
+import com.label.form.LabelReportSearchFilter;
 import com.opencsv.CSVWriter;
 
 
@@ -2096,5 +2098,24 @@ public class AdminController {
 		params.put("serverName", ServerEnvironmentUtil.getServerName());
 		return params;
 	}
+	//QC53749 start
+	  @RequestMapping(value = "/admin/getActiveApprovedPartCSV") 
+	  public void getActiveApprovedPartCSV(HttpServletResponse response) throws IOException {
+		response.setContentType("text/csv");
+		String reportName = "Active Approved Parts.csv";
+		response.setHeader("Content-disposition", "attachment;filename=" + reportName);
+		List<ApprovedPart> approvedPartList = labelDao.getActiveApprovedPartList();
+		CSVWriter csvWriter = new CSVWriter(response.getWriter(), CSVWriter.DEFAULT_SEPARATOR,
+				CSVWriter.DEFAULT_QUOTE_CHARACTER, CSVWriter.DEFAULT_ESCAPE_CHARACTER, CSVWriter.DEFAULT_LINE_END);
+		String[] CSV_HEADER = { "Part Number", "Part MFG Id", "Cust Part No", "Supplier Code", "Last Updated", "Last Updated By"}; 
+		csvWriter.writeNext(CSV_HEADER);
+		for (ApprovedPart part : approvedPartList) {
+			String[] data = { part.getPartNumber(), part.getPartMfgId(), part.getCustPartNo(), part.getSupplierCode(),
+					part.getUpdateDt().toString(), part.getUpdateUser().getFirstNm()};
+			csvWriter.writeNext(data);
+		}
+		csvWriter.close();
+	  }
+	  //QC53749 end
 }
 
