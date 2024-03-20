@@ -2730,14 +2730,15 @@ PrintLabel = function() {
 				.getElementById('searchLabelTypeCode').selectedIndex].value;
 	  
 			if(val=='true'){
-				if(xmlQty == "" || xmlQty > 100 || xmlQty <= 0){
+				//QC53871 removing print limit
+				/*if(xmlQty == "" || xmlQty > 100 || xmlQty <= 0){
 					alert("Number Of Items Needing a Label(S) cannot be more that 100 Or Labels should not be Zero (0) Or Blank Or Negetive");
 					return false;
-				}
-				if(identicalCopies == "" || identicalCopies > 100 || identicalCopies <= 0){
+				}*/
+				/*if(identicalCopies == "" || identicalCopies > 100 || identicalCopies <= 0){
 					alert("Number Of Duplicate Label(S) cannot be more that 100 Or Labels should not be Zero (0) Or Blank Or Negetive");		   
 					return false;
-				}
+				}*/
 				if(quantity == "" || quantity < 0){
 					alert("Quantity to Appear on Each Label should not Blank Or Negetive");
 					return false;
@@ -2787,11 +2788,12 @@ PrintLabel = function() {
 						zeroLabelFlag= false;
 					}
 				});
-				if(!returnFlag){
+				//QC53871 comment out label print limit.
+				/*if(!returnFlag){
 					alert("Number Of Label(S) cannot be more that 100");
 					numberLabelObj.focus();
 					return false;
-				}
+				}*/
 				//QC 42725 End
 				
 				if(!zeroLabelFlag){
@@ -2801,11 +2803,11 @@ PrintLabel = function() {
 				}
 					
 			}else{
-				if($('#totalPackages').val()>100){
+				/*if($('#totalPackages').val()>100){
 					alert("Total Packages cannot be more that 100");
 					document.getElementById("totalPackages").focus();
 					return false;
-				}else if($('#totalPackages').val() <= 0 || $('#totalPackages').val() == ''){
+				}else*/ if($('#totalPackages').val() <= 0 || $('#totalPackages').val() == ''){
 					alert("Label(s) cannot be print as Total Packages should not be Zero (0) Or Blank Or Negetive");
 					document.getElementById("totalPackages").focus();
 					return false;

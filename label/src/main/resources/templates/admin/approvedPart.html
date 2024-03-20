@@ -26,6 +26,12 @@
 							 <button class="btn btn-success" id="addButton" type="button">Add New Approved Part</button> 
 
 						</div>
+						<div style="float: right; padding-right: 15PX">
+
+
+							 <button class="btn btn-success" id="exportBtn" type="button" th:title = "#{export.active.approved.part.to.csv}">Export to CSV</button> 
+
+						</div>
 					</div>
 				</div>
 
@@ -37,13 +43,13 @@
 						<thead>
 							<tr>														
 								<th class="text-center sortingth" th:text="#{part.number}">Part Number</th>
-								<th class="text-center sortingth" th:text="#{approved.part.type.id}">Approved Part Type ID</th>
+								<!-- <th class="text-center sortingth" th:text="#{approved.part.type.id}">Approved Part Type ID</th> -->
 								<th class="text-center sortingth" th:text="#{part.mfg.id}">Part Mfg ID</th>
 								<th class="text-center sortingth" th:text="#{cust.part.no}">Cust Part No</th>
 								<th class="text-center sortingth" th:text="#{supplier.code}">Supplier Code</th>
 								<th class="text-center sortingth" th:text="#{active}">IsActive</th>
 								<th class="text-center sortingth" th:text="#{edit}">Action</th>
-								<th class="text-center sortingth" th:text="#{delete}">Delete</th>
+								<th class="text-center sortingth" th:text="#{inactive}">Inactive</th>
 							</tr>
 						</thead>
 					</table>
@@ -85,7 +91,7 @@
 								<div class="form-group">
 								<div class="row">
     								<div class="col-md-2">
-    								<label for="approvedPartTypeId" class="font-weight-bold" th:text="#{approved.part.type.id}">Approved Part Type Id</label>
+    								<label class="font-weight-bold" th:text="#{approved.part.type.id}">Approved Part Type Id</label>
     								</div>
 									<!-- <label for="approvedPartTypeId" class="font-weight-bold" th:text="#{approved.part.type.id}">Approved Part Type Id</label>
 									</div>
