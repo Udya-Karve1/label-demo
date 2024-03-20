@@ -1718,6 +1718,7 @@ public class LabelController {
 								}
 								
 								hist.setRePrintFl("N");   //QC49333 set reprint_fl 'N' when label print first time
+								hist.setPrintedFrom(printLabelSearch.getPrinter());//QC53871
 								labelDao.insertLabelPrintHistoryDelivery(hist);
 
 							}

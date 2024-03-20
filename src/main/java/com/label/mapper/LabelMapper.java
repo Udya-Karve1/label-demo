@@ -363,9 +363,9 @@ public interface LabelMapper {
 	//QC#47682 - Added new column Label_Pckg_Type_Id
 	//QC49333 Added new column REPRINT_FL and SERIAL_NUMBER
 	@Insert("insert into label_own.label_print_hist_delivery "
-			+ "(label_print_hist_delivery_id, delivery_no, delivery_line_no, label_id, create_user_id, create_dt, CASE_IDENTIFIER, PIECE_IDENTIFIER, JOB_ID, LABEL_QT, LABEL_XML, bill_to_acct_no, ship_to_acct_no, PROC_STRATEGY_CD, SOLD_TO_ACCT_NO, VENDOR_PART_NO, LABEL_PCKG_TYPE_ID, REPRINT_FL, SERIAL_NUMBER) "
+			+ "(label_print_hist_delivery_id, delivery_no, delivery_line_no, label_id, create_user_id, create_dt, CASE_IDENTIFIER, PIECE_IDENTIFIER, JOB_ID, LABEL_QT, LABEL_XML, bill_to_acct_no, ship_to_acct_no, PROC_STRATEGY_CD, SOLD_TO_ACCT_NO, VENDOR_PART_NO, LABEL_PCKG_TYPE_ID, REPRINT_FL, SERIAL_NUMBER, PRINTED_FROM) "
 			+ "values "
-			+ "(#{id}, #{deliveryNo}, #{deliveryLineNo}, #{label.id}, #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE),#{caseIdentifier, jdbcType=VARCHAR},#{pieceIdentifier, jdbcType=VARCHAR},#{jobId},#{labelQty},#{xml}, #{billToCustomer, jdbcType=VARCHAR}, #{shipToCustomer, jdbcType=VARCHAR}, #{procStrategyCd, jdbcType=VARCHAR}, #{soldToAccNo, jdbcType=VARCHAR}, #{vendorPartNo, jdbcType=VARCHAR}, #{labelPckgTypeId}, #{rePrintFl}, #{serialNumber})")
+			+ "(#{id}, #{deliveryNo}, #{deliveryLineNo}, #{label.id}, #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE),#{caseIdentifier, jdbcType=VARCHAR},#{pieceIdentifier, jdbcType=VARCHAR},#{jobId},#{labelQty},#{xml}, #{billToCustomer, jdbcType=VARCHAR}, #{shipToCustomer, jdbcType=VARCHAR}, #{procStrategyCd, jdbcType=VARCHAR}, #{soldToAccNo, jdbcType=VARCHAR}, #{vendorPartNo, jdbcType=VARCHAR}, #{labelPckgTypeId}, #{rePrintFl}, #{serialNumber}, #{printedFrom})")
 	@SelectKey(statement = "select label_own.label_print_hist_delivery_id.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
 	int insertLabelPrintHistoryDelivery(LabelPrintHistDelivery labelPrintHistDelivery);
 	
@@ -1755,4 +1755,20 @@ public interface LabelMapper {
 	                       			  @SelectKey(statement="select max(job_id) from label_own.job_hist",
 	                       			  keyProperty="id", before=true, resultType=int.class) int insertCancelJobHist(int jobId, int userId,String site,int jobStatusId); //Added new columns for QC44423
 	                          	//QC#44423 end
+	                          	//QC53749 start
+	                          	@Results(id = "getActiveApprovedParts", value = {
+	    								@Result(property = "partNumber", column = "part_number"),
+	    								@Result(property = "partMfgId", column = "part_mfg_id"),
+	    								@Result(property = "custPartNo", column = "cust_part_no"),
+	    								@Result(property = "supplierCode", column = "supplier_code"),
+	    								@Result(property = "updateDt", column = "last_updated"),
+	    								@Result(property = "updateUser.firstNm", column = "last_updated_by")})
+	    					@Select("select ap.part_number, ap.part_mfg_id, ap.cust_part_no, ap.supplier_code\r\n" + 
+	    							", to_char(ap.update_dt,'YYYY-MM-DD HH:MM:SS') as last_updated, u.first_nm||' '||u.last_nm as last_updated_by\r\n" + 
+	    							"from label_own.approved_part ap, label_own.users u\r\n" + 
+	    							"where ap.update_user_id = u.user_id\r\n" + 
+	    							"and ap.active_fl = 'Y'\r\n" + 
+	    							"") List<ApprovedPart>
+	                          	getActiveApprovedPartList();
+	                          //QC53749 end
 }

@@ -1254,4 +1254,10 @@ public class LabelDao {
 			int i =labelMapper.insertCancelJobHist(jobId,userId,site,jobStatusId);
 		}
 		//QC44423 ends
+	  //QC53749 start
+	  	public List<ApprovedPart> getActiveApprovedPartList()
+		{
+			return labelMapper.getActiveApprovedPartList();
+		}
+	  //QC53749 end
 }
