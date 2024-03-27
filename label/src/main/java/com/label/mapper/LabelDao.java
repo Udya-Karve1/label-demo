@@ -1260,4 +1260,8 @@ public class LabelDao {
 			return labelMapper.getActiveApprovedPartList();
 		}
 	  //QC53749 end
+	  //QC#49517 Start
+		public List<ReportData> getReportFive(LabelReportSearchFilter searchFilter) {
+					return labelMapper.getReportFive(searchFilter); 
+		}//QC#49517 End 
 }
