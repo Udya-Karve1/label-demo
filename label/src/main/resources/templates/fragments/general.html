@@ -12,11 +12,77 @@
     <link rel="stylesheet" type="text/css" th:href="@{/fontawesome/css/all.min.css}">
     <link rel="stylesheet" type="text/css" th:href="@{/jqueryui/jquery-ui.min.css}">
     <link rel="stylesheet" type="text/css" th:href="@{/css/label.css}">
+    <style type="text/css">
+    .tickermodal {
+  display: none; /* Hidden by default */
+  position: fixed; /* Stay in place */
+  z-index: 1050; /* Sit on top */
+  padding-top: 100px; /* Location of the box */
+  left: 0;
+  top: 0;
+  width: 100%; /* Full width */
+  height: 100%; /* Full height */
+  overflow: auto; /* Enable scroll if needed */
+  background-color: rgb(0,0,0); /* Fallback color */
+  background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+}
+
+/* Modal Content */
+.tickermodal-content {
+  background-color: #fefefe;
+  margin: auto;
+  padding: 20px;
+  border: 1px solid #888;
+  width: 80%;
+}
+    
+    </style>
     
   </head>
   
   <body class="screenshot">
-	<nav class="navbar navbar-expand-lg navbar-dark bg-primary" th:fragment="header">
+  
+  <!-- Ticker Notification  Panel //QC54214 Ticker Code-->
+  			<div  th:fragment="header">
+		
+		<nav class="navbar navbar-expand-lg navbar-dark bg-primary" id="ui-app-header-ticker" style="display:none;">
+		<div id="tickerBar" class="message-bar">
+			<h1 style="display: inline; font-size: 20px; position: absolute;">Updates</h1>
+			<button id="prevTickerMsg" type="button" style=" background-color: #4D87DB; border: none; width: 25px;
+  				height: 28px; font-size: 17px; color: #FFFFFF; font-weight: bold; cursor: pointer; margin-left: 90px; position: absolute;"
+  				onclick="loadPrevMsg();"> < </button>  
+			<div id="messagebox" style="padding-left: 3px; width: 70%; border: 3px solid #cdbebeb3 !important; 
+			resize: none !important; pointer-events: none; text-align: center; 
+			font-weight: 400; font-size: 14px; white-space: nowrap;  
+			font-family: Arial,Sans-serif; display: inline-block; overflow: hidden !important; 
+			text-overflow: ellipsis !important; margin-left: 110px; background-color: white;">-</div>
+						 <button id="nextTickerMsg" type="button" style=" background-color: #4D87DB; border: none; width: 25px;
+  				height: 28px; font-size: 17px; color: #FFFFFF; font-weight: bold; cursor: pointer; position: absolute;" onclick="loadNextMsg();"> > </button>
+  				<button id="showAllMsg" type="button" style=" background-color: #4D87DB; border: none; width: 62px;
+  				height: 28px; font-size: 12px; color: #FFFFFF; font-weight: bold; cursor: pointer; margin-left: 40px; position: absolute;" onclick="openAlert();">Show All</button>
+  				
+  				
+  			<input type="hidden" id="tickerFreqAPI" value="<%=apiCall%>" />
+  			<input type="hidden" id="tickerFreqNotification" value="<%=notiCall%>" />
+			</div>
+			</nav>
+			
+			<!-- Ticker Notification  Panel //QC54214 Ticker Code-->
+			
+			<div  class="tickermodal" id="openTickerDiv" style="display: none;">
+	<div id="notificationBlock" class="tickermodal-content" style="padding: 13px; background-color: white; width: 400px;">
+		<div class="hd" style="background-color: #6e6eeb47; font-weight: bold;">ALERT DETAILS</div>
+		<div class="container" style="background-color: #8080803b; top: 10px; position: relative; font-size: 13px;"></div>
+				<div id="closeAlertDetail"  type="button" style=" background-color: #6e6eeb47; top: 10px; width: 45px;
+				 font-size: 15px; cursor: pointer; font-weight: 600; position: relative;" onclick="closeShowAll();">Close</div>
+		</div>
+	</div>
+		
+		<!-- Ticker Notification  Panel //QC54214 Ticker Code-->
+			
+			
+		
+	<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
 	  <span class="navbar-brand" th:text="#{app.name}">Label Printing System</span>
 	  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
 	    <span class="navbar-toggler-icon"></span>
@@ -82,6 +148,11 @@
 	    </ul>
 	  </div>
 	</nav>
+	</div>
+	
+	
+	
+	
 
 	<div th:fragment="processingModal" class="modal" id="processingModal" tabindex="-1" role="dialog" aria-labelledby="processingModalLabel" aria-hidden="true">
 		<div class="modal-dialog" role="document">
@@ -181,6 +252,8 @@
 			</div>
 		</div>
 	</div>
+	
+	
 	<!-- Optional JavaScript -->
     <!-- jQuery first, then Popper.js, then Bootstrap JS -->
     <div th:fragment="jsScripts">
