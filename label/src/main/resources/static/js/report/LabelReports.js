@@ -573,7 +573,8 @@ function validateDate(){
               return false;
        }
 	//QC 52650 inserted a check for if the start date is after the end date
-	if(fromdate > todate){
+	
+	if(splitDate(fromdate,2) > splitDate(todate,2) || (splitDate(fromdate,2) >= splitDate(todate,2) && splitDate(fromdate,0) > splitDate(todate,0)) || (splitDate(fromdate,2) >= splitDate(todate,2) && splitDate(fromdate,0) >= splitDate(todate,0) && splitDate(fromdate,1) > splitDate(todate,1))) {
 		  document.getElementById('errorMessage').innerHTML = 'End Date should be after the Start Date';
 	      document.getElementById('errorMessageDiv').style.display = '';
           document.getElementById('todatepicker').focus();
@@ -584,6 +585,12 @@ function validateDate(){
 		return true;
 	}
 }
+function splitDate(dateStr,i) {
+	const dateParts = dateStr.split('/');
+	const dateSplit = dateParts[i];
+	return parseInt(dateSplit);
+}
+
 function generateCSV(xhr,url){
 	xhr.open('POST', url, true);
 	//xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
