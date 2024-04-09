@@ -6,7 +6,6 @@ import java.util.Date;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.jdbc.SQL;
-
 import com.label.form.JobHistoryStatusSearch;
 import com.label.form.JobProcessAuditSearch;
 import com.label.form.LabelPrintHistorySearch;
@@ -670,15 +669,18 @@ public class UserSqlBuilder {
 							+", to_char(FROM_TZ((CAST(jh.create_dt AS TIMESTAMP)), 'UTC') AT TIME ZONE 'America/Phoenix','MM/DD/YYYY HH:MI AM') AS job_start_dt"
 							+", to_char(FROM_TZ((CAST(jh.completed_dt AS TIMESTAMP)), 'UTC') AT TIME ZONE 'America/Phoenix','MM/DD/YYYY HH:MI AM') AS job_completion_dt"
 							+", round(((jh.completed_dt - jh.create_dt) *24 * 60), 2) AS job_total_time_minutes"
-							+", phd.LABEL_QT as qty_printed "
+							+", SUM(phd.LABEL_QT) as qty_printed "
 							+", jh.ship_from_company_cd as whs_cd, phd.sold_to_acct_no"); 
 					
-					FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label l,"
-							+ "label_own.label_packaging_type pt"); 
+					FROM("label_own.job_hist jh");
+					JOIN("label_own.label_print_hist_delivery phd ON jh.job_id = phd.job_id");
+					JOIN("label_own.label l ON phd.label_id = l.label_id");
+					JOIN("label_own.label_packaging_type pt ON phd.LABEL_PCKG_TYPE_ID = pt.packaging_type_id");
+					JOIN("label_own.WAREHOUSE w ON jh.ship_from_company_cd = w.warehouse_cd");
 						
-					WHERE("jh.job_id = phd.job_id");
-					WHERE("phd.label_id = l.label_id");
-					WHERE("phd.LABEL_PCKG_TYPE_ID = pt.packaging_type_id"); 
+//					WHERE("jh.job_id = phd.job_id");
+//					WHERE("phd.label_id = l.label_id");
+//					WHERE("phd.LABEL_PCKG_TYPE_ID = pt.packaging_type_id"); 
 					WHERE("phd.create_dt >= (sysdate - 60)");
 					
 					if (searchFilter != null) {
@@ -703,7 +705,7 @@ public class UserSqlBuilder {
 					}
 					GROUP_BY("jh.job_id, jh.delivery_no, jh.delivery_line_no, jh.shc_cd,"
 							 +"phd.bill_to_acct_no, phd.ship_to_acct_no, jh.create_dt, jh.completed_dt"
-							 +", round(((jh.completed_dt - jh.create_dt)*24*60),2), l.label_nm, pt.name_tx, jh.ship_from_company_cd,phd.sold_to_acct_no,phd.LABEL_QT ");//QC 47471 Added warehouse code and sold to account no
+							 +", round(((jh.completed_dt - jh.create_dt)*24*60),2), l.label_nm, pt.name_tx, jh.ship_from_company_cd,phd.sold_to_acct_no ");
 					ORDER_BY("jh.job_id");
 				}
 			}.toString();
