@@ -251,7 +251,7 @@ public class ReportController {
 	  @RequestMapping(value = "/report/getReportFiveCSV") 
 	  public void getReportFiveCSV(@ModelAttribute LabelReportSearchFilter searchFilter, HttpServletResponse response) throws IOException {
 		response.setContentType("text/csv");
-		String reportName = "Label Activity Detail Summary.csv";
+		String reportName = "Label Activity Job Summary.csv";
 		response.setHeader("Content-disposition", "attachment;filename=" + reportName);
 		List<ReportData> reportDataList = labelDao.getReportFive(searchFilter);
 		CSVWriter csvWriter = new CSVWriter(response.getWriter(), CSVWriter.DEFAULT_SEPARATOR,
