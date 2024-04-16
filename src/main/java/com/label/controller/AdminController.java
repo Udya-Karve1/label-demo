@@ -46,6 +46,7 @@ import com.label.domain.LabelSerialNoAttrib;
 import com.label.domain.LabelTypeField;
 import com.label.domain.ReportData;
 import com.label.domain.SHCType;
+import com.label.domain.TickerResponse;
 import com.label.domain.User;
 import com.label.domain.Warehouse;
 import com.label.form.UpdateLabelSearch;
@@ -56,6 +57,8 @@ import com.label.service.ServerEnvironmentUtil;
 import com.label.springconfig.YAMLConfig;
 import com.label.webservice.ECCShipLabelInstructionsVSClient;
 import com.label.webservice.LdapPersonVSClient;
+import com.label.webservice.TickerConfiguration;
+
 import java.io.IOException;
 import org.springframework.ui.ModelMap;
 import com.label.domain.JobProcessAudit;
@@ -85,6 +88,9 @@ public class AdminController {
 
 	@Autowired
 	MessageSource messageSource;
+	
+	@Autowired
+	TickerConfiguration tickerConfiguration;
 
 	@RequestMapping(value = "/accessDenied")
 	public ModelAndView accessDenied(Model model) {
@@ -2098,6 +2104,7 @@ public class AdminController {
 		params.put("serverName", ServerEnvironmentUtil.getServerName());
 		return params;
 	}
+	
 	//QC53749 start
 	  @RequestMapping(value = "/admin/getActiveApprovedPartCSV") 
 	  public void getActiveApprovedPartCSV(HttpServletResponse response) throws IOException {
@@ -2117,5 +2124,38 @@ public class AdminController {
 		csvWriter.close();
 	  }
 	  //QC53749 end
+
+	
+	//QC49750 ALPS Ticker code
+		@RequestMapping(value = "/admin/getTickerData")
+		@ResponseBody
+		public Map<String, Object> getTickerData() {
+			Map<String, Object> params = new HashMap<String, Object>();
+			try {
+				TickerResponse tickerResponse = tickerConfiguration.getTickerData();
+				params.put("tickerResponse", tickerResponse);
+			}
+			 catch (Exception e) {
+		            log.error("Error in notification API: ", e);
+			 }
+			return params;
+		}	
+		
+		@RequestMapping(value = "/admin/getTickerNotificationDetails")
+		@ResponseBody
+		public Map<String, Object> getTickerNotificationDetails() {
+			Map<String, Object> params = new HashMap<String, Object>();
+			try {
+				final String TICKER_NOTI_FREQ = labelDao.getTickerEnvPropByName("Ticker_Notification_Freq_Change_Seconds");
+				final String TICKER_API_FREQ = labelDao.getTickerEnvPropByName("Ticker_API_Freq_Call_Minutes");
+				params.put("tickerNotiFreq", TICKER_NOTI_FREQ);
+				params.put("tickerAPIFreq", TICKER_API_FREQ);
+			}
+			 catch (Exception e) {
+		            log.error("Error in fetching details: ", e);
+			 }
+			return params;
+		}	
+		//QC49750 ALPS Ticker code
 }
 

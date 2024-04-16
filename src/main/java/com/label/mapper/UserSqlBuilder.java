@@ -6,7 +6,6 @@ import java.util.Date;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.jdbc.SQL;
-
 import com.label.form.JobHistoryStatusSearch;
 import com.label.form.JobProcessAuditSearch;
 import com.label.form.LabelPrintHistorySearch;
@@ -661,4 +660,55 @@ public class UserSqlBuilder {
 			}
 		}.toString();
 }
+	// QC#49517 Start
+	 public static String buildreportFiveSearch(final LabelReportSearchFilter searchFilter) {
+			return new SQL() {
+				{
+					SELECT("l.label_nm,pt.name_tx as package_type,jh.shc_cd,jh.delivery_no,jh.delivery_line_no,phd.bill_to_acct_no"
+							+", phd.ship_to_acct_no,jh.job_id"
+							+", to_char(FROM_TZ((CAST(jh.create_dt AS TIMESTAMP)), 'UTC') AT TIME ZONE 'America/Phoenix','MM/DD/YYYY HH:MI AM') AS job_start_dt"
+							+", to_char(FROM_TZ((CAST(jh.completed_dt AS TIMESTAMP)), 'UTC') AT TIME ZONE 'America/Phoenix','MM/DD/YYYY HH:MI AM') AS job_completion_dt"
+							+", round(((jh.completed_dt - jh.create_dt) *24 * 60), 2) AS job_total_time_minutes"
+							+", SUM(phd.LABEL_QT) as qty_printed "
+							+", jh.ship_from_company_cd as whs_cd, phd.sold_to_acct_no"); 
+					
+					FROM("label_own.job_hist jh");
+					JOIN("label_own.label_print_hist_delivery phd ON jh.job_id = phd.job_id");
+					JOIN("label_own.label l ON phd.label_id = l.label_id");
+					JOIN("label_own.label_packaging_type pt ON phd.LABEL_PCKG_TYPE_ID = pt.packaging_type_id");
+					JOIN("label_own.WAREHOUSE w ON jh.ship_from_company_cd = w.warehouse_cd");
+						
+//					WHERE("jh.job_id = phd.job_id");
+//					WHERE("phd.label_id = l.label_id");
+//					WHERE("phd.LABEL_PCKG_TYPE_ID = pt.packaging_type_id"); 
+					WHERE("phd.create_dt >= (sysdate - 60)");
+					
+					if (searchFilter != null) {
+						if(searchFilter.getFromdatepicker() != null && searchFilter.getTodatepicker()!=null) {
+							DateFormat dateFormat = new SimpleDateFormat("MM/dd/yyyy"); 
+							String fromDate=dateFormat.format(searchFilter.getFromdatepicker());
+							String toDate=dateFormat.format(searchFilter.getTodatepicker());
+							WHERE("jh.completed_dt between TO_DATE('"+fromDate+" 00:00:01','MM/DD/YYYY HH24:MI:SS') AND TO_DATE('"+toDate+" 23:59:59','MM/DD/YYYY HH24:MI:SS') ");
+						}
+						if(searchFilter.getShccode()!=null && !searchFilter.getShccode().equalsIgnoreCase("")) {
+							WHERE("jh.shc_cd="+searchFilter.getShccode());
+						}
+						if(searchFilter.getDeliveryNo()!=null && !searchFilter.getDeliveryNo().equalsIgnoreCase("")) {
+							WHERE("jh.delivery_no="+searchFilter.getDeliveryNo());
+						}
+						if(searchFilter.getLblname()!=null && !searchFilter.getLblname().equalsIgnoreCase("")) {
+							WHERE("l.label_nm like '%"+searchFilter.getLblname().toUpperCase()+"%'");
+						}
+						if(searchFilter.getSelectedWarehouses()!=null && !searchFilter.getSelectedWarehouses().equalsIgnoreCase("")) {
+							WHERE("w.warehouse_id in ("+searchFilter.getSelectedWarehouses() +")");
+						}
+					}
+					GROUP_BY("jh.job_id, jh.delivery_no, jh.delivery_line_no, jh.shc_cd,"
+							 +"phd.bill_to_acct_no, phd.ship_to_acct_no, jh.create_dt, jh.completed_dt"
+							 +", round(((jh.completed_dt - jh.create_dt)*24*60),2), l.label_nm, pt.name_tx, jh.ship_from_company_cd,phd.sold_to_acct_no ");
+					ORDER_BY("jh.job_id");
+				}
+			}.toString();
+		}
+	 //QC#49517 End
 }
