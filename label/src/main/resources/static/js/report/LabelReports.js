@@ -277,6 +277,91 @@ $(document).ready(function(){
 			});
 	
 	// labelPrintHistoryTable - END
+	//QC#49517 Start
+	labelPrintHistory.report5Table = $('#report5Table').DataTable(
+			{
+			paging : false,
+
+			info : false,
+			searching : false,
+			language : {
+				url : "/getDatatableLanguage"
+			},
+			order : [ [ 0, "asc" ] ],
+			columnDefs : [
+					{
+						targets : 0, className: "text-center",
+						data : "jobId"
+					},
+					{
+						targets : 1, className: "text-center",
+						data : "deliveryNo",
+						orderable : false								
+					},
+					{
+						targets : 2, className: "text-center",
+						data : "deliveryLineNo", 
+						orderable : false								
+					},
+					{
+						targets : 3, className: "text-center",
+						data : "shcCode",
+						orderable : false								
+					},
+					{
+						targets : 4, className: "text-center",
+						data : "whsCd",
+						orderable : false								
+					},
+					{
+						targets : 5, className: "text-center",
+						data : "billToAccNo",
+						orderable : false								
+					},
+					{
+						targets : 6, className: "text-center",
+						data : "shipToAccNo",
+						orderable : false								
+					},
+					{
+						targets : 7, className: "text-center",
+						data : "soldToAccNo",
+						orderable : false								
+					},
+					{
+						targets : 8, className: "text-center",
+						data : "jobStartDate",
+						orderable : false								
+					},
+					{
+						targets : 9, className: "text-center",
+						data : "jobCompleteDate",
+						orderable : false								
+					},
+					{
+						targets : 10, className: "text-center",
+						data : "totalJobMinute",
+						orderable : false								
+					},
+					{
+						targets : 11, className: "text-center",
+						data : "labelName",
+						orderable : false								
+					},
+					{
+						targets : 12, className: "text-center",
+						data : "packageType",
+						orderable : false								
+					},
+					{
+						targets : 13, className: "text-center",
+						data : "qtyPrinted",
+						orderable : false								
+					}
+			      ]
+
+			});
+	//QC#49517 End
 	changeSearchFilter();
 });
 
@@ -404,7 +489,47 @@ function changeSearchFilter(){
 		$('#showfilter').html(html);
 		document.getElementById('activeDetailGO').addEventListener('click', labelPrintHistory.activeDetailGO);
 	}
-	
+	//QC#49517 Start -by C22916
+	else if(searchLabelReportName == 'actdtlsumm'){
+		
+		html +='<div class="card"><div class="form-row"><div class="col-md-6 p-1"><div class="card-body p-1">';
+		html +='<div class="form-row mb-1"><div class="form-group col-md-4 mb-0">';
+		html +='<label for="deliveryNo" class="font-weight-bold" th:text="#{delivery}">Delivery</label>';
+		html +='<input type="text" class="form-control" id="deliveryNo" maxlength="12" style="width:90%">';
+		html +='</div><div class="form-group col-md-2 mb-0">';
+		html +='<label for="lblname" class="font-weight-bold" >Label Name</label>';
+		html +='<input type="text" class="form-control mr-3" id="lblname" >';
+		html +='</div><div class="form-group col-md-2 mb-1">';
+		html +='<label for="shccode" class="font-weight-bold" >SHC Code</label>';
+		html +='<input type="text" class="form-control mr-3" id="shccode" >';
+		html +='</div></div>';
+		// Job Start and End Date
+		html +='<div class="form-row mb-2">';
+		html +='<div class="col-md-4 col-sm-4 col-xs-12"><label for="fromdatepicker" class="font-weight-bold">Job Start Date</label>';
+		html +='<input type="text" name="fromdatepicker" class="form-control" style="width:90%;display:inline !important" id="fromdatepicker" ng-required="true" placeholder="MM/DD/YYYY">';
+		html +='<i id="fromdatepicker" class="fas fa-calendar-alt fromdatepicker" style="font-size:28px; margin-left: 5px"></i></div><div class="col-md-4 col-sm-4 col-xs-12">';
+		html +='<label for="todatepicker" class="font-weight-bold">Job End Date</label>';
+		html +='<input type="text" name="todatepicker" class="form-control" style="width:90%; display:inline !important" id="todatepicker" ng-required="true" placeholder="MM/DD/YYYY" >';
+		html +='<span id="todatepicker" class="fas fa-calendar-alt todatepicker" style="font-size:28px; margin-left: 5px"></span></div></div>';
+		// Radio Button
+		html +='<div><input type="radio" id="showdata" name="datatoshow" value="showgrid" checked> <label for="showdata" style="margin-right:20px">show grid</label>';
+		html +='<input type="radio" id="exportdata" name="datatoshow" value="showcsv" ><label for="exportdata">export to csv</label></div>';
+		// Go Button 
+		html +='<div class="form-row mb-2" id="DOSHCDiv"><div class="form-group col-md-6 mb-0"><div class="form-group row mb-1 pl-3">';
+		html +='<button type="button" class="btn btn-primary" id="activeDetailSummaryGO">Go</button>';
+		html +='</div></div></div></div></div>';
+		// Multi Select dropdown
+		html +='<div class="col-md-4 p-1">';
+		html +='<div class="form-row"><label for="warehouseCd1" class="font-weight-bold" style="background: #DFDFE5;padding-top: 46px;margin-bottom: inherit;text-align: center;">Site';
+		html +='<br><br> (Hold &lt;Ctrl&gt; key <br> to select multiple)</label><select id="warehouseCd1" multiple class="form-control col-md-6 mr-3" size="8"><option></option>';
+		for (const whs of warehouses[0]){
+			html +='<option id="'+whs.id+'">'+whs.code+'</option>' 
+		}
+		html +='</select></div></div> </div></div>';
+		$('#showfilter').html(html);
+		document.getElementById('activeDetailSummaryGO').addEventListener('click', labelPrintHistory.activeDetailSummaryGO);
+	}
+	//QC#49517 Start -by C22916
 	$("#fromdatepicker").datepicker();
     $("#todatepicker").datepicker();
     $('.fromdatepicker').click(function() {
@@ -417,6 +542,7 @@ function changeSearchFilter(){
     document.getElementById('report2Div').style.display ='none';
     document.getElementById('report3Div').style.display ='none';
     document.getElementById('report4Div').style.display ='none';
+    document.getElementById('report5Div').style.display ='none';  //QC#49517 Start -by C22916
 }
 function validateDate(){
 	var date_regex = /^(0[1-9]|1[0-2])\/(0[1-9]|1\d|2\d|3[01])\/(19|20)\d{2}$/;
@@ -447,7 +573,8 @@ function validateDate(){
               return false;
        }
 	//QC 52650 inserted a check for if the start date is after the end date
-	if(fromdate > todate){
+	
+	if(splitDate(fromdate,2) > splitDate(todate,2) || (splitDate(fromdate,2) >= splitDate(todate,2) && splitDate(fromdate,0) > splitDate(todate,0)) || (splitDate(fromdate,2) >= splitDate(todate,2) && splitDate(fromdate,0) >= splitDate(todate,0) && splitDate(fromdate,1) > splitDate(todate,1))) {
 		  document.getElementById('errorMessage').innerHTML = 'End Date should be after the Start Date';
 	      document.getElementById('errorMessageDiv').style.display = '';
           document.getElementById('todatepicker').focus();
@@ -458,6 +585,12 @@ function validateDate(){
 		return true;
 	}
 }
+function splitDate(dateStr,i) {
+	const dateParts = dateStr.split('/');
+	const dateSplit = dateParts[i];
+	return parseInt(dateSplit);
+}
+
 function generateCSV(xhr,url){
 	xhr.open('POST', url, true);
 	//xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
@@ -764,6 +897,61 @@ LabelReports = function() {
 		xhr.send(formData);
 		return false;
 	}
+	//QC#49517 Start -by C22916
+	this.activeDetailSummaryGO =function() {
+		//QC 52650 added if statement around validate date check function
+		if(!validateDate()){
+			document.getElementById('report5Div').style.display ='none';
+			return false;
+		}
+		var  action=$('input[name="datatoshow"]:checked').val();
+		var formData = new FormData();
+		formData.append('deliveryNo',document.getElementById('deliveryNo').value.trim());
+		formData.append('lblname',document.getElementById('lblname').value.trim());
+		formData.append('shccode',document.getElementById('shccode').value.trim());
+		formData.append('fromdatepicker', document.getElementById('fromdatepicker').value.trim());
+		formData.append('todatepicker', document.getElementById('todatepicker').value.trim());
+		formData.append('datatoshow', action);
+		var selectedWhs = '';
+		$('#warehouseCd1 :selected').each(function() {
+			if(selectedWhs != '')
+				selectedWhs +=','+ $(this)[0].id;
+			else
+				selectedWhs += $(this)[0].id;
+		});
+		formData.append('selectedWarehouses', selectedWhs);
+		$('#processingModal').modal('show');
+		labelPrintHistory.report5Table.clear();
+		var xhr = new XMLHttpRequest();
+		if(action=='showcsv'){
+			generateCSV(xhr,'/report/getReportFiveCSV');
+		}
+		else{
+			xhr.open('POST', '/report/getReportFive', true);
+			xhr.onload = function () {
+				$('#processingModal').modal('hide');
+				var result = JSON.parse(xhr.response);
+				if (result.report5 && result.report5.length > 0) {
+					labelPrintHistory.report5Table.rows.add(result.report5);
+					labelPrintHistory.report5Table.order([ 1, "asc" ]);
+					labelPrintHistory.report5Table.draw();
+					document.getElementById('report5Div').style.display ='';
+					document.getElementById('errorMessageDiv').style.display = 'none';
+				}
+	    		if (result.errorMessages) {
+	    			var errorMessage = '';
+	    			document.getElementById('report5Div').style.display ='none';
+	    			for (var i=0;i<result.errorMessages.length;i++) {
+	    				errorMessage += result.errorMessages[i] + "<br/>";
+	    			}
+					document.getElementById('errorMessage').innerHTML = errorMessage;
+					document.getElementById('errorMessageDiv').style.display = '';
+	    		}
+			};
+		}
+		xhr.send(formData);
+		return false;
+	}//QC#49517 End -by C22916
 	//QC 47471 Added to fetch all warehouses
 	this.getAllWarehouses =function() {
 	//function getAllWarehouses() {

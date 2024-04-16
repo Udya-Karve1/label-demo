@@ -233,6 +233,41 @@ public class ReportController {
 		csvWriter.close();
 
 	}
+	  //QC#49517 Start
+	  @RequestMapping(value = "/report/getReportFive")
+	  @ResponseBody public Map<String, Object> getReportFive(@ModelAttribute LabelReportSearchFilter searchFilter, HttpServletResponse response) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		List<String> errorMessages = new ArrayList<String>();
+		List<ReportData> reportDataList = labelDao.getReportFive(searchFilter);
+		if (null != reportDataList && reportDataList.size() > 0) {
+			params.put("report5", reportDataList);
+		} else {
+			errorMessages.add("Label Information was not found");//QC 49515
+		}
+		if (!errorMessages.isEmpty())
+			params.put("errorMessages", errorMessages);
+		return params;
+	  }
+	  @RequestMapping(value = "/report/getReportFiveCSV") 
+	  public void getReportFiveCSV(@ModelAttribute LabelReportSearchFilter searchFilter, HttpServletResponse response) throws IOException {
+		response.setContentType("text/csv");
+		String reportName = "Label Activity Job Summary.csv";
+		response.setHeader("Content-disposition", "attachment;filename=" + reportName);
+		List<ReportData> reportDataList = labelDao.getReportFive(searchFilter);
+		CSVWriter csvWriter = new CSVWriter(response.getWriter(), CSVWriter.DEFAULT_SEPARATOR,
+				CSVWriter.NO_QUOTE_CHARACTER, CSVWriter.DEFAULT_ESCAPE_CHARACTER, CSVWriter.DEFAULT_LINE_END);
+		String[] CSV_HEADER = { "Job ID","DO","DO Line","SHC Code", "WHS CD", "Bill to Account No","Ship to Account No", "Sold to Account No", "Job Start Date","Job Completion Date",
+				"Job Minutes Worked","Label Name","Label Package Type","Qty Printed"};
+		csvWriter.writeNext(CSV_HEADER);
+		for (ReportData user : reportDataList) {
+			String[] data = { user.getJobId(),user.getDeliveryNo(),user.getDeliveryLineNo(),user.getShcCode(),user.getWhsCd(), user.getBillToAccNo(),user.getShipToAccNo(), user.getSoldToAccNo(),
+							  user.getJobStartDate(),user.getJobCompleteDate(),user.getTotalJobMinute(),user.getLabelName(),user.getPackageType(),  
+							  user.getQtyPrinted()}; 
+			csvWriter.writeNext(data);
+		}
+		csvWriter.close();
+	  }
+	  //QC#49517 End 
 	  
 	  //QC 47471 Added to fetch all warehouses
 	  @RequestMapping(value = "/report/getAllWarehouses")

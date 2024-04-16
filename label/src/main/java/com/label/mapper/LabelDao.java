@@ -960,6 +960,23 @@ public class LabelDao {
 		return envPropertyVal;
 	}
 	
+	//QC49750 ALPS Ticker code
+	public String getTickerEnvPropByName(String property) {
+		String tier =  yamlConfig.getEnvironment();
+		EnvironmentProperty environmentProperty = null;
+		String envPropertyVal = "";
+		try {
+			environmentProperty = labelMapper.getEnvPropByTierAndName(tier, property);
+			if(null != environmentProperty) {
+				envPropertyVal = environmentProperty.getValue();
+			}
+		} catch (Exception e) {
+			log.error("Inside LabelDao.getEnvPropByName: Error when fetching value for environment property from db: "+e.getMessage());
+		}
+		return envPropertyVal;
+	}
+	//QC49750 ALPS Ticker code
+	
 	//QC47469
 	public List<EnvironmentProperty> getEnvProperty() {
 		return labelMapper.getEnvProperty();
@@ -1260,4 +1277,8 @@ public class LabelDao {
 			return labelMapper.getActiveApprovedPartList();
 		}
 	  //QC53749 end
+	  //QC#49517 Start
+		public List<ReportData> getReportFive(LabelReportSearchFilter searchFilter) {
+					return labelMapper.getReportFive(searchFilter); 
+		}//QC#49517 End 
 }

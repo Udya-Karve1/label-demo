@@ -1077,6 +1077,25 @@ public interface LabelMapper {
 			  @Result(property = "whsCd", column = "whs_cd")}) //QC 47471 Added warehouse code 
 			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportFourSearchNew")
 			  List<ReportData> getReportFourNew(Date fromdate, Date todate, String selectedWarehouses);
+			  //QC#49517 Start
+			  @Results(id = "searchReport5", value = {
+			  @Result(property = "labelName", column = "label_nm"),
+			  @Result(property = "shcCode", column = "shc_cd"),
+			  @Result(property = "packageType", column = "package_type"),
+			  @Result(property = "deliveryNo", column = "delivery_no"),
+			  @Result(property = "deliveryLineNo", column = "delivery_line_no"),
+			  @Result(property = "billToAccNo", column = "bill_to_acct_no"),
+			  @Result(property = "shipToAccNo", column = "ship_to_acct_no"),
+			  @Result(property = "jobId", column = "job_id"),
+			  @Result(property = "jobStartDate", column = "job_start_dt"),
+			  @Result(property = "jobCompleteDate", column = "job_completion_dt"),
+			  @Result(property = "qtyPrinted", column = "qty_printed"),
+			  @Result(property = "totalJobMinute", column = "job_total_time_minutes"),
+			  @Result(property = "whsCd", column = "whs_cd"), 
+			  @Result(property = "soldToAccNo", column = "sold_to_acct_no")}) 
+			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportFiveSearch")
+			  List<ReportData> getReportFive(LabelReportSearchFilter searchFilter);
+			//QC#49517 End
 			  
 			  // DC : 41084
 			  @Results(id = "getPackageName", value = {
