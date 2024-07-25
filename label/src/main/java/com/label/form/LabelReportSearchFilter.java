@@ -15,4 +15,5 @@ public class LabelReportSearchFilter {
 	private String deliveryNo;
 	private String lblname;
 	private String selectedWarehouses;
+	private String cmpltJobOnly;		//QC#52689 -- By C22916
 }
