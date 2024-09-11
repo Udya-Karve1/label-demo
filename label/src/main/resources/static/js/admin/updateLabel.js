@@ -347,7 +347,8 @@ UpdateLabel = function() {
 			}
 		}
 		// QC 41372
-		if(document.getElementById('updateLabelTypeId').options[document.getElementById('updateLabelTypeId').selectedIndex].value!='41' && packagingTypeList.length==0){ //added condition for QC#49325
+		//QC51303 added condition for Manual WHS label
+		if((document.getElementById('updateLabelTypeId').options[document.getElementById('updateLabelTypeId').selectedIndex].value!='41' && packagingTypeList.length==0) && (document.getElementById('updateLabelTypeId').options[document.getElementById('updateLabelTypeId').selectedIndex].value!='43' && packagingTypeList.length==0)){ //added condition for QC#49325
 			alert("Please Select Label Packaging Type");
 	    	return false;
 		}
@@ -414,7 +415,8 @@ UpdateLabel = function() {
 			$('#warehouseMultipledrop').hide(); // QC#49325
 		} // QC#49325 start
 		else { 
-			if (labelTypeId == '41'){			
+			//QC51303 added condition for Manual WHS label
+			if (labelTypeId == '41' || labelTypeId == '43'){			
 				$('#packagingTypes').hide();
 				ware +='<div class="col-md-4 p-1">';
 				ware +='<div class="form-row"><label for="whsCdId" class="font-weight-bold" style="background: #DFDFE5;padding-top: 73px;margin-bottom: inherit;text-align: center;">WHS CD';
@@ -523,7 +525,7 @@ UpdateLabel = function() {
     			var checkWarehouse = result.labelMapList;
     			var ware = '';
     			const arr = [];
-    			if(labelTypeId == '41')
+    			if(labelTypeId == '41' || labelTypeId == '43') //QC51303 added condition for Manual WHS label
     			{
     				for (var x = 0;x < checkWarehouse.length;x++)
     				{

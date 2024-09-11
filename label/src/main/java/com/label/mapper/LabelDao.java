@@ -4,7 +4,9 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.IntStream;
 
 import org.apache.commons.lang3.StringUtils;
@@ -45,6 +47,7 @@ import com.label.domain.MoistureSensitivityLevel;
 import com.label.domain.ReportData;
 import com.label.domain.SHCType;
 import com.label.domain.User;
+import com.label.domain.UserPackTypePrinterXref;
 import com.label.domain.Warehouse;
 import com.label.domain.WmsType;
 import com.label.form.LabelPrintHistorySearch;
@@ -1124,7 +1127,20 @@ public class LabelDao {
 //		QC44423 start SHC Type CRUD
 		public List<SHCType> getSHCTypeList()
 		{ 
-			return labelMapper.getSHCTypeList();
+			List<SHCType> shcTypeList = labelMapper.getSHCTypeList();
+			ApprovedPartType approvedPartType = null;
+			for(SHCType shcType: shcTypeList) {
+				approvedPartType = null;
+				if(shcType.getApprovedPartTypeId() != null) {
+					approvedPartType = getApprovedbyId(shcType.getApprovedPartTypeId());
+					if(approvedPartType != null) {
+						shcType.setApprovedPartTypeNameTx(approvedPartType.getPartTypeName());
+					}					
+				} else {
+					shcType.setApprovedPartTypeNameTx("");
+				}				
+			}
+			return shcTypeList;
 		}
 		public void insertSHCType(SHCType shcType)
 		{
@@ -1249,9 +1265,9 @@ public class LabelDao {
 		//QC44423 Veoneer part ends
 	  	
 	  	//CR52095
-	  	public List<PrintLabel> getLoadnoLabelRecord(String loadNo,String labelFormat)
+	  	public List<PrintLabel> getLoadnoLabelRecord(String loadNo,String labelFormat, Integer labelType)
 	      {
-	          return labelMapper.getLoadnoLabelRecord(loadNo,labelFormat);
+	          return labelMapper.getLoadnoLabelRecord(loadNo,labelFormat, labelType);
 	      }
 	  	public List<PrintLabel> getLoadnoLRecordTest(String loadNo)
 	      {
@@ -1272,13 +1288,62 @@ public class LabelDao {
 		}
 		//QC44423 ends
 	  //QC53749 start
-	  	public List<ApprovedPart> getActiveApprovedPartList()
+	  	public List<ApprovedPart> getActiveApprovedPartList(String partTypeNameTx)
 		{
-			return labelMapper.getActiveApprovedPartList();
+	  		Integer approvedPartTypeId = null;
+	  		ApprovedPartType approvedPartType = labelMapper.getApprovedbyPartTypeName(partTypeNameTx);
+	  		if(approvedPartType != null) {
+	  			approvedPartTypeId = approvedPartType.getApprovedPartTypeId();
+	  		}
+			return labelMapper.getActiveApprovedPartList(approvedPartTypeId);
 		}
 	  //QC53749 end
 	  //QC#49517 Start
 		public List<ReportData> getReportFive(LabelReportSearchFilter searchFilter) {
 					return labelMapper.getReportFive(searchFilter); 
 		}//QC#49517 End 
+
+		//QC51303 start
+		public List<Label> getManualWHSLabelList() {
+			return labelMapper.getManualWHSLabelList(); 
+		}
+		//QC51303 end
+		// Added as part of QC#56428 (Start)
+		public List<ApprovedPart> getApprovedPartByApprovedPartTypeId(String partTypeNameTx) {
+			Integer approvedPartTypeId = null;
+			ApprovedPartType approvedPartType = getApprovedbyPartTypeName(partTypeNameTx);
+			if (approvedPartType != null) {
+				approvedPartTypeId = approvedPartType.getApprovedPartTypeId();
+			}
+			return labelMapper.getApprovedPartByApprovedPartTypeId(approvedPartTypeId);
+		}
+	
+		public ApprovedPartType getApprovedbyPartTypeName(String partTypeName) {
+			return labelMapper.getApprovedbyPartTypeName(partTypeName);
+		}
+	
+		public Integer getLabelPrinterIdFromUserPackTypePrinterXrefTable(Integer userId, Integer packagingTypeId) {
+			return labelMapper.getLabelPrinterIdFromUserPackTypePrinterXrefTable(userId, packagingTypeId);
+		}
+
+		public Map<String, String> getUserPackTypePrinterXrefList(Integer userId) {
+			Map<String, String> map = new HashMap<>();
+			List<UserPackTypePrinterXref> list = labelMapper.getUserPackTypePrinterXrefList(userId);
+			for (UserPackTypePrinterXref xref : list) {
+				LabelPackagingType packagingType = labelMapper.getPackagingTypebyId(xref.getLabelPackagingTypeId());
+				LabelPrinter printer = labelMapper.getLabelPrinterbyId(xref.getLabelPrinterId());
+				map.put(packagingType.getPackagingTypeName(), printer.getPrinterNm());
+			}
+			return map;
+		}
+		public void insertUserPackTypePrinterXref(UserPackTypePrinterXref uptpx) {
+			labelMapper.insertUserPackTypePrinterXref(uptpx);
+		}
+		public void updateUserPackTypePrinterXref(UserPackTypePrinterXref uptpx) {
+			labelMapper.updateUserPackTypePrinterXref(uptpx);
+		}
+		public UserPackTypePrinterXref getUserPackTypePrinterXref(Integer userId, Integer packagingTypeId) {
+			return labelMapper.getUserPackTypePrinterXref(userId, packagingTypeId);
+		}
+		// Added as part of QC#56428 (End)
 }

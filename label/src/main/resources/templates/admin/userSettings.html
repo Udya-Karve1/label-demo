@@ -3,17 +3,26 @@
 <head>
 <title th:text="#{user.settings}">User Settings</title>
 <!--/*/ <th:block th:include="fragments/general.html :: headerfiles"> </th:block> /*/-->
+<!-- QC56428 added style -->
+<style>
+        .hide-header {
+            display: none;
+        }
+        .hide-cell {
+            display: none;
+        }
+</style>
 </head>
 <body class="screenshot">
 	<header th:replace="fragments/general.html :: header"></header>
 
 	<div class='ui-main'>
 		<h3 th:text="#{user.settings}">User Settings</h3>
-		<div class="alert alert-success col-md-4 p-2" th:if="${successMessage != null}" th:text="${successMessage}"></div>
-		<div class="alert alert-primary col-md-4 p-2" th:if="${infoMessage != null}" th:text="${infoMessage}"></div>
+		<div class="alert alert-success col-md-6 p-2" th:if="${successMessage != null}" th:text="${successMessage}"></div>
+		<div class="alert alert-primary col-md-6 p-2" th:if="${infoMessage != null}" th:text="${infoMessage}"></div>
 		<form th:action="@{/admin/userSettingsSave}" th:object="${user}" method="post" class="needs-validation" novalidate>
 			<fieldset>
-				<div class="card col-md-4 p-1">
+				<div class="card col-md-6 p-1">
 					<div class="card-body p-1">
 						<div class="form-group row mb-0">
 							<label for="avnetGlobalUserId" class="col-form-label font-weight-bold col-md-5 text-right" th:text="#{employee.id}">Employee Id</label>
@@ -35,13 +44,57 @@
 							</select>
 							<div class="invalid-feedback alert alert-danger m-2 ml-3 mr-3" th:text="#{select.warehouse}">Please select a warehouse.</div>
 						</div>
+						<!-- QC56428 added useDefaultPrinterFl -->
 						<div class="form-group row">
+							<label for="useDefaultPrinterFl" class="font-weight-bold col-md-5 text-right" th:text="#{default.printer}">Default Printer</label>
+							<input type="checkbox" id = "useDefaultPrinterFl" onchange="toggleCheckbox()" th:field="*{useDefaultPrinterFl}" th:value="${user.useDefaultPrinterFl}">
+						</div>
+						<div class="form-group row" id="defaultLabelPrinterDiv">
 							<label for="labelPrinter.labelPrinterId" class="font-weight-bold col-md-5 text-right" th:text="#{printer}">Printer</label>
 							<select class="form-control col-md-5" th:field="*{labelPrinter.labelPrinterId}" required>
 								<!-- <option value=""></option> -->
 								<option th:each="labelPrinter: ${labelPrinterList}" th:value="${labelPrinter.labelPrinterId}" th:text="${labelPrinter.printerNm}" th:selected="${labelPrinter.printerNm==user.labelPrinter.printerNm}"></option>
 							</select>
 							<div class="invalid-feedback alert alert-danger m-2 ml-3 mr-3" th:text="#{select.printer}">Please select a Printer.</div>
+						</div>
+						<!-- QC56428 -->
+						<div style="display: none;" class="form-group" id="packagingTypeLabelPrinterDiv">
+							<table id="printerTable"
+								class="table table-striped table-bordered compact">
+								<thead>
+									<tr>
+										<th class="text-center sortingth" th:text="#{packaging.type}">Packaging Type</th>
+										<th class="text-center sortingth" th:text="#{printer}">Printer</th>
+										<th class="hide-header" th:text="packagingTypesList">packagingTypesList</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr th:each="entry, iterStat : ${dataMap}">
+										<!-- Use dynamic name attributes -->
+										<td th:text="${entry.key.packagingTypeName}">
+										 <!-- <input th:attr="name=${'packagingTypes[' + ${iterStat.index} + ']'}" th:value="${entry.key.id}" /> -->
+										</td>
+										<td><select
+											th:attr="name=${'printers[' + iterStat.index + ']'}"
+											class="form-control col-md-5">
+												<option th:each="printer : ${labelPrinterList}"
+													th:value="${printer.labelPrinterId}"
+													th:text="${printer.printerNm}"
+													th:selected="${printer.labelPrinterId == entry.value.labelPrinterId}"></option>
+										</select></td>
+										<td class="hide-cell">
+										<select
+											th:attr="name=${'packagingTypes[' + iterStat.index + ']'}"
+											class="form-control col-md-5">
+												<option th:each="type : ${packagingTypesList}"
+													th:value="${type.id}"
+													th:text="${type.packagingTypeName}"
+													th:selected="${type.id == entry.key.id}"></option>
+										</select>
+										</td>
+									</tr>
+								</tbody>
+							</table>
 						</div>
 						<div class="form-group row">
 							<label for="language.id" class="font-weight-bold col-md-5 text-right" th:text="#{language}">Language</label>

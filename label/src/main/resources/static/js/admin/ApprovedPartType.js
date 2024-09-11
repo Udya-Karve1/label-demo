@@ -35,7 +35,10 @@ $(document).ready(function(){
 					},
 					{
 						targets : 1, className: "text-center",
-						data : "partTypeName"
+						data : "partTypeName",
+						render: function (data, type, row, meta) {
+							return '<a href="/admin/getApprovedPart?partTypeNameTx='+data+'" th:text="#{'+data+'}">'+data+'</a>';							
+						}
 					},
 					{
 						targets : 2, className: "text-center",

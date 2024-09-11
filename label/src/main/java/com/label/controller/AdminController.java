@@ -22,6 +22,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
@@ -48,11 +49,13 @@ import com.label.domain.ReportData;
 import com.label.domain.SHCType;
 import com.label.domain.TickerResponse;
 import com.label.domain.User;
+import com.label.domain.UserPackTypePrinterXref;
 import com.label.domain.Warehouse;
 import com.label.form.UpdateLabelSearch;
 import com.label.form.UpdateUserSearch;
 import com.label.form.UpdateWarehouseSearch;
 import com.label.mapper.LabelDao;
+import com.label.model.PackagingPrinterDTO;
 import com.label.service.ServerEnvironmentUtil;
 import com.label.springconfig.YAMLConfig;
 import com.label.webservice.ECCShipLabelInstructionsVSClient;
@@ -189,7 +192,20 @@ public class AdminController {
 	@RequestMapping(value = "/admin/userSettings")
 	public ModelAndView userSettings(Model model) {
 		User user = labelDao.getAuthenticatedlUser();
-
+		//QC51303 start
+		Map<LabelPackagingType, LabelPrinter> map = new HashMap<>();
+		List<LabelPackagingType> labelPackagingTypes = labelDao.getActiveLabelPackagingTypes();
+		labelPackagingTypes.forEach(labelPackagingType -> {
+			LabelPrinter labelPrinter = new LabelPrinter();
+			Integer labelPrinterId = labelDao.getLabelPrinterIdFromUserPackTypePrinterXrefTable(user.getId(), labelPackagingType.getId());
+			if(labelPrinterId == null) {
+				labelPrinter = labelDao.getLabelPrinterbyId(0);
+			}else {
+				labelPrinter = labelDao.getLabelPrinterbyId(labelPrinterId);
+			}
+			map.put(labelPackagingType, labelPrinter);
+		});
+		//QC51303 end
 		Map<String, Object> params = new HashMap<>();
 		params.put("user", user);
 		params.put("themeTxPath", user.getThemeTxPath());
@@ -197,38 +213,80 @@ public class AdminController {
 		params.put("warehouseList", labelDao.getWarehouseListByActiveFlag());// QC45708-ALPS - Add an Active_FL column
 																				// to the warehouse table
 		params.put("labelPrinterList", labelDao.getActiveLabelPrinter());
+		params.put("packagingTypesList", labelPackagingTypes); //QC51303
 		if (user.getWarehouse() == null || user.getWarehouse().getId() == null) {
 			params.put("infoMessage", messageSource.getMessage("set.warehouse.before.print", null, user.getLocale()));
 		}
-		/*
-		 * if (user.getLabelPrinter() == null ||
-		 * user.getLabelPrinter().getLabelPrinterId() == null) {
-		 * params.put("infoMessage",
-		 * messageSource.getMessage("set.printer.before.print", null,
-		 * user.getLocale())); }
-		 */
+		params.put("dataMap", map);
 		return new ModelAndView("admin/userSettings", params);
 	}
 
-	@RequestMapping(value = "/admin/userSettingsSave")
-	public ModelAndView userSettingsSave(@ModelAttribute User formUser) {
+	@RequestMapping(value = "/admin/userSettingsSave", method = RequestMethod.POST)
+	public ModelAndView userSettingsSave(@ModelAttribute User formUser, @ModelAttribute PackagingPrinterDTO packagingPrinterDTO, @RequestParam(value = "useDefaultPrinterFl", required = false) String useDefaultPrinterFl) {
+		//QC51303
+		Integer printerId = null;
+		UserPackTypePrinterXref uptpx = new UserPackTypePrinterXref();
 		User user = labelDao.getAuthenticatedlUser();
 		user.setWarehouse(formUser.getWarehouse());
 		user.setLanguage(formUser.getLanguage());
 		user.setThemeTx(formUser.getThemeTx());
 		user.setLabelPrinter(formUser.getLabelPrinter());
 		user.setUpdateUser(user);
-		labelDao.updateUserSettings(user);
-
-		user = labelDao.getAuthenticatedlUser();
+		//QC51303 start
+		user.setUseDefaultPrinterFl(useDefaultPrinterFl);
+		if(useDefaultPrinterFl == null) {
+			user.setUseDefaultPrinterFl("N");
+			labelDao.updateUserSettings(user);
+			for(int i = 0; i < packagingPrinterDTO.getPackagingTypes().size(); i++) {
+				printerId = labelDao.getLabelPrinterIdFromUserPackTypePrinterXrefTable(user.getId(), packagingPrinterDTO.getPackagingTypes().get(i));
+				if(printerId == null) {
+					uptpx.setLabelPackagingTypeId(packagingPrinterDTO.getPackagingTypes().get(i));
+					uptpx.setLabelPrinterId(packagingPrinterDTO.getPrinters().get(i));
+					uptpx.setUserId(user.getId());
+					uptpx.setCreateUser(user);
+					labelDao.insertUserPackTypePrinterXref(uptpx);
+				}else {
+					uptpx = labelDao.getUserPackTypePrinterXref(user.getId(), packagingPrinterDTO.getPackagingTypes().get(i));
+					uptpx.setLabelPrinterId(packagingPrinterDTO.getPrinters().get(i));
+					uptpx.setUpdateUser(user);
+					labelDao.updateUserPackTypePrinterXref(uptpx);
+				}
+			}
+		}else {
+			labelDao.updateUserSettings(user);
+		}
+		User user1 = labelDao.getAuthenticatedlUser();
+		Map<LabelPackagingType, LabelPrinter> map = new HashMap<>();
+		List<LabelPackagingType> labelPackagingTypes = labelDao.getActiveLabelPackagingTypes();
+		labelPackagingTypes.forEach(labelPackagingType -> {
+			LabelPrinter labelPrinter = new LabelPrinter();
+			Integer labelPrinterId = labelDao.getLabelPrinterIdFromUserPackTypePrinterXrefTable(user1.getId(), labelPackagingType.getId());
+			if(labelPrinterId == null) {
+				labelPrinter = labelDao.getLabelPrinterbyId(0);
+			}else {
+				labelPrinter = labelDao.getLabelPrinterbyId(labelPrinterId);
+			}
+			map.put(labelPackagingType, labelPrinter);
+		});
+		//QC51303 end
 		Map<String, Object> params = new HashMap<>();
-		params.put("user", user);
-		params.put("themeTxPath", user.getThemeTxPath());
+		params.put("user", user1);
+		params.put("themeTxPath", user1.getThemeTxPath());
 		params.put("languageList", labelDao.getLanguageList());
 		params.put("warehouseList", labelDao.getWarehouseListByActiveFlag());// QC45708-ALPS - Add an Active_FL column
 																				// to the warehouse table
 		params.put("labelPrinterList", labelDao.getLabelPrinterList());
-		params.put("successMessage", messageSource.getMessage("save.successful", null, user.getLocale()));
+		params.put("packagingTypesList", labelPackagingTypes); //QC51303
+		params.put("dataMap", map); //QC51303
+		params.put("successMessage", messageSource.getMessage("save.successful", null, user1.getLocale()));
+		//QC51303 start
+	    if (packagingPrinterDTO.getPackagingTypes() == null || packagingPrinterDTO.getPrinters() == null) {
+	        throw new IllegalArgumentException("Required parameters are missing.");
+	    }
+
+	    if (packagingPrinterDTO.getPackagingTypes().size() != packagingPrinterDTO.getPrinters().size()) {
+	        throw new IllegalArgumentException("Mismatch between number of packaging types and printers.");
+	    } //QC51303 end
 
 		return new ModelAndView("admin/userSettings", params);
 	}
@@ -1403,21 +1461,24 @@ public class AdminController {
 		// QC44423 start
 				@RequestMapping(value = "/admin/getApprovedPart")
 				@PreAuthorize("hasAuthority('AEAP')")
-				public ModelAndView getApprovedParts(Model model) {
+				public ModelAndView getApprovedParts(@RequestParam(name = "partTypeNameTx") String partTypeNameTx, Model model) {
 					User user = labelDao.getAuthenticatedlUser();
 					Map<String, Object> params = new HashMap<>();
 					params.put("themeTxPath", user.getThemeTxPath());
-					params.put("approvedParts", labelDao.getApprovedPartsList());
+					//params.put("approvedParts", labelDao.getApprovedPartsList());
+					params.put("approvedParts", labelDao.getApprovedPartByApprovedPartTypeId(partTypeNameTx)); //QC56428
+					params.put("partTypeNameTx", partTypeNameTx);  //QC56428 
 					return new ModelAndView("admin/approvedPart", params);
 				}
 
 				@RequestMapping(value = "/admin/getUpdatedApprovedPart")
 				@ResponseBody
-				public Map<String, Object> getUpdatedApprovedPart() {
+				public Map<String, Object> getUpdatedApprovedPart(@RequestParam(name = "partTypeNameTx") String partTypeNameTx) {					
 					// User user = labelDao.getAuthenticatedlUser();
 					Map<String, Object> params = new HashMap<String, Object>();
-					params.put("approvedParts", labelDao.getApprovedPartsList());
-				    params.put("activeApprovedPartTypeId", labelDao.getActiveApprovedPartTypeId());
+					//params.put("approvedParts", labelDao.getApprovedPartsList());
+					params.put("approvedParts", labelDao.getApprovedPartByApprovedPartTypeId(partTypeNameTx)); //QC56428
+				    params.put("activeApprovedPartTypeId", labelDao.getActiveApprovedPartTypeId());				    
 					return params;
 				}
 
@@ -1668,13 +1729,13 @@ public class AdminController {
 				}
 				@RequestMapping(value = "/admin/getAllApprovedPartType")
 				@ResponseBody
-				public Map<String, Object> getAllApprovedPartType() {
-				User user = labelDao.getAuthenticatedlUser();
-				Map<String, Object> map = new HashMap<>();
-				List<ApprovedPartType> approvedPartTypeList=labelDao.getAllApprovedPartType();
-				map.put("approvedPartTypeList", approvedPartTypeList);
-
-				return map;
+				public Map<String, Object> getAllApprovedPartType(@RequestParam(name = "partTypeNameTx") String partTypeNameTx) {				
+					User user = labelDao.getAuthenticatedlUser();
+					Map<String, Object> map = new HashMap<>();
+					ApprovedPartType approvedPartType=labelDao.getApprovedbyPartTypeName(partTypeNameTx);
+					map.put("approvedPartType", approvedPartType);
+	 
+					return map;
 				}
 				@RequestMapping(value = "/admin/getApprovedById")
 				@ResponseBody
@@ -1722,7 +1783,7 @@ public class AdminController {
 					params.put("themeTxPath", user.getThemeTxPath());
 					
 					params.put("shcTypes", labelDao.getSHCTypeList());
-					
+					params.put("approvedPartTypesList", labelDao.getApprovedPartTypeList()); //QC56428
 					return new ModelAndView("admin/shcType", params);
 				} 
 				@RequestMapping(value = "/admin/getUpdatedSHCType")
@@ -2107,22 +2168,23 @@ public class AdminController {
 	
 	//QC53749 start
 	  @RequestMapping(value = "/admin/getActiveApprovedPartCSV") 
-	  public void getActiveApprovedPartCSV(HttpServletResponse response) throws IOException {
-		response.setContentType("text/csv");
-		String reportName = "Active Approved Parts.csv";
-		response.setHeader("Content-disposition", "attachment;filename=" + reportName);
-		List<ApprovedPart> approvedPartList = labelDao.getActiveApprovedPartList();
-		CSVWriter csvWriter = new CSVWriter(response.getWriter(), CSVWriter.DEFAULT_SEPARATOR,
-				CSVWriter.DEFAULT_QUOTE_CHARACTER, CSVWriter.DEFAULT_ESCAPE_CHARACTER, CSVWriter.DEFAULT_LINE_END);
-		String[] CSV_HEADER = { "Part Number", "Part MFG Id", "Cust Part No", "Supplier Code", "Last Updated", "Last Updated By"}; 
-		csvWriter.writeNext(CSV_HEADER);
-		for (ApprovedPart part : approvedPartList) {
-			String[] data = { part.getPartNumber(), part.getPartMfgId(), part.getCustPartNo(), part.getSupplierCode(),
-					part.getUpdateDt().toString(), part.getUpdateUser().getFirstNm()};
-			csvWriter.writeNext(data);
-		}
-		csvWriter.close();
-	  }
+	  public void getActiveApprovedPartCSV(@RequestParam(name = "partTypeNameTx") String partTypeNameTx, HttpServletResponse response) throws IOException {		
+			response.setContentType("text/csv");
+			String reportName = "Active Approved Parts.csv";
+			response.setHeader("Content-disposition", "attachment;filename=" + reportName);
+			//List<ApprovedPart> approvedPartList = labelDao.getActiveApprovedPartList();
+			List<ApprovedPart> approvedPartList = labelDao.getActiveApprovedPartList(partTypeNameTx);
+			CSVWriter csvWriter = new CSVWriter(response.getWriter(), CSVWriter.DEFAULT_SEPARATOR,
+					CSVWriter.DEFAULT_QUOTE_CHARACTER, CSVWriter.DEFAULT_ESCAPE_CHARACTER, CSVWriter.DEFAULT_LINE_END);
+			String[] CSV_HEADER = { "Part Number", "Part MFG Id", "Cust Part No", "Supplier Code", "Last Updated", "Last Updated By"}; 
+			csvWriter.writeNext(CSV_HEADER);
+			for (ApprovedPart part : approvedPartList) {
+				String[] data = { part.getPartNumber(), part.getPartMfgId(), part.getCustPartNo(), part.getSupplierCode(),
+						part.getUpdateDt().toString(), part.getUpdateUser().getFirstNm()};
+				csvWriter.writeNext(data);
+			}
+			csvWriter.close();
+		  }
 	  //QC53749 end
 
 	
