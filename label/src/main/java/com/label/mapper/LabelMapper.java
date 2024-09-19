@@ -1288,7 +1288,7 @@ public interface LabelMapper {
 						@Result(property = "name", column = "label_nm"),						
 						@Result(property = "id", column = "LABEL_ID")})
 				@Select("SELECT DISTINCT label_nm,lm.LABEL_ID FROM LABEL_OWN.LABEL l INNER JOIN LABEL_OWN.LABEL_MAP lm ON lm.LABEL_ID =l.LABEL_ID "
-						+ "WHERE lm.LABEL_MAP_TYPE_ID='2' AND lm.LABEL_MAP_VALUE_TX =#{userWarehouse} ORDER BY UPPER(label_nm)") //QC#50485
+						+ "WHERE l.LABEL_TYPE_ID = '41' AND lm.LABEL_MAP_TYPE_ID='2' AND lm.LABEL_MAP_VALUE_TX =#{userWarehouse} ORDER BY UPPER(label_nm)") //QC#50485
 				List<Label> getLabelWHS( String userWarehouse);
 				
 				@Select("SELECT label_id FROM LABEL_OWN.LABEL l WHERE l.LABEL_NM  =#{labelName}")
@@ -1825,8 +1825,8 @@ public interface LabelMapper {
 	 //QC51303 start
 	@Results(id = "manualWHSLabelList", value = { @Result(property = "id", column = "label_id", id = true),
 			@Result(property = "name", column = "label_nm") })
-	@Select("SELECT LABEL_ID, LABEL_NM FROM LABEL_OWN.LABEL l WHERE LABEL_TYPE_ID = 43")
-	List<Label> getManualWHSLabelList();
+	@Select("SELECT DISTINCT l.LABEL_ID, l.LABEL_NM FROM LABEL_OWN.LABEL l INNER JOIN LABEL_OWN.LABEL_MAP lm ON l.LABEL_ID = lm.LABEL_ID WHERE l.LABEL_TYPE_ID =43 AND lm.LABEL_MAP_VALUE_TX =#{userWarehouseCd}")
+	List<Label> getManualWHSLabelList(String userWarehouseCd);
 	//QC51303 end
 	//QC56428 start
 	@Insert("insert into label_own.user_pack_type_printer_xref "

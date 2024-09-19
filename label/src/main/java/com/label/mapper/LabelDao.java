@@ -1304,8 +1304,8 @@ public class LabelDao {
 		}//QC#49517 End 
 
 		//QC51303 start
-		public List<Label> getManualWHSLabelList() {
-			return labelMapper.getManualWHSLabelList(); 
+		public List<Label> getManualWHSLabelList(String userWarehouseCd) {
+			return labelMapper.getManualWHSLabelList(userWarehouseCd); 
 		}
 		//QC51303 end
 		// Added as part of QC#56428 (Start)

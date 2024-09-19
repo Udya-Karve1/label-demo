@@ -489,7 +489,7 @@ $(document)
 					columnDefs : [
 							{
 								targets : 0, className: "text-center",
-								data : "labelTypeField.labelApplicationFieldNm",
+								data : "labelTypeField.displayFieldNm",
 								orderable : false
 							},
 							{
@@ -497,11 +497,7 @@ $(document)
 								data : "labelTypeField.id",
 								orderable : false,
 								render: function (data, type, row, meta) {
-									if(row.activeFl === 'N'){
-										return '<input type="textbox" id="'+data+'" disabled >';
-									}else{
-										return '<input type="textbox" id="'+data+'">';
-									}
+									return '<input type="textbox" id="'+data+'">';
 					        	}
 							}
 						]
@@ -3930,6 +3926,11 @@ PrintLabel = function() {
 		var formData = new FormData();
 		var xhr = new XMLHttpRequest();
 		var labelId = document.getElementById("searchManualWHSLabel").value;
+		if (!labelId) {
+	        printLabel.manualWHSLabelTable.clear().draw(); // Clear the table if labelId is empty
+	        $('#processingModal').modal('hide');
+	        return false; 
+	    }
 		formData.append('labelId', labelId);
 		xhr.open('POST', '/label/getManualWHSLabelFields', true);
 		xhr.onload = function () {

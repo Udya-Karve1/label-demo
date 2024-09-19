@@ -138,7 +138,7 @@ public class LabelController {
 
 		Map<String, Object> params = new HashMap<>();
 		params.put("labelTypeList", labelDao.getLabelTypeList(user.getLanguage().getId()));
-		params.put("manualWHSLabelList", labelDao.getManualWHSLabelList());//QC51303
+		params.put("manualWHSLabelList", labelDao.getManualWHSLabelList(user.getWarehouse().getCode()));//QC51303
 		params.put("themeTxPath", user.getThemeTxPath());
 		params.put("labelPrinterList", labelDao.getActiveLabelPrinter());
 
