@@ -128,13 +128,7 @@ public class DeliveryDataService {
 		//QC 48398
 		if(StringUtils.isNotBlank(labelPrintData.getProcStrategyCd()) && "ONP".equals(labelPrintData.getProcStrategyCd()) && StringUtils.isNotBlank(labelPrintData.getOrgMfgPartNumber())
 				&& labelPrintData.getOrgMfgPartNumber().length()>3) {
-			//QC58727 -IF the first 3 digits of the ONP part is "LU_", then strip the "LU_" 
-			//from the mfg part number and pass the stripped part to the label, otherwise just send the value to the label.
-			if("LU_".equalsIgnoreCase(labelPrintData.getOrgMfgPartNumber().substring(3))){
-				labelPrintData.setMfgPartNumber(labelPrintData.getOrgMfgPartNumber().substring(3));
-				}else{ 
-					labelPrintData.setMfgPartNumber(labelPrintData.getOrgMfgPartNumber());
-				}
+			labelPrintData.setMfgPartNumber(labelPrintData.getOrgMfgPartNumber().substring(3));
 		}
 		else {
 			labelPrintData.setMfgPartNumber(labelPrintData.getOrgMfgPartNumber());
