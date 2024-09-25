@@ -4289,12 +4289,14 @@ function printLMLabel(aoiId,idRecord){
 					//QC52946 end
 					Array.prototype.forEach.call(elements, function(el, i) {
 							//QC#44423 start
-						
+							let substringToRemove = labelName + '_' + labelPackTypeNm + '_';
+							let newId = '';
 							if(el.id== labelName+'_'+labelPackTypeNm+'_'+'DATE_CODE1'){
+								newId = el.id.replace(substringToRemove, '');
 								if(idRecord.DC!=null)
 									dc1=idRecord.DC;
 									userInputList.push({
-										"name" : el.id,
+										"name" : newId,
 										"value" : dc1
 									});
 								
@@ -4302,27 +4304,30 @@ function printLMLabel(aoiId,idRecord){
 								
 							if(el.id==labelName+'_'+labelPackTypeNm+'_'+'LOT_CODE1')
 							{
+								newId = el.id.replace(substringToRemove, '');
 								if(idRecord.LC!=null )
 									lc1=idRecord.LC;									
 								userInputList.push({
-									"name" : el.id,
+									"name" : newId,
 									"value" : lc1
 								});
 							}
 							if(el.id==labelName+'_'+labelPackTypeNm+'_'+'MFG_PART_NUMBER') //QC52946
 							{
+								newId = el.id.replace(substringToRemove, '');
 								if(idRecord.PN!=null)
 									mfgPartNo=idRecord.PN;								
 								userInputList.push({
-									"name" : el.id,
+									"name" : newId,
 									"value" : mfgPartNo
 								});
 								
 							}
 							//QC#44423 end	
 						if(!(el.id==labelName+'_'+labelPackTypeNm+'_'+'LOT_CODE1' ||el.id==labelName+'_'+labelPackTypeNm+'_'+'DATE_CODE1' || el.id==labelName+'_'+labelPackTypeNm+'_'+'MFG_PART_NUMBER')){
+							newId = el.id.replace(substringToRemove, '');
 						userInputList.push({
-							"name" : el.id,
+							"name" : newId,
 							"value" : el.value
 						});
 						}
