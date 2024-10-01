@@ -1216,6 +1216,9 @@ public class LabelDao {
 	    public void insertPrintLabel(PrintLabel printLabel) {
 			labelMapper.insertPrintLabel(printLabel);
 		}
+	    public void updatePrintLabel(PrintLabel printLabel) {
+			labelMapper.updatePrintLabel(printLabel);
+		}
 	    public void insertPrintLabelWebsocket(PrintLabel printLabel) {
 			labelMapper.insertPrintLabelWebsocket(printLabel);
 		}

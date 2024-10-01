@@ -579,6 +579,7 @@ public class AdminController {
 							new Object[] { saveUser.getAvnetGlobalUserId() }, user.getLocale()));
 				}
 			} else {
+				saveUser.setUseDefaultPrinterFl(exisitngUser.getUseDefaultPrinterFl());
 				saveUser.setUpdateUser(user);
 				saveUser.setLanguage(exisitngUser.getLanguage()); // The user sets this value on the user setting screen
 				if (exisitngUser.getWarehouse() == null) {

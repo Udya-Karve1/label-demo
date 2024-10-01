@@ -2361,9 +2361,6 @@ public class LabelController {
 					else
 						errorMessages.add("Load No or LabelId is null.");
 					//CR
-					if(!printLabel1.isEmpty()) {
-						successMessages.add("Record already exist.");
-					}else {
 					
 					PrintLabel printLabel = new PrintLabel();
 
@@ -2418,9 +2415,15 @@ public class LabelController {
 
 					printLabel.setNoOfSets(1);
 					printLabel.setIsUpdatedLine(0);
-				    labelDao.insertPrintLabel(printLabel);
-					successMessages.add("Record Inserted successfully");
-				}
+					if(!printLabel1.isEmpty()) {
+						printLabel.setId(printLabel1.get(0).getId());
+						labelDao.updatePrintLabel(printLabel);
+						successMessages.add("Record Updated successfully");
+					}else {
+						labelDao.insertPrintLabel(printLabel);
+						successMessages.add("Record Inserted successfully");
+					}
+				
 				} catch (Exception e) {
 					errorMessages.add("Error in inserting row in PrintLabel table");
 					System.out.println(" | " + this.getClass().getName() + ".printLabelMachine() - dbug: " 

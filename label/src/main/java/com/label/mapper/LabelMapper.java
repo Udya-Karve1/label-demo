@@ -247,7 +247,7 @@ public interface LabelMapper {
 	@Update("update label_own.users "
 			+ "set active_fl = #{activeFl}, user_role_id = #{userRole.id}, language_id = #{language.id}, warehouse_id = #{warehouse.id,javaType=int,jdbcType=NUMERIC},label_printer_id = #{labelPrinter.labelPrinterId,javaType=int,jdbcType=NUMERIC}, theme_tx = #{themeTx,javaType=String,jdbcType=VARCHAR}, "
 			+ "avnet_global_user_id = #{avnetGlobalUserId}, first_nm = #{firstNm}, last_nm = #{lastNm}, "
-			+ "update_user_id = #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE), use_default_printer_fl = #{useDefaultPrinterFl} "
+			+ "update_user_id = #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE), use_default_printer_fl = #{useDefaultPrinterFl, jdbcType=VARCHAR} "
 			+ "where user_id = #{id} ")
 	void updateUser(User user);
 
@@ -1659,6 +1659,11 @@ public interface LabelMapper {
 		             			+ "(#{id}, #{printCustLabelId}, #{DO}, #{labelCode, jdbcType=VARCHAR},#{labelFormat, jdbcType=VARCHAR},#{cpn, jdbcType=VARCHAR},#{apn, jdbcType=VARCHAR},#{pn},#{dc, jdbcType=VARCHAR},#{Lot, jdbcType=VARCHAR},#{DoQty, jdbcType=NUMERIC}, #{labelType},#{printNum},0,#{noOfSets},#{setId},cast(sys_extract_utc(systimestamp) as DATE),#{isUpdatedLine})") //QC52910
 		             	@SelectKey(statement = "select AOI_OWN.S_PRINT_LABEL.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
 		             	int insertPrintLabel(PrintLabel printLabel);
+
+		                 @Update("UPDATE AOI_OWN.PRINT_LABEL SET PRINTCUSTLABELID = #{printCustLabelId}, DO = #{DO}, LABELCODE = #{labelCode, jdbcType=VARCHAR}, LABELFORMAT = #{labelFormat, jdbcType=VARCHAR}, CPN = #{cpn, jdbcType=VARCHAR}, " 
+			                 		+"APN = #{apn, jdbcType=VARCHAR}, PN = #{pn}, DC = #{dc, jdbcType=VARCHAR}, LOT = #{Lot, jdbcType=VARCHAR}, DOQTY = #{DoQty, jdbcType=NUMERIC}, LABELTYPE = #{labelType}, PRINTNUM = #{printNum}, LABELPRINTQTY = 0, "
+			             			+ "NOOFSETS = #{noOfSets}, SETID = #{setId}, CREATEDON = cast(sys_extract_utc(systimestamp) as DATE), ISUPDATEDLINE = #{isUpdatedLine} WHERE ID = #{id}")
+			             int updatePrintLabel(PrintLabel printLabel);
 		                 
 		                 @Insert("INSERT INTO AOI_OWN.PRINT_LABEL (ID,PRINTCUSTLABELID,DO,LABELCODE,CPN,APN,PN,DC,LOT,DOQTY,LABELTYPE,PRINTNUM,LABELPRINTQTY,NOOFSETS,SETID,CREATEDON,ISUPDATEDLINE)" 
 			                 		+"values"
