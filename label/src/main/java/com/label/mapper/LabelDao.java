@@ -1349,4 +1349,13 @@ public class LabelDao {
 			return labelMapper.getUserPackTypePrinterXref(userId, packagingTypeId);
 		}
 		// Added as part of QC#56428 (End)
+		//QC60148 start
+		public int deletePrintLabelByLoadNo(String loadNumber) {
+			return labelMapper.deletePrintLabelByLoadNo(loadNumber);
+		}
+		public void insertJobProcessAuditTable(Integer jobId, Integer userId,Integer processAudit,String notes)
+	  	{
+	  		int i = labelMapper.insertJobProcessAuditTable(jobId , userId, processAudit, notes);
+	  	}
+		//QC60148 end
 }

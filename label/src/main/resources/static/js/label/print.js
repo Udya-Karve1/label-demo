@@ -110,6 +110,10 @@ $(document)
 			.addEventListener('click', printLabel.cancelPrint);
       document.getElementById('rePrintButton')
 			.addEventListener('click', printLabel.callPrintLabelHistory);
+	     const resetLoadButton = document.getElementById('resetLoadButton'); // or your specific selector
+	      if (resetLoadButton) {
+	    	  resetLoadButton.addEventListener('click', printLabel.resetLoad);//QC60148 
+	      }
 			document.getElementById('cancelRePrintButton')
 			.addEventListener('click', printLabel.cancelRePrint);
 			 //QC#44423 start
@@ -978,9 +982,11 @@ PrintLabel = function() {
 		 			.getElementById('searchLabelTypeCode').options[document
 		 				.getElementById('searchLabelTypeCode').selectedIndex].value == 'LBLMH'){
 				$('#rePrintButton').hide();	
+				$('#resetLoadButton').show();//QC60148 
 			}
 			else{
 				$('#rePrintButton').show();
+				$('#resetLoadButton').hide();//QC60148
 			}//QC#44423
 			$('#labelname').val(labelNamePrint.substring(0,labelNamePrint.length-4)); //QC#47682
 			$('#fieldhelp').val(countryCode);	
@@ -1158,9 +1164,11 @@ PrintLabel = function() {
 		 			.getElementById('searchLabelTypeCode').options[document
 		 				.getElementById('searchLabelTypeCode').selectedIndex].value == 'LBLMH'){ //QC56428 removed condition for OUTER 
 				$('#rePrintButton').hide();	
+				$('#resetLoadButton').show();//QC60148
 			}
 			else{
-				$('#rePrintButton').show();	
+				$('#rePrintButton').show();
+				$('#resetLoadButton').hide();//QC60148
 			}//QC#44423
 			$('#labelname').val(labelNamePrint.substring(0,labelNamePrint.length-4)); //QC#47682
 			$('#fieldhelp').val(countryCode);	
@@ -4075,7 +4083,43 @@ PrintLabel = function() {
 		$("#AddNewRePrintModal").removeClass('was-validated');
 		return false;	
 	}
-	
+	//QC60148 start
+	this.resetLoad= function(){
+		document.getElementById('printErrorMessageDiv').style.display = 'none';
+		document.getElementById('printSuccessMessageDiv').style.display = 'none';
+		var confirmation = confirm("This will permanently remove all load data from the AOI machine. You will need to start the job completely over. Are you sure you want to proceed?");
+	    
+	    if (confirmation) {
+	        $('#processingModal').modal('show');
+	        
+	        var delivery = document.getElementById('delivery').value.trim();
+	        var deliveryLine = document.getElementById('deliveryLine').value.trim();
+	        var loadNumber = document.getElementById('loadNumberLM').value.trim();
+	        var formData = new FormData();
+	        
+	        formData.append('delivery', delivery);
+	        formData.append('deliveryLine', deliveryLine);
+	        formData.append('loadNumber', loadNumber);
+	        
+	        var xhr = new XMLHttpRequest();
+	        xhr.open('POST', '/label/resetLoad', true);
+	        
+	        xhr.onload = function() {
+	            $('#processingModal').modal('hide');
+	        	var result = JSON.parse(xhr.response);
+	            if(result.successMsg){
+	            	document.getElementById('printSuccessMessage').innerHTML = result.successMsg;
+					document.getElementById('printSuccessMessageDiv').style.display = '';
+	            }
+	        };
+	        
+	        xhr.send(formData);
+	    } else {
+	        // User clicked Cancel; you might want to handle this case if needed
+	        return false;
+	    }
+	}
+	//QC60148 end
 	this.cancelRePrint= function(){
 		$('#AddNewRePrintModal').modal('hide');
 	}

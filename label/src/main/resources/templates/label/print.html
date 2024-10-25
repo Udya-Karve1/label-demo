@@ -441,6 +441,8 @@
 						<button type="button" class="btn btn-primary ml-2"
 							id="rePrintButton" th:text="#{re.print}">Re Print</button>
 						<!-- QC 49333 re Print button added -->
+						<button type="button" class="btn btn-primary ml-2"
+							id="resetLoadButton" th:text="#{reset.load}" sec:authorize="hasAuthority('RAL')">Reset Load</button>
 					</div>
 				</div>
 

@@ -2361,6 +2361,9 @@ public class LabelController {
 					else
 						errorMessages.add("Load No or LabelId is null.");
 					//CR
+					if(!printLabel1.isEmpty()) {
+						successMessages.add("Record already exist.");
+					}else {
 					
 					PrintLabel printLabel = new PrintLabel();
 
@@ -2415,15 +2418,9 @@ public class LabelController {
 
 					printLabel.setNoOfSets(1);
 					printLabel.setIsUpdatedLine(0);
-					if(!printLabel1.isEmpty()) {
-						printLabel.setId(printLabel1.get(0).getId());
-						labelDao.updatePrintLabel(printLabel);
-						successMessages.add("Record Updated successfully");
-					}else {
-						labelDao.insertPrintLabel(printLabel);
-						successMessages.add("Record Inserted successfully");
-					}
-				
+				    labelDao.insertPrintLabel(printLabel);
+					successMessages.add("Record Inserted successfully");
+				}
 				} catch (Exception e) {
 					errorMessages.add("Error in inserting row in PrintLabel table");
 					System.out.println(" | " + this.getClass().getName() + ".printLabelMachine() - dbug: " 
@@ -2724,5 +2721,31 @@ public class LabelController {
 		return map;
 	}
 	//QC56428 end
+	//QC60148 start
+	@RequestMapping(value = "/label/resetLoad")
+	@ResponseBody
+	public Map<String, Object> resetLoad(@ModelAttribute PrintLabelSearch printLabelSearch, HttpServletRequest request) {
+
+		Map<String, Object> map = new HashMap<>();
+		User user = labelDao.getAuthenticatedlUser();
+		int deleteRow = labelDao.deletePrintLabelByLoadNo(printLabelSearch.getLoadNumber());
+		if(deleteRow != 0) {
+			Job openJob1 = labelDao.getOpenJobByUser(user);
+			int jobId;
+			int processAudit = 4;
+			String notes = "Load "+printLabelSearch.getLoadNumber()+" was reset by "+user.getFirstNm()+" "+user.getLastNm();
+			if (openJob1 == null) {
+				jobId = labelDao.getJobId(printLabelSearch.getDelivery(), printLabelSearch.getDeliveryLine(),user.getId());
+			}
+			else {
+				jobId = labelDao.getJobId(openJob1.getDeliveryNo(), openJob1.getDeliveryLineNo(),
+						user.getId());
+			}
+			labelDao.insertJobProcessAuditTable(jobId, user.getId(), processAudit, notes);
+		}
+		map.put("successMsg", messageSource.getMessage("load.reset.successfully", null, user.getLocale()));
+		return map;
+	}
+	//QC60148 end
 
 }
