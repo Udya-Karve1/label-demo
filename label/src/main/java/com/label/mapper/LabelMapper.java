@@ -1871,4 +1871,14 @@ public interface LabelMapper {
 @Select("SELECT LABEL_PRINTER_ID FROM LABEL_OWN.USER_PACK_TYPE_PRINTER_XREF uptpx WHERE USER_ID =#{userId} AND PACKAGING_TYPE_ID =#{packagingTypeId}")
 Integer getLabelPrinterIdFromUserPackTypePrinterXrefTable(Integer userId, Integer packagingTypeId);
 //QC56428 end
+//QC60148 start
+@Delete("DELETE FROM AOI_OWN.PRINT_LABEL WHERE DO =#{loadNumber}")
+int deletePrintLabelByLoadNo(String loadNumber);
+
+@Insert("insert into label_own.job_process_audit" +
+			  "(PROCESS_AUDIT_ID,job_id, PROCESS_AUDIT_TYPE_ID, TRANSACTION_USER_ID, TRANSACTION_DT, NOTES_TX, CREATE_DT, CREATE_USER_ID) VALUES "+
+			 " (#{id},#{jobId},#{processAudit,jdbcType=INTEGER}, #{userId,jdbcType=INTEGER}, cast(sys_extract_utc(systimestamp) as DATE), #{notes,jdbcType=VARCHAR}, cast(sys_extract_utc(systimestamp) as DATE), #{userId,jdbcType=INTEGER} )")
+@SelectKey(statement = "select LABEL_OWN.PROCESS_AUDIT_ID.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
+	int insertJobProcessAuditTable(int jobId , int userId, int processAudit, String notes);
+//QC60148 end
 }
