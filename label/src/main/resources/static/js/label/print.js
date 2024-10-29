@@ -1332,7 +1332,7 @@ PrintLabel = function() {
 						userInputStartValue = "";
 					}*/
 					
-	onclick = ' onClick = "printLabel.enableUserInput(\''+fieldToDisp[k]+'\',\''+userInputStartValue+'\')"';
+	onclick = ' onClick = "printLabel.enableUserInput(\''+idArr[k]+'\',\''+fieldToDisp[k]+'\',\''+userInputStartValue+'\')"';
 	href = ' href="#"';
 	//alert("before if"+userInputStartValue);
 	if (userInputStartValue == null
