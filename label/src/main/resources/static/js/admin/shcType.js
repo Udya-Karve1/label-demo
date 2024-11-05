@@ -30,15 +30,20 @@
 						},
 						{
 							targets : 2, className: "text-center",
-							data : "activeFl",
+							data : "approvedPartTypeNameTx",
 							orderable : false								
 						},
-						{targets: 3, className: "text-center", orderable: false, data: "shcTypeId", 
+						{
+							targets : 3, className: "text-center",
+							data : "activeFl",
+							orderable : false								
+						},						
+						{targets: 4, className: "text-center", orderable: false, data: "shcTypeId", 
 				        	render: function (data, type, row, meta) {
 				        		return '<i class="far fa-edit click-edit" onClick= "displayEditSHCCodeModal('+data+')"/>';
 				        	}
 				        },
-				        {targets: 4, className: "text-center", orderable: false, data: "shcTypeId", 
+				        {targets: 5, className: "text-center", orderable: false, data: "shcTypeId", 
 				        	render: function (data, type, row, meta) {
 				        		return '<i class="fas fa-trash-alt" onClick = "confirmDelete('+data+')"/>';
 				        	}
@@ -62,6 +67,7 @@ function fillData(resultnew){
 		.push({
 			shcTypeId : resultnew.shcTypes[i].shcTypeId,
 			nameTx : resultnew.shcTypes[i].nameTx,
+			approvedPartTypeNameTx : resultnew.shcTypes[i].approvedPartTypeNameTx,		// Added as part of QC#56428
 			activeFl : resultnew.shcTypes[i].activeFl
 		});
 	}
@@ -117,6 +123,7 @@ SHCType = function(){
 	    var formData = new FormData();
 	    
 	    formData.append('nameTx', document.getElementById('nameTx').value.trim());
+	    formData.append('approvedPartTypeId', document.getElementById('approvedPartTypeDropdown').value);		// Added as part of QC#56428
 	    formData.append('activeFl', document.getElementById('activeFl').checked ? 'Y' : 'N');
 	    if(SHCType.savedSHCType != null && SHCType.savedSHCType != undefined){
 	    	formData.append('shcTypeId', SHCType.savedSHCType.shcTypeId);
@@ -180,7 +187,8 @@ SHCType = function(){
     		} else {
     			SHCType.savedSHCType = result.shcType;
     		
-    			document.getElementById('nameTx').value = SHCType.savedSHCType.nameTx;
+    			document.getElementById('nameTx').value = SHCType.savedSHCType.nameTx;    			
+    			document.getElementById('approvedPartTypeDropdown').value = SHCType.savedSHCType.approvedPartTypeId;
     			document.getElementById('activeFl').checked = (SHCType.savedSHCType.activeFl == 'Y' ? true : false);
     			$("#AddNewSHCTypeForm").removeClass('was-validated');
     			document.getElementById('AddNewSHCTypeModalLabel').style.display = 'none';

@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 import org.apache.commons.lang3.StringUtils;
@@ -30,6 +31,11 @@ public class User implements UserDetails {
 	private List<CodeName> operationList;
 	private String themeTx;
 	private LabelPrinter labelPrinter;
+	//QC56428 start
+	private String useDefaultPrinterFl;
+	List<String> packagingTypes;
+	List<String> printers;
+	//QC56428 end
 	private User createUser;
 	private Date createDt;
 	private User updateUser;

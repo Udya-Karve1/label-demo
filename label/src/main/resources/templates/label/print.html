@@ -11,6 +11,10 @@
 .checkboxAlignment {
 	min-height: 1.5rem;
 }
+.disabled-row {
+	opacity: 0.5;
+	pointer-events: No;
+}
 </style>
 </head>
 <body class="screenshot">
@@ -41,7 +45,7 @@
 
 			<div class="col-md-0.5 ml-2 p-1">
 				<!-- <div class="form-group col-md-2 mb-1"> -->
-				<label for="labelPrinter" class="font-weight-bold"
+				<label id="labelPrinter1" for="labelPrinter" class="font-weight-bold"
 					th:text="#{print.to}">Printer</label>
 			</div>
 			<div class="col-md-2">
@@ -224,6 +228,55 @@
 				th:text="#{print}">print</button>
 		</div>
 	</div>
+	
+	<!-- QC51303 added for manual WHS label -->
+	<div id="mlwhsLabel" class="col-md-12 p-0 ml-3 mt-2"
+		style="display: none">
+		<div class="col-md-4 m-0 float-left p-0 pr-1 pb-4">
+			<form id="printForm" class="mb-2" novalidate>
+				<div class="card">
+					<div class="card-body p-2">
+						<!--QC#49325 start  -->
+						<div id="manualWHSLabel"></div>
+						<div class="col-md-0.5 p-1">
+							<label for="searchManualWHSLabel" class="font-weight-bold"
+								th:text="#{select.label}">Label</label>
+						</div>
+						<div class="col-md-1.5">
+							<select class="form-control" id="searchManualWHSLabel">
+								<option></option>
+								<option th:each="labelType: ${manualWHSLabelList}"
+									th:value="${labelType.id}" th:text="${labelType.name}"></option>
+							</select>
+						</div>
+					</div>	
+				</div>
+			</form>
+			<br>
+			<br>
+			<div id="labelWHSDiv" class="col-md-10" style="display: block">
+			<table id="manualWHSLabelTable"
+				class="table table-striped table-bordered compact"
+				style="width: 350%">
+				<thead>
+					<tr>
+						<th class="text-center sortingth">Display on Label</th>
+						<th class="text-center sortingth">Value</th>
+					</tr>
+				</thead>
+			</table>
+			<br>
+		</div>
+		<div id="printManualWHSLabelButtonDiv" style="display:none;">
+			<label for="labelPrintQty">Label Print Qty :</label> <input
+				type="number" id="labelPrintQty" name="labelPrintQty" class="col-md-2 p-0 mt-2 ml-3" style="text-align:center">
+			<br>
+			
+			<button type="button" class="btn btn-primary" id="printManualWHSLabelButton" onClick="printLabel.printManualWHSLabel()"
+				th:text="#{print}" >print</button>
+		</div>
+		</div>
+	</div>
 
 	<div id="labelFieldDiv" class="col-md-12 p-0 mt-2 ml-3"
 		style="display: none">
@@ -376,7 +429,9 @@
 								<div id="lbqHelpDiv"></div>
 							</div>
 						</div>
-					</div>
+					</div>		
+					
+					
 					<div class="card-footer" align="left">
 						<button type="button" class="btn btn-primary" id="printButton"
 							onClick="printLabel.print('true')" th:text="#{print}">print</button>
@@ -386,6 +441,8 @@
 						<button type="button" class="btn btn-primary ml-2"
 							id="rePrintButton" th:text="#{re.print}">Re Print</button>
 						<!-- QC 49333 re Print button added -->
+						<button type="button" class="btn btn-primary ml-2"
+							id="resetLoadButton" th:text="#{reset.load}" sec:authorize="hasAuthority('RAL')">Reset Load</button>
 					</div>
 				</div>
 

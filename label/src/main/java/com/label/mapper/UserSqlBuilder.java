@@ -188,6 +188,11 @@ public class UserSqlBuilder {
 						//	WHERE("phd.create_dt between TO_DATE('"+fromDate+" 00:00:01','MM/DD/YYYY HH24:MI:SS') AND TO_DATE('"+toDate+" 23:59:59','MM/DD/YYYY HH24:MI:SS') ");
 							WHERE("jh.completed_dt between TO_DATE('"+fromDate+" 00:00:01','MM/DD/YYYY HH24:MI:SS') AND TO_DATE('"+toDate+" 23:59:59','MM/DD/YYYY HH24:MI:SS') ");
 						}
+						//QC#52689 - Start - By C22916
+						if(!searchFilter.getCmpltJobOnly().isEmpty() && searchFilter.getCmpltJobOnly().equalsIgnoreCase("Y")) {
+							WHERE("jh.JOB_STATUS_ID = '1'");
+						}
+						//QC#52689 - End
 					}
 					//GROUP_BY("to_char(jh.completed_dt,'MM/DD/YYYY'), u.first_nm||' '||u.last_nm, w.warehouse_cd");//QC 47471 added warehouse code
 					GROUP_BY("to_char(jh.completed_dt,'MM/DD/YYYY'), u.first_nm||' '||u.last_nm, jh.SHIP_FROM_COMPANY_CD");//QC 49515 warehouse table removed
@@ -249,6 +254,11 @@ public class UserSqlBuilder {
 						//	WHERE("phd.create_dt between TO_DATE('"+fromDate+" 00:00:01','MM/DD/YYYY HH24:MI:SS') AND TO_DATE('"+toDate+" 23:59:59','MM/DD/YYYY HH24:MI:SS') ");
 							WHERE("jh.completed_dt between TO_DATE('"+fromDate+" 00:00:01','MM/DD/YYYY HH24:MI:SS') AND TO_DATE('"+toDate+" 23:59:59','MM/DD/YYYY HH24:MI:SS') ");
 						}
+						//QC#52689 - Start - By C22916
+						if(!searchFilter.getCmpltJobOnly().isEmpty() && searchFilter.getCmpltJobOnly().equalsIgnoreCase("Y")) {
+							WHERE("jh.JOB_STATUS_ID = '1'");
+						}
+						//QC#52689 - End
 					}
 //					GROUP_BY("to_char(jh.completed_dt,'MM/DD/YYYY'), u.first_nm||' '||u.last_nm, w.warehouse_cd");//QC 47471 added warehouse code
 					GROUP_BY("to_char(jh.completed_dt,'MM/DD/YYYY'), u.first_nm||' '||u.last_nm, jh.SHIP_FROM_COMPANY_CD");//QC 49515 warehouse table removed
