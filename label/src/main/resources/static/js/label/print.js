@@ -1332,7 +1332,7 @@ PrintLabel = function() {
 						userInputStartValue = "";
 					}*/
 					
-	onclick = ' onClick = "printLabel.enableUserInput(\''+idArr[k]+'\',\''+fieldToDisp[k]+'\',\''+userInputStartValue+'\')"';
+	onclick = ' onClick = "printLabel.enableUserInput(\''+idArr[k]+'\',\''+fieldToDisp[k]+'\',\''+String(userInputStartValue).replace(/\\/g, '')+'\')"';			// QC#60429 - By C22916
 	href = ' href="#"';
 	//alert("before if"+userInputStartValue);
 	if (userInputStartValue == null
@@ -1748,7 +1748,7 @@ PrintLabel = function() {
 					{
 						userInputStartValue = printLabel.metaData[0].pieceIdentifier;
 					}
-	onclick = ' onClick = "printLabel.enableUserInput(\''+idArr[k]+'\',\''+fieldToDisp[k]+'\',\''+userInputStartValue+'\')"';
+	onclick = ' onClick = "printLabel.enableUserInput(\''+idArr[k]+'\',\''+fieldToDisp[k]+'\',\''+String(userInputStartValue).replace(/\\/g, '')+'\')"';		// QC#60429 - By C22916
 	href = ' href="#"';
 	//alert("before if"+userInputStartValue);
 	if (userInputStartValue == null
