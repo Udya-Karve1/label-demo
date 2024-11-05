@@ -29,6 +29,7 @@ public class LabelRequest {
 	private String vendorPartNo;
 	private Integer identicalCopies;
 	private String serialNumber;//QC#49333
+	private String labelTypeCode; //QC51303
 	//QC47600
 	
 	public Integer getTotalQuantityAcrossAllBoxes() {

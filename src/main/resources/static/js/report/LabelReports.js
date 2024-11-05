@@ -383,7 +383,8 @@ function changeSearchFilter(){
 		html +='<i id="fromdatepicker" class="fas fa-calendar-alt fromdatepicker" style="font-size:28px; margin-left: 5px"></i></div><div class="col-md-4 col-sm-4 col-xs-12">';
 		html +='<label for="todatepicker" class="font-weight-bold">Job End Date</label>';
 		html +='<input type="text" name="todatepicker" class="form-control" style="width:90%; display:inline !important" id="todatepicker" ng-required="true" placeholder="MM/DD/YYYY" >';
-		html +='<span id="todatepicker" class="fas fa-calendar-alt todatepicker" style="font-size:28px; margin-left: 5px"></span></div></div>';
+		html +='<span id="todatepicker" class="fas fa-calendar-alt todatepicker" style="font-size:28px; margin-left: 5px"></span></div>';
+		html +='<div class="col-md-4 col-sm-4 col-xs-12"><label for="cmpltJobOnly" class="font-weight-bold"> Completed Jobs Only</label><br><input type="checkbox" id="cmpltJobOnly" style="width:30px ; height:30px"></div></div>';	//QC#52689 -- By C22916
 		// Radio Button
 		html +='<div><input type="radio" id="showdata" name="datatoshow" value="showgrid" checked> <label for="showdata" style="margin-right:20px">show grid</label>';
 		html +='<input type="radio" id="exportdata" name="datatoshow" value="showcsv" ><label for="exportdata">export to csv</label></div>';
@@ -714,6 +715,7 @@ LabelReports = function() {
 		formData.append('fromdatepicker', document.getElementById('fromdatepicker').value.trim());
 		formData.append('todatepicker', document.getElementById('todatepicker').value.trim());
 		formData.append('datatoshow', action);
+		formData.append('cmpltJobOnly', document.getElementById('cmpltJobOnly').checked ? 'Y' : 'N');		//QC#52689
 		$('#processingModal').modal('show');
 		labelPrintHistory.report1Table.clear();
 		var xhr = new XMLHttpRequest();

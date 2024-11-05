@@ -111,24 +111,24 @@
 	        <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
 	          <!-- <a class="dropdown-item" href="/admin/updateLabel" th:text="#{update.label}" sec:authorize="hasAuthority('EDLAB')">Update Label</a>-->
 	          <!-- <a class="dropdown-item" href="/admin/updateUser" th:text="#{update.user}" sec:authorize="hasAuthority('EDUSR')">Update User</a>-->
-	           <a class="dropdown-item" href="/admin/updateLabel" th:text="#{label.maintenance}" sec:authorize="hasAuthority('LM')">Label Maintenance</a>  <!--QC44423 security  -->
-              <a class="dropdown-item" href="/admin/updateUser" th:text="#{user.management}" sec:authorize="hasAuthority('UM')">User Management</a> <!--QC44423 security  -->
-	          <a class="dropdown-item" href="/admin/updateWarehouse" th:text="#{warehouse.maintenance}" sec:authorize="hasAuthority('EDWAR')">Warehouse Maintenance</a>
-	<a class="dropdown-item" href="/admin/getPackagingTypes" th:text="#{packagingType.maintanance}" sec:authorize="hasAuthority('PTM')">Packaging Type Maintenance</a> <!--QC44423 security  -->
-              <a class="dropdown-item" href="/admin/getlabelPrinter" th:text="#{printer.maintanance}" sec:authorize="hasAuthority('PM')">Printer Maintenance</a><!--QC44423 security  -->
-                <a class="dropdown-item" href="/admin/getlabeltypefield" th:text="#{label.field.maintanance}" sec:authorize="hasAuthority('LFM')">Label Field Maintanance</a><!--QC44423 security  -->
-				<a class="dropdown-item" href="/admin/updateJob" th:text="#{job.maintenance}" sec:authorize="hasAuthority('JOBMT')">Job Maintenance</a>
-				              <a class="dropdown-item" href="/admin/getApprovedPartTypes" th:text="#{ApprovedPartType.maintainance}" sec:authorize="hasAuthority('APT')">Approved Part Type</a> <!--QC44423  -->
-               <a class="dropdown-item" href="/admin/getApprovedPart" th:text="#{approved.part}" sec:authorize="hasAuthority('AEAP')">Approved Part</a>  <!--QC44423  -->
-              <a class="dropdown-item" href="/admin/getSHCTypeCode" th:text="#{shc.type}" sec:authorize="hasAuthority('SHCT')" >SHC Type</a><!--QC44423 SHC Type -->
-               <a class="dropdown-item" href="/admin/getcustomerSHC" th:text="#{customer.shc}" sec:authorize="hasAuthority('VSHCM')" >Customer SHC</a>  <!--QC44423  -->
-              <a class="dropdown-item" href="/admin/getJobStatusType" th:text="#{job.status.type}" sec:authorize="hasAuthority('JSTY')">Job Status Type</a><!--QC44423 Job Status Type -->
-               <a class="dropdown-item" href="/admin/getProcessAuditType" th:text="#{jobprocess.audittype}" sec:authorize="hasAuthority('JPAT')">Job Process Audit Type</a>  <!--QC44423  -->
+	          <!-- <a class="dropdown-item" href="/admin/getApprovedPart" th:text="#{approved.part}" sec:authorize="hasAuthority('AEAP')">Approved Part</a> -->  <!--QC44423  -->
+	          <a class="dropdown-item" href="/admin/getApprovedPartTypes" th:text="#{ApprovedPart.maintainance}" sec:authorize="hasAuthority('APT')">Approved Parts Maintenance</a> <!--QC44423  -->              
+              <a class="dropdown-item" href="/admin/getcustomerSHC" th:text="#{customer.shc}" sec:authorize="hasAuthority('VSHCM')" >Customer SHC</a>  <!--QC44423  -->
+              <a class="dropdown-item" href="/admin/getDateCodeStartDates" th:text="#{date.code.start.dates}" sec:authorize="hasAuthority('DCSD')">Date Code Start Dates</a> <!-- QC49345 -->
+              <a class="dropdown-item" href="/admin/showEnvProperty" th:text="#{envProperty.maintenance}" sec:authorize="hasAuthority('ACRUD')">Environment Property Maintenance</a>
+              <a class="dropdown-item" href="/admin/getJobHistoryStatus" th:text="#{job.history.status}" sec:authorize="hasAuthority('JHS')">Job History Status</a>  <!--QC44423  -->
+              <a class="dropdown-item" href="/admin/updateJob" th:text="#{job.maintenance}" sec:authorize="hasAuthority('JOBMT')">Job Maintenance</a>
               <a class="dropdown-item" href="/admin/getJobProcessAudit" th:text="#{jobprocess.audit}" sec:authorize="hasAuthority('JPA')">Job Process Audit</a>  <!--QC44423  -->
-               <a class="dropdown-item" href="/admin/getJobHistoryStatus" th:text="#{job.history.status}" sec:authorize="hasAuthority('JHS')">Job History Status</a>  <!--QC44423  -->
-	          <a class="dropdown-item" href="/admin/showEnvProperty" th:text="#{envProperty.maintenance}" sec:authorize="hasAuthority('ACRUD')">Environment Property Maintenance</a>
-	          <a class="dropdown-item" href="/admin/getDateCodeStartDates" th:text="#{date.code.start.dates}" sec:authorize="hasAuthority('DCSD')">Date Code Start Dates</a> <!-- QC49345 -->
+              <a class="dropdown-item" href="/admin/getProcessAuditType" th:text="#{jobprocess.audittype}" sec:authorize="hasAuthority('JPAT')">Job Process Audit Type</a>  <!--QC44423  -->
+              <a class="dropdown-item" href="/admin/getJobStatusType" th:text="#{job.status.type}" sec:authorize="hasAuthority('JSTY')">Job Status Type</a><!--QC44423 Job Status Type -->                                        
+              <a class="dropdown-item" href="/admin/getlabeltypefield" th:text="#{label.field.maintanance}" sec:authorize="hasAuthority('LFM')">Label Field Maintanance</a><!--QC44423 security  -->
+	          <a class="dropdown-item" href="/admin/updateLabel" th:text="#{label.maintenance}" sec:authorize="hasAuthority('LM')">Label Maintenance</a>  <!--QC44423 security  -->	                       
+			  <a class="dropdown-item" href="/admin/getPackagingTypes" th:text="#{packagingType.maintanance}" sec:authorize="hasAuthority('PTM')">Packaging Type Maintenance</a> <!--QC44423 security  -->
+              <a class="dropdown-item" href="/admin/getlabelPrinter" th:text="#{printer.maintanance}" sec:authorize="hasAuthority('PM')">Printer Maintenance</a><!--QC44423 security  -->             			  
+              <a class="dropdown-item" href="/admin/getSHCTypeCode" th:text="#{shc.type}" sec:authorize="hasAuthority('SHCT')" >SHC Type</a><!--QC44423 SHC Type -->                            	          	        
 	          <a class="dropdown-item" href="/admin/config" th:text="#{system.config}" sec:authorize="hasAuthority('SYSCN')">System Config</a>
+	          <a class="dropdown-item" href="/admin/updateUser" th:text="#{user.management}" sec:authorize="hasAuthority('UM')">User Management</a> <!--QC44423 security  -->
+	          <a class="dropdown-item" href="/admin/updateWarehouse" th:text="#{warehouse.maintenance}" sec:authorize="hasAuthority('EDWAR')">Warehouse Maintenance</a>
 	        </div>
 	      </li>
 	      <!-- SNOW Autonation Start -->

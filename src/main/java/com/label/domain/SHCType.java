@@ -15,4 +15,6 @@ public class SHCType extends CodeName {
 	@ToString.Exclude private Date createDt;
 	@ToString.Exclude private User updateUser;
 	@ToString.Exclude private Date updateDt;
+	private Integer approvedPartTypeId;		// Added as part of QC#56428
+	private String approvedPartTypeNameTx;	// Added as part of QC#56428
 }

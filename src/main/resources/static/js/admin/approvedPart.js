@@ -1,6 +1,8 @@
 
 	var approvedPartTable;
 	var resultnew;
+	var approvedPartTypeRecord;
+	var partTypeNameTx = document.getElementById('partTypeNameTxValue').value;
 	var ApprovedPartTypeList=[];
 	var ApprovedPartTypeIdList=[];
 	var ApprovedPartTypeOption='';
@@ -304,7 +306,10 @@ ApprovedPart = function(){
 	this.callUpdateApprovedPart = function(){
 		$.ajax({
 			  url: '/admin/getUpdatedApprovedPart',
-			  method: 'POST'
+			  method: 'POST',
+			  data: {
+				  partTypeNameTx: partTypeNameTx
+			  }
 
 			}).done(function(response) {
 				
@@ -323,19 +328,24 @@ ApprovedPart = function(){
 	this.getApprovedById=function(){
 		$.ajax({
 			  url: '/admin/getAllApprovedPartType',
-			  method: 'POST'
+			  method: 'POST',
+			  data: {
+				  partTypeNameTx: partTypeNameTx
+			  }
 
 			}).done(function(response) {
 				
-				ApprovedPartTypeList=[];
-				ApprovedPartTypeIdList=[];	
-				ApprovedPartTypeList.push(response.approvedPartTypeList);
-				ApprovedPartTypeOption +='<select id="approvedPartSelected" class="form-control col-md-9" required>';
-				ApprovedPartTypeOption +="<option value='0' >Select Type</option>" 		
-				for (const type of ApprovedPartTypeList[0]){
-					ApprovedPartTypeIdList.push(type.approvedPartTypeId);		
-					ApprovedPartTypeOption +="<option value="+type.approvedPartTypeId+" >"+type.approvedPartTypeId+"-"+type.partTypeName+"</option>" 		
-				}		 
+				//ApprovedPartTypeList=[];
+				//ApprovedPartTypeIdList=[];	
+				//ApprovedPartTypeList.push(response.approvedPartType);
+				approvedPartTypeRecord = response.approvedPartType;
+				ApprovedPartTypeOption +='<select id="approvedPartSelected" class="form-control" required disabled>';
+				//ApprovedPartTypeOption +="<option value='0' >Select Type</option>" 	
+				ApprovedPartTypeOption +="<option value="+approvedPartTypeRecord.approvedPartTypeId+">"+approvedPartTypeRecord.approvedPartTypeId+"-"+approvedPartTypeRecord.partTypeName+"</option>"
+				//for (const type of ApprovedPartTypeList[0]){
+				//	ApprovedPartTypeIdList.push(type.approvedPartTypeId);		
+				//	ApprovedPartTypeOption +="<option value="+type.approvedPartTypeId+">"+type.approvedPartTypeId+"-"+type.partTypeName+"</option>" 		
+				//}		 
 			}).fail(function( jqXHR, textStatus ) {
 				  console.log( "Request failed: " + textStatus );
 			}).catch(function( e ) {
@@ -346,6 +356,7 @@ ApprovedPart = function(){
 	//QC53749 start
 	this.exportActiveApprovedPartsToCSV=function(){
 		var formData = new FormData();
+		formData.append('partTypeNameTx', partTypeNameTx);
 		var xhr = new XMLHttpRequest();
 		generateCSV(xhr,'/admin/getActiveApprovedPartCSV');
 		xhr.send(formData);
