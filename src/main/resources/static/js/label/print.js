@@ -1332,7 +1332,7 @@ PrintLabel = function() {
 						userInputStartValue = "";
 					}*/
 					
-	onclick = ' onClick = "printLabel.enableUserInput(\''+idArr[k]+'\',\''+fieldToDisp[k]+'\',\''+userInputStartValue+'\')"';
+	onclick = ' onClick = "printLabel.enableUserInput(\''+idArr[k]+'\',\''+fieldToDisp[k]+'\',\''+String(userInputStartValue).replace(/\\/g, '')+'\')"';			// QC#60429 - By C22916
 	href = ' href="#"';
 	//alert("before if"+userInputStartValue);
 	if (userInputStartValue == null
@@ -1748,7 +1748,7 @@ PrintLabel = function() {
 					{
 						userInputStartValue = printLabel.metaData[0].pieceIdentifier;
 					}
-	onclick = ' onClick = "printLabel.enableUserInput(\''+idArr[k]+'\',\''+fieldToDisp[k]+'\',\''+userInputStartValue+'\')"';
+	onclick = ' onClick = "printLabel.enableUserInput(\''+idArr[k]+'\',\''+fieldToDisp[k]+'\',\''+String(userInputStartValue).replace(/\\/g, '')+'\')"';		// QC#60429 - By C22916
 	href = ' href="#"';
 	//alert("before if"+userInputStartValue);
 	if (userInputStartValue == null
@@ -3110,6 +3110,9 @@ PrintLabel = function() {
 						printLabel.sendName();
 						var successMessage = '';
 						successMessage="Sent Load No to AOI successfully";	
+						printLabel.dataset[0].labelPrintAuditList = printLabel.printLoadList; //QC60432
+						printLabel.dataset[0].totalLabelCnt=totalLabelCnt; //QC60432
+						printLabel.fillJobLoad(printLabel.dataset); //QC60432
 						nextPrintLM += 1;
 						if(nextPrintLM < checkedLabels.length){
 							printLabel.printLM('true');
@@ -3152,9 +3155,9 @@ PrintLabel = function() {
 		$('.chckbody').prop("checked", false);
 		if(printLabel.metaData != null) {
 		printLabel.printedValue(printLabel.metaData[0].uid);
-		printLabel.dataset[0].labelPrintAuditList = printLabel.printLoadList;
+
 		$("#printButtonfreightCarrier").hide();
-		printLabel.dataset[0].totalLabelCnt=totalLabelCnt;
+
 		
 		$('#dateCodeListDiv,.CompleteCancelbutton').show();
 		printLabel.dateCodeListTable.clear();
@@ -3166,7 +3169,7 @@ PrintLabel = function() {
 			$("#printButtonfreightCarrier").prop('disabled', false);
 			$(".CompleteCancelbutton").show();
 		}
-		printLabel.fillJobLoad(printLabel.dataset);
+
 		printLabel.printLoadList = [];
 		checkedLabelsCount = 0; 
 		checkedLabels = []; 
