@@ -17,9 +17,12 @@ public class ApprovedPart {
 		private String custPartNo;
 		private String activeFl;
 		private String supplierCode;
+		private String approvedPartCd; //QC53722
 		@ToString.Exclude private User createUser;
 		@ToString.Exclude private Date createDt;
 		@ToString.Exclude private User updateUser;
 		@ToString.Exclude private Date updateDt;
-	
+		
+		// New field to store formatted date
+	    private String formattedUpdateDt; //QC53722
 	}

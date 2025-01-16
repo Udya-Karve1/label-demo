@@ -42,15 +42,20 @@ $(document).ready(function(){
 					},
 					{
 						targets : 2, className: "text-center",
+						data : "approvalGroupEmail", //QC53722 added
+						orderable : false
+					},
+					{
+						targets : 3, className: "text-center",
 						data : "activeFl",
 						orderable : false
 					},
-					{targets: 3, className: "text-center", orderable: false, data: "approvedPartTypeId",
+					{targets: 4, className: "text-center", orderable: false, data: "approvedPartTypeId",
 						render: function (data, type, row, meta) {
 							return '<i class="far fa-edit click-edit" onClick= "displayEditApprovedModal('+data+')"/>';
 						}
 					},
-					{targets: 4, className: "text-center", orderable: false, data: "approvedPartTypeId",
+					{targets: 5, className: "text-center", orderable: false, data: "approvedPartTypeId",
 						render: function (data, type, row, meta) {
 							return '<i class="fas fa-trash-alt" onClick = "confirmDelete('+data+')"/>';
 						}
@@ -81,6 +86,7 @@ function fillData(resultnew){
 		.push({
 			approvedPartTypeId : resultnew.approvedPartTypes[i].approvedPartTypeId,
 			partTypeName : resultnew.approvedPartTypes[i].partTypeName,
+			approvalGroupEmail : resultnew.approvedPartTypes[i].approvalGroupEmail, //QC53722
 			activeFl : resultnew.approvedPartTypes[i].activeFl,
 		});
 	}
@@ -148,6 +154,7 @@ ApprovedPartType = function(){
 		var formData = new FormData();
 
 		formData.append('partTypeName', document.getElementById('partTypeName').value.trim());
+		formData.append('approvalGroupEmail', document.getElementById('approvalGroupEmail').value.trim());  //QC53722 
 		formData.append('activeFl', document.getElementById('activeFl').checked ? 'Y' : 'N');
 		if(ApprovedPartType.savedApproved != null && ApprovedPartType.savedApproved != undefined){
 			formData.append('approvedPartTypeId', ApprovedPartType.savedApproved.approvedPartTypeId);
@@ -213,6 +220,7 @@ ApprovedPartType = function(){
 				ApprovedPartType.savedApproved = result.approvedPartType;
 
 				document.getElementById('partTypeName').value = ApprovedPartType.savedApproved.partTypeName;
+				document.getElementById('approvalGroupEmail').value = ApprovedPartType.savedApproved.approvalGroupEmail; //QC53722
 				document.getElementById('activeFl').checked = (ApprovedPartType.savedApproved.activeFl == 'Y' ? true : false);
 				document.getElementById('addApproved').style.display = 'none';
     			document.getElementById('saveApproved').style.display = '';

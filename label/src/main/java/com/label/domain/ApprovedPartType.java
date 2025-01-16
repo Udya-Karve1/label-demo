@@ -11,6 +11,7 @@ import lombok.ToString;
 public class ApprovedPartType {
 	private Integer approvedPartTypeId;
 	private String partTypeName;
+	private String approvalGroupEmail; //QC53722
 	private String activeFl;
 	@ToString.Exclude private User CreateUser;
 	@ToString.Exclude private Date createDt;

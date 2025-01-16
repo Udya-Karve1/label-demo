@@ -173,9 +173,12 @@ $(document)
 					'click', printLabel.completePrint);
 			document.getElementById('LMCompleteButton').addEventListener(
 					'click', printLabel.completePrint);//QC#44423
-			
-			document.getElementById('okMsgButton').addEventListener(
+			document.getElementById('reLoadButton').addEventListener(
+					'click', printLabel.reLoadApprovedPartQueue);  //QC53722
+			document.getElementById('noMsgButton').addEventListener(
 					'click', printLabel.refresh);//QC#44423 Veoneer Part
+			document.getElementById('yesMsgButton').addEventListener(
+					'click', printLabel.addNewApprovedPartAndSendMail);  //QC53722
 			document.getElementById('okMsgPartButton').addEventListener(
 					'click', printLabel.refresh);
 			
@@ -588,10 +591,15 @@ function getWmsType(){
 
 
 PrintLabel = function() {
+	var approvedPart; //QC53722
+	var shcCode; //QC53722
+	var approvedPartTypeId; //QC53722
+	var partExists; //QC53722
 	var labelList = [];
 	var dateCodeListTable;
 	var labelListTable;
 	var manualWHSLabelTable; //QC51303
+	var ApprovedPartsQueueTable;  //QC53722
 	var labelList;
 	var mslList;
 	var cooList;
@@ -736,6 +744,7 @@ PrintLabel = function() {
 
 	this.cancel = function() {
 		if (confirm("Are you sure you want to Cancel the Job?")) {
+			document.getElementById('scrollableArea').style.display = 'none';  //QC53722
 			document.getElementById('printSuccessMessageDiv').style.display = 'none';
 			document.getElementById('printErrorMessageDiv').style.display = 'none';
 			var formData = new FormData();
@@ -2069,7 +2078,74 @@ PrintLabel = function() {
 	    		}
 	        }
 		}
-	
+		//QC53722 start
+	this.updateApprovalStatus = function(id, status, activeFl){
+		var formData = new FormData();		
+		formData.append('approvedPartId', id);
+		formData.append('approvedPartCd', status);
+		formData.append('activeFl', activeFl);
+		var xhr = new XMLHttpRequest();
+		xhr.open('POST', '/admin/updatePartApprovalStatus', true);
+		xhr.onload = function() {
+			var result = JSON.parse(xhr.response);
+			
+		};
+		xhr.send(formData);
+		return false;	
+	}
+	this.getApprovedPartsQueueList = function(shcCode, lastXdaysToShow) {
+	    var formData = new FormData();
+	    formData.append('shcCode', shcCode);
+	    formData.append('lastXdaysToShow', lastXdaysToShow);
+	    var xhr = new XMLHttpRequest();
+	    xhr.open('POST', '/label/getApprovedPartsQueueList', true);
+	    xhr.onload = function() {
+	        var result = JSON.parse(xhr.response);
+	        if (result.approvedPartsQueueList) {
+	            var data = result.approvedPartsQueueList;
+
+	            // Sort data by updateDt
+	            data.sort(function(a, b) {
+	                return new Date(a.updateDt) - new Date(b.updateDt);
+	            });
+
+	            var tableBody = document.querySelector('#ApprovedPartsQueueTable tbody');
+	            tableBody.innerHTML = ''; // Clear existing rows
+
+	            data.forEach(function(item) {
+	            	var statusClass = '';
+	                if (item.approvedPartCd === 'Approved') {
+	                    statusClass = 'bg-success';  // Green
+	                } else if (item.approvedPartCd === 'Rejected') {
+	                    statusClass = 'bg-danger';   // Red
+	                } else if (item.approvedPartCd === 'One Time Exception') {
+	                    statusClass = 'bg-warning';  // Orange
+	                }
+	                // Create the first row
+	                var firstRow = document.createElement('tr');
+	                firstRow.innerHTML = `
+	                    <td class="text-center; ${statusClass}" style="word-wrap: break-word; white-space: normal;">${item.formattedUpdateDt}</td>
+	                    <td class="text-center" style="word-wrap: break-word; white-space: normal;">${item.partMfgId}</td>
+	                    <td class="text-center" style="word-wrap: break-word; white-space: normal;">${item.partNumber}</td>
+	                `;
+	                tableBody.appendChild(firstRow);
+
+	                // Create the second row
+	                var secondRow = document.createElement('tr');
+	                
+	                secondRow.innerHTML = `
+	                    <td class="text-center; ${statusClass}" style="word-wrap: break-word; white-space: normal;">${item.approvedPartCd}</td>
+	                    <td class="text-center" style="word-wrap: break-word; white-space: normal;">${item.custPartNo}</td>
+	                    <td class="text-center" style="word-wrap: break-word; white-space: normal;">${item.supplierCode}</td>
+	                `;
+	                tableBody.appendChild(secondRow);
+	            });
+	        }
+	    };
+	    xhr.send(formData);
+	    return false;
+	};
+	//QC53722 end
 	this.refresh = function() {   //QC44423 Veoneer Part //QC52909
 		//window.location.replace("/label/printScreen");
 		$('#ErrorMessageShow').modal('hide');
@@ -2078,10 +2154,44 @@ PrintLabel = function() {
 		printLabel.searchLabelTypeCodeChange();
 		document.getElementById('loadNumberLM').value = '';
 	}
+	//QC53722 start
+	this.reLoadApprovedPartQueue = function(){
+		var lastXDaysInput = document.getElementById('lastXDaysToShow');
+		printLabel.getApprovedPartsQueueList(printLabel.shcCode, lastXDaysInput.value);
+	}
 	
+	this.addNewApprovedPartAndSendMail = function() {
+			printLabel.refresh();
+			var formData = new FormData();
+			formData.append('partNumber', printLabel.approvedPart.partNumber);
+			formData.append('partMfgId', printLabel.approvedPart.partMfgId);
+			formData.append('custPartNo', printLabel.approvedPart.custPartNo);
+			formData.append('supplierCode', printLabel.approvedPart.supplierCode);
+			formData.append('activeFl', printLabel.approvedPart.activeFl);
+			formData.append('approvedPartTypeId', printLabel.approvedPartTypeId);
+			formData.append('partExists', printLabel.partExists);
+			var xhr = new XMLHttpRequest();
+			xhr.open('POST', '/label/addNewApprovedPartAndSendMail', true);
+			xhr.onload = function() {
+				var result = JSON.parse(xhr.response);
+				if (result.errorMsg) {
+					document.getElementById('printErrorMessage').innerHTML = result.errorMsg;
+					document.getElementById('printErrorMessageDiv').style.display = '';
+				} 
+				if(result.successMsg) {
+					document.getElementById('printSuccessMessage').innerHTML = result.successMsg;
+					document.getElementById('printSuccessMessageDiv').style.display = '';				 
+				}
+			       
+			};
+			xhr.send(formData);
+			return false;
+	}
+	//QC53722 end
 	this.search = function() {
 		var totalLoadQuantity=0; 
-
+		printLabel.approvedPart = null; //QC53722
+		printLabel.shcCode = null; //QC53722
 		$('#searchLabel').hide(); //QC#44423
 		$('#printLabel').show();//QC#44423
 		document.getElementById('printSuccessMessageDiv').style.display = 'none';
@@ -2239,6 +2349,25 @@ PrintLabel = function() {
 
 					}
 					totalLoadQuantityLM=totalLoadQuantity;
+					//QC53722 start
+					var lastXDaysInput = document.getElementById('lastXDaysToShow');
+					if(result.lastXdaysToShow){
+						setTimeout(function() {
+						    if (lastXDaysInput) {
+						        lastXDaysInput.value = result.lastXdaysToShow;
+						    }
+						}, 100);
+					}
+					if(result.approvedPartQueueList){
+						document.getElementById('scrollableArea').style.display = '';
+						printLabel.getApprovedPartsQueueList(result.shcCode, result.lastXdaysToShow);
+						if(document.getElementById('scrollableArea').style.display === ''){
+							setInterval(function() {
+								  printLabel.getApprovedPartsQueueList(result.shcCode, lastXDaysInput.value);
+								}, result.refreshRate);
+						}
+					}
+					//QC53722 end
 				}
 				else{
 
@@ -2256,6 +2385,12 @@ PrintLabel = function() {
 				}
 
 			}
+			//QC53722 start
+			if(result.approvedPart){
+				printLabel.approvedPart = result.approvedPart;
+				printLabel.shcCode = result.shcCode;
+			}
+			//QC53722 end
 	if(result.labelList){
 				printLabel.labelList = result.labelList;
 			}
@@ -2286,6 +2421,13 @@ PrintLabel = function() {
 							$('#ErrorMessageShow').modal('show');
 							$('#ErrorMessageShow').trigger("reset");
 							$("#ErrorMessageShow").removeClass('was-validated');
+//							if(!result.approvedPart){
+//								document.getElementById('yesMsgButton').style.display = 'none';
+//							}else{
+//								printLabel.approvedPart = result.approvedPart;
+//							}
+							printLabel.approvedPartTypeId = result.approvedPartTypeId; //QC53722
+							printLabel.partExists = result.partExists; //QC53722
 							return false;
 							
 //						
@@ -2878,7 +3020,7 @@ PrintLabel = function() {
 	}
 
 	this.completePrint = function() {
-		
+		document.getElementById('scrollableArea').style.display = 'none'; //QC53722
 		$('#processingModal').modal('show');
 		var formData = new FormData();
 		var delivery = document.getElementById('delivery').value.trim();
@@ -3118,6 +3260,10 @@ PrintLabel = function() {
 							printLabel.printLM('true');
 						}else{
 							nextPrintLM = 0;
+							if(printLabel.approvedPart.approvedPartCd == 'O'){
+								var approvedPartId = printLabel.approvedPart.approvedPartId; //QC53722
+								printLabel.updateApprovalStatus(approvedPartId, 'R', 'N');
+							}
 						}
 					}
 				};
