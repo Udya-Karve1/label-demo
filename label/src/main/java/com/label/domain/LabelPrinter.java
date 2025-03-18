@@ -13,5 +13,5 @@ private String networkNm;
 private String networkIpAddr;
 private String activeFl;
 private String notesTx;
-
+private Integer printerTypeId; //QC#60794
 }

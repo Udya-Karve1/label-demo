@@ -53,6 +53,6 @@ public class LabelRequest {
 	}
 
 	public String getLabelFilePath() {
-		return label.getLabelType().getDirectoryPathTx() + label.getName();
+		return label.getLabelType().getDirectoryPathTx() + label.getLabelFolderLocation() + label.getName();
 	}
 }

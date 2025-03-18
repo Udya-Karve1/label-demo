@@ -34,6 +34,7 @@ import com.label.domain.LabelSerialNoAttrib;
 import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
+import com.label.domain.PrinterType;
 import com.label.domain.ReportData;
 import com.label.domain.SHCType;
 import com.label.domain.User;
@@ -365,9 +366,9 @@ public interface LabelMapper {
 	//QC#47682 - Added new column Label_Pckg_Type_Id
 	//QC49333 Added new column REPRINT_FL and SERIAL_NUMBER
 	@Insert("insert into label_own.label_print_hist_delivery "
-			+ "(label_print_hist_delivery_id, delivery_no, delivery_line_no, label_id, create_user_id, create_dt, CASE_IDENTIFIER, PIECE_IDENTIFIER, JOB_ID, LABEL_QT, LABEL_XML, bill_to_acct_no, ship_to_acct_no, PROC_STRATEGY_CD, SOLD_TO_ACCT_NO, VENDOR_PART_NO, LABEL_PCKG_TYPE_ID, REPRINT_FL, SERIAL_NUMBER, PRINTED_FROM) "
+			+ "(label_print_hist_delivery_id, delivery_no, delivery_line_no, label_id, create_user_id, create_dt, CASE_IDENTIFIER, PIECE_IDENTIFIER, JOB_ID, LABEL_QT, LABEL_XML, bill_to_acct_no, ship_to_acct_no, PROC_STRATEGY_CD, SOLD_TO_ACCT_NO, VENDOR_PART_NO, LABEL_PCKG_TYPE_ID, REPRINT_FL, SERIAL_NUMBER, PRINTED_FROM, LABEL_PRINTER_ID) "
 			+ "values "
-			+ "(#{id}, #{deliveryNo, jdbcType=VARCHAR}, #{deliveryLineNo, jdbcType=VARCHAR}, #{label.id}, #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE),#{caseIdentifier, jdbcType=VARCHAR},#{pieceIdentifier, jdbcType=VARCHAR},#{jobId, jdbcType=INTEGER},#{labelQty},#{xml}, #{billToCustomer, jdbcType=VARCHAR}, #{shipToCustomer, jdbcType=VARCHAR}, #{procStrategyCd, jdbcType=VARCHAR}, #{soldToAccNo, jdbcType=VARCHAR}, #{vendorPartNo, jdbcType=VARCHAR}, #{labelPckgTypeId, jdbcType=INTEGER}, #{rePrintFl, jdbcType=VARCHAR}, #{serialNumber, jdbcType=VARCHAR}, #{printedFrom})")
+			+ "(#{id}, #{deliveryNo, jdbcType=VARCHAR}, #{deliveryLineNo, jdbcType=VARCHAR}, #{label.id}, #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE),#{caseIdentifier, jdbcType=VARCHAR},#{pieceIdentifier, jdbcType=VARCHAR},#{jobId, jdbcType=INTEGER},#{labelQty},#{xml}, #{billToCustomer, jdbcType=VARCHAR}, #{shipToCustomer, jdbcType=VARCHAR}, #{procStrategyCd, jdbcType=VARCHAR}, #{soldToAccNo, jdbcType=VARCHAR}, #{vendorPartNo, jdbcType=VARCHAR}, #{labelPckgTypeId, jdbcType=INTEGER}, #{rePrintFl, jdbcType=VARCHAR}, #{serialNumber, jdbcType=VARCHAR}, #{printedFrom}, #{labelPrinterId})")
 	@SelectKey(statement = "select label_own.label_print_hist_delivery_id.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
 	int insertLabelPrintHistoryDelivery(LabelPrintHistDelivery labelPrintHistDelivery);
 	
@@ -645,18 +646,18 @@ public interface LabelMapper {
 	
 	  
 	  @Insert("insert into label_own.LABEL_PRINTER " +
-	  "(printer_nm, network_nm, network_ip_addr, active_fl, notes_tx, create_dt, create_user_id, update_dt, update_user_id ) "
+	  "(printer_nm, network_nm, network_ip_addr, active_fl, notes_tx, create_dt, create_user_id, update_dt, update_user_id, printer_type_id) "
 	  + "values " +
 	  "(#{printerNm}, #{networkNm}, #{networkIpAddr}, #{activeFl}, #{notesTx}, "
 	  +
-	  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
+	  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, #{printerTypeId})"
 	  )
 	  @SelectKey(statement="select MAX(LABEL_PRINTER_ID) from LABEL_OWN.LABEL_PRINTER",
 	  keyProperty="labelPrinterId", before=true, resultType=int.class) 
 	  int insertLabelPrinter(LabelPrinter labelPrinter);
 	/** update into job ***/
 
-	 @Update("update label_own.LABEL_PRINTER " + "set printer_nm = #{printerNm}, network_nm = #{networkNm}, network_ip_addr = #{networkIpAddr}, active_fl = #{activeFl}, notes_tx = #{notesTx} "
+	 @Update("update label_own.LABEL_PRINTER " + "set printer_nm = #{printerNm}, network_nm = #{networkNm}, network_ip_addr = #{networkIpAddr}, active_fl = #{activeFl}, notes_tx = #{notesTx}, printer_type_id = #{printerTypeId} "
 	 + "where label_printer_id = #{labelPrinterId}") void updateLabelPrinter(LabelPrinter labelPrinter);
 
 	
@@ -673,6 +674,8 @@ public interface LabelMapper {
 	  @Result(property = "activeFl", column = "active_fl"),
 	  
 	  @Result(property = "notesTx", column = "notes_tx"),
+//	  QC#60794
+	  @Result(property = "printerTypeId", column = "printer_type_id"),
 	  
 	  @Result(property = "createUser.id", column = "CREATE_USER_ID"),
 	  
@@ -695,15 +698,28 @@ public interface LabelMapper {
 	 
 	  @Result(property = "updateDt", column = "UPDATE_DT") })
 	  
-	 @Select("select lp.label_printer_id, lp.printer_nm,lp.network_nm, lp.network_ip_addr, lp.active_fl, lp.notes_tx, lp.CREATE_DT, lp.CREATE_USER_ID, cusr.AVNET_GLOBAL_USER_ID as \"CREATE_USER_AVNETID\", cusr.FIRST_NM as \"CREATE_USER_FIRSTNAME\",cusr.LAST_NM as \"CREATE_USER_LASTNAME\",lp.UPDATE_USER_ID,lp.UPDATE_DT,uusr.AVNET_GLOBAL_USER_ID as \"UPDATE_USER_AVNETID\", uusr.FIRST_NM as \"UPDATE_USER_FIRSTNAME\",uusr.LAST_NM as \"UPDATE_USER_LASTNAME\" from LABEL_OWN.LABEL_PRINTER lp left outer join LABEL_OWN.USERS cusr on lp.CREATE_USER_ID = cusr.USER_ID left outer join LABEL_OWN.USERS uusr on lp.UPDATE_USER_ID = uusr.USER_ID where lp.label_printer_id = #{labelPrinterId}"
+	 @Select("select lp.label_printer_id, lp.printer_nm,lp.network_nm, lp.network_ip_addr, lp.active_fl, lp.notes_tx, lp.CREATE_DT, lp.CREATE_USER_ID, cusr.AVNET_GLOBAL_USER_ID as \"CREATE_USER_AVNETID\", cusr.FIRST_NM as \"CREATE_USER_FIRSTNAME\",cusr.LAST_NM as \"CREATE_USER_LASTNAME\",lp.UPDATE_USER_ID,lp.UPDATE_DT,uusr.AVNET_GLOBAL_USER_ID as \"UPDATE_USER_AVNETID\", uusr.FIRST_NM as \"UPDATE_USER_FIRSTNAME\",uusr.LAST_NM as \"UPDATE_USER_LASTNAME\", lp.printer_type_id from LABEL_OWN.LABEL_PRINTER lp left outer join LABEL_OWN.USERS cusr on lp.CREATE_USER_ID = cusr.USER_ID left outer join LABEL_OWN.USERS uusr on lp.UPDATE_USER_ID = uusr.USER_ID where lp.label_printer_id = #{labelPrinterId}"
 	 ) LabelPrinter getLabelPrinterbyId(Integer labelPrinterId);
 	 
-	
+//	QC#60794
+	  @Results(id = "printerByNameResult", value = {
+			  
+	  @Result(property = "labelPrinterId", column = "label_printer_id", id = true),
+	  @Result(property = "printerTypeId", column = "printer_type_id")})
+	  @Select("select lp.label_printer_id, lp.printer_type_id from LABEL_OWN.LABEL_PRINTER lp where lp.printer_nm = #{printerName}"
+				 ) LabelPrinter getLabelPrinterbyName(String printerName);
+
+	  @Select ("select count(*) from LABEL_OWN.LABEL_PRINT_HIST_DELIVERY lphd where lphd.label_printer_id = #{labelPrinterId}"
+			  )Integer checkLabelPrinterHistory (Integer labelPrinterId);
+	  
 	 @Select("select label_printer_id as labelPrinterId, printer_nm as printerNm, network_nm as networkNm ,network_ip_addr as networkIpAddr ,active_fl as activeFl, notes_tx as notesTx "
 	  + "from label_own.LABEL_PRINTER where ACTIVE_FL = 'Y' ORDER BY  upper(printer_nm)") //QC#50485 
 	 List<LabelPrinter> getActiveLabelPrinter();
 	 
-	 
+	 @Update("update label_own.LABEL_PRINTER lp " + "set ACTIVE_FL = #{activeFl} "
+			 + "where lp.label_printer_id = #{labelPrinterId}") void updateLabelPrinterActiveFlag(Integer labelPrinterId, String activeFl);
+
+//	QC#60794	 
 	 /** delete from printer ***/
 	
 	  @Delete("delete from label_own.LABEL_PRINTER where label_printer_id = #{labelPrinterId}") int deleteLabelPrinter(Integer labelPrinterId);
@@ -1881,4 +1897,22 @@ int deletePrintLabelByLoadNo(String loadNumber);
 @SelectKey(statement = "select LABEL_OWN.PROCESS_AUDIT_ID.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
 	int insertJobProcessAuditTable(int jobId , int userId, int processAudit, String notes);
 //QC60148 end
+	 
+//	 QC#60794
+	 @Results(id = "printerTypeList", value = {
+				@Result(property = "printerTypeId", column = "PRINTER_TYPE_ID"),
+				@Result(property = "printertypeName", column = "PRINTER_TYPE_NM"),
+				@Result(property = "labelFolderLocation", column = "LABEL_FOLDER_LOCATION"),
+				@Result(property = "activeFlag", column = "ACTIVE_FL"),
+				@Result(property = "createUser", column = "CREATE_USER_ID"),
+				@Result(property = "createDt", column = "CREATE_DT"),
+				@Result(property = "updateUser", column = "UPDATE_USER_ID"),
+				@Result(property = "updateDt", column = "UPDATE_DT")})
+	@Select("SELECT PT.PRINTER_TYPE_ID, PT.PRINTER_TYPE_NM, PT.LABEL_FOLDER_LOCATION, PT.ACTIVE_FL, PT.CREATE_USER_ID, PT.UPDATE_USER_ID, PT.CREATE_DT, PT.UPDATE_DT FROM LABEL_OWN.PRINTER_TYPE PT")
+	 		List<PrinterType> getPrinterTypeFields();
+	 
+//	QC#60794 
+
+	 @Select ("select pt.LABEL_FOLDER_LOCATION from LABEL_OWN.PRINTER_TYPE pt where pt.PRINTER_TYPE_ID = #{printerTypeId}")
+	String getLabelPrinterLocation(Integer printerTypeId);
 }

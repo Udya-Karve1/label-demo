@@ -126,6 +126,23 @@
 									</div>
 								</div>
 							</div>
+							
+							<!-- Added for QC#60794 -->
+							<div class="form-group">
+								<div class="row">
+    								<div class="col-md-2">
+									<label for="notes" class="font-weight-bold" th:text="#{printerType}">Printer Type</label>
+									</div>
+									<div class="col-md-4">								
+										<select class="form-control" id="printerType">
+											<option th:text="'--Select Printer Type--'" disabled selected=true></option>
+											<option th:each="printerType: ${printerTypes}"
+												th:value="${printerType.id}" th:text="${printerType.name}"></option>
+										</select>
+									</div>
+								</div>
+							</div>							
+							<!-- Added for QC#60794 -->
 						</div>					
 					</form>
 				</div>
@@ -134,7 +151,7 @@
 						th:text="#{save}">Save</button>
 
 
-					<button type="button" class="btn btn-primary" id="cancelButton"
+					<button type="button" class="btn btn-primary" id="cancelButton" data-dismiss="modal"
 						th:text="#{cancel}">Cancel</button>
 				</div>
 			</div>
@@ -197,7 +214,7 @@
 						th:text="#{save}">Save</button>
 
 
-					<button type="button" class="btn btn-primary" id="cancelButton"
+					<button type="button" class="btn btn-primary close" id="cancelButton" data-dismiss="modal"
 						th:text="#{cancel}">Cancel</button>
 				</div>
 			</div>

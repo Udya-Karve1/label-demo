@@ -36,4 +36,5 @@ public class LabelPrintHistDelivery extends LabelPrintHist {
 	private String dateTime;
 	private Integer labelPrintQty;
 	private String printedFrom; //QC53871
+	private Integer labelPrinterId; //QC#60794
 }

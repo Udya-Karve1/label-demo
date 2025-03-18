@@ -961,14 +961,22 @@ public class AdminController {
 		Map<String, Object> map = new HashMap<>();
 
 		List<String> errorMessages = new ArrayList<String>();
-		List<String> successMessages = new ArrayList<String>();
-
+		List<String> successMessages = new ArrayList<String>();		
 		if (labelPrinterId == null) {
 			errorMessages.add("Packaging Id cannot be null");
 
 		} else {
+//			QC#60794
+			int count = labelDao.checkLabelPrinterHistory(labelPrinterId);
+			if (count > 0) {
+				errorMessages.add("There are records linked to this entry. Unable to delete");
+				labelDao.updateLabelPrinterActiveFlag(labelPrinterId, "N");
+			}
+//			QC#60794
+			else {
 			labelDao.deleteLabelPrinter(labelPrinterId);
 			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+			}
 		}
 
 		if (!errorMessages.isEmpty())
@@ -2220,5 +2228,17 @@ public class AdminController {
 			return params;
 		}	
 		//QC49750 ALPS Ticker code
+		
+//		QC60794 getPrinterType
+		@RequestMapping(value = "/admin/getPrinterType")
+		@ResponseBody
+		public Map<String, Object> getPrinterTypeFields() {
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> params = new HashMap<String, Object>();
+
+			params.put("printerTypeFields", labelDao.getPrinterTypeFields());
+
+			return params;
+		}
 }
 

@@ -44,6 +44,7 @@ import com.label.domain.LabelSerialNoAttrib;
 import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
+import com.label.domain.PrinterType;
 import com.label.domain.ReportData;
 import com.label.domain.SHCType;
 import com.label.domain.User;
@@ -409,6 +410,12 @@ public class LabelDao {
 	public LabelPrinter getLabelPrinterbyId(Integer labelPrinterId) {
 		return labelMapper.getLabelPrinterbyId(labelPrinterId);
 	}
+//	QC#60794
+	public LabelPrinter getLabelPrinterbyName(String printerName) {
+		return labelMapper.getLabelPrinterbyName(printerName);
+	}
+//	QC#60794
+	
 	public List<LabelPrinter> getActiveLabelPrinter() {
 		return labelMapper.getActiveLabelPrinter();
 	}
@@ -416,7 +423,16 @@ public class LabelDao {
 	{
 	labelMapper.updateLabelPrinter(labelPrinter);
 	}
-	 
+//	 QC#60794
+	public Integer checkLabelPrinterHistory(Integer labelPrinterId) {
+		return labelMapper.checkLabelPrinterHistory(labelPrinterId);
+	}
+	
+	public void updateLabelPrinterActiveFlag(Integer labelPrinterId, String activeFl) {
+		labelMapper.updateLabelPrinterActiveFlag(labelPrinterId, activeFl);
+	}
+//	 QC#60794
+	
 	public void deleteLabelPrinter(Integer labelPrinterId) 
 	{
 	labelMapper.deleteLabelPrinter(labelPrinterId);
@@ -1358,4 +1374,13 @@ public class LabelDao {
 	  		int i = labelMapper.insertJobProcessAuditTable(jobId , userId, processAudit, notes);
 	  	}
 		//QC60148 end
+//QC#60794
+	public List<PrinterType> getPrinterTypeFields() {
+		// TODO Auto-generated method stub
+		return labelMapper.getPrinterTypeFields();
+	}
+	
+	public String getLabelPrinterLocation(Integer printerTypeId) {
+		return labelMapper.getLabelPrinterLocation(printerTypeId);
+	}	
 }

@@ -1425,7 +1425,9 @@ public class LabelController {
 		try {
 			String selectedLabelId = request.getParameter("selectedLabel");
 			Label label = labelDao.getLabel(Integer.parseInt(selectedLabelId), user.getLanguage().getId());
+			LabelPrinter labelPrinter = labelDao.getLabelPrinterbyName(printLabelSearch.getPrinter());
 			if (label != null) {
+				label.setLabelFolderLocation(labelDao.getLabelPrinterLocation(labelPrinter.getPrinterTypeId()));
 				LabelRequest labelRequest = new LabelRequest();
 				labelRequest.setLabel(label);
 				labelRequest.setPrinter(printLabelSearch.getPrinter());
@@ -1453,6 +1455,10 @@ public class LabelController {
 					hist.setXml(labelReponse.getXml());
 					hist.setLabel(label);
 					hist.setPrintedFrom(printLabelSearch.getPrinter());
+//					QC#60794
+//					hist.setLabelPrinterId(labelDao.getLabelPrinterbyName(printLabelSearch.getPrinter()).getLabelPrinterId());
+					hist.setLabelPrinterId(labelPrinter.getLabelPrinterId());
+//					QC#60794					
 					labelDao.insertLabelPrintHistoryDelivery(hist);
 					successMessages.add(labelReponse.getMessage());
 				} else {
@@ -1668,6 +1674,7 @@ public class LabelController {
 				// of labelIdListJSON: "+labelIdListJSON+" | totalPackages: "+totalPackages);
 
 				JSONArray labelIdListArray = new JSONArray(labelIdListJSON);
+				LabelPrinter labelPrinter = labelDao.getLabelPrinterbyName(printLabelSearch.getPrinter());
 				for (int i = 0; i < labelIdListArray.length(); i++) {
 					// System.out.println(" | Inside the labelIdListArray loop. I'm guessing this
 					// will be 1... "+(i+1));
@@ -1683,6 +1690,7 @@ public class LabelController {
 					label.setPackagingTypeList(labelPckgTypeList);
 					//
 					if (label != null) {
+						label.setLabelFolderLocation(labelDao.getLabelPrinterLocation(labelPrinter.getPrinterTypeId()));
 						LabelRequest labelRequest = new LabelRequest();
 						labelRequest.setLabel(label);
 						labelRequest.setPrinter(printLabelSearch.getPrinter());
@@ -1803,6 +1811,10 @@ public class LabelController {
 								
 								hist.setRePrintFl("N");   //QC49333 set reprint_fl 'N' when label print first time
 								hist.setPrintedFrom(printLabelSearch.getPrinter());//QC53871
+//								QC#60794
+//								hist.setLabelPrinterId(labelDao.getLabelPrinterbyName(printLabelSearch.getPrinter()).getLabelPrinterId());
+								hist.setLabelPrinterId(labelPrinter.getLabelPrinterId());
+//								QC#60794
 								labelDao.insertLabelPrintHistoryDelivery(hist);
 
 							}
@@ -1865,9 +1877,11 @@ public class LabelController {
 		try {
 			String labelIdListJSON = request.getParameter("labelIdListJSON");
 			JSONArray labelIdListArray = new JSONArray(labelIdListJSON);
+			LabelPrinter labelPrinter = labelDao.getLabelPrinterbyName(printLabelSearch.getPrinter());
 			for (int i = 0; i < labelIdListArray.length(); i++) {
 				Label label = labelDao.getLabel(labelIdListArray.getInt(i), user.getLanguage().getId());
 				if (label != null) {
+					label.setLabelFolderLocation(labelDao.getLabelPrinterLocation(labelPrinter.getPrinterTypeId()));
 					LabelRequest labelRequest = new LabelRequest();
 					labelRequest.setLabel(label);
 					labelRequest.setPrinter(printLabelSearch.getPrinter());
@@ -1892,17 +1906,36 @@ public class LabelController {
 
 					labelRequestList.add(labelRequest);
 				}
+//				QC#60794
+				if (errorMessages.size() == 0) {
+					LabelResponse labelReponse = bartenderLabelService.print(labelRequestList, user,
+							printLabelSearch.getDelivery());
+					if (labelReponse.isSuccess()) {
+						LabelPrintHistDelivery hist = new LabelPrintHistDelivery();
+						hist.setLabelQty(printLabelSearch.getTotalPackages());
+						hist.setCreateUser(user);
+						hist.setXml(labelReponse.getXml());
+						hist.setLabel(label);
+						hist.setPrintedFrom(printLabelSearch.getPrinter());
+						hist.setLabelPrinterId(labelPrinter.getLabelPrinterId());
+						labelDao.insertLabelPrintHistoryDelivery(hist);
+						successMessages.add(labelReponse.getMessage());
+					} else {
+						errorMessages.add(labelReponse.getMessage());
+					}
+				}
+//				QC#60794
 			}
 
-			if (errorMessages.size() == 0) {
-				LabelResponse labelReponse = bartenderLabelService.print(labelRequestList, user,
-						printLabelSearch.getDelivery());
-				if (labelReponse.isSuccess()) {
-					successMessages.add(labelReponse.getMessage());
-				} else {
-					errorMessages.add(labelReponse.getMessage());
-				}
-			}
+//			if (errorMessages.size() == 0) {
+//				LabelResponse labelReponse = bartenderLabelService.print(labelRequestList, user,
+//						printLabelSearch.getDelivery());
+//				if (labelReponse.isSuccess()) {
+//					successMessages.add(labelReponse.getMessage());
+//				} else {
+//					errorMessages.add(labelReponse.getMessage());
+//				}
+//			}
 		} catch (Exception e) {
 			log.error("Problem parsing JSON string for label IDs", e);
 			errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
@@ -1940,9 +1973,11 @@ public class LabelController {
 		try {
 			String labelIdListJSON = request.getParameter("labelIdListJSON");
 			JSONArray labelIdListArray = new JSONArray(labelIdListJSON);
+			LabelPrinter labelPrinter = labelDao.getLabelPrinterbyName(printLabelSearch.getPrinter());
 			for (int i = 0; i < labelIdListArray.length(); i++) {
 				Label label = labelDao.getLabel(labelIdListArray.getInt(i), user.getLanguage().getId());
 				if (label != null) {
+					label.setLabelFolderLocation(labelDao.getLabelPrinterLocation(labelPrinter.getPrinterTypeId()));
 					LabelRequest labelRequest = new LabelRequest();
 					labelRequest.setLabel(label);
 					labelRequest.setPrinter(printLabelSearch.getPrinter());
@@ -1963,17 +1998,36 @@ public class LabelController {
 
 					labelRequestList.add(labelRequest);
 				}
+//				QC#60794
+				if (errorMessages.size() == 0) {
+					LabelResponse labelReponse = bartenderLabelService.print(labelRequestList, user,
+							printLabelSearch.getDelivery());
+					if (labelReponse.isSuccess()) {
+						LabelPrintHistDelivery hist = new LabelPrintHistDelivery();
+						hist.setLabelQty(printLabelSearch.getTotalPackages());
+						hist.setCreateUser(user);
+						hist.setXml(labelReponse.getXml());
+						hist.setLabel(label);
+						hist.setPrintedFrom(printLabelSearch.getPrinter());
+						hist.setLabelPrinterId(labelPrinter.getLabelPrinterId());
+						labelDao.insertLabelPrintHistoryDelivery(hist);
+						successMessages.add(labelReponse.getMessage());
+					} else {
+						errorMessages.add(labelReponse.getMessage());
+					}
+				}
+//				QC#60794
 			}
 
-			if (errorMessages.size() == 0) {
-				LabelResponse labelReponse = bartenderLabelService.print(labelRequestList, user,
-						printLabelSearch.getDelivery());
-				if (labelReponse.isSuccess()) {
-					successMessages.add(labelReponse.getMessage());
-				} else {
-					errorMessages.add(labelReponse.getMessage());
-				}
-			}
+//			if (errorMessages.size() == 0) {
+//				LabelResponse labelReponse = bartenderLabelService.print(labelRequestList, user,
+//						printLabelSearch.getDelivery());
+//				if (labelReponse.isSuccess()) {
+//					successMessages.add(labelReponse.getMessage());
+//				} else {
+//					errorMessages.add(labelReponse.getMessage());
+//				}
+//			}
 		} catch (Exception e) {
 			log.error("Problem parsing JSON string for label IDs", e);
 			errorMessages.add(messageSource.getMessage("error.contact.support", null, user.getLocale()));
