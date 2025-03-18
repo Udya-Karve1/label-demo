@@ -44,7 +44,6 @@ import com.label.domain.LabelSerialNoAttrib;
 import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
-import com.label.domain.PartsPendingApprovalQueue;
 import com.label.domain.ReportData;
 import com.label.domain.SHCType;
 import com.label.domain.User;
@@ -1359,22 +1358,4 @@ public class LabelDao {
 	  		int i = labelMapper.insertJobProcessAuditTable(jobId , userId, processAudit, notes);
 	  	}
 		//QC60148 end
-		//QC53722 start
-	public List<PartsPendingApprovalQueue> getPartsPendingApprovalQueueList() {
-		return labelMapper.getPartsPendingApprovalQueueList();
-	}
-
-	public List<PartsPendingApprovalQueue> getPartsPendingApprovalQueueListByApprovedPartTypeId(
-			Integer approvedPartTypeId) {
-		return labelMapper.getPartsPendingApprovalQueueListByApprovedPartTypeId(approvedPartTypeId);
-	}
-
-	public void updatePartApprovalStatus(ApprovedPart approvedPart) {
-		labelMapper.updatePartApprovalStatus(approvedPart);
-	}
-	
-	public List<ApprovedPart> getApprovedPartsQueueList(String customerSHCCode, String lastXDays) {
-		return labelMapper.getApprovedPartsQueueList(customerSHCCode, lastXDays);
-	}
-	//QC53722 end
 }

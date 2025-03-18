@@ -174,12 +174,6 @@ ApprovedPart = function(){
 	    formData.append('partMfgId', document.getElementById('partMfgId').value.trim());
 	    formData.append('custPartNo', document.getElementById('custPartNo').value.trim());
 	    formData.append('supplierCode', document.getElementById('supplierCode').value.trim());
-	    //QC53722 start
-	    const selectedStatus = document.querySelector('input[name="approvalStatus"]:checked');
-	    if(selectedStatus){
-	    	formData.append('approvedPartCd', selectedStatus.value);
-	    }
-	    //QC53722 end
 	    if(ApprovedPart.savedPart != null && ApprovedPart.savedPart != undefined){
 	    	formData.append('approvedPartId', ApprovedPart.savedPart.approvedPartId);
 	    }
@@ -254,17 +248,6 @@ ApprovedPart = function(){
     			document.getElementById('partMfgId').value = ApprovedPart.savedPart.partMfgId;
     			document.getElementById('custPartNo').value = ApprovedPart.savedPart.custPartNo;
     			document.getElementById('supplierCode').value = ApprovedPart.savedPart.supplierCode;
-    			//QC53722 start
-    			if(ApprovedPart.savedPart.approvedPartCd == "A"){
-    				document.getElementById('approved').checked = true;
-    			}else if(ApprovedPart.savedPart.approvedPartCd == "R"){
-    				document.getElementById('rejected').checked = true;
-    			}else if(ApprovedPart.savedPart.approvedPartCd == "O"){
-    				document.getElementById('oneTimeException').checked = true;
-    			}else{
-    				document.getElementById('notReviewed').checked = true;
-    			}
-    			//QC53722 end
     			document.getElementById('addPart').style.display = 'none';
     			document.getElementById('savePart').style.display = '';
     			$("#AddNewPartForm").removeClass('was-validated');

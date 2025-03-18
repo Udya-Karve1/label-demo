@@ -2,24 +2,12 @@ package com.label.controller;
 
 import java.io.IOException;
 import java.lang.reflect.Method;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Properties;
 import java.util.TreeMap;
 
-import javax.mail.Message;
-import javax.mail.MessagingException;
-import javax.mail.Multipart;
-import javax.mail.Session;
-import javax.mail.Transport;
-import javax.mail.internet.InternetAddress;
-import javax.mail.internet.MimeBodyPart;
-import javax.mail.internet.MimeMessage;
-import javax.mail.internet.MimeMultipart;
 import javax.servlet.ServletRequest;
 import javax.servlet.http.HttpServletRequest;
 
@@ -34,7 +22,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.ui.ModelMap;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -43,11 +30,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 import com.label.fileUpload.FtpHelper;
 import com.label.domain.ApprovedPart;
-import com.label.domain.ApprovedPartType;
 import com.label.domain.AvgCostPerLoad;
 import com.label.domain.CodeName;
 import com.label.domain.Country;
-import com.label.domain.EnvironmentProperty;
 import com.label.domain.Job;
 import com.label.domain.JobAudit;
 import com.label.domain.JobLoad;
@@ -198,7 +183,6 @@ public class LabelController {
 		List<JobLoad> printedLoads = null;
 		List<JobLoad> printedLoads1 = null;
 		List<JobLoad> printedLoads2 = new ArrayList<>();
-		String tier = yamlConfig.getEnvironment();  //QC53722 
 		// QC48068 start
 		if (StringUtils.isNotBlank(printLabelSearch.getLoadNumber())){
 //				&& !StringUtils.isNotBlank(printLabelSearch.getDelivery())
@@ -231,7 +215,6 @@ public class LabelController {
 			boolean match = true; 
 			boolean invalidDOShc=false;
 			boolean differentOpenJob=false; //QC52909
-			boolean partExists = false;   //QC53722
 			LabelPrintData labelPrintData = deliveryDataService.getData(printLabelSearch.getDelivery(),
 					printLabelSearch.getDeliveryLine(), user);
 			if (labelPrintData == null) {
@@ -252,13 +235,38 @@ public class LabelController {
 					if(shcType != null) {
 						if(shcType.getApprovedPartTypeId() != null) {
 							doSHCHasApprovedPartsList = true;
-							map.put("approvedPartTypeId", shcType.getApprovedPartTypeId());  //QC53722
 						}
 					}
 				}
 				// Added as part of QC#56428 (End)
 				
+//				if (openJob != null && ((openJob.getLabelType().equals(LabelType.LABELING_MACHINE)
+//						&& printLabelSearch.getSearchLabelTypeCode().equals(LabelType.DELIVERY_BY_SHC))
+//						|| (openJob.getLabelType().equals(LabelType.LABELING_MACHINE)
+//								&& printLabelSearch.getSearchLabelTypeCode().equals(LabelType.LABELING_MACHINE))
+//								&& !openJob.getLoadNo().equals(printLabelSearch.getLoadNumber()))) {
+//					errorLM = true;
+//					errorMessages.add(messageSource.getMessage("error.open.job.LM",
+//							new Object[] { openJob.getLoadNo() }, user.getLocale()));
+//				}
+//				if (openJob != null && (!openJob.getDeliveryNo().equals(printLabelSearch.getDelivery())
+//						|| !openJob.getLabelType().equals(printLabelSearch.getSearchLabelTypeCode()) ||
+//						!openJob.getLoadNo().equals(printLabelSearch.getLoadNumber()))) {
+//					
+//					labelDao.insertJobHist(openJob,user.getId());
+//					//labelDao.deleteJob(openJob);
+//					deletePrintJob(openJob);
+//					//labelDao
+//					
+//				}
+//				else
 				String veoneerSHCFlag = labelDao.getEnvPropByName("VeoneerSHCFlag");
+				
+//				if (StringUtils.isNotBlank(veoneerSHCFlag) && StringUtils.equalsIgnoreCase("N", veoneerSHCFlag) && LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode())
+//						&& (!CustomerSHCId.isEmpty())) {
+//					invalidDOShc=true;
+//					errorMessages.add(messageSource.getMessage("shc.invalid", null, user.getLocale()));
+//				}
 				System.out.println("DO SHC HAS APPROVED PART LIST : "+doSHCHasApprovedPartsList);
 			if (StringUtils.isNotBlank(veoneerSHCFlag) && LabelType.LABELING_MACHINE.equals(printLabelSearch.getSearchLabelTypeCode())
 						&& (!CustomerSHCId.isEmpty()) && doSHCHasApprovedPartsList) { // CR52789 veoneerSHCFlag
@@ -271,42 +279,33 @@ public class LabelController {
 								labelPrintData.getMfgCode(), labelPrintData.getCustomerPartNumber(),
 								labelPrintData.getPoNumber());
 						if (approvedPart != null) {
-							//QC53722 start
-							partExists = true;
-							map.put("approvedPart", approvedPart);
-							if(!StringUtils.isBlank(approvedPart.getApprovedPartCd()) && (approvedPart.getApprovedPartCd().equals("A") || approvedPart.getApprovedPartCd().equals("O")) && approvedPart.getActiveFl().equals("Y")) {
-								match = true;
-								EnvironmentProperty lastXdaysToShow = labelDao.getEnvPropByTierAndName(tier, "LastXDaysToShow");
-								EnvironmentProperty refreshRate = labelDao.getEnvPropByTierAndName(tier, "refreshRateForApprovedPartQueueList");
-								map.put("approvedPartQueueList", true);
-								map.put("lastXdaysToShow", lastXdaysToShow.getValue());
-								map.put("shcCode", labelPrintData.getSpecialHandlingCode());
-								map.put("refreshRate", refreshRate.getValue());
-							}else {
-								match = false;
-							}
-						}else {
-							match = false;
-							ApprovedPart approvedPart1 = new ApprovedPart();
-							approvedPart1.setPartNumber(labelPrintData.getMfgPartNumber());
-							approvedPart1.setPartMfgId(labelPrintData.getMfgCode());
-							approvedPart1.setCustPartNo(labelPrintData.getCustomerPartNumber());
-							approvedPart1.setSupplierCode(labelPrintData.getPoNumber());
-							approvedPart1.setActiveFl("N");
-							map.put("approvedPart", approvedPart1);
+//							/*
+//							 * if((StringUtils.isBlank(approvedPart.getPartMfgId()) &&
+//							 * StringUtils.isBlank(labelPrintData.getMfgCode())) ||
+//							 * (!StringUtils.isBlank(approvedPart.getPartMfgId()) &&
+//							 * !StringUtils.isBlank(labelPrintData.getMfgCode()) &&
+//							 * StringUtils.equals(approvedPart.getPartMfgId(),labelPrintData.getMfgCode())))
+//							 * { if((StringUtils.isBlank(approvedPart.getCustPartNo()) &&
+//							 * StringUtils.isBlank(labelPrintData.getCustomerPartNumber())) ||
+//							 * (!StringUtils.isBlank(approvedPart.getCustPartNo()) &&
+//							 * !StringUtils.isBlank(labelPrintData.getCustomerPartNumber()) &&
+//							 * StringUtils.equals(approvedPart.getCustPartNo(),labelPrintData.
+//							 * getCustomerPartNumber()))) {
+//							 * if((StringUtils.isBlank(approvedPart.getSupplierCode()) &&
+//							 * StringUtils.isBlank(labelPrintData.getPoNumber())) ||
+//							 * (!StringUtils.isBlank(approvedPart.getSupplierCode()) &&
+//							 * !StringUtils.isBlank(labelPrintData.getPoNumber()) &&
+//							 * StringUtils.equals(approvedPart.getSupplierCode(),labelPrintData.getPoNumber(
+//							 * )))) { match=true; } else match=false; } else match=false; } else
+//							 * match=false;
+//							 */
+							match = true;
 						}
-						map.put("partExists", partExists);
-						//QC53722 end
-					} else {
+
+						else
+							match = false;
+					} else
 						match = false;
-						ApprovedPart approvedPart2 = new ApprovedPart();
-						approvedPart2.setPartNumber(labelPrintData.getMfgPartNumber());
-						approvedPart2.setPartMfgId(labelPrintData.getMfgCode());
-						approvedPart2.setCustPartNo(labelPrintData.getCustomerPartNumber());
-						approvedPart2.setSupplierCode(labelPrintData.getPoNumber());
-						approvedPart2.setActiveFl("N");
-						map.put("approvedPart", approvedPart2);
-					}
 				}
 			else if(StringUtils.isNotBlank(veoneerSHCFlag) && StringUtils.equalsIgnoreCase("Y", veoneerSHCFlag) && LabelType.DELIVERY_BY_SHC.equals(printLabelSearch.getSearchLabelTypeCode()) 	&& (!CustomerSHCId.isEmpty())) {
 				invalidDOShc=true;
@@ -2748,128 +2747,5 @@ public class LabelController {
 		return map;
 	}
 	//QC60148 end
-	//QC53722 start
-	@RequestMapping(value = "/label/addNewApprovedPartAndSendMail")
-	@ResponseBody
-	public Map<String, Object> addNewApprovedPartAndSendMail(@ModelAttribute ApprovedPart approvedPart, HttpServletRequest request)
-			throws MessagingException {
-		Map<String, Object> map = new HashMap<>();
-		User user = labelDao.getAuthenticatedlUser();
-		if (StringUtils.isBlank(approvedPart.getPartNumber())) {
-			map.put("errorMsg", "Part number is missing for approved part. Must correct before continuing.");
-			return map;
-		} else if (StringUtils.isBlank(approvedPart.getPartMfgId())) {
-			map.put("errorMsg", "Part number(" + approvedPart.getPartNumber()
-					+ ") is missing the part mfg id value. Must correct before continuing.");
-			return map;
-		} else if (StringUtils.isBlank(approvedPart.getSupplierCode())) {
-			map.put("errorMsg", "Part number(" + approvedPart.getPartNumber()
-					+ ") is missing the supplier code value. Must correct before continuing.");
-			return map;
-		} else if (StringUtils.isBlank(approvedPart.getCustPartNo())) {
-			map.put("errorMsg", "Part number(" + approvedPart.getPartNumber()
-					+ ") is missing the customer part number value. Must correct before continuing.");
-			return map;
-		}
-		String successMsg = "";
-		int port = request.getServerPort();
-		String protocol = request.getScheme();  
-        String serverName = request.getServerName();
-		
-		Boolean partExists = Boolean.valueOf(request.getParameter("partExists"));
-		ApprovedPartType approvedPartType = labelDao
-				.getApprovedbyId(Integer.parseInt(request.getParameter("approvedPartTypeId")));
-		if (!partExists) {
-			approvedPart.setApprovedPartTypeId(approvedPartType.getApprovedPartTypeId());
-			approvedPart.setCreateUser(user);
-			approvedPart.setUpdateUser(user);
-			labelDao.insertApprovedPart(approvedPart);
-			successMsg = messageSource.getMessage("approved.part.inserted", null, user.getLocale());			
-		}else {
-			successMsg = messageSource.getMessage("approved.part.already.present", null, user.getLocale());
-		}
-		if(!StringUtils.isBlank(approvedPartType.getApprovalGroupEmail())) {
-			System.out.println("inside mail");
-			Properties props = new Properties();
-			props.put("mail.smtp.host", "smtprelay.avnet.com");
-			props.put("mail.smtp.port", "25");
 
-			StringBuilder tableBuilder = new StringBuilder();
-			String baseUrl = "";
-			
-			if(yamlConfig.getEnvironment().equalsIgnoreCase("local")) {
-				baseUrl = protocol+"://"+serverName+":"+port+"/admin/getPartsPendingApprovalQueue";
-			}else {
-				baseUrl = protocol+"://"+serverName+"/admin/getPartsPendingApprovalQueue";
-			}
-
-			tableBuilder.append(
-					"<p>There are currently ALPS parts that require your attention to approve or reject.  They are as follows:</p>")
-					.append("<table width='100%' border='1' align='center'>").append("<tr>").append("<th>Part Number</th>")
-					.append("<th>Part Mfg ID</th>").append("<th>Cust Part No</th>").append("<th>Supplier Code</th>")
-					.append("</tr>");
-
-			tableBuilder.append("<tr>").append("<td>").append(approvedPart.getPartNumber()).append("</td>").append("<td>")
-					.append(approvedPart.getPartMfgId()).append("</td>").append("<td>").append(approvedPart.getCustPartNo())
-					.append("</td>").append("<td>").append(approvedPart.getSupplierCode()).append("</td>").append("</tr>");
-
-			tableBuilder.append("</table>");
-			tableBuilder.append("<p>Please click on the following link : </p>");
-			tableBuilder.append("<p><a href=\"").append(baseUrl).append("\">").append(baseUrl).append("</a></p>");
-
-			String text = tableBuilder.toString();
-			Session session = Session.getDefaultInstance(props);
-			Message msg = new MimeMessage(session);
-			msg.setFrom(new InternetAddress("do-not-reply@avnet.info", false));
-			msg.setRecipients(Message.RecipientType.TO, InternetAddress.parse(approvedPartType.getApprovalGroupEmail()));
-			if (!StringUtils.equals(yamlConfig.getEnvironment(), "prod")) {
-				msg.setSubject("ALPS Parts Require Approval or Rejection - Tier: " + yamlConfig.getEnvironment().toUpperCase());
-			} else {
-				msg.setSubject("ALPS Parts Require Approval or Rejection");
-			}
-			msg.setContent("test", "text/html");
-			msg.setSentDate(new Date());
-			MimeBodyPart messageBodyPart = new MimeBodyPart();
-			messageBodyPart.setContent(text, "text/html");
-			Multipart multipart = new MimeMultipart();
-			multipart.addBodyPart(messageBodyPart);
-			msg.setContent(multipart);
-			Transport.send(msg);
-			successMsg =  successMsg+" "+ messageSource.getMessage("send.mail.to.user", null, user.getLocale());
-		}else {
-			map.put("errorMsg", messageSource.getMessage("no.mail.attached", null, user.getLocale()));
-		}
-		map.put("successMsg", successMsg);
-		return map;
-	}
-
-	@RequestMapping(value = "/label/getApprovedPartsQueueList")
-	@ResponseBody
-	public Map<String, Object> getApprovedPartsQueuelist(@RequestParam(value="shcCode") String shcCode,
-			@RequestParam(value="lastXdaysToShow") String lastXdaysToShow) {
-		Map<String, Object> map = new HashMap<>();
-		List<ApprovedPart> approvedPartsQueuelist = labelDao.getApprovedPartsQueueList(shcCode, lastXdaysToShow);
-		SimpleDateFormat sdf = new SimpleDateFormat("MM/dd/yy hh:mm a");
-		for (ApprovedPart part : approvedPartsQueuelist) {
-			if (StringUtils.isNotBlank(part.getApprovedPartCd())) {
-				if (part.getApprovedPartCd().equals("A"))
-					part.setApprovedPartCd("Approved");
-				else if (part.getApprovedPartCd().equals("R"))
-					part.setApprovedPartCd("Rejected");
-				else if (part.getApprovedPartCd().equals("O"))
-					part.setApprovedPartCd("One Time Exception");
-			} else {
-				part.setApprovedPartCd("Not Reviewed");
-			}
-			if (part.getUpdateDt() != null) {
-				String formattedDate = sdf.format(part.getUpdateDt());
-				// Temporarily add the formatted date to the map or modify as needed
-				part.setFormattedUpdateDt(formattedDate); // If you're using a formattedUpdateDt, or you can return the
-															// formatted value directly
-			}
-		}
-		map.put("approvedPartsQueueList", approvedPartsQueuelist);
-		return map;
-	}
-	//QC53722 end
 }

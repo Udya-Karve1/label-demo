@@ -34,7 +34,6 @@ import com.label.domain.LabelSerialNoAttrib;
 import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
-import com.label.domain.PartsPendingApprovalQueue;
 import com.label.domain.ReportData;
 import com.label.domain.SHCType;
 import com.label.domain.User;
@@ -1419,9 +1418,8 @@ public interface LabelMapper {
 							@Result(property = "partMfgId", column = "PART_MFG_ID"),
 							@Result(property = "custPartNo", column = "CUST_PART_NO"),
 							@Result(property = "supplierCode", column = "SUPPLIER_CODE"),
-							@Result(property = "activeFl", column = "ACTIVE_FL"), 
-							@Result(property = "approvedPartCd", column = "APPROVED_PART_CD") }) //QC53722
-				@Select("SELECT APPROVED_PART_ID,APPROVED_PART_TYPE_ID,PART_NUMBER,PART_MFG_ID,CUST_PART_NO,SUPPLIER_CODE,ACTIVE_FL,APPROVED_PART_CD"
+							@Result(property = "activeFl", column = "ACTIVE_FL") })
+				@Select("SELECT APPROVED_PART_ID,APPROVED_PART_TYPE_ID,PART_NUMBER,PART_MFG_ID,CUST_PART_NO,SUPPLIER_CODE,ACTIVE_FL"
 						+ " FROM LABEL_OWN.APPROVED_PART") List<ApprovedPart>
 						 getApprovedParts();
 				 
@@ -1432,9 +1430,8 @@ public interface LabelMapper {
 							@Result(property = "partMfgId", column = "PART_MFG_ID"),
 							@Result(property = "custPartNo", column = "CUST_PART_NO"),
 							@Result(property = "supplierCode", column = "SUPPLIER_CODE"),
-							@Result(property = "activeFl", column = "ACTIVE_FL"),
-							@Result(property = "approvedPartCd", column = "APPROVED_PART_CD") })	//QC53722					  
-						 @Select(" SELECT APPROVED_PART_ID,APPROVED_PART_TYPE_ID,PART_NUMBER,PART_MFG_ID,CUST_PART_NO,SUPPLIER_CODE,ACTIVE_FL,APPROVED_PART_CD FROM LABEL_OWN.APPROVED_PART where APPROVED_PART_ID = #{approvedPartId} "
+							@Result(property = "activeFl", column = "ACTIVE_FL") })						  
+						 @Select(" SELECT APPROVED_PART_ID,APPROVED_PART_TYPE_ID,PART_NUMBER,PART_MFG_ID,CUST_PART_NO,SUPPLIER_CODE,ACTIVE_FL FROM LABEL_OWN.APPROVED_PART where APPROVED_PART_ID = #{approvedPartId} "
 						 ) ApprovedPart getApprovedPartById(Integer approvedPartId);
 				 
 				// Added as part of QC#56428 (Start)				 
@@ -1445,24 +1442,23 @@ public interface LabelMapper {
 							@Result(property = "partMfgId", column = "PART_MFG_ID"),
 							@Result(property = "custPartNo", column = "CUST_PART_NO"),
 							@Result(property = "supplierCode", column = "SUPPLIER_CODE"),
-							@Result(property = "activeFl", column = "ACTIVE_FL"),
-							@Result(property = "approvedPartCd", column = "APPROVED_PART_CD") }) //QC53722						  
-						 @Select(" SELECT APPROVED_PART_ID,APPROVED_PART_TYPE_ID,PART_NUMBER,PART_MFG_ID,CUST_PART_NO,SUPPLIER_CODE,ACTIVE_FL,APPROVED_PART_CD FROM LABEL_OWN.APPROVED_PART where APPROVED_PART_TYPE_ID = #{approvedPartTypeId} "
+							@Result(property = "activeFl", column = "ACTIVE_FL") })						  
+						 @Select(" SELECT APPROVED_PART_ID,APPROVED_PART_TYPE_ID,PART_NUMBER,PART_MFG_ID,CUST_PART_NO,SUPPLIER_CODE,ACTIVE_FL FROM LABEL_OWN.APPROVED_PART where APPROVED_PART_TYPE_ID = #{approvedPartTypeId} "
 						 ) List<ApprovedPart> getApprovedPartByApprovedPartTypeId(Integer approvedPartTypeId);				 
 				 // Added as part of QC#56428 (End)
-				//QC53722 Added approvedPartCd
+				 
 				 @Insert("insert into LABEL_OWN.APPROVED_PART " +
-						  "(APPROVED_PART_ID,APPROVED_PART_TYPE_ID,PART_NUMBER,PART_MFG_ID,CUST_PART_NO,SUPPLIER_CODE,ACTIVE_FL,APPROVED_PART_CD,CREATE_DT,CREATE_USER_ID,UPDATE_DT,UPDATE_USER_ID) "
+						  "(APPROVED_PART_ID,APPROVED_PART_TYPE_ID,PART_NUMBER,PART_MFG_ID,CUST_PART_NO,SUPPLIER_CODE,ACTIVE_FL,CREATE_DT,CREATE_USER_ID,UPDATE_DT,UPDATE_USER_ID) "
 						  + "values " +
-						  "(#{approvedPartId}, #{approvedPartTypeId}, #{partNumber}, #{partMfgId},#{custPartNo},#{supplierCode}, #{activeFl}, #{approvedPartCd, jdbcType=VARCHAR}, "
+						  "(#{approvedPartId}, #{approvedPartTypeId}, #{partNumber}, #{partMfgId},#{custPartNo},#{supplierCode}, #{activeFl}, "
 						  +
 						  "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
 						  )
 				 @SelectKey(statement="select LABEL_OWN.APPROVED_PART_ID.nextval from dual",
 						  keyProperty="approvedPartId", before=true, resultType=int.class) 
 						  int insertApprovedPart(ApprovedPart approvedPart);
-				//QC53722 Added approvedPartCd
-				 @Update("update label_own.APPROVED_PART set APPROVED_PART_TYPE_ID = #{approvedPartTypeId}, PART_NUMBER = #{partNumber}, PART_MFG_ID = #{partMfgId}, CUST_PART_NO = #{custPartNo},SUPPLIER_CODE = #{supplierCode}, active_fl = #{activeFl}, APPROVED_PART_CD = #{approvedPartCd, jdbcType=VARCHAR},  "
+				 
+				 @Update("update label_own.APPROVED_PART set APPROVED_PART_TYPE_ID = #{approvedPartTypeId}, PART_NUMBER = #{partNumber}, PART_MFG_ID = #{partMfgId}, CUST_PART_NO = #{custPartNo},SUPPLIER_CODE = #{supplierCode}, active_fl = #{activeFl}, "
 						 + "UPDATE_USER_ID = #{updateUser.id}, UPDATE_DT = cast(sys_extract_utc(systimestamp) as DATE) where APPROVED_PART_ID = #{approvedPartId}") void updateApprovedPart(ApprovedPart approvedPart);
 				 @Update("update label_own.APPROVED_PART set active_fl ='N' where APPROVED_PART_ID = #{approvedPartId}") void deleteApprovedPart(Integer approvedPartId);
 				
@@ -1501,10 +1497,9 @@ public interface LabelMapper {
 				 @Results(id = "ApprovedPartTypeIds", value = {
 				 @Result(property = "approvedPartTypeId", column = "APPROVED_PART_TYPE_ID"),
 				 @Result(property = "partTypeName", column = "NAME_TX"),
-				 @Result(property = "approvalGroupEmail", column = "APPROVAL_GROUP_EMAIL"),   //QC53722
 				 @Result(property = "activeFl", column = "ACTIVE_FL")
 				 })
-				 @Select("SELECT APPROVED_PART_TYPE_ID,NAME_TX,APPROVAL_GROUP_EMAIL,ACTIVE_FL"
+				 @Select("SELECT APPROVED_PART_TYPE_ID,NAME_TX,ACTIVE_FL"
 				 + " FROM LABEL_OWN.APPROVED_PART_TYPE") List<ApprovedPartType>
 				 getApprovedPartTypeList();
 
@@ -1512,10 +1507,9 @@ public interface LabelMapper {
 				 @Results(id = "ApprovedPartTypeResult", value = {
 				 @Result(property = "approvedPartTypeId", column = "APPROVED_PART_TYPE_ID"),
 				 @Result(property = "partTypeName", column = "NAME_TX"),
-				 @Result(property = "approvalGroupEmail", column = "APPROVAL_GROUP_EMAIL"),   //QC53722
 				 @Result(property = "activeFl", column = "ACTIVE_FL")
 				 })
-				 @Select("SELECT APPROVED_PART_TYPE_ID,NAME_TX,APPROVAL_GROUP_EMAIL,ACTIVE_FL"
+				 @Select("SELECT APPROVED_PART_TYPE_ID,NAME_TX,ACTIVE_FL"
 				 + " FROM LABEL_OWN.APPROVED_PART_TYPE where APPROVED_PART_TYPE_ID = #{approvedPartTypeId}")
 				 ApprovedPartType getApprovedbyId(Integer approvedPartTypeId);
 				 
@@ -1523,7 +1517,6 @@ public interface LabelMapper {
 				 @Results(id = "ApprovedPartTypeResultByNameTx", value = {
 				 @Result(property = "approvedPartTypeId", column = "APPROVED_PART_TYPE_ID"),
 				 @Result(property = "partTypeName", column = "NAME_TX"),
-				 @Result(property = "approvalGroupEmail", column = "APPROVAL_GROUP_EMAIL"),  //QC53722
 				 @Result(property = "activeFl", column = "ACTIVE_FL")
 				 })
 				 @Select("SELECT APPROVED_PART_TYPE_ID,NAME_TX,ACTIVE_FL"
@@ -1534,21 +1527,20 @@ public interface LabelMapper {
 				 @Results(id = "approvedPartTypeList", value = {
 							@Result(property = "approvedPartTypeId", column = "APPROVED_PART_TYPE_ID"),
 							@Result(property = "partTypeName", column = "NAME_TX"),
-							@Result(property = "approvalGroupEmail", column = "APPROVAL_GROUP_EMAIL"), //QC53722
 							@Result(property = "activeFl", column = "ACTIVE_FL") })
-				 @Select("SELECT APPROVED_PART_TYPE_ID,NAME_TX,APPROVAL_GROUP_EMAIL,ACTIVE_FL"
+				 @Select("SELECT APPROVED_PART_TYPE_ID,NAME_TX,ACTIVE_FL"
 						 + " FROM LABEL_OWN.APPROVED_PART_TYPE where ACTIVE_FL ='Y'")
 						 List<ApprovedPartType> getAllApprovedPartType();
 
-				 @Update("update label_own.APPROVED_PART_TYPE set NAME_TX = #{partTypeName}, APPROVAL_GROUP_EMAIL = #{approvalGroupEmail}, active_fl = #{activeFl},UPDATE_USER_ID = #{updateUser.id}, UPDATE_DT = cast(sys_extract_utc(systimestamp) as DATE) "
+				 @Update("update label_own.APPROVED_PART_TYPE set NAME_TX = #{partTypeName}, active_fl = #{activeFl},UPDATE_USER_ID = #{updateUser.id}, UPDATE_DT = cast(sys_extract_utc(systimestamp) as DATE) "
 				 + "where APPROVED_PART_TYPE_ID = #{approvedPartTypeId}") void updateApprovedPartType(ApprovedPartType approvedPartType);
 
 				 @Delete("delete from label_own.APPROVED_PART_TYPE where APPROVED_PART_TYPE_ID = #{approvedPartTypeId}") void deleteApprovedPartType(Integer approvedPartTypeId);
-				//QC53722
+
 				 @Insert("insert into LABEL_OWN.APPROVED_PART_TYPE " +
-				 "(APPROVED_PART_TYPE_ID,NAME_TX,APPROVAL_GROUP_EMAIL,ACTIVE_FL,CREATE_DT,CREATE_USER_ID,UPDATE_DT,UPDATE_USER_ID) "
+				 "(APPROVED_PART_TYPE_ID,NAME_TX,ACTIVE_FL,CREATE_DT,CREATE_USER_ID,UPDATE_DT,UPDATE_USER_ID) "
 				 + "values " +
-				 "(#{approvedPartTypeId},#{partTypeName},#{approvalGroupEmail}, #{activeFl}, "
+				 "(#{approvedPartTypeId},#{partTypeName}, #{activeFl}, "
 				 +
 				 "cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id})"
 				 )
@@ -1738,7 +1730,7 @@ public interface LabelMapper {
 	                               
 	                            //QC44423 Veoneer Part
 	                               
-	                               @Select("SELECT SHC_TYPE_ID"
+	                               @Select("SELECT SHC_ID"
 	   	   		                        + " FROM LABEL_OWN.CUSTOMER_SHC" +  " WHERE SHC_CODE=#{shcId}") 
 	   	   		                List<String> getCustomerSHCCode(String shcId);
 	                               
@@ -1747,11 +1739,9 @@ public interface LabelMapper {
 		   			             			@Result(property = "partNumber", column = "PART_NUMBER"),		 	             			
 		   			             			@Result(property = "partMfgId", column = "PART_MFG_ID"),
 		   			             			@Result(property = "custPartNo", column = "CUST_PART_NO"),
-		   			             			@Result(property = "supplierCode", column = "SUPPLIER_CODE"),
-		   			             			@Result(property = "activeFl", column = "ACTIVE_FL"),   //QC53722
-		   			             		@Result(property = "approvedPartCd", column = "APPROVED_PART_CD")})  //QC53722 
-	   	   		             @Select("SELECT APPROVED_PART_ID,PART_NUMBER,PART_MFG_ID,CUST_PART_NO,SUPPLIER_CODE, ACTIVE_FL, APPROVED_PART_CD"
-	            						+ " FROM LABEL_OWN.APPROVED_PART" + " WHERE PART_NUMBER=#{partNumber,jdbcType=VARCHAR} AND PART_MFG_ID=#{mfgCode,jdbcType=VARCHAR} AND CUST_PART_NO=#{customerPartNo,jdbcType=VARCHAR} AND SUPPLIER_CODE=#{supplierCode,jdbcType=VARCHAR}")
+		   			             			@Result(property = "supplierCode", column = "SUPPLIER_CODE")})   
+	   	   		             @Select("SELECT APPROVED_PART_ID,PART_NUMBER,PART_MFG_ID,CUST_PART_NO,SUPPLIER_CODE"
+	            						+ " FROM LABEL_OWN.APPROVED_PART" + " WHERE ACTIVE_FL = 'Y' AND PART_NUMBER=#{partNumber,jdbcType=VARCHAR} AND PART_MFG_ID=#{mfgCode,jdbcType=VARCHAR} AND CUST_PART_NO=#{customerPartNo,jdbcType=VARCHAR} AND SUPPLIER_CODE=#{supplierCode,jdbcType=VARCHAR}")
 	                               ApprovedPart getVeoneerPartNumbers(String partNumber,String mfgCode, String customerPartNo,String supplierCode); //QC52909
 	   	                               
 	                          	 @Insert("insert into label_own.job_hist" +
@@ -1826,11 +1816,10 @@ public interface LabelMapper {
 	    								@Result(property = "supplierCode", column = "supplier_code"),
 	    								@Result(property = "updateDt", column = "last_updated"),
 	    								@Result(property = "updateUser.firstNm", column = "last_updated_by"),
-	    								@Result(property = "approvedPartTypeId", column = "approved_part_type_id"),
-	    								@Result(property = "approvedPartCd", column = "approved_part_cd")}) //QC53722
+	    								@Result(property = "approvedPartTypeId", column = "approved_part_type_id")})
 	    					@Select("select ap.part_number, ap.part_mfg_id, ap.cust_part_no, ap.supplier_code\r\n" + 
 	    							", to_char(ap.update_dt,'YYYY-MM-DD HH:MM:SS') as last_updated, u.first_nm||' '||u.last_nm as last_updated_by\r\n" + 
-	    							", ap.approved_part_cd from label_own.approved_part ap, label_own.users u\r\n" + 
+	    							"from label_own.approved_part ap, label_own.users u\r\n" + 
 	    							"where ap.update_user_id = u.user_id\r\n" + 
 	    							"and ap.active_fl = 'Y'\r\n" +
 	    							"and ap.approved_part_type_id = #{approvedPartTypeId}\r\n" +
@@ -1892,46 +1881,4 @@ int deletePrintLabelByLoadNo(String loadNumber);
 @SelectKey(statement = "select LABEL_OWN.PROCESS_AUDIT_ID.nextval from dual", keyProperty = "id", before = true, resultType = int.class)
 	int insertJobProcessAuditTable(int jobId , int userId, int processAudit, String notes);
 //QC60148 end
-//QC53722 start
-	@Results(id = "getPartsPendingApprovalQueueList", value = { @Result(property = "id", column = "APPROVED_PART_ID"),
-			@Result(property = "approvedPartTypeName", column = "NAME_TX"),
-			@Result(property = "partNumber", column = "PART_NUMBER"),
-			@Result(property = "partMfgId", column = "PART_MFG_ID"),
-			@Result(property = "custPartNo", column = "CUST_PART_NO"),
-			@Result(property = "supplierCode", column = "SUPPLIER_CODE") })
-	@Select("SELECT ap.APPROVED_PART_ID,apt.NAME_TX,ap.PART_NUMBER,ap.PART_MFG_ID,ap.CUST_PART_NO,ap.SUPPLIER_CODE"
-			+ " FROM LABEL_OWN.APPROVED_PART ap INNER JOIN LABEL_OWN.APPROVED_PART_TYPE apt ON apt.APPROVED_PART_TYPE_ID = ap.APPROVED_PART_TYPE_ID WHERE APPROVED_PART_CD IS NULL")
-	List<PartsPendingApprovalQueue> getPartsPendingApprovalQueueList();
-
-	@Results(id = "getPartsPendingApprovalQueueListByApprovedPartTypeId", value = {
-			@Result(property = "id", column = "APPROVED_PART_ID"),
-			@Result(property = "approvedPartTypeName", column = "NAME_TX"),
-			@Result(property = "partNumber", column = "PART_NUMBER"),
-			@Result(property = "partMfgId", column = "PART_MFG_ID"),
-			@Result(property = "custPartNo", column = "CUST_PART_NO"),
-			@Result(property = "supplierCode", column = "SUPPLIER_CODE") })
-	@Select("SELECT ap.APPROVED_PART_ID,apt.NAME_TX,ap.PART_NUMBER,ap.PART_MFG_ID,ap.CUST_PART_NO,ap.SUPPLIER_CODE"
-			+ " FROM LABEL_OWN.APPROVED_PART ap INNER JOIN LABEL_OWN.APPROVED_PART_TYPE apt ON apt.APPROVED_PART_TYPE_ID = ap.APPROVED_PART_TYPE_ID WHERE ap.APPROVED_PART_TYPE_ID = #{approvedPartTypeId} AND APPROVED_PART_CD IS NULL")
-	List<PartsPendingApprovalQueue> getPartsPendingApprovalQueueListByApprovedPartTypeId(Integer approvedPartTypeId);
-
-	@Update("update label_own.APPROVED_PART set APPROVED_PART_CD =#{approvedPartCd}, ACTIVE_FL = #{activeFl},"
-			+ " update_user_id = #{updateUser.id}, update_dt = cast(sys_extract_utc(systimestamp) as DATE) where APPROVED_PART_ID = #{approvedPartId}")
-	void updatePartApprovalStatus(ApprovedPart approvedPart);
-	
-	 @Results(id = "approvedPartsQueueList", value = {
-				@Result(property = "approvedPartId", column = "APPROVED_PART_ID"),
-				@Result(property = "partNumber", column = "PART_NUMBER"),
-				@Result(property = "partMfgId", column = "PART_MFG_ID"),
-				@Result(property = "custPartNo", column = "CUST_PART_NO"),
-				@Result(property = "supplierCode", column = "SUPPLIER_CODE"),
-				@Result(property = "approvedPartCd", column = "APPROVED_PART_CD"),
-				@Result(property = "updateDt", column = "UPDATE_DT")})
-	@Select("SELECT AP.APPROVED_PART_ID,AP.APPROVED_PART_TYPE_ID,AP.PART_NUMBER,AP.PART_MFG_ID,AP.CUST_PART_NO,AP.SUPPLIER_CODE,AP.ACTIVE_FL,AP.APPROVED_PART_CD,AP.UPDATE_DT"
-			+ " FROM LABEL_OWN.APPROVED_PART AP"
-			+ " INNER JOIN LABEL_OWN.APPROVED_PART_TYPE APT ON APT.APPROVED_PART_TYPE_ID = AP.APPROVED_PART_TYPE_ID"
-			+ " INNER JOIN LABEL_OWN.SHC_TYPE ST ON ST.APPROVED_PART_TYPE_ID = APT.APPROVED_PART_TYPE_ID"
-			+ " INNER JOIN LABEL_OWN.CUSTOMER_SHC CS ON CS.SHC_TYPE_ID = ST.SHC_TYPE_ID"
-			+ " WHERE CS.SHC_CODE = #{customerSHCCode} AND (AP.APPROVED_PART_CD IS NULL OR (AP.APPROVED_PART_CD IS NOT NULL AND AP.UPDATE_DT BETWEEN SYSDATE - #{lastXDays} AND SYSDATE + 1)) ORDER BY AP.UPDATE_DT")
-	 		List<ApprovedPart> getApprovedPartsQueueList(String customerSHCCode, String lastXDays);
-	//QC53722 end
 }

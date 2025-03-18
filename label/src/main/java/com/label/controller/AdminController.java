@@ -19,9 +19,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -1528,11 +1526,7 @@ public class AdminController {
 
 							successMessages.add(messageSource.getMessage("add.successful", null, user.getLocale()));
 						} else {
-							//QC53722 start
-							if(approvedPart.getApprovedPartCd().equals("N")) {
-								approvedPart.setApprovedPartCd(null);
-							}
-							//QC53722 end
+
 							approvedPart.setUpdateUser(user);
 							labelDao.updateApprovedPart(approvedPart);
 
@@ -2181,25 +2175,13 @@ public class AdminController {
 			response.setHeader("Content-disposition", "attachment;filename=" + reportName);
 			//List<ApprovedPart> approvedPartList = labelDao.getActiveApprovedPartList();
 			List<ApprovedPart> approvedPartList = labelDao.getActiveApprovedPartList(partTypeNameTx);
-			String approvalStatus = "";  //QC53722 
 			CSVWriter csvWriter = new CSVWriter(response.getWriter(), CSVWriter.DEFAULT_SEPARATOR,
 					CSVWriter.DEFAULT_QUOTE_CHARACTER, CSVWriter.DEFAULT_ESCAPE_CHARACTER, CSVWriter.DEFAULT_LINE_END);
-			String[] CSV_HEADER = { "Part Number", "Part MFG Id", "Cust Part No", "Supplier Code", "Last Updated", "Last Updated By", "Approval Status"}; 
+			String[] CSV_HEADER = { "Part Number", "Part MFG Id", "Cust Part No", "Supplier Code", "Last Updated", "Last Updated By"}; 
 			csvWriter.writeNext(CSV_HEADER);
 			for (ApprovedPart part : approvedPartList) {
-				if(StringUtils.isNotBlank(part.getApprovedPartCd())) {
-					if(part.getApprovedPartCd().equals("A")) 
-						approvalStatus = "Approved";
-					else if(part.getApprovedPartCd().equals("R"))
-						approvalStatus = "Rejected";
-					else if(part.getApprovedPartCd().equals("O"))
-						approvalStatus = "One Time Exception";
-				}
-				else
-					approvalStatus = "Not Reviewed";
-				
 				String[] data = { part.getPartNumber(), part.getPartMfgId(), part.getCustPartNo(), part.getSupplierCode(),
-						part.getUpdateDt().toString(), part.getUpdateUser().getFirstNm(), approvalStatus};
+						part.getUpdateDt().toString(), part.getUpdateUser().getFirstNm()};
 				csvWriter.writeNext(data);
 			}
 			csvWriter.close();
@@ -2238,43 +2220,5 @@ public class AdminController {
 			return params;
 		}	
 		//QC49750 ALPS Ticker code
-		//QC53722 start
-		@RequestMapping(value = "/admin/getPartsPendingApprovalQueue")
-		@PreAuthorize("hasAuthority('PPAQ')")
-		public ModelAndView getPartsPendingApprovalQueue() {
-			User user = labelDao.getAuthenticatedlUser();
-			Map<String, Object> params = new HashMap<>();
-			params.put("themeTxPath", user.getThemeTxPath());
-			//params.put("approvedParts", labelDao.getApprovedPartsList());
-//			params.put("approvedParts", labelDao.getApprovedPartByApprovedPartTypeId(partTypeNameTx)); //QC56428
-//			params.put("partTypeNameTx", partTypeNameTx);  //QC56428 
-			return new ModelAndView("admin/PartsPendingApprovalQueue", params);
-		}
-		//QC53722 end
-		@GetMapping(value = "/admin/getPartsPendingApprovalQueueList")
-		@ResponseBody
-		public Map<String, Object> getPartsPendingApprovalQueueList() {
-		//User user = labelDao.getAuthenticatedlUser();
-		Map<String, Object> params = new HashMap<String,Object>();
-
-		params.put("PartsPendingApprovalQueueList", labelDao.getPartsPendingApprovalQueueList());
-		return params;
-		}
-		
-		@PostMapping(value = "/admin/updatePartApprovalStatus")
-		@ResponseBody
-		public Map<String, Object> updatePartApprovalStatus(@ModelAttribute ApprovedPart approvedPart) {
-			User user = labelDao.getAuthenticatedlUser();
-			Map<String, Object> params = new HashMap<String,Object>();
-			try {
-				approvedPart.setUpdateUser(user);
-				labelDao.updatePartApprovalStatus(approvedPart);
-				params.put("successMessage", messageSource.getMessage("update.successful", null, user.getLocale()));
-			}catch(Exception e){
-				log.error("Problem in updating part approval code", e);
-				params.put("errorMessage", messageSource.getMessage("error.contact.support", null, user.getLocale()));
-			}
-			return params;
-		}
 }
 
