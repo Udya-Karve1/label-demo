@@ -10,6 +10,7 @@ import com.label.form.JobHistoryStatusSearch;
 import com.label.form.JobProcessAuditSearch;
 import com.label.form.LabelPrintHistorySearch;
 import com.label.form.LabelReportSearchFilter;
+import com.label.form.PrinterMaintainanceSearch;
 import com.label.form.UpdateLabelSearch;
 import com.label.form.UpdateUserSearch;
 import com.label.form.UpdateWarehouseSearch;
@@ -644,6 +645,24 @@ public class UserSqlBuilder {
 						WHERE("jh.delivery_no="+jobProcessAuditSearch.getDoNumber());
 					}
 				}
+			}
+		}.toString();
+	}
+	
+	public static String buildPrinterDetailsExport(final PrinterMaintainanceSearch printerMaintainanceSearch) {
+		return new SQL() {
+			{
+				SELECT("label_printer_id as labelPrinterId, printer_nm as printerNm," 
+						+ "network_nm as networkNm,"
+						+ "network_ip_addr as networkIpAddr,"
+						+ "active_fl as activeFl,"
+						+ "notes_tx as notesTx");
+				
+			
+				FROM("label_own.LABEL_PRINTER"); 
+				
+				ORDER_BY("labelPrinterId");
+				
 			}
 		}.toString();
 	}

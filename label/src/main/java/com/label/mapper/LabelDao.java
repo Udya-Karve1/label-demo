@@ -34,16 +34,19 @@ import com.label.domain.JobLoadLabel;
 import com.label.domain.JobProcessAuditType;
 import com.label.domain.JobStatusType;
 import com.label.domain.Label;
+import com.label.domain.LabelFacility;
 import com.label.domain.LabelField;
 import com.label.domain.LabelMap;
 import com.label.domain.LabelPackagingType;
 import com.label.domain.LabelPrintAudit;
 import com.label.domain.LabelPrintHistDelivery;
 import com.label.domain.LabelPrinter;
+import com.label.domain.LabelPrinterCategory;
 import com.label.domain.LabelSerialNoAttrib;
 import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
+import com.label.domain.PrinterMaintainanceDetails;
 import com.label.domain.PrinterType;
 import com.label.domain.ReportData;
 import com.label.domain.SHCType;
@@ -54,6 +57,7 @@ import com.label.domain.WmsType;
 import com.label.form.LabelPrintHistorySearch;
 import com.label.form.LabelReportSearchFilter;
 import com.label.form.PrintLabelSearch;
+import com.label.form.PrinterMaintainanceSearch;
 import com.label.form.UpdateLabelSearch;
 import com.label.form.UpdateUserSearch;
 import com.label.form.UpdateWarehouseSearch;
@@ -403,6 +407,17 @@ public class LabelDao {
 	{ 
 		return labelMapper.getLabelPrinterList();
 	} 
+	//QC54847
+	public List<LabelPrinterCategory> getLabelPrinterCategoryList()
+	{ 
+		return labelMapper.getLabelPrinterCategoryList();
+	}
+	
+	public List<LabelFacility> getLabelFacilityList()
+	{ 
+		return labelMapper.getLabelFacilityList();
+	}
+	
 	public void insertLabelPrinter(LabelPrinter labelPrinter)
 	{
 		labelMapper.insertLabelPrinter(labelPrinter);
@@ -410,6 +425,18 @@ public class LabelDao {
 	public LabelPrinter getLabelPrinterbyId(Integer labelPrinterId) {
 		return labelMapper.getLabelPrinterbyId(labelPrinterId);
 	}
+	
+	//QC#54847
+	public LabelPrinterCategory getLabelPrinterCategoryById(Integer categoryId) {
+		LabelPrinterCategory obj = labelMapper.getLabelPrinterbyCategoryId(categoryId);
+		return obj;
+	}
+	
+	public LabelFacility getFacilityById(Integer facilityId) {
+		LabelFacility obj = labelMapper.getFacilityById(facilityId);
+		return obj;
+	}
+	
 //	QC#60794
 	public LabelPrinter getLabelPrinterbyName(String printerName) {
 		return labelMapper.getLabelPrinterbyName(printerName);
@@ -423,6 +450,7 @@ public class LabelDao {
 	{
 	labelMapper.updateLabelPrinter(labelPrinter);
 	}
+	
 //	 QC#60794
 	public Integer checkLabelPrinterHistory(Integer labelPrinterId) {
 		return labelMapper.checkLabelPrinterHistory(labelPrinterId);
@@ -436,6 +464,16 @@ public class LabelDao {
 	public void deleteLabelPrinter(Integer labelPrinterId) 
 	{
 	labelMapper.deleteLabelPrinter(labelPrinterId);
+	}
+	
+	public void deletePrinterCategory(Integer printerCategoryId) 
+	{
+	labelMapper.deletePrinterCategoryById(printerCategoryId);
+	}
+	
+	public void deleteFacilityRecordById(Integer facilityId) 
+	{
+	labelMapper.deleteFacilityRecordById(facilityId);
 	}
 	
 //	QC- 48067
@@ -1263,6 +1301,24 @@ public class LabelDao {
 	        return labelMapper.getJobProcessAudittable(jobProcessAuditSearch);
 	        
 	    }
+	    
+	    public List<PrinterMaintainanceDetails> getPrinterDetailsExporttocsv(PrinterMaintainanceSearch printerMaintainanceSearch) {
+	        return labelMapper.getPrinterMaintanaceDetails(printerMaintainanceSearch);
+	        
+	    }
+	    
+	    
+	    
+	 /*   public List<LabelPrinter> getLabelPrinterList1()
+		{ 
+			return labelMapper.getLabelPrinterList();
+		}
+	    
+	    public List<LabelPrinter> getPrinterMaintainsDetails(PrinterMaintainanceSearch printerMaintainanceSearch) {
+	    	
+	    	return labelMapper.getJobPrinterMaintainsDetails(printerMaintainanceSearch);
+	    } */
+	    
 	    //QC44423 JobProcess Audit ends
 	    //QC44423 Veoneer Part
 	    public List<String> getCustomerSHCCode(String shcId)
@@ -1380,7 +1436,33 @@ public class LabelDao {
 		return labelMapper.getPrinterTypeFields();
 	}
 	
+	//QC#54847
+	/*
+	 * public List<PrinterType> getPrinterCategoryFields() { // TODO Auto-generated
+	 * method stub return labelMapper.getPrinterCategoryFields(); }
+	 */
+	
 	public String getLabelPrinterLocation(Integer printerTypeId) {
 		return labelMapper.getLabelPrinterLocation(printerTypeId);
-	}	
+	}
+	
+	//QC#54847
+	public void insertPrinterCategory(LabelPrinterCategory printerCategory)
+	{
+		labelMapper.insertPrinterCategory(printerCategory);
+	}
+	public void updateLabelPrinterCategory(LabelPrinterCategory printerCategory) 
+	{
+		labelMapper.updateLabelPrinterCategory(printerCategory);
+	}
+	
+	public void insertFacilityRecord(LabelFacility labelFacility)
+	{
+		labelMapper.insertFacilityRecord(labelFacility);
+	}
+	
+	public void updateFacilityRecord(LabelFacility labelFacility) 
+	{
+		labelMapper.updateFacilityRecord(labelFacility);
+	}
 }

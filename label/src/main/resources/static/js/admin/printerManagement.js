@@ -31,20 +31,24 @@
 						},
 						{
 							targets : 3, className: "text-center",
+							data : "facilityName"
+						},
+						{
+							targets : 4, className: "text-center",
 							data : "activeFl",
 							orderable : false								
 						},
 						{
-							targets : 4, className: "text-center",
+							targets : 5, className: "text-center",
 							data : "notesTx",
 							orderable : false								
 						},	
-						{targets: 5, className: "text-center", orderable: false, data: "labelPrinterId", 
+						{targets: 6, className: "text-center", orderable: false, data: "labelPrinterId", 
 				        	render: function (data, type, row, meta) {
 				        		return '<i class="far fa-edit click-edit" onClick= "displayEditPrinterModal('+data+')"/>';
 				        	}
 				        },
-				        {targets: 6, className: "text-center", orderable: false, data: "labelPrinterId", 
+				        {targets: 7, className: "text-center", orderable: false, data: "labelPrinterId", 
 				        	render: function (data, type, row, meta) {
 				        		return '<i class="fas fa-trash-alt" onClick = "confirmDelete('+data+')"/>';
 				        	}
@@ -53,11 +57,21 @@
 				]
 
 			});
-
+	
+	$("#printerdata").attr("onclick","getExportPrinter()");
 	
 	
 
 });
+	
+	function getExportPrinter(){
+		var formData = new FormData();
+		var xhr = new XMLHttpRequest();
+		//if(action=='printerDataTocsv'){
+			generateCSV(xhr,'/admin/printerexporttocsv');
+		//}
+			xhr.send(formData);
+		}
 
 function fillData(resultnew){
 	printerTable.clear();
@@ -70,6 +84,7 @@ function fillData(resultnew){
 			printerNm : resultnew.labelPrinters[i].printerNm,
 			networkNm : resultnew.labelPrinters[i].networkNm,
 			networkIpAddr : resultnew.labelPrinters[i].networkIpAddr,
+			facilityName : resultnew.labelPrinters[i].facilityName,
 			activeFl : resultnew.labelPrinters[i].activeFl,
 			notesTx : resultnew.labelPrinters[i].notesTx
 		});
@@ -226,6 +241,7 @@ LabelPrinter = function(){
 	    
 	    formData.append('networkNm', document.getElementById('networkname').value.trim());
 	    formData.append('networkIpAddr', document.getElementById('networkIpAddress').value.trim());
+	    formData.append('facilityName', document.getElementById('facilityName').value.trim());
 	    formData.append('activeFl', document.getElementById('activeFl').checked ? 'Y' : 'N');
 	    formData.append('notesTx', document.getElementById('notes').value.trim());
 	    
@@ -340,6 +356,7 @@ LabelPrinter = function(){
 	                document.getElementById('name').value = labelPrinter.savedPrinter.printerNm;
 	                document.getElementById('networkname').value = labelPrinter.savedPrinter.networkNm;
 	                document.getElementById('networkIpAddress').value = labelPrinter.savedPrinter.networkIpAddr;
+                  	document.getElementById('facilityName').value = labelPrinter.savedPrinter.facilityName;
 	                document.getElementById('activeFl').checked = (labelPrinter.savedPrinter.activeFl === 'Y');
 	                document.getElementById('notes').value = labelPrinter.savedPrinter.notesTx;
 	                $("#AddNewPrinterForm").removeClass('was-validated');
@@ -420,6 +437,60 @@ LabelPrinter = function(){
 			});
 
 	}
+}
+
+function generateCSV(xhr,url){
+alert("this is URL:: " + url);
+//console.log("this is URL:: " + url);
+	xhr.open('POST', url, true);
+	//xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+	xhr.setRequestHeader('Accept','text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3');
+	xhr.onload = function () {
+		$('#processingModal').modal('hide');
+		if (this.status === 200) {var filename = "";
+	    var disposition = xhr.getResponseHeader('Content-Disposition');
+	    if (disposition && disposition.indexOf('attachment') !== -1) {
+	        var filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+	        var matches = filenameRegex.exec(disposition);
+	        if (matches != null && matches[1]) filename = matches[1].replace(/['"]/g, '');
+	    }
+	    var type = xhr.getResponseHeader('Content-Type');
+
+	    var blob;
+	    if (typeof File === 'function') {
+	        try {
+	            blob = new File([this.response], filename, { type: type });
+	        } catch (e) { /* Edge */ }
+	    }
+	    if (typeof blob === 'undefined') {
+	        blob = new Blob([this.response], { type: type });
+	    }
+
+	    if (typeof window.navigator.msSaveBlob !== 'undefined') {
+	        // IE workaround for "HTML7007: One or more blob URLs were revoked by closing the blob for which they were created. These URLs will no longer resolve as the data backing the URL has been freed."
+	        window.navigator.msSaveBlob(blob, filename);
+	    } else {
+	        var URL = window.URL || window.webkitURL;
+	        var downloadUrl = URL.createObjectURL(blob);
+
+	        if (filename) {
+	            // use HTML5 a[download] attribute to specify filename
+	            var a = document.createElement("a");
+	            // safari doesn't support this yet
+	            if (typeof a.download === 'undefined') {
+	                window.location = downloadUrl;
+	            } else {
+	                a.href = downloadUrl;
+	                a.download = filename;
+	                a.click();
+	            }
+	        } else {
+	            window.location = downloadUrl;
+	        }
+
+	        //setTimeout(function () { URL.revokeObjectURL(downloadUrl); }, 100); // cleanup
+	    }}
+	};
 }
 
 var labelPrinter = new LabelPrinter();
