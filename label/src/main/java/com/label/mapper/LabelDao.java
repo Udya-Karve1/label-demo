@@ -25,6 +25,10 @@ import com.label.domain.Country;
 import com.label.domain.CustomerSHC;
 import com.label.domain.DateCodeStartDates;
 import com.label.domain.EnvironmentProperty;
+import com.label.domain.FacilityStation;
+import com.label.domain.FacilityStationCategory;
+import com.label.domain.FacilityStationCategoryType;
+import com.label.domain.FacilityType;
 import com.label.domain.Job;
 import com.label.domain.JobAudit;
 import com.label.domain.JobData;
@@ -46,10 +50,12 @@ import com.label.domain.LabelSerialNoAttrib;
 import com.label.domain.LabelType;
 import com.label.domain.LabelTypeField;
 import com.label.domain.MoistureSensitivityLevel;
+import com.label.domain.PrinterCategoryType;
 import com.label.domain.PrinterMaintainanceDetails;
 import com.label.domain.PrinterType;
 import com.label.domain.ReportData;
 import com.label.domain.SHCType;
+import com.label.domain.StationType;
 import com.label.domain.User;
 import com.label.domain.UserPackTypePrinterXref;
 import com.label.domain.Warehouse;
@@ -418,6 +424,16 @@ public class LabelDao {
 		return labelMapper.getLabelFacilityList();
 	}
 	
+	public List<FacilityStationCategory> getFacilityStationCategoryList()
+	{ 
+		return labelMapper.getFacilityStationCategoryList();
+	}
+	
+	public List<FacilityStation> getFacilityStationList()
+	{ 
+		return labelMapper.getFacilityStationList();
+	}
+	
 	public void insertLabelPrinter(LabelPrinter labelPrinter)
 	{
 		labelMapper.insertLabelPrinter(labelPrinter);
@@ -432,8 +448,21 @@ public class LabelDao {
 		return obj;
 	}
 	
+	//QC#54847
 	public LabelFacility getFacilityById(Integer facilityId) {
 		LabelFacility obj = labelMapper.getFacilityById(facilityId);
+		return obj;
+	}
+	
+	//QC#54847
+	public FacilityStationCategory getFacilityStationCategoryRecordById(Integer facilityStnCtgId) {
+		FacilityStationCategory obj = labelMapper.getFacilityStationCategoryRecordById(facilityStnCtgId);
+		return obj;
+	}
+	
+	//QC#54847
+	public FacilityStation getFacilityStationRecordById(Integer facilityStnId) {
+		FacilityStation obj = labelMapper.getFacilityStationRecordById(facilityStnId);
 		return obj;
 	}
 	
@@ -475,6 +504,13 @@ public class LabelDao {
 	{
 	labelMapper.deleteFacilityRecordById(facilityId);
 	}
+	
+	public void deleteFacilityStationCtgRecord(Integer facilityStnCtgId) 
+	{
+	labelMapper.deleteFacilityStnCtgRecordById(facilityStnCtgId);
+	}
+	
+	
 	
 //	QC- 48067
 	public void deleteWarehouse(Integer id) {
@@ -1436,6 +1472,26 @@ public class LabelDao {
 		return labelMapper.getPrinterTypeFields();
 	}
 	
+	public List<FacilityType> getFacilityFields() {
+		// TODO Auto-generated method stub
+		return labelMapper.getFacilityFields();
+	}
+	
+	public List<StationType> getStationFields() {
+		// TODO Auto-generated method stub
+		return labelMapper.getStationFields();
+	}
+	
+	public List<PrinterCategoryType> getprinterCategoryFields() {
+		// TODO Auto-generated method stub
+		return labelMapper.getprinterCategoryFields();
+	}
+	
+	public List<FacilityStationCategoryType> getFacilityStnCategoryFields() {
+		// TODO Auto-generated method stub
+		return labelMapper.getFacilityStnCategoryFields();
+	}
+	
 	//QC#54847
 	/*
 	 * public List<PrinterType> getPrinterCategoryFields() { // TODO Auto-generated
@@ -1461,8 +1517,32 @@ public class LabelDao {
 		labelMapper.insertFacilityRecord(labelFacility);
 	}
 	
+	public void insertFacilityStnCtgRecord(FacilityStationCategory facilityStnCtg)
+	{
+		labelMapper.insertFacilityStnCtgRecord(facilityStnCtg);
+	}
+	
+	public void insertFacilityStationRecord(FacilityStation facilityStn)
+	{
+		labelMapper.insertFacilityStationRecord(facilityStn);
+	}
+	
 	public void updateFacilityRecord(LabelFacility labelFacility) 
 	{
 		labelMapper.updateFacilityRecord(labelFacility);
 	}
+	
+	public void updateFacilityStationCtgRecord(FacilityStationCategory facilityStnCtg) 
+	{
+		labelMapper.updateFacilityStationCtgRecord(facilityStnCtg);
+	}
+	
+	public void updateFacilityStationRecord(FacilityStation facilityStnCtg) 
+	{
+		labelMapper.updateFacilityStationRecord(facilityStnCtg);
+	}
+	
+	
+	
+	
 }

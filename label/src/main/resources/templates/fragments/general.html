@@ -126,6 +126,8 @@
 			  <a class="dropdown-item" href="/admin/getPackagingTypes" th:text="#{packagingType.maintanance}" sec:authorize="hasAuthority('PTM')">Packaging Type Maintenance</a> <!--QC44423 security  -->
 			  <a class="dropdown-item" href="/admin/getlabelPrinterCategory" th:text="#{printer.category}" sec:authorize="hasAuthority('PM')">Printer Category</a><!--QC54847 -->
 			  <a class="dropdown-item" href="/admin/getlabelFacility" th:text="#{facilityName}" sec:authorize="hasAuthority('PM')">Facility</a><!--QC54847 -->
+			  <a class="dropdown-item" href="/admin/getFacilityStation" th:text="#{facilityStation}" sec:authorize="hasAuthority('PM')">Facility Station</a><!--QC54847 -->
+			  <a class="dropdown-item" href="/admin/getFacilityStationCategory" th:text="#{facilityStationCategory}" sec:authorize="hasAuthority('PM')">Facility Station Category</a><!--QC54847 -->
               <a class="dropdown-item" href="/admin/getlabelPrinter" th:text="#{printer.maintanance}" sec:authorize="hasAuthority('PM')">Printer Maintenance</a><!--QC44423 security  -->             			  
               <a class="dropdown-item" href="/admin/getSHCTypeCode" th:text="#{shc.type}" sec:authorize="hasAuthority('SHCT')" >SHC Type</a><!--QC44423 SHC Type -->                            	          	        
 	          <a class="dropdown-item" href="/admin/config" th:text="#{system.config}" sec:authorize="hasAuthority('SYSCN')">System Config</a>

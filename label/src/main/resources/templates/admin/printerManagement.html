@@ -121,7 +121,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="form-group">
+							<!-- <div class="form-group">
 								<div class="row">
     								<div class="col-md-2">
 									<label for="facilityName" class="font-weight-bold" th:text="#{facilityName}">Facility</label>
@@ -131,7 +131,52 @@
 									maxlength="100" required>
 									</div>
 								</div>
+							</div> -->
+							<div class="form-group">
+								<div class="row">
+    								<div class="col-md-2">
+									<label for="facilityName" class="font-weight-bold" th:text="#{label.facilityName}">Facility Name</label>
+									</div>
+									<div class="col-md-4">								
+										<select class="form-control" id="facilityType">
+											<option th:text="'--Select Facility --'" disabled selected=true></option>
+											<option th:each="facilityType: ${facilityTypes}"
+												th:value="${facilityType.id}" th:text="${facilityType.name}"></option>
+										</select>
+									</div>
+								</div>
 							</div>
+							
+							<div class="form-group">
+								<div class="row">
+    								<div class="col-md-2">
+									<label for="stationName" class="font-weight-bold" th:text="#{label.facilityStnName}">Station Name</label>
+									</div>
+									<div class="col-md-4">								
+										<select class="form-control" id="stationType">
+											<option th:text="'--Select Station --'" disabled selected=true></option>
+											<option th:each="stationType: ${stationTypes}"
+												th:value="${stationType.id}" th:text="${stationType.name}"></option>
+										</select>
+									</div>
+								</div>
+							</div>
+							
+							<div class="form-group">
+								<div class="row">
+    								<div class="col-md-2">
+									<label for="printerCategory" class="font-weight-bold" th:text="#{printerCategoryName}">Printer Category Name</label>
+									</div>
+									<div class="col-md-4">								
+										<select class="form-control" id="printerCategoryType">
+											<option th:text="'--Select Printer Category --'" disabled selected=true></option>
+											<option th:each="printerCategoryType: ${printerCategoryTypes}"
+												th:value="${printerCategoryType.id}" th:text="${printerCategoryType.name}"></option>
+										</select>
+									</div>
+								</div>
+							</div>
+							
 							<div class="form-group">
 								<div class="row">
     								<div class="col-md-2">

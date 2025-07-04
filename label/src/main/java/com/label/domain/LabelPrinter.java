@@ -11,8 +11,11 @@ private Integer labelPrinterId;
 private String printerNm;
 private String networkNm;
 private String networkIpAddr;
+private Integer facilityId;
 private String facilityName;
 private String activeFl;
 private String notesTx;
 private Integer printerTypeId; //QC#60794
+private Integer stationId; 
+private Integer printerCategoryId; 
 }

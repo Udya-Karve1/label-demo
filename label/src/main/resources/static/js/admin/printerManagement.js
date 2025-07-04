@@ -125,56 +125,193 @@ LabelPrinter = function(){
 	//	$('#AddNewPrinterModal').text("Edit Printer");
 		document.getElementById('activeFl').checked = true;
 		$("#AddNewPrinterModal").removeClass('was-validated');
+		
+		//QC54847
+		var select2 = document.getElementById('facilityType');
+		var select3 = document.getElementById('stationType');
+		var select4 = document.getElementById('printerCategoryType');
 //		QC#60794
 		var select = document.getElementById('printerType');
+		
+		while (select2.options.length > 1) {
+		    select2.remove(1);
+		    var defaultOption = select2.options[0];
+		    select2.selectedIndex = 0;  // Set the default option as selected
+		}
+		while (select3.options.length > 1) {
+			select3.remove(1);
+		    var defaultOption = select3.options[0];
+		    select3.selectedIndex = 0;  // Set the default option as selected
+		}
+		while (select4.options.length > 1) {
+			select4.remove(1);
+		    var defaultOption = select4.options[0];
+		    select4.selectedIndex = 0;  // Set the default option as selected
+		}
 		while (select.options.length > 1) {
 		    select.remove(1);
 		    var defaultOption = select.options[0];
 		    select.selectedIndex = 0;  // Set the default option as selected
 		}
+		
+		labelPrinter.getFacilityType();
+		labelPrinter.getStationType();
+		labelPrinter.getPrinterCategoryType();
 		labelPrinter.getPrinterType();
 
 	}
 	
-//	QC#60794
-//	this.getPrinterType = function(){
-////		QC#60794
-//		var formData = new FormData();
-//		var xhr = new XMLHttpRequest();
-//		xhr.open('POST', '/admin/getPrinterType', true);
-//		xhr.onload = function () {
-////			$('#processingModal').modal('hide');
-//			var result = JSON.parse(xhr.response);
-//			
-//			if (result.printerTypeFields) {
-//			    var printerTypes = result.printerTypeFields;
-//			    
-//			    var selectElement = document.getElementById("printerType");
-//				while (selectElement.options.length > 1) {
-//					selectElement.remove(1);
-//				    var defaultOption = selectElement.options[0];
-//				    selectElement.selectedIndex = 0;  // Set the default option as selected
-//				}
-//			    printerTypes.forEach(function(printerType) {
-//			        if (printerType && printerType.printertypeName) {
-//			            var option = document.createElement("option");
-//			            option.value = printerType.printerTypeId; 
-//			            option.text = printerType.printertypeName;
-//			            selectElement.appendChild(option);
-//			        } else {
-//			            console.warn("Missing printer type name for id: " + printerType.id);
-//			        }
-//			    });
-//			    console.log(printerTypes);
-//			    labelPrinter.callUpdatePrinter();
-//			}
-//
-//		};
-//		xhr.send(formData);
-//		return false;
-////		QC#60794
-//	}
-//	
+
+	this.getFacilityType = function() {
+	    return new Promise((resolve, reject) => {
+	        var formData = new FormData();
+	        var xhr = new XMLHttpRequest();
+	        //xhr.open('POST', '/admin/getPrinterType', true);
+	        xhr.open('POST', '/admin/getFacilityType', true);
+	        
+	        xhr.onload = function() {
+	            if (xhr.status === 200) {
+	                var result = JSON.parse(xhr.response);
+	                
+	                if (result.facilityFields) {
+	                    var facilityTypes = result.facilityFields;
+	                    var selectElement = document.getElementById("facilityType");
+	                    
+	                    // Clear existing options except the first one
+	                    while (selectElement.options.length > 1) {
+	                        selectElement.remove(1);
+	                    }
+	                    
+	                    // Populate printer types
+	                    facilityTypes.forEach(function(facilityType) {
+	                        if (facilityType && facilityType.facilityName) {
+	                            var option = document.createElement("option");
+	                            option.value = facilityType.facilityId; 
+	                            option.text = facilityType.facilityName;
+	                            selectElement.appendChild(option);
+	                        } else {
+	                            console.warn("Missing facility name for id: " + facilityType.id);
+	                        }
+	                    });
+	                    
+	       				labelPrinter.callUpdatePrinter();
+	                    resolve(); // Resolve the promise when done
+	                } else {
+	                    reject(new Error("No facility fields returned.")); // Reject if no data
+	                }
+	            } else {
+	                reject(new Error("Failed to fetch facility: " + xhr.statusText)); // Reject on error status
+	            }
+	        };
+
+	        xhr.onerror = function() {
+	            reject(new Error("Network error occurred.")); // Reject on network error
+	        };
+	        
+	        xhr.send(formData);
+	    });
+	};
+	
+	this.getStationType = function() {
+	    return new Promise((resolve, reject) => {
+	        var formData = new FormData();
+	        var xhr = new XMLHttpRequest();
+	        //xhr.open('POST', '/admin/getPrinterType', true);
+	        xhr.open('POST', '/admin/getStationType', true);
+	        
+	        xhr.onload = function() {
+	            if (xhr.status === 200) {
+	                var result = JSON.parse(xhr.response);
+	                
+	                if (result.stationFields) {
+	                    var stationTypes = result.stationFields;
+	                    var selectElement = document.getElementById("stationType");
+	                    
+	                    // Clear existing options except the first one
+	                    while (selectElement.options.length > 1) {
+	                        selectElement.remove(1);
+	                    }
+	                    
+	                    // Populate printer types
+	                    stationTypes.forEach(function(stationType) {
+	                        if (stationType && stationType.stationName) {
+	                            var option = document.createElement("option");
+	                            option.value = stationType.stationId; 
+	                            option.text = stationType.stationName;
+	                            selectElement.appendChild(option);
+	                        } else {
+	                            console.warn("Missing station name for id: " + stationType.id);
+	                        }
+	                    });
+	                    
+	       				labelPrinter.callUpdatePrinter();
+	                    resolve(); // Resolve the promise when done
+	                } else {
+	                    reject(new Error("No station fields returned.")); // Reject if no data
+	                }
+	            } else {
+	                reject(new Error("Failed to fetch station : " + xhr.statusText)); // Reject on error status
+	            }
+	        };
+
+	        xhr.onerror = function() {
+	            reject(new Error("Network error occurred.")); // Reject on network error
+	        };
+	        
+	        xhr.send(formData);
+	    });
+	};
+	
+	this.getPrinterCategoryType = function() {
+	    return new Promise((resolve, reject) => {
+	        var formData = new FormData();
+	        var xhr = new XMLHttpRequest();
+	        //xhr.open('POST', '/admin/getPrinterType', true);
+	        xhr.open('POST', '/admin/getPrinterCategoryType', true);
+	        
+	        xhr.onload = function() {
+	            if (xhr.status === 200) {
+	                var result = JSON.parse(xhr.response);
+	                
+	                if (result.printerCategoryFields) {
+	                    var printerCategoryTypes = result.printerCategoryFields;
+	                    var selectElement = document.getElementById("printerCategoryType");
+	                    
+	                    // Clear existing options except the first one
+	                    while (selectElement.options.length > 1) {
+	                        selectElement.remove(1);
+	                    }
+	                    
+	                    // Populate printer types
+	                    printerCategoryTypes.forEach(function(printerCategoryType) {
+	                        if (printerCategoryType && printerCategoryType.categoryName) {
+	                            var option = document.createElement("option");
+	                            option.value = printerCategoryType.printerCategoryId; 
+	                            option.text = printerCategoryType.categoryName;
+	                            selectElement.appendChild(option);
+	                        } else {
+	                            console.warn("Missing Printer Category name for id: " + printerCategoryType.id);
+	                        }
+	                    });
+	                    
+	       				labelPrinter.callUpdatePrinter();
+	                    resolve(); // Resolve the promise when done
+	                } else {
+	                    reject(new Error("No Printer Category fields returned.")); // Reject if no data
+	                }
+	            } else {
+	                reject(new Error("Failed to fetch Printer Category : " + xhr.statusText)); // Reject on error status
+	            }
+	        };
+
+	        xhr.onerror = function() {
+	            reject(new Error("Network error occurred.")); // Reject on network error
+	        };
+	        
+	        xhr.send(formData);
+	    });
+	};
+	
 	this.getPrinterType = function() {
 	    return new Promise((resolve, reject) => {
 	        var formData = new FormData();
@@ -241,12 +378,11 @@ LabelPrinter = function(){
 	    
 	    formData.append('networkNm', document.getElementById('networkname').value.trim());
 	    formData.append('networkIpAddr', document.getElementById('networkIpAddress').value.trim());
-	    formData.append('facilityName', document.getElementById('facilityName').value.trim());
 	    formData.append('activeFl', document.getElementById('activeFl').checked ? 'Y' : 'N');
+	    formData.append('facilityId', document.getElementById('facilityType').value);
 	    formData.append('notesTx', document.getElementById('notes').value.trim());
-	    
-//	    QC#60794
-	    console.log(document.getElementById('printerType').value);
+	    formData.append('stationId', document.getElementById('stationType').value);
+	    formData.append('printerCategoryId', document.getElementById('printerCategoryType').value);
 	    formData.append('printerTypeId', document.getElementById('printerType').value);
 //	    
 	    if(labelPrinter.savedPrinter != null && labelPrinter.savedPrinter != undefined){
@@ -287,6 +423,9 @@ LabelPrinter = function(){
 //	60794
 	this.getPrinterTypeById = async function(labelPrinterId) {
 		try {
+			await labelPrinter.getFacilityType();
+			await labelPrinter.getStationType();
+			await labelPrinter.getPrinterCategoryType();
 		await labelPrinter.getPrinterType();
 		var formData = new FormData();
 		formData.append('labelPrinterId', labelPrinterId);
@@ -306,6 +445,14 @@ LabelPrinter = function(){
     			labelPrinter.savedPrinter = result.labelPrinters;
 //    			QC#60794			
     			console.log(labelPrinter.savedPrinter.printerTypeId);
+    			
+    			if(labelPrinter.savedPrinter.facilityId == null){
+    				document.getElementById("facilityType").value.selectedIndex = 0;;
+    			}else{
+    				document.getElementById('facilityType').value = labelPrinter.savedPrinter.facilityId;
+        			labelPrinter.callUpdatePrinter();
+    			}
+    			
     			if(labelPrinter.savedPrinter.printerTypeId == null){
     				document.getElementById("printerType").value.selectedIndex = 0;;
     			}else{
@@ -334,7 +481,10 @@ LabelPrinter = function(){
 	this.getPrinterById = function(labelPrinterId) {
 	    document.getElementById('errorMessageDiv').style.display = 'none';
 	    document.getElementById('successMessageDiv').style.display = 'none';
-
+	    labelPrinter.getFacilityType();
+	    labelPrinter.getStationType();
+	    labelPrinter.getPrinterCategoryType();
+	    
 	    labelPrinter.getPrinterType().then(() => {
 	        $('#processingModal').modal('show');
 	        var formData = new FormData();
@@ -356,7 +506,7 @@ LabelPrinter = function(){
 	                document.getElementById('name').value = labelPrinter.savedPrinter.printerNm;
 	                document.getElementById('networkname').value = labelPrinter.savedPrinter.networkNm;
 	                document.getElementById('networkIpAddress').value = labelPrinter.savedPrinter.networkIpAddr;
-                  	document.getElementById('facilityName').value = labelPrinter.savedPrinter.facilityName;
+                  	document.getElementById('facilityType').value = labelPrinter.savedPrinter.facilityId || "";
 	                document.getElementById('activeFl').checked = (labelPrinter.savedPrinter.activeFl === 'Y');
 	                document.getElementById('notes').value = labelPrinter.savedPrinter.notesTx;
 	                $("#AddNewPrinterForm").removeClass('was-validated');
