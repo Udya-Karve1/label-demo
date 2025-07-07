@@ -165,14 +165,14 @@ FacilityStation = function(){
 	this.getFacilityStationById = function(stationId) {
 	    document.getElementById('errorMessageDiv').style.display = 'none';
 	    document.getElementById('successMessageDiv').style.display = 'none';
-
+	    facilityStation.getFacilityType();
+	    facilityStation.getFacilityStnCategoryType();
 	    //printerCategory.getPrinterCtgType().then(() => {
 	        $('#processingModal').modal('show');
 	        var formData = new FormData();
 	        formData.append('stationId', stationId);
 	        
 	        var xhr = new XMLHttpRequest();
-	        //xhr.open('POST', '/admin/getFacilityStationCtgById', true);
 	        xhr.open('POST', '/admin/getFacilityStationById', true);
 	        xhr.onload = function () {
 	            $('#processingModal').modal('hide');
@@ -183,9 +183,10 @@ FacilityStation = function(){
 	                document.getElementById('errorMessageDiv').style.display = '';
 	            } else {
 	            	facilityStation.savedFacilityStation = result.facilityStation;
-	            	
 	                document.getElementById('facilityStnName').value = facilityStation.savedFacilityStation.stationName;
 	                document.getElementById('activeFl').checked = (facilityStation.savedFacilityStation.activeFl === 'Y');
+	                document.getElementById('facilityType').value = facilityStation.savedFacilityStation.facilityId || "";
+	                document.getElementById('facilityStnCtgType').value = facilityStation.savedFacilityStation.stationCategoryId || "";
 	                $("#AddNewFacilityStnForm").removeClass('was-validated');
 	                $('#AddNewFacilityModalLabelId').text("Edit Facility Station");
 	                $('#AddNewFacilityStnModal').modal('show');
@@ -289,7 +290,6 @@ FacilityStation = function(){
 	                    // Populate station category Types
 	                    stationCategoryTypes.forEach(function(stationCategoryType) {
 	                        if (stationCategoryType && stationCategoryType.stationCategoryName) {
-	                console.log("Inside for loop::" + stationCategoryType.stationCategoryId);
 	                            var option = document.createElement("option");
 	                            option.value = stationCategoryType.stationCategoryId; 
 	                            option.text = stationCategoryType.stationCategoryName;
@@ -323,7 +323,6 @@ FacilityStation = function(){
 		var formData = new FormData();
 		formData.append('stationId', id);
 		var xhr = new XMLHttpRequest();
-		//xhr.open('POST', '/admin/deleteFacilityStationCategory', true);
 		xhr.open('POST', '/admin/deleteFacilityStation', true);
 		xhr.onload = function () {
 			$('#processingModal').modal('hide');

@@ -16,7 +16,13 @@ public class PrinterMaintainanceDetails {
 	private String printerName;
 	private String networkName;
 	private String ipAddress;
+	private String facility;
+	private String stationName;
+	private String printerCategory;
 	private String activeFlag;
 	private String notesText;
-
+	private String printerType;
+	private String makeName;
+	private String modelName;
+	private String serialNumber;
 }

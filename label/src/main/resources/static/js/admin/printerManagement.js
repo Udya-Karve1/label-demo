@@ -216,7 +216,6 @@ LabelPrinter = function(){
 	    return new Promise((resolve, reject) => {
 	        var formData = new FormData();
 	        var xhr = new XMLHttpRequest();
-	        //xhr.open('POST', '/admin/getPrinterType', true);
 	        xhr.open('POST', '/admin/getStationType', true);
 	        
 	        xhr.onload = function() {
@@ -266,7 +265,6 @@ LabelPrinter = function(){
 	    return new Promise((resolve, reject) => {
 	        var formData = new FormData();
 	        var xhr = new XMLHttpRequest();
-	        //xhr.open('POST', '/admin/getPrinterType', true);
 	        xhr.open('POST', '/admin/getPrinterCategoryType', true);
 	        
 	        xhr.onload = function() {
@@ -444,12 +442,26 @@ LabelPrinter = function(){
     		} else {
     			labelPrinter.savedPrinter = result.labelPrinters;
 //    			QC#60794			
-    			console.log(labelPrinter.savedPrinter.printerTypeId);
+    console.log(labelPrinter.savedPrinter.printerTypeId);
     			
     			if(labelPrinter.savedPrinter.facilityId == null){
     				document.getElementById("facilityType").value.selectedIndex = 0;;
     			}else{
     				document.getElementById('facilityType').value = labelPrinter.savedPrinter.facilityId;
+        			labelPrinter.callUpdatePrinter();
+    			}
+    			
+    			if(labelPrinter.savedPrinter.facilityId == null){
+    				document.getElementById("stationType").value.selectedIndex = 0;;
+    			}else{
+    				document.getElementById('stationType').value = labelPrinter.savedPrinter.stationId;
+        			labelPrinter.callUpdatePrinter();
+    			}
+    			
+    			if(labelPrinter.savedPrinter.facilityId == null){
+    				document.getElementById("printerCategoryType").value.selectedIndex = 0;;
+    			}else{
+    				document.getElementById('printerCategoryType').value = labelPrinter.savedPrinter.printerCategoryId;
         			labelPrinter.callUpdatePrinter();
     			}
     			
@@ -509,6 +521,8 @@ LabelPrinter = function(){
                   	document.getElementById('facilityType').value = labelPrinter.savedPrinter.facilityId || "";
 	                document.getElementById('activeFl').checked = (labelPrinter.savedPrinter.activeFl === 'Y');
 	                document.getElementById('notes').value = labelPrinter.savedPrinter.notesTx;
+	                document.getElementById('stationType').value = labelPrinter.savedPrinter.stationId || "";
+	                document.getElementById('printerCategoryType').value = labelPrinter.savedPrinter.printerCategoryId || "";
 	                $("#AddNewPrinterForm").removeClass('was-validated');
 	                $('#AddNewPrinterModalLabel').text("Edit Printer");
 	                $('#AddNewPrinterModal').modal('show');
@@ -590,10 +604,7 @@ LabelPrinter = function(){
 }
 
 function generateCSV(xhr,url){
-alert("this is URL:: " + url);
-//console.log("this is URL:: " + url);
 	xhr.open('POST', url, true);
-	//xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
 	xhr.setRequestHeader('Accept','text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3');
 	xhr.onload = function () {
 		$('#processingModal').modal('hide');

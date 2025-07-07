@@ -5,6 +5,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.jdbc.SQL;
 import com.label.form.JobHistoryStatusSearch;
 import com.label.form.JobProcessAuditSearch;
@@ -652,16 +653,26 @@ public class UserSqlBuilder {
 	public static String buildPrinterDetailsExport(final PrinterMaintainanceSearch printerMaintainanceSearch) {
 		return new SQL() {
 			{
-				SELECT("label_printer_id as labelPrinterId, printer_nm as printerNm," 
-						+ "network_nm as networkNm,"
-						+ "network_ip_addr as networkIpAddr,"
-						+ "active_fl as activeFl,"
-						+ "notes_tx as notesTx");
-				
+				SELECT(" lp.label_printer_id as labelPrinterId, lp.printer_nm as printerNm," 
+						+ " lp.network_nm as networkNm,"
+						+ " lp.network_ip_addr as networkIpAddr, "
+						+ " f.facility_nm as facility, "
+						+ " fs.station_nm as stationName, "
+						+ " pc.category_nm as printerCategory, "
+						+ " lp.active_fl as activeFl, "
+						+ " lp.notes_tx as notesTx, "
+						+ " pt.printer_type_nm as printerType, "
+						+ " lp.MAKE_NM as makeName, "
+						+ " lp.MODEL_NM as modelName, "
+						+ " lp.SERIAL_NUM as serialNumber ");
 			
-				FROM("label_own.LABEL_PRINTER"); 
-				
-				ORDER_BY("labelPrinterId");
+				FROM(" label_own.LABEL_PRINTER lp "); 
+				LEFT_OUTER_JOIN(" label_own.facility f ON f.facility_id = lp.facility_id ");
+				LEFT_OUTER_JOIN(" label_own.FACILITY_STATION fs ON fs.station_id = lp.station_id ");
+				LEFT_OUTER_JOIN(" label_own.PRINTER_CATEGORY pc ON pc.printer_category_id = lp.printer_category_id "); 
+				LEFT_OUTER_JOIN(" label_own.PRINTER_TYPE pt ON pt.printer_type_id = lp.printer_type_id ");
+				WHERE(" lp.active_fl = 'Y' ");
+				ORDER_BY(" lp.label_printer_id ");
 				
 			}
 		}.toString();

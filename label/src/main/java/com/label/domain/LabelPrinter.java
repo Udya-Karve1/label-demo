@@ -16,6 +16,8 @@ private String facilityName;
 private String activeFl;
 private String notesTx;
 private Integer printerTypeId; //QC#60794
-private Integer stationId; 
+private Integer stationId;
+private String stationName;
 private Integer printerCategoryId; 
+private String categoryName;
 }

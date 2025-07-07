@@ -682,8 +682,8 @@ public interface LabelMapper {
 	 		"	fsc.STATION_CATEGORY_NM AS stationCategoryName, " + 
 	 		"	fs.ACTIVE_FL AS activeFl " + 
 	 		"	FROM LABEL_OWN.FACILITY_STATION fs " + 
-	 		"	JOIN LABEL_OWN.FACILITY f ON  f.FACILITY_ID = fs.FACILITY_ID " + 
-	 		"	JOIN LABEL_OWN.FACILITY_STATION_CATEGORY fsc ON fsc.STATION_CATEGORY_ID = fs.STATION_CATEGORY_ID " + 
+	 		"	left outer JOIN LABEL_OWN.FACILITY f ON  f.FACILITY_ID = fs.FACILITY_ID " + 
+	 		"	left outer JOIN LABEL_OWN.FACILITY_STATION_CATEGORY fsc ON fsc.STATION_CATEGORY_ID = fs.STATION_CATEGORY_ID " + 
 	 		"	WHERE fs.ACTIVE_FL = 'Y' ORDER BY STATION_ID ") 
 	 List<FacilityStation> getFacilityStationList();
 	 
@@ -787,6 +787,10 @@ public interface LabelMapper {
 	  @Result(property = "notesTx", column = "notes_tx"),
 //	  QC#60794
 	  @Result(property = "printerTypeId", column = "printer_type_id"),
+	  @Result(property = "stationId", column = "STATION_ID"),
+	  @Result(property = "stationName", column = "STATION_NM"),
+	  @Result(property = "printerCategoryId", column = "printer_category_id"),
+	  @Result(property = "categoryName", column = "CATEGORY_NM"),
 	  @Result(property = "createUser.id", column = "CREATE_USER_ID"),
 	  @Result(property = "createUser.avnetGlobalUserId", column ="CREATE_USER_AVNETID"),
 	  @Result(property = "createUser.firstNm", column = "CREATE_USER_FIRSTNAME"),
@@ -800,16 +804,20 @@ public interface LabelMapper {
 	  
 	 @Select("select lp.label_printer_id, lp.printer_nm,lp.network_nm, lp.network_ip_addr, "
 	 		+ " f.facility_id, f.facility_nm , lp.active_fl, "
-	 		+ " lp.notes_tx, lp.CREATE_DT, lp.CREATE_USER_ID, "
+	 		+ " lp.notes_tx, lp.STATION_ID, fs.STATION_NM,"
+	 		+ " lp.printer_category_id, pc.CATEGORY_NM,"
+	 		+ " lp.CREATE_DT, lp.CREATE_USER_ID, "
 	 		+ " cusr.AVNET_GLOBAL_USER_ID as \"CREATE_USER_AVNETID\", cusr.FIRST_NM as \"CREATE_USER_FIRSTNAME\","
 	 		+ " cusr.LAST_NM as \"CREATE_USER_LASTNAME\",lp.UPDATE_USER_ID,lp.UPDATE_DT,"
 	 		+ " uusr.AVNET_GLOBAL_USER_ID as \"UPDATE_USER_AVNETID\", "
 	 		+ " uusr.FIRST_NM as \"UPDATE_USER_FIRSTNAME\",uusr.LAST_NM as \"UPDATE_USER_LASTNAME\", "
 	 		+ " lp.printer_type_id from LABEL_OWN.LABEL_PRINTER lp "
 	 		+ " left outer join LABEL_OWN.FACILITY f on f.facility_Id = lp.facility_id "
+	 		+ " left outer join LABEL_OWN.FACILITY_STATION fs on fs.STATION_ID = lp.STATION_ID "
+	 		+ " left outer join LABEL_OWN.PRINTER_CATEGORY pc on pc.printer_category_id = lp.printer_category_id "
 	 		+ " left outer join LABEL_OWN.USERS cusr on lp.CREATE_USER_ID = cusr.USER_ID "
 	 		+ " left outer join LABEL_OWN.USERS uusr on lp.UPDATE_USER_ID = uusr.USER_ID "
-	 		+ "where lp.label_printer_id = #{labelPrinterId}"
+	 		+ " where lp.label_printer_id = #{labelPrinterId}"
 	 ) LabelPrinter getLabelPrinterbyId(Integer labelPrinterId);
 	 
 //	QC#60794
@@ -1872,10 +1880,19 @@ public interface LabelMapper {
 		  	                                 @Result(property = "printerName", column = "printerNm"),
 		  	                                 @Result(property = "networkName", column = "networkNm"),
 		  	                                 @Result(property = "ipAddress", column = "networkIpAddr"),
+		  	                                 @Result(property = "facility", column = "facility"),
+		  	                                 @Result(property = "stationName", column = "stationName"),
+		  	                                 @Result(property = "printerCategory", column = "printerCategory"),
 		  	                                 @Result(property = "activeFlag", column = "activeFl"),
-		  	                                 @Result(property = "notesText", column = "notesTx")})
-		                               @SelectProvider(type = UserSqlBuilder.class, method = "buildPrinterDetailsExport")
+		  	                                 @Result(property = "notesText", column = "notesTx"),
+		  	                                 @Result(property = "printerType", column = "printerType"),
+		  	                                 @Result(property = "makeName", column = "makeName"),
+		  	                                 @Result(property = "modelName", column = "modelName"),
+		  	                                 @Result(property = "serialNumber", column = "serialNumber")})
+	                               	   @SelectProvider(type = UserSqlBuilder.class, method = "buildPrinterDetailsExport")
 		                               List<PrinterMaintainanceDetails> getPrinterMaintanaceDetails(PrinterMaintainanceSearch printerMaintainanceSearch);
+	                               	   
+	                               
 	                               
 	                            //QC44423 Veoneer Part
 	                               
@@ -2119,10 +2136,15 @@ int deletePrintLabelByLoadNo(String loadNumber);
 	  ) FacilityStationCategory getFacilityStationCategoryRecordById(Integer facilityStnCtgId);
 	  
 	//QC#54847
-	  @Select("select fs.Station_id as stationId, fs.station_nm as stationName, fs.facility_Id as facilityId, 'ABC' as facilityName, fs.station_category_id as stationCategoryId, fs.active_fl as activeFl, fs.CREATE_DT, fs.CREATE_USER_ID, "
+	  @Select("select fs.Station_id as stationId, fs.station_nm as stationName, fs.facility_Id as facilityId, f.facility_nm as facilityName, "
+	  		+ " fs.station_category_id as stationCategoryId, fsc.station_category_nm as stationCategoryName, "
+	  		+ " fs.active_fl as activeFl, fs.CREATE_DT, fs.CREATE_USER_ID, "
 	  		+ " cusr.AVNET_GLOBAL_USER_ID as \"CREATE_USER_AVNETID\", cusr.FIRST_NM as \"CREATE_USER_FIRSTNAME\",cusr.LAST_NM as \"CREATE_USER_LASTNAME\",fs.UPDATE_USER_ID,fs.UPDATE_DT,"
 	  		+ " uusr.AVNET_GLOBAL_USER_ID as \"UPDATE_USER_AVNETID\", uusr.FIRST_NM as \"UPDATE_USER_FIRSTNAME\",uusr.LAST_NM as \"UPDATE_USER_LASTNAME\" from LABEL_OWN.FACILITY_STATION fs "
-	  		+ " left outer join LABEL_OWN.USERS cusr on fs.CREATE_USER_ID = cusr.USER_ID left outer join LABEL_OWN.USERS uusr on fs.UPDATE_USER_ID = uusr.USER_ID where fs.Station_id = #{stationId}"
+	  		+ " left outer join LABEL_OWN.FACILITY f ON f.facility_id = fs.facility_Id "
+	  		+ " left outer join LABEL_OWN.FACILITY_STATION_CATEGORY fsc ON fsc.station_category_id = fs.station_category_id "
+	  		+ " left outer join LABEL_OWN.USERS cusr on fs.CREATE_USER_ID = cusr.USER_ID "
+	  		+ " left outer join LABEL_OWN.USERS uusr on fs.UPDATE_USER_ID = uusr.USER_ID where fs.Station_id = #{stationId}"
 	  ) FacilityStation getFacilityStationRecordById(Integer facilityStnId);
 	  
 }

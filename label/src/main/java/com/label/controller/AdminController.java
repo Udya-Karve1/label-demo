@@ -33,6 +33,8 @@ import com.label.domain.CodeName;
 import com.label.domain.CustomerSHC;
 import com.label.domain.DateCodeStartDates;
 import com.label.domain.EnvironmentProperty;
+import com.label.domain.FacilityStation;
+import com.label.domain.FacilityStationCategory;
 import com.label.domain.JobAudit;
 import com.label.domain.JobData;
 import com.label.domain.JobHistoryStatus;
@@ -980,6 +982,28 @@ public class AdminController {
 
 		return map;
 	}
+	
+	@RequestMapping(value = "/admin/getFacilityStationCtgById")
+	@ResponseBody
+	public Map<String, Object> getFacilityStationCategoryById(@RequestParam(name = "stationCategoryId") Integer facilityStnCtgId) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+
+		map.put("facilityStationCategory", labelDao.getFacilityStationCategoryRecordById(facilityStnCtgId));
+
+		return map;
+	}
+	
+	@RequestMapping(value = "/admin/getFacilityStationById")
+	@ResponseBody
+	public Map<String, Object> getFacilityStationById(@RequestParam(name = "stationId") Integer facilityStnId) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+
+		map.put("facilityStation", labelDao.getFacilityStationRecordById(facilityStnId));
+
+		return map;
+	}
 
 	@RequestMapping(value = "/admin/deleteLabelPrinter")
 	@ResponseBody
@@ -1034,6 +1058,39 @@ public class AdminController {
 //			QC#60794
 			else { */
 			labelDao.deletePrinterCategory(categoryId);
+			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+			//}
+		}
+
+		if (!errorMessages.isEmpty())
+			map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty())
+			map.put("successMessages", successMessages);
+		return map;
+	}
+	
+	//QC#54847
+	@RequestMapping(value = "/admin/deleteFacilityStationCategory")
+	@ResponseBody
+	public Map<String, Object> deleteFacilityStnCategory(@RequestParam(name = "stationCategoryId") Integer stationCategoryId) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();		
+		if (stationCategoryId == null) {
+			errorMessages.add("Packaging Id cannot be null");
+
+		} else {
+//				// Need to check again
+			/*int count = labelDao.checkLabelPrinterHistory(categoryId);
+				if (count > 0) {
+					errorMessages.add("There are records linked to this entry. Unable to delete");
+					labelDao.updateLabelPrinterActiveFlag(categoryId, "N");
+				}
+//				QC#60794
+				else { */
+			labelDao.deleteFacilityStationCtgRecord(stationCategoryId);
 			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
 			//}
 		}
@@ -2233,83 +2290,55 @@ public class AdminController {
 		        	 List<PrinterMaintainanceDetails> printerDetailsList = labelDao.getPrinterDetailsExporttocsv(printerMaintainanceSearch);
 		        	 CSVWriter csvWriter = new CSVWriter(response.getWriter(), CSVWriter.DEFAULT_SEPARATOR,
 		                        CSVWriter.NO_QUOTE_CHARACTER, CSVWriter.DEFAULT_ESCAPE_CHARACTER, CSVWriter.DEFAULT_LINE_END);
-		        	 String[] CSV_HEADER = { "ID", "Printer Name", "Network Name", "IP Address", "Active Fl","Notes"};
+		        	 String[] CSV_HEADER = { "ID", "Printer Name", "Network Name", "IP Address", "Facility", "Station Name", "Printer Category", 
+		        			 "Active Fl","Notes", "Printer Type", "Make Name", "Model Name", "Serial Number" };
 		        	 csvWriter.writeNext(CSV_HEADER);
 		        	 for (PrinterMaintainanceDetails printerData : printerDetailsList) {
 		                    String[] data = { printerData.getPrinterId().toString(),printerData.getPrinterName(),
-		                    		printerData.getNetworkName(), printerData.getIpAddress(), 
-		                    		printerData.getActiveFlag(), printerData.getNotesText()};
+		                    		printerData.getNetworkName(), printerData.getIpAddress(), printerData.getFacility(), 
+		                    		printerData.getStationName(), printerData.getPrinterCategory(),
+		                    		printerData.getActiveFlag(), printerData.getNotesText(),
+		                    		printerData.getPrinterType(), printerData.getMakeName(),
+		                    		printerData.getModelName(), printerData.getSerialNumber()};
 		                    csvWriter.writeNext(data);
 		                }
 		                csvWriter.close();
 		        	
 		         }
+	
 		         
-		         
-		         
-		  /*       @RequestMapping1(value = "/admin/getlabelPrinter")
-		     	@PreAuthorize("hasAuthority('PM')") //QC44423
-		     	public ModelAndView getLabelPrinter(Model model) {
-		     		User user = labelDao.getAuthenticatedlUser();
-		     		Map<String, Object> params = new HashMap<>();
-		     		params.put("themeTxPath", user.getThemeTxPath());
-
-		     		params.put("labelPrinters", labelDao.getLabelPrinterList());
-
-		     		return new ModelAndView("admin/printerManagement", params);
-		     	}  */
-		         
-		      /*   @RequestMapping(value = "/admin/getprinterexporttocsv")
-		          public void printerexporttocsv(@ModelAttribute PrinterMaintainanceSearch printerMaintainanceSearch, HttpServletResponse response) throws IOException{
-		                  response.setContentType("text/csv");
-		                String printerName = "Priner Export Details.csv";
-		                response.setHeader("Content-disposition", "attachment;filename=" + printerName);
-		                
-		                List<LabelPrinter> jobProcessAuditList = labelDao.getPrinterMaintainsDetails(printerMaintainanceSearch);
-		                CSVWriter csvWriter = new CSVWriter(response.getWriter(), CSVWriter.DEFAULT_SEPARATOR,
-		                        CSVWriter.NO_QUOTE_CHARACTER, CSVWriter.DEFAULT_ESCAPE_CHARACTER, CSVWriter.DEFAULT_LINE_END);
-		                String[] CSV_HEADER = { "ID", "Trans Date", "Trans User", "Job ID", "DO","Load No","Type","Notes"};
-		                csvWriter.writeNext(CSV_HEADER);
-		                for (JobProcessAudit user : jobProcessAuditList) {
-		                    String[] data = { user.getProcessAuditId().toString(),String.valueOf(user.getTransactionDt()),user.getTransactionUser(), user.getJobId().toString(), user.getDoNo(),user.getLoadNo(),user.getNameTx(),
-		                                      user.getNotesTx()};
-		                    csvWriter.writeNext(data);
-		                }
-		                csvWriter.close();
-		          } */
-		         
-		         //QC44423 JOB PROCESS AUDIT ENDS
-		         //QC44423 Job History Status starts
-		         @RequestMapping(value = "/admin/getJobHistoryStatus")
-		         @PreAuthorize("hasAuthority('JHS')")
-		          public ModelAndView getJobHistoryStatus(Model model) {
-		            User user = labelDao.getAuthenticatedlUser();
-		            Map<String, Object> params = new HashMap<>();
-		            params.put("themeTxPath", user.getThemeTxPath());
-		            return new ModelAndView("admin/jobHistoryStatus", params);
-		          }
-		         @RequestMapping(value = "/admin/getJobHistoryStatustable")
-		          @ResponseBody public Map<String, Object> JobHistoryStatustable(@ModelAttribute JobHistoryStatusSearch jobHistoryStatusSearch, HttpServletResponse response) {
-		            Map<String, Object> params = new HashMap<String, Object>();
-		            List<String> errorMessages = new ArrayList<String>();
-		            List<JobHistoryStatus> jobHistoryStatus = labelDao.getJobHistoryStatustable(jobHistoryStatusSearch);
-		            if (null != jobHistoryStatus && jobHistoryStatus.size() > 0) {
-		                params.put("status", jobHistoryStatus);
-		            } else {
-		                errorMessages.add("Job Information did not found");
-		            }
-		            if (!errorMessages.isEmpty())
-		                params.put("errorMessages", errorMessages);
-		            return params;
-		          }
-		         @RequestMapping(value = "/admin/changeStatus")
-					@ResponseBody
-					public Map<String, Object> changeStatus(JobHistoryStatus jobHistoryStatus) {
-						Map<String, Object> params = new HashMap<String, Object>();
-						labelDao.updateCurrentStatus(jobHistoryStatus);
-						return params;
-					}
-				 //QC44423 ends
+         //QC44423 JOB PROCESS AUDIT ENDS
+         //QC44423 Job History Status starts
+         @RequestMapping(value = "/admin/getJobHistoryStatus")
+         @PreAuthorize("hasAuthority('JHS')")
+          public ModelAndView getJobHistoryStatus(Model model) {
+            User user = labelDao.getAuthenticatedlUser();
+            Map<String, Object> params = new HashMap<>();
+            params.put("themeTxPath", user.getThemeTxPath());
+            return new ModelAndView("admin/jobHistoryStatus", params);
+          }
+     @RequestMapping(value = "/admin/getJobHistoryStatustable")
+      @ResponseBody public Map<String, Object> JobHistoryStatustable(@ModelAttribute JobHistoryStatusSearch jobHistoryStatusSearch, HttpServletResponse response) {
+        Map<String, Object> params = new HashMap<String, Object>();
+        List<String> errorMessages = new ArrayList<String>();
+        List<JobHistoryStatus> jobHistoryStatus = labelDao.getJobHistoryStatustable(jobHistoryStatusSearch);
+        if (null != jobHistoryStatus && jobHistoryStatus.size() > 0) {
+            params.put("status", jobHistoryStatus);
+        } else {
+            errorMessages.add("Job Information did not found");
+        }
+        if (!errorMessages.isEmpty())
+            params.put("errorMessages", errorMessages);
+        return params;
+      }
+     @RequestMapping(value = "/admin/changeStatus")
+		@ResponseBody
+		public Map<String, Object> changeStatus(JobHistoryStatus jobHistoryStatus) {
+			Map<String, Object> params = new HashMap<String, Object>();
+			labelDao.updateCurrentStatus(jobHistoryStatus);
+			return params;
+		}
+	 //QC44423 ends
 		
 		//QC 53052	
 	@RequestMapping(value = "/admin/getServerName")
@@ -2387,17 +2416,52 @@ public class AdminController {
 		}
 		
 		//QC54847
-	/*
-	 * @RequestMapping(value = "/admin/getPrinterCtgrType")
-	 * 
-	 * @ResponseBody public Map<String, Object> getPrinterCategoryFields() { User
-	 * user = labelDao.getAuthenticatedlUser(); Map<String, Object> params = new
-	 * HashMap<String, Object>();
-	 * 
-	 * params.put("printerCategoryFields", labelDao.getPrinterCategoryFields());
-	 * 
-	 * return params; }
-	 */
+		@RequestMapping(value = "/admin/getFacilityType")
+		@ResponseBody
+		public Map<String, Object> getFacilityFields() {
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> params = new HashMap<String, Object>();
+
+			params.put("facilityFields", labelDao.getFacilityFields());
+
+			return params;
+		}
+		
+		//QC54847
+		@RequestMapping(value = "/admin/getStationType")
+		@ResponseBody
+		public Map<String, Object> getFacilityStationFields() {
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> params = new HashMap<String, Object>();
+
+			params.put("stationFields", labelDao.getStationFields());
+
+			return params;
+		}
+		
+		//QC54847
+		@RequestMapping(value = "/admin/getPrinterCategoryType")
+		@ResponseBody
+		public Map<String, Object> getPrinterCategoryFields() {
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> params = new HashMap<String, Object>();
+
+			params.put("printerCategoryFields", labelDao.getprinterCategoryFields());
+
+			return params;
+		}
+		
+		//QC54847
+		@RequestMapping(value = "/admin/getFacilityStationCtgType")
+		@ResponseBody
+		public Map<String, Object> getFacilityStationCategoryFields() {
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> params = new HashMap<String, Object>();
+
+			params.put("facilityStnCategoryFields", labelDao.getFacilityStnCategoryFields());
+
+			return params;
+		}
 		
 		//QC54847
 		@RequestMapping(value = "/admin/getlabelPrinterCategory")
@@ -2502,6 +2566,72 @@ public class AdminController {
 			return map;
 		}
 		
+		@RequestMapping(value = "/admin/saveFacilityStationCategory")
+		@ResponseBody
+		public Map<String, Object> saveFacilityStationCategory(@ModelAttribute FacilityStationCategory facilityStnCtg, HttpServletRequest request) {
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> map = new HashMap<>();
+
+			List<String> errorMessages = new ArrayList<String>();
+			List<String> successMessages = new ArrayList<String>();
+			if (facilityStnCtg.getStationCategoryNm() == null) {
+				errorMessages.add(messageSource.getMessage("blank.empty.package.name", new Object[] {}, user.getLocale()));
+			}
+
+			if (facilityStnCtg.getStationCategoryId() == null) {
+				facilityStnCtg.setCreateUser(user);
+				facilityStnCtg.setUpdateUser(user);
+				labelDao.insertFacilityStnCtgRecord(facilityStnCtg);
+
+				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+			} else {
+
+				facilityStnCtg.setUpdateUser(user);
+				labelDao.updateFacilityStationCtgRecord(facilityStnCtg);
+
+				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+			}
+
+			if (!errorMessages.isEmpty())
+				map.put("errorMessages", errorMessages);
+			if (!successMessages.isEmpty())
+				map.put("successMessages", successMessages);
+			return map;
+		}
+		
+		@RequestMapping(value = "/admin/saveFacilityStation")
+		@ResponseBody
+		public Map<String, Object> saveFacilityStation(@ModelAttribute FacilityStation facilityStn, HttpServletRequest request) {
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> map = new HashMap<>();
+
+			List<String> errorMessages = new ArrayList<String>();
+			List<String> successMessages = new ArrayList<String>();
+			if (facilityStn.getStationName() == null) {
+				errorMessages.add(messageSource.getMessage("blank.empty.package.name", new Object[] {}, user.getLocale()));
+			}
+
+			if (facilityStn.getStationId() == null) {
+				facilityStn.setCreateUser(user);
+				facilityStn.setUpdateUser(user);
+				labelDao.insertFacilityStationRecord(facilityStn);
+
+				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+			} else {
+
+				facilityStn.setUpdateUser(user);
+				labelDao.updateFacilityStationRecord(facilityStn);
+
+				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+			}
+
+			if (!errorMessages.isEmpty())
+				map.put("errorMessages", errorMessages);
+			if (!successMessages.isEmpty())
+				map.put("successMessages", successMessages);
+			return map;
+		}
+		
 		@RequestMapping(value = "/admin/getUpdatedFacility")
 		@ResponseBody
 		public Map<String, Object> getFacilty() {
@@ -2510,7 +2640,54 @@ public class AdminController {
 
 			params.put("labelFacility", labelDao.getLabelFacilityList());
 			return params;
-		} 
+		}
+		
+		@RequestMapping(value = "/admin/getUpdatedFacilityStationCategory")
+		@ResponseBody
+		public Map<String, Object> getUpdatedFaciltyCategoryList() {
+			// User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> params = new HashMap<String, Object>();
+
+			params.put("facilityStationCategory", labelDao.getFacilityStationCategoryList());
+			return params;
+		}
+		
+		@RequestMapping(value = "/admin/getUpdatedFacilityStation")
+		@ResponseBody
+		public Map<String, Object> getUpdatedFaciltyList() {
+			// User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> params = new HashMap<String, Object>();
+
+			params.put("facilityStation", labelDao.getFacilityStationList());
+			return params;
+		}
+		
+		//QC54847
+		@RequestMapping(value = "/admin/getFacilityStationCategory")
+		@PreAuthorize("hasAuthority('PM')")
+		public ModelAndView getFacilityStationCategory(Model model) {
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> params = new HashMap<>();
+			params.put("themeTxPath", user.getThemeTxPath());
+
+			params.put("facilityStationCategory", labelDao.getFacilityStationCategoryList());
+
+			return new ModelAndView("admin/facilityStationCategory", params);
+		}
+		
+		//QC54847
+		@RequestMapping(value = "/admin/getFacilityStation")
+		@PreAuthorize("hasAuthority('PM')")
+		public ModelAndView getFacilityStation(Model model) {
+			User user = labelDao.getAuthenticatedlUser();
+			Map<String, Object> params = new HashMap<>();
+			params.put("themeTxPath", user.getThemeTxPath());
+
+			params.put("facilityStation", labelDao.getFacilityStationList());
+
+			return new ModelAndView("admin/facilityStation", params);
+		}
+		
 		
 }
 
