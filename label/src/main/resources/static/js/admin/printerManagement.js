@@ -35,20 +35,28 @@
 						},
 						{
 							targets : 4, className: "text-center",
+							data : "stationName"
+						},
+						{
+							targets : 5, className: "text-center",
+							data : "categoryName"
+						},
+						{
+							targets : 6, className: "text-center",
 							data : "activeFl",
 							orderable : false								
 						},
 						{
-							targets : 5, className: "text-center",
+							targets : 7, className: "text-center",
 							data : "notesTx",
 							orderable : false								
 						},	
-						{targets: 6, className: "text-center", orderable: false, data: "labelPrinterId", 
+						{targets: 8, className: "text-center", orderable: false, data: "labelPrinterId", 
 				        	render: function (data, type, row, meta) {
 				        		return '<i class="far fa-edit click-edit" onClick= "displayEditPrinterModal('+data+')"/>';
 				        	}
 				        },
-				        {targets: 7, className: "text-center", orderable: false, data: "labelPrinterId", 
+				        {targets: 9, className: "text-center", orderable: false, data: "labelPrinterId", 
 				        	render: function (data, type, row, meta) {
 				        		return '<i class="fas fa-trash-alt" onClick = "confirmDelete('+data+')"/>';
 				        	}
@@ -85,6 +93,8 @@ function fillData(resultnew){
 			networkNm : resultnew.labelPrinters[i].networkNm,
 			networkIpAddr : resultnew.labelPrinters[i].networkIpAddr,
 			facilityName : resultnew.labelPrinters[i].facilityName,
+			stationName : resultnew.labelPrinters[i].stationName,
+			categoryName : resultnew.labelPrinters[i].categoryName,
 			activeFl : resultnew.labelPrinters[i].activeFl,
 			notesTx : resultnew.labelPrinters[i].notesTx
 		});
@@ -514,15 +524,18 @@ LabelPrinter = function(){
 	                document.getElementById('errorMessageDiv').style.display = '';
 	            } else {
 	                labelPrinter.savedPrinter = result.labelPrinters;
+	 console.log("stationid::" + labelPrinter.savedPrinter.stationId);
+	 console.log("stationid::" + document.getElementById('stationType').value);
 	                document.getElementById("printerType").value = labelPrinter.savedPrinter.printerTypeId || "";
 	                document.getElementById('name').value = labelPrinter.savedPrinter.printerNm;
 	                document.getElementById('networkname').value = labelPrinter.savedPrinter.networkNm;
 	                document.getElementById('networkIpAddress').value = labelPrinter.savedPrinter.networkIpAddr;
                   	document.getElementById('facilityType').value = labelPrinter.savedPrinter.facilityId || "";
+                  	document.getElementById('stationType').value = labelPrinter.savedPrinter.stationId || "";
+                  	document.getElementById('printerCategoryType').value = labelPrinter.savedPrinter.printerCategoryId || "";
 	                document.getElementById('activeFl').checked = (labelPrinter.savedPrinter.activeFl === 'Y');
 	                document.getElementById('notes').value = labelPrinter.savedPrinter.notesTx;
-	                document.getElementById('stationType').value = labelPrinter.savedPrinter.stationId || "";
-	                document.getElementById('printerCategoryType').value = labelPrinter.savedPrinter.printerCategoryId || "";
+	               
 	                $("#AddNewPrinterForm").removeClass('was-validated');
 	                $('#AddNewPrinterModalLabel').text("Edit Printer");
 	                $('#AddNewPrinterModal').modal('show');

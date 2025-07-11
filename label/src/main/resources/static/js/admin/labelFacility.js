@@ -188,7 +188,6 @@ LabelFacility = function(){
 		var formData = new FormData();
 		formData.append('facilityId', id);
 		var xhr = new XMLHttpRequest();
-		//xhr.open('POST', '/admin/deletePrinterCategory', true);
 		xhr.open('POST', '/admin/deleteFacility', true);
 		xhr.onload = function () {
 			$('#processingModal').modal('hide');
@@ -201,6 +200,7 @@ LabelFacility = function(){
     			}
 				document.getElementById('errorMessage').innerHTML = errorMessage;
 				document.getElementById('errorMessageDiv').style.display = '';
+				
 				labelFacility.callUpdateFacility();
     		}
     		else{

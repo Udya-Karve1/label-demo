@@ -937,9 +937,14 @@ public class AdminController {
 		} else {
 
 			labelPrinter.setUpdateUser(user);
-			labelDao.updateLabelPrinter(labelPrinter);
-
-			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+			if(labelPrinter.getFacilityId() == null || labelPrinter.getPrinterCategoryId() == null || 
+					labelPrinter.getStationId() == null || labelPrinter.getPrinterTypeId() == null) {
+				errorMessages.add(messageSource.getMessage("blank.empty.mandatory.name", new Object[] {}, user.getLocale()));
+			}else {
+				labelDao.updateLabelPrinter(labelPrinter);
+				successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+			}
+			
 		}
 
 		if (!errorMessages.isEmpty())
@@ -1049,17 +1054,15 @@ public class AdminController {
 			errorMessages.add("Packaging Id cannot be null");
 
 		} else {
-//			// Need to check again
-			/*int count = labelDao.checkLabelPrinterHistory(categoryId);
+			int count = labelDao.checkLabelPrinter(categoryId);
 			if (count > 0) {
 				errorMessages.add("There are records linked to this entry. Unable to delete");
-				labelDao.updateLabelPrinterActiveFlag(categoryId, "N");
+				labelDao.updatePrinterCategoryActiveFlag(categoryId, "N");
 			}
-//			QC#60794
-			else { */
+			else { 
 			labelDao.deletePrinterCategory(categoryId);
 			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
-			//}
+			}
 		}
 
 		if (!errorMessages.isEmpty())
@@ -1082,17 +1085,46 @@ public class AdminController {
 			errorMessages.add("Packaging Id cannot be null");
 
 		} else {
-//				// Need to check again
-			/*int count = labelDao.checkLabelPrinterHistory(categoryId);
+			int count = labelDao.checkLabelPrinterStationCategory(stationCategoryId);
 				if (count > 0) {
 					errorMessages.add("There are records linked to this entry. Unable to delete");
-					labelDao.updateLabelPrinterActiveFlag(categoryId, "N");
+					labelDao.updateStationCategoryActiveFlag(stationCategoryId, "N");
 				}
-//				QC#60794
-				else { */
+				else { 
 			labelDao.deleteFacilityStationCtgRecord(stationCategoryId);
 			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
-			//}
+			}
+		}
+
+		if (!errorMessages.isEmpty())
+			map.put("errorMessages", errorMessages);
+		if (!successMessages.isEmpty())
+			map.put("successMessages", successMessages);
+		return map;
+	}
+	
+	//QC#54847
+	@RequestMapping(value = "/admin/deleteFacilityStation")
+	@ResponseBody
+	public Map<String, Object> deleteFacilityStation(@RequestParam(name = "stationId") Integer stationId) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+
+		List<String> errorMessages = new ArrayList<String>();
+		List<String> successMessages = new ArrayList<String>();		
+		if (stationId == null) {
+			errorMessages.add("Packaging Id cannot be null");
+
+		} else {
+			int count = labelDao.checkLabelPrinterStationColumn(stationId);
+				if (count > 0) {
+					errorMessages.add("There are records linked to this entry. Unable to delete");
+					labelDao.updateStationActiveFlag(stationId, "N");
+				}
+				else { 
+					labelDao.deleteFacilityStationRecord(stationId);
+					successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
+			}
 		}
 
 		if (!errorMessages.isEmpty())
@@ -1114,17 +1146,16 @@ public class AdminController {
 			errorMessages.add("Packaging Id cannot be null");
 
 		} else {
-//			// Need to check again
-			/*int count = labelDao.checkLabelPrinterHistory(categoryId);
+			
+			int count = labelDao.checkLabelPrinterFacilityColumn(facilityId);
 			if (count > 0) {
 				errorMessages.add("There are records linked to this entry. Unable to delete");
-				labelDao.updateLabelPrinterActiveFlag(categoryId, "N");
+				labelDao.updateFacilityActiveFlag(facilityId, "N");
 			}
-//			QC#60794
-			else { */
+			else { 
 			labelDao.deleteFacilityRecordById(facilityId);
 			successMessages.add(messageSource.getMessage("save.successful", null, user.getLocale()));
-			//}
+			}
 		}
 
 		if (!errorMessages.isEmpty())

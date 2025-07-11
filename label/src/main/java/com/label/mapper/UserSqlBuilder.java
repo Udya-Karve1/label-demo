@@ -671,7 +671,7 @@ public class UserSqlBuilder {
 				LEFT_OUTER_JOIN(" label_own.FACILITY_STATION fs ON fs.station_id = lp.station_id ");
 				LEFT_OUTER_JOIN(" label_own.PRINTER_CATEGORY pc ON pc.printer_category_id = lp.printer_category_id "); 
 				LEFT_OUTER_JOIN(" label_own.PRINTER_TYPE pt ON pt.printer_type_id = lp.printer_type_id ");
-				WHERE(" lp.active_fl = 'Y' ");
+				/* WHERE(" lp.active_fl = 'Y' "); */
 				ORDER_BY(" lp.label_printer_id ");
 				
 			}

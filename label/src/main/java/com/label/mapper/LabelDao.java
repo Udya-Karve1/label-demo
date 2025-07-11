@@ -485,9 +485,43 @@ public class LabelDao {
 		return labelMapper.checkLabelPrinterHistory(labelPrinterId);
 	}
 	
+	public Integer checkLabelPrinter(Integer categoryId) {
+		return labelMapper.checkInLabelPrinter(categoryId);
+	}
+	
+	public Integer checkLabelPrinterFacilityColumn(Integer facilityId) {
+		return labelMapper.checkInLabelPrinterFacility(facilityId);
+	}
+	
+	public Integer checkLabelPrinterStationColumn(Integer stationId) {
+		return labelMapper.checkInLabelPrinterStationId(stationId);
+	}
+	
+	public Integer checkLabelPrinterStationCategory(Integer stationCategoryId) {
+		return labelMapper.checkInLabelPrinterStationCtgId(stationCategoryId);
+	}
+	
 	public void updateLabelPrinterActiveFlag(Integer labelPrinterId, String activeFl) {
 		labelMapper.updateLabelPrinterActiveFlag(labelPrinterId, activeFl);
 	}
+	
+	public void updatePrinterCategoryActiveFlag(Integer categoryId, String activeFl) {
+		labelMapper.updatePrinterCategoryActiveFlag(categoryId, activeFl);
+	}
+	
+	public void updateFacilityActiveFlag(Integer facilityId, String activeFl) {
+		labelMapper.updateFacilityActiveFlag(facilityId, activeFl);
+	}
+	
+	public void updateStationActiveFlag(Integer stationId, String activeFl) {
+		labelMapper.updateStationActiveFlag(stationId, activeFl);
+	}
+	
+	public void updateStationCategoryActiveFlag(Integer stationCategoryId, String activeFl) {
+		labelMapper.updateStationCategoryActiveFlag(stationCategoryId, activeFl);
+	}
+	
+	
 //	 QC#60794
 	
 	public void deleteLabelPrinter(Integer labelPrinterId) 
@@ -508,6 +542,11 @@ public class LabelDao {
 	public void deleteFacilityStationCtgRecord(Integer facilityStnCtgId) 
 	{
 	labelMapper.deleteFacilityStnCtgRecordById(facilityStnCtgId);
+	}
+	
+	public void deleteFacilityStationRecord(Integer facilityStnId) 
+	{
+	labelMapper.deleteFacilityStnRecordById(facilityStnId);
 	}
 	
 	
@@ -1541,8 +1580,5 @@ public class LabelDao {
 	{
 		labelMapper.updateFacilityStationRecord(facilityStnCtg);
 	}
-	
-	
-	
 	
 }

@@ -653,25 +653,28 @@ public interface LabelMapper {
 		 		" lp.network_nm as networkNm, " + 
 		 		" lp.network_ip_addr as networkIpAddr, " + 
 		 		" f.FACILITY_NM  as facilityName, " + 
+		 		" fs.station_nm as stationName, " +
+		 		" pc.category_nm as categoryName, " +
 		 		" lp.active_fl as activeFl, " + 
 		 		" lp.notes_tx as notesTx " + 
 	 		" from label_own.LABEL_PRINTER lp " + 
 	 			" LEFT JOIN LABEL_OWN.FACILITY f ON  f.FACILITY_ID = lp.FACILITY_ID " + 
-	 		" WHERE lp.active_fl = 'Y' " + 
+	 			" LEFT JOIN LABEL_OWN.FACILITY_STATION fs ON  fs.station_id = lp.station_id " + 
+	 			" LEFT JOIN LABEL_OWN.PRINTER_CATEGORY pc ON  pc.printer_category_id = lp.printer_category_id " +
 	 		" order by labelPrinterId") List<LabelPrinter>
 	 getLabelPrinterList();
 	 
 	 //QC54847
 	 @Select("select pc.PRINTER_CATEGORY_ID as labelPrinterCategoryId, pc.CATEGORY_NM as categoryName, pc.ACTIVE_FL as activeFl "
-			 + "from label_own.PRINTER_CATEGORY pc where pc.ACTIVE_FL = 'Y' ORDER BY pc.PRINTER_CATEGORY_ID ") 
+			 + "from label_own.PRINTER_CATEGORY pc ORDER BY pc.PRINTER_CATEGORY_ID ") 
 	 List<LabelPrinterCategory> getLabelPrinterCategoryList();
 	 
 	 @Select("select f.Facility_Id as facilityId, f.Facility_NM as facilityName, f.ACTIVE_FL as activeFl "
-			 + "from label_own.FACILITY f where f.ACTIVE_FL = 'Y' ORDER BY f.Facility_Id ") 
+			 + "from label_own.FACILITY f ORDER BY f.Facility_Id ") 
 	 List<LabelFacility> getLabelFacilityList();
 	 
 	 @Select("select fsc.STATION_CATEGORY_ID as stationCategoryId, fsc.STATION_CATEGORY_NM as stationCategoryNm, fsc.ACTIVE_FL as activeFl "
-			 + "from label_own.FACILITY_STATION_CATEGORY fsc where fsc.ACTIVE_FL = 'Y' ORDER BY fsc.STATION_CATEGORY_ID ") 
+			 + "from label_own.FACILITY_STATION_CATEGORY fsc ORDER BY fsc.STATION_CATEGORY_ID ") 
 	 List<FacilityStationCategory> getFacilityStationCategoryList();
 	 
 	 @Select("SELECT fs.STATION_ID AS stationId, " + 
@@ -684,7 +687,7 @@ public interface LabelMapper {
 	 		"	FROM LABEL_OWN.FACILITY_STATION fs " + 
 	 		"	left outer JOIN LABEL_OWN.FACILITY f ON  f.FACILITY_ID = fs.FACILITY_ID " + 
 	 		"	left outer JOIN LABEL_OWN.FACILITY_STATION_CATEGORY fsc ON fsc.STATION_CATEGORY_ID = fs.STATION_CATEGORY_ID " + 
-	 		"	WHERE fs.ACTIVE_FL = 'Y' ORDER BY STATION_ID ") 
+	 		"	ORDER BY STATION_ID ") 
 	 List<FacilityStation> getFacilityStationList();
 	 
 	 /*** insert into printer ******/
@@ -854,6 +857,9 @@ public interface LabelMapper {
 	//QC#54847
 	  @Delete("delete from label_own.FACILITY_STATION_CATEGORY where STATION_CATEGORY_ID = #{facilityStnCtgId}") 
 	  int deleteFacilityStnCtgRecordById(Integer facilityStnCtgId);
+	  
+	  @Delete("delete from label_own.FACILITY_STATION where station_id = #{facilityStnId}") 
+	  int deleteFacilityStnRecordById(Integer facilityStnId);
 
 	  /** get data from wms table**/
 
@@ -2146,5 +2152,34 @@ int deletePrintLabelByLoadNo(String loadNumber);
 	  		+ " left outer join LABEL_OWN.USERS cusr on fs.CREATE_USER_ID = cusr.USER_ID "
 	  		+ " left outer join LABEL_OWN.USERS uusr on fs.UPDATE_USER_ID = uusr.USER_ID where fs.Station_id = #{stationId}"
 	  ) FacilityStation getFacilityStationRecordById(Integer facilityStnId);
+	  
+	  @Select ("select count(*) from LABEL_OWN.LABEL_PRINTER lp where lp.printer_category_id = #{categoryId}")
+	  Integer checkInLabelPrinter(Integer categoryId);
+	  
+	  @Select ("select count(*) from LABEL_OWN.LABEL_PRINTER lp  where lp.facility_id = #{facility}")
+	  Integer checkInLabelPrinterFacility(Integer facility);
+	  
+	  @Select ("select count(*) from LABEL_OWN.LABEL_PRINTER lp  where lp.station_id = #{stationId}")
+	  Integer checkInLabelPrinterStationId(Integer stationId);
+	  
+	  @Select ("select count(*) from LABEL_OWN.LABEL_PRINTER lp  where lp.station_category_id = #{stationCategoryId}")
+	  Integer checkInLabelPrinterStationCtgId(Integer stationCategoryId);
+	  
+	  @Update("update label_own.PRINTER_CATEGORY pc " + "set pc.ACTIVE_FL = #{activeFl} "
+				 + "where pc.printer_category_id = #{categoryId}") 
+		 void updatePrinterCategoryActiveFlag(Integer categoryId, String activeFl);
+		 
+		 @Update("update label_own.facility f " + "set f.ACTIVE_FL = #{activeFl} "
+				 + "where f.facility_id = #{facilityId}") 
+		 void updateFacilityActiveFlag(Integer facilityId, String activeFl);
+		 
+		 @Update("update label_own.FACILITY_STATION fs " + "set fs.ACTIVE_FL = #{activeFl} "
+				 + "where fs.station_id = #{stationId}") 
+		 void updateStationActiveFlag(Integer stationId, String activeFl);
+		 
+		 @Update("update label_own.FACILITY_STATION_CATEGORY fsc " + "set fsc.ACTIVE_FL = #{activeFl} "
+				 + "where fsc.station_category_id = #{stationCategoryId}") 
+		 void updateStationCategoryActiveFlag(Integer stationCategoryId, String activeFl);
+
 	  
 }
