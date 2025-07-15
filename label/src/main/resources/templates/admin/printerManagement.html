@@ -77,6 +77,7 @@
 								<div class="row">
     								<div class="col-md-4">
 									<label for="name" class="font-weight-bold" th:text="#{name}">Name</label>
+									<span style="color: red;">*</span>
 									</div>
     								<div class="col-md-4">
 									<input type="text" class="form-control" id="name"
@@ -99,6 +100,7 @@
 								<div class="row">
     								<div class="col-md-4">
 									<label for="networkname" class="font-weight-bold" th:text="#{network.name}">Network Name</label>
+									<span style="color: red;">*</span>
 									</div>	
 									<div class="col-md-4">
 									<input type="text" class="form-control" id="networkname"
@@ -110,6 +112,7 @@
 								<div class="row">
     								<div class="col-md-4">
 									<label for="networkIpAddress" class="font-weight-bold" th:text="#{network.ip.address}">Network Ip Address</label>
+									<span style="color: red;">*</span>
 									</div>
 									<div class="col-md-4">
 									<input type="text" class="form-control" id="networkIpAddress"
@@ -121,7 +124,8 @@
 							<div class="form-group">
 								<div class="row">
     								<div class="col-md-4">
-									<label for="facilityName" class="font-weight-bold" th:text="#{label.facilityName}">Facility Name</label>
+									<label for="facilityName" class="font-weight-bold" th:text="#{label.facilityName}">Facility Name </label>
+									<span style="color: red;">*</span>
 									</div>
 									<div class="col-md-4">								
 										<select class="form-control" id="facilityType">
@@ -137,6 +141,7 @@
 								<div class="row">
     								<div class="col-md-4">
 									<label for="stationName" class="font-weight-bold" th:text="#{label.facilityStnName}">Station Name</label>
+									<span style="color: red;">*</span>
 									</div>
 									<div class="col-md-4">								
 										<select class="form-control" id="stationType">
@@ -152,6 +157,7 @@
 								<div class="row">
     								<div class="col-md-4">
 									<label for="printerCategory" class="font-weight-bold" th:text="#{printerCategoryName}">Printer Category Name</label>
+									<span style="color: red;">*</span>
 									</div>
 									<div class="col-md-4">								
 										<select class="form-control" id="printerCategoryType">
@@ -183,7 +189,44 @@
 							<div class="form-group">
 								<div class="row">
     								<div class="col-md-4">
+									<label for="makeName" class="font-weight-bold" th:text="#{makeName}">Make Name</label>
+									</div>
+									<div class="col-md-4">
+									<input type="text" class="form-control" id="makeName"
+									maxlength="100">
+									</div>
+								</div>
+							</div>
+							
+							<div class="form-group">
+								<div class="row">
+    								<div class="col-md-4">
+									<label for="modelName" class="font-weight-bold" th:text="#{modelName}">Model Name</label>
+									</div>
+									<div class="col-md-4">
+									<input type="text" class="form-control" id="modelName"
+									maxlength="100">
+									</div>
+								</div>
+							</div>
+							
+							<div class="form-group">
+								<div class="row">
+    								<div class="col-md-4">
+									<label for="serialNumber" class="font-weight-bold" th:text="#{serialNumber}">Serial Number</label>
+									</div>
+									<div class="col-md-4">
+									<input type="text" class="form-control" id="serialNumber"
+									maxlength="100">
+									</div>
+								</div>
+							</div>
+							
+							<div class="form-group">
+								<div class="row">
+    								<div class="col-md-4">
 									<label for="notes" class="font-weight-bold" th:text="#{notes}">notes</label>
+									<span style="color: red;">*</span>
 									</div>
 									<div class="col-md-7">
 									<input type="text" class="form-control" id="notes"

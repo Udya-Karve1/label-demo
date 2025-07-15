@@ -385,7 +385,8 @@ public class UserSqlBuilder {
 	
 	// DC : 41084
 	public static String buildreportThreeSearch(final LabelReportSearchFilter searchFilter) {
-		return new SQL() {
+		String reportBuildQuery = new SQL() {
+		 
 			{
 				/*
 				SELECT("l.label_nm,pt.name_tx as package_type,jh.shc_cd,jh.delivery_no,jh.delivery_line_no,phd.bill_to_acct_no,"
@@ -452,11 +453,12 @@ public class UserSqlBuilder {
 				ORDER_BY("jh.job_id");
 			}
 		}.toString();
+		return reportBuildQuery;
 	}
 	
 	//QC #44840
 	public static String buildreportThreeSearchNew(final LabelReportSearchFilter searchFilter) {
-		return new SQL() {
+		String newReportQuery =  new SQL() {
 			{
 				/*
 				SELECT("l.label_nm,pt.name_tx as package_type,jh.shc_cd,jh.delivery_no,jh.delivery_line_no,phd.bill_to_acct_no,"
@@ -471,7 +473,11 @@ public class UserSqlBuilder {
 						+", round(((jh.completed_dt - jh.create_dt) *24 * 60), 2) AS job_total_time_minutes"
 						+", phd.LABEL_QT as qty_printed "
 						//+", w.warehouse_cd as whs_cd, phd.sold_to_acct_no"); //QC 47471 Added warehouse code and sold to account no
-						+", jh.ship_from_company_cd as whs_cd, phd.sold_to_acct_no"); //QC 49515 warehouse code table changed
+						+", jh.ship_from_company_cd as whs_cd, phd.sold_to_acct_no, lp.PRINTER_NM as printerName, " + 
+						" pc.CATEGORY_NM as printerCategoryName, " + 
+						" pt2.PRINTER_TYPE_NM as printerType, " + 
+						" f.FACILITY_NM as facilityName, " + 
+						" fs.STATION_NM as stationName "); //QC 49515 warehouse code table changed
 				
 				
 				/*
@@ -484,17 +490,26 @@ public class UserSqlBuilder {
 				/*FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label l,"
 				 *		+ "label_own.label_packaging_type pt, label_own.users u, label_own.warehouse w");
 				 */
-				FROM("label_own.job_hist jh,label_own.label_print_hist_delivery phd,label_own.label l,"
-						+ "label_own.label_packaging_type pt, label_own.users u"); //QC 49515 warehouse table removed
+				FROM(" label_own.job_hist jh "); //QC 49515 warehouse table removed
+				INNER_JOIN(" label_own.label_print_hist_delivery phd ON jh.job_id = phd.job_id ");
+				INNER_JOIN(" label_own.label l ON phd.label_id = l.label_id ");
+				INNER_JOIN(" label_own.label_packaging_type pt ON phd.LABEL_PCKG_TYPE_ID = pt.packaging_type_id ");
+				INNER_JOIN(" label_own.users u ON phd.create_user_id = u.user_id ");
+				LEFT_OUTER_JOIN(" LABEL_OWN.LABEL_PRINTER lp ON phd.LABEL_PRINTER_ID = lp.LABEL_PRINTER_ID ");
+				LEFT_OUTER_JOIN(" LABEL_OWN.PRINTER_CATEGORY pc ON lp.PRINTER_CATEGORY_ID = pc.PRINTER_CATEGORY_ID ");
+				LEFT_OUTER_JOIN(" label_own.PRINTER_TYPE pt2 ON lp.PRINTER_TYPE_ID = pt2.PRINTER_TYPE_ID ");
+				LEFT_OUTER_JOIN(" label_own.FACILITY f ON lp.FACILITY_ID = f.FACILITY_ID ");
+				LEFT_OUTER_JOIN(" label_own.FACILITY_STATION fs ON lp.STATION_ID = fs.STATION_ID ");
+				LEFT_OUTER_JOIN(" label_own.FACILITY_STATION_CATEGORY fsc ON fs.STATION_CATEGORY_ID = fsc.STATION_CATEGORY_ID ");
 					
-				WHERE("jh.job_id = phd.job_id");
-				WHERE("phd.label_id = l.label_id");
+				//WHERE("jh.job_id = phd.job_id");
+				//WHERE("phd.label_id = l.label_id");
 				//QC47682
 				//WHERE("l.label_id = px.label_id");
 				//WHERE("px.packaging_type_id = pt.packaging_type_id");
-				WHERE("phd.LABEL_PCKG_TYPE_ID = pt.packaging_type_id"); 
+				//WHERE("phd.LABEL_PCKG_TYPE_ID = pt.packaging_type_id"); 
 				// QC47682 end
-				WHERE("phd.create_user_id = u.user_id"); //QC 47471 Added this clause
+				//WHERE("phd.create_user_id = u.user_id"); //QC 47471 Added this clause
 				//WHERE("u.warehouse_id = w.warehouse_id"); //QC 47471 Added this clause
 				//QC 49515 removed this clause
 				
@@ -522,6 +537,7 @@ public class UserSqlBuilder {
 				ORDER_BY("jh.job_id");
 			}
 		}.toString();
+		return newReportQuery;
 	}
 	
 	//QC #44840

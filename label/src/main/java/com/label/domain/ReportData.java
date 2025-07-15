@@ -36,4 +36,9 @@ public class ReportData {
 	private String deviceTime;
 	private String whsCd; //QC 47471 Added warehouse code
 	private String soldToAccNo; //QC 47471 Added Sold To Account No
+	private String printerName;
+	private String printerCategoryName;
+	private String printerType;
+	private String facilityName;
+	private String stationName;
 }

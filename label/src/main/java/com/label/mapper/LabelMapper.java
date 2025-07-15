@@ -656,7 +656,10 @@ public interface LabelMapper {
 		 		" fs.station_nm as stationName, " +
 		 		" pc.category_nm as categoryName, " +
 		 		" lp.active_fl as activeFl, " + 
-		 		" lp.notes_tx as notesTx " + 
+		 		" lp.notes_tx as notesTx, " + 
+		 		" lp.MAKE_NM as makeName, " +
+				" lp.MODEL_NM as modelName, " +
+				" lp.SERIAL_NUM as serialNumber " +
 	 		" from label_own.LABEL_PRINTER lp " + 
 	 			" LEFT JOIN LABEL_OWN.FACILITY f ON  f.FACILITY_ID = lp.FACILITY_ID " + 
 	 			" LEFT JOIN LABEL_OWN.FACILITY_STATION fs ON  fs.station_id = lp.station_id " + 
@@ -695,11 +698,11 @@ public interface LabelMapper {
 	  
 	  @Insert("insert into label_own.LABEL_PRINTER " +
 	  "(printer_nm, network_nm, network_ip_addr, active_fl, notes_tx, create_dt, create_user_id, update_dt, update_user_id, "
-	  + " printer_type_id, facility_id, station_id, printer_category_id) "
+	  + " printer_type_id, make_nm, model_nm, serial_num, facility_id, station_id, printer_category_id) "
 	  + "values " +
 	  "(#{printerNm}, #{networkNm}, #{networkIpAddr}, #{activeFl}, #{notesTx}, "
 	  +" cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, cast(sys_extract_utc(systimestamp) as DATE), #{createUser.id}, "
-	  + " #{printerTypeId}, #{facilityId}, #{stationId}, #{printerCategoryId})"
+	  + " #{printerTypeId}, #{makeName}, #{modelName}, #{serialNumber}, #{facilityId}, #{stationId}, #{printerCategoryId})"
 	  )
 	  @SelectKey(statement="select MAX(LABEL_PRINTER_ID) from LABEL_OWN.LABEL_PRINTER",
 	  keyProperty="labelPrinterId", before=true, resultType=int.class) 
@@ -758,8 +761,10 @@ public interface LabelMapper {
 
 	 @Update("update label_own.LABEL_PRINTER " 
 	 + " set printer_nm = #{printerNm}, network_nm = #{networkNm}, network_ip_addr = #{networkIpAddr}, active_fl = #{activeFl}, notes_tx = #{notesTx}, "
-	 + " printer_type_id = #{printerTypeId}, facility_id = #{facilityId}, station_Id = #{stationId}, printer_category_id = #{printerCategoryId} "
-	 + " where label_printer_id = #{labelPrinterId}") void updateLabelPrinter(LabelPrinter labelPrinter);
+	 + " printer_type_id = #{printerTypeId}, make_nm =#{makeName}, model_nm = #{modelName}, serial_num= #{serialNumber}, "
+	 + " facility_id = #{facilityId}, station_Id = #{stationId}, printer_category_id = #{printerCategoryId} "
+	 + " where label_printer_id = #{labelPrinterId}") 
+	 void updateLabelPrinter(LabelPrinter labelPrinter);
 	
 	 @Update("update label_own.PRINTER_CATEGORY " + "set CATEGORY_NM = #{categoryName}, active_fl = #{activeFl} "
 			 + "where PRINTER_CATEGORY_ID = #{labelPrinterCategoryId}")
@@ -810,6 +815,9 @@ public interface LabelMapper {
 	 		+ " lp.notes_tx, lp.STATION_ID, fs.STATION_NM,"
 	 		+ " lp.printer_category_id, pc.CATEGORY_NM,"
 	 		+ " lp.CREATE_DT, lp.CREATE_USER_ID, "
+	 		+ " lp.MAKE_NM as makeName, "
+			+ " lp.MODEL_NM as modelName, "
+			+ " lp.SERIAL_NUM as serialNumber, "
 	 		+ " cusr.AVNET_GLOBAL_USER_ID as \"CREATE_USER_AVNETID\", cusr.FIRST_NM as \"CREATE_USER_FIRSTNAME\","
 	 		+ " cusr.LAST_NM as \"CREATE_USER_LASTNAME\",lp.UPDATE_USER_ID,lp.UPDATE_DT,"
 	 		+ " uusr.AVNET_GLOBAL_USER_ID as \"UPDATE_USER_AVNETID\", "
@@ -1200,7 +1208,13 @@ public interface LabelMapper {
 			  @Result(property = "qtyPrinted", column = "qty_printed"),
 			  @Result(property = "totalJobMinute", column = "job_total_time_minutes"),
 			  @Result(property = "whsCd", column = "whs_cd"), //QC 47471 Added warehouse code 
-			  @Result(property = "soldToAccNo", column = "sold_to_acct_no")}) //QC 47471 Added sold to account no
+			  @Result(property = "soldToAccNo", column = "sold_to_acct_no"),
+			  @Result(property = "printerName", column = "printerName"),
+			  @Result(property = "printerCategoryName", column = "printerCategoryName"),
+			  @Result(property = "printerType", column = "printerType"),
+			  @Result(property = "facilityName", column = "facilityName"),
+			  @Result(property = "stationName", column = "stationName")}) //QC 47471 Added sold to account no
+			  
 			  @SelectProvider(type = UserSqlBuilder.class, method = "buildreportThreeSearchNew")
 			  List<ReportData> getReportThreeNew(LabelReportSearchFilter searchFilter);
 			  

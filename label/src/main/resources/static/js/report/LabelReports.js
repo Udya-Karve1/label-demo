@@ -232,6 +232,31 @@ $(document).ready(function(){
 						targets : 13, className: "text-center",
 						data : "qtyPrinted",
 						orderable : false								
+					},
+					{
+						targets : 14, className: "text-center",
+						data : "printerName",
+						orderable : false								
+					},
+					{
+						targets : 15, className: "text-center",
+						data : "printerCategoryName",
+						orderable : false								
+					},
+					{
+						targets : 16, className: "text-center",
+						data : "printerType",
+						orderable : false								
+					},
+					{
+						targets : 17, className: "text-center",
+						data : "facilityName",
+						orderable : false								
+					},
+					{
+						targets : 18, className: "text-center",
+						data : "stationName",
+						orderable : false								
 					}
 			      ]
 

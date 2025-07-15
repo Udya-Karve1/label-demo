@@ -20,4 +20,7 @@ private Integer stationId;
 private String stationName;
 private Integer printerCategoryId; 
 private String categoryName;
+private String makeName;
+private String modelName;
+private String serialNumber;
 }

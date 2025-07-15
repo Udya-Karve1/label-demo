@@ -8,6 +8,7 @@ import java.util.Map;
 
 import javax.servlet.http.HttpServletResponse;
 
+import org.apache.ibatis.annotations.Result;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -182,14 +183,16 @@ public class ReportController {
 //				,"Bill to Account No","Ship to Account No","Qty Printed"};
 		String[] CSV_HEADER = { "Job ID","DO","DO Line","SHC Code", "WHS CD", "Bill to Account No","Ship to Account No", "Sold to Account No", "Job Start Date","Job Completion Date",
 				"Job Minutes Worked","Label Name","Label Package Type"
-				,"Qty Printed"}; //QC 47471 Added warehouse code and sold to account no columns
+				,"Qty Printed", "Printer Name", "Printer Category", "Printer Type", 
+				"Facility Name", "Station Name"}; //QC 47471 Added warehouse code and sold to account no columns
 		csvWriter.writeNext(CSV_HEADER);
 		for (ReportData user : reportDataList) {
 //			String[] data = { user.getLabelName(),user.getPackageType(), user.getShcCode(), user.getJobId(),user.getJobStartDate(),user.getJobCompleteDate(),
 //					          user.getDeliveryNo(),user.getDeliveryLineNo(),user.getTotalJobMinute(),user.getBillToAccNo(),user.getShipToAccNo(),user.getQtyPrinted()};
 			String[] data = { user.getJobId(),user.getDeliveryNo(),user.getDeliveryLineNo(),user.getShcCode(),user.getWhsCd(), user.getBillToAccNo(),user.getShipToAccNo(), user.getSoldToAccNo(),
 							  user.getJobStartDate(),user.getJobCompleteDate(),user.getTotalJobMinute(),user.getLabelName(),user.getPackageType(),  
-							  user.getQtyPrinted()}; //QC 47471 Added warehouse code and sold to account no
+							  user.getQtyPrinted(), user.getPrinterName(), user.getPrinterCategoryName(),
+							  user.getPrinterType(),user.getFacilityName(),user.getStationName()}; //QC 47471 Added warehouse code and sold to account no
 			csvWriter.writeNext(data);
 		}
 		csvWriter.close();
