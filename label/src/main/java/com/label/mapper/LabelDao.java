@@ -1521,6 +1521,11 @@ public class LabelDao {
 		return labelMapper.getStationFields();
 	}
 	
+	public List<StationType> getStationListByFacility(Integer facilityId) {
+		// TODO Auto-generated method stub
+		return labelMapper.getStationFieldsByFacility(facilityId);
+	}
+	
 	public List<PrinterCategoryType> getprinterCategoryFields() {
 		// TODO Auto-generated method stub
 		return labelMapper.getprinterCategoryFields();

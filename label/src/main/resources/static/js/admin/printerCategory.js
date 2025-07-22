@@ -153,8 +153,6 @@ PrinterCategory = function(){
 	            } else {
 	            	printerCategory.savedPrinterCategory = result.printerCategory;
 	            	
-	            console.log(printerCategory.savedPrinterCategory);
-	            console.log(printerCategory.savedPrinterCategory.activeFl);
 	               // document.getElementById("printerType").value = labelPrinter.savedPrinter.printerTypeId || "";
 	                document.getElementById('printerCategoryName').value = printerCategory.savedPrinterCategory.categoryName;
 	                document.getElementById('activeFl').checked = (printerCategory.savedPrinterCategory.activeFl === 'Y');

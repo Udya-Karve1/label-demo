@@ -80,7 +80,11 @@
 		//}
 			xhr.send(formData);
 		}
-
+	function changeFacilityOption(Obj){
+		var functionTypeId = $(Obj).val();
+		labelPrinter.getStationList(functionTypeId);
+		$("#stationType").prop("disabled", false);
+	}
 function fillData(resultnew){
 	printerTable.clear();
 	dataset = [];
@@ -108,9 +112,9 @@ function fillData(resultnew){
 }
 
 function displayEditPrinterModal(id){
-
+	
 	labelPrinter.getPrinterById(id);
-
+	$("#stationType").prop("disabled", true);
 }
 function confirmDelete(labelPrinterId)
 {
@@ -171,7 +175,6 @@ LabelPrinter = function(){
 
 	}
 	
-
 	this.getFacilityType = function() {
 	    return new Promise((resolve, reject) => {
 	        var formData = new FormData();
@@ -221,6 +224,59 @@ LabelPrinter = function(){
 	        xhr.send(formData);
 	    });
 	};
+	
+	this.getStationList = function(functionTypeId) {
+		
+		return new Promise((resolve, reject) => {
+	        var formData = new FormData();
+	        formData.append('facilityId', functionTypeId);
+	        var xhr = new XMLHttpRequest();
+	        xhr.open('POST', '/admin/getStationTypeByFacility', true);
+	        
+	        xhr.onload = function() {
+	            if (xhr.status === 200) {
+	                var result = JSON.parse(xhr.response);
+	                
+	                if (result.facilityStations) {
+	                    var stationTypes = result.facilityStations;
+	                    var selectElement = document.getElementById("stationType");
+	                    
+	                    // Clear existing options except the first one
+	                    while (selectElement.options.length > 1) {
+	                        selectElement.remove(1);
+	                    }
+	                    
+	                    // Populate printer types
+	                    stationTypes.forEach(function(stationType) {
+	                        if (stationType && stationType.stationName) {
+	                            var option = document.createElement("option");
+	                            option.value = stationType.stationId; 
+	                            option.text = stationType.stationName;
+	                            selectElement.appendChild(option);
+	                        } else {
+	                            console.warn("Missing station name for id: " + stationType.id);
+	                        }
+	                    });
+	                    
+	       				labelPrinter.callUpdatePrinter();
+	                    resolve(); // Resolve the promise when done
+	                } else {
+	                    reject(new Error("No station fields returned.")); // Reject if no data
+	                }
+	            } else {
+	                reject(new Error("Failed to fetch station : " + xhr.statusText)); // Reject on error status
+	            }
+	        };
+
+	        xhr.onerror = function() {
+	            reject(new Error("Network error occurred.")); // Reject on network error
+	        };
+	        
+	        xhr.send(formData);
+	    });
+		
+	}
+	
 	
 	this.getStationType = function() {
 	    return new Promise((resolve, reject) => {
@@ -351,7 +407,6 @@ LabelPrinter = function(){
 	                        }
 	                    });
 	                    
-	                    console.log(printerTypes);
 	                    labelPrinter.callUpdatePrinter();
 	                    resolve(); // Resolve the promise when done
 	                } else {
@@ -378,10 +433,12 @@ LabelPrinter = function(){
 		  var stationTypeV = document.getElementById('stationType').options[document.getElementById('stationType').selectedIndex].value;
 		  var printerCategoryTypeV = document.getElementById('printerCategoryType').options[document.
 			  getElementById('printerCategoryType').selectedIndex].value;
-		//console.log("facilityTypeValue:" + facilityTypeValue);
-		
+		  var PrinterTypeTypeV = document.getElementById('printerType').options[document.
+			  getElementById('printerType').selectedIndex].value;
+		  
 		if (facilityTypeValue == '--Select Facility --' || facilityTypeValue == '' || stationTypeV == '--Select Station --' || stationTypeV == '' 
-			|| printerCategoryTypeV == '--Select Printer Category --' || printerCategoryTypeV == '') {
+			|| printerCategoryTypeV == '--Select Printer Category --' || printerCategoryTypeV == ''
+			|| PrinterTypeTypeV == '--Select Printer Type--' || PrinterTypeTypeV == '') {
 			alert("Please select required fields "); 
 		}
 		

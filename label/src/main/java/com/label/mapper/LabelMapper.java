@@ -2078,7 +2078,8 @@ int deletePrintLabelByLoadNo(String loadNumber);
 				@Result(property = "createDt", column = "CREATE_DT"),
 				@Result(property = "updateUser", column = "UPDATE_USER_ID"),
 				@Result(property = "updateDt", column = "UPDATE_DT")})
-	@Select("SELECT PT.PRINTER_TYPE_ID, PT.PRINTER_TYPE_NM, PT.LABEL_FOLDER_LOCATION, PT.ACTIVE_FL, PT.CREATE_USER_ID, PT.UPDATE_USER_ID, PT.CREATE_DT, PT.UPDATE_DT FROM LABEL_OWN.PRINTER_TYPE PT")
+	@Select("SELECT PT.PRINTER_TYPE_ID, PT.PRINTER_TYPE_NM, PT.LABEL_FOLDER_LOCATION, PT.ACTIVE_FL, PT.CREATE_USER_ID, "
+			+ "PT.UPDATE_USER_ID, PT.CREATE_DT, PT.UPDATE_DT FROM LABEL_OWN.PRINTER_TYPE PT order by PRINTER_TYPE_NM")
 	 		List<PrinterType> getPrinterTypeFields();
 	 
 	//QC#54847
@@ -2090,7 +2091,8 @@ int deletePrintLabelByLoadNo(String loadNumber);
 				@Result(property = "createDt", column = "CREATE_DT"),
 				@Result(property = "updateUser", column = "UPDATE_USER_ID"),
 				@Result(property = "updateDt", column = "UPDATE_DT")})
-	@Select("SELECT f.FACILITY_ID , f.FACILITY_NM, f.ACTIVE_FL, f.CREATE_USER_ID, f.UPDATE_USER_ID, f.CREATE_DT, f.UPDATE_DT FROM LABEL_OWN.FACILITY f where f.ACTIVE_FL = 'Y' ")
+	@Select("SELECT f.FACILITY_ID , f.FACILITY_NM, f.ACTIVE_FL, f.CREATE_USER_ID, f.UPDATE_USER_ID, f.CREATE_DT, "
+			+ "f.UPDATE_DT FROM LABEL_OWN.FACILITY f where f.ACTIVE_FL = 'Y' order by facility_nm")
 	 		List<FacilityType> getFacilityFields();
 	 
 	//QC#54847
@@ -2102,8 +2104,24 @@ int deletePrintLabelByLoadNo(String loadNumber);
 				@Result(property = "createDt", column = "CREATE_DT"),
 				@Result(property = "updateUser", column = "UPDATE_USER_ID"),
 				@Result(property = "updateDt", column = "UPDATE_DT")})
-	@Select("SELECT fs.STATION_ID , fs.STATION_NM, fs.ACTIVE_FL, fs.CREATE_USER_ID, fs.UPDATE_USER_ID, fs.CREATE_DT, fs.UPDATE_DT FROM LABEL_OWN.FACILITY_STATION fs where fs.ACTIVE_FL = 'Y' ")
+	@Select("SELECT fs.STATION_ID , fs.STATION_NM, fs.ACTIVE_FL, fs.CREATE_USER_ID, fs.UPDATE_USER_ID, "
+			+ "fs.CREATE_DT, fs.UPDATE_DT FROM LABEL_OWN.FACILITY_STATION fs where fs.ACTIVE_FL = 'Y' order by STATION_NM")
 	 		List<StationType> getStationFields();
+	 
+//QC#54847
+	 @Results(id = "stationListByFacility", value = {
+				@Result(property = "stationId", column = "STATION_ID"),
+				@Result(property = "stationName", column = "STATION_NM"),
+				@Result(property = "activeFlag", column = "ACTIVE_FL"),
+				@Result(property = "createUser", column = "CREATE_USER_ID"),
+				@Result(property = "createDt", column = "CREATE_DT"),
+				@Result(property = "updateUser", column = "UPDATE_USER_ID"),
+				@Result(property = "updateDt", column = "UPDATE_DT")})
+	@Select("SELECT fs.STATION_ID , fs.STATION_NM, fs.ACTIVE_FL, fs.CREATE_USER_ID, "
+			+ " fs.UPDATE_USER_ID, fs.CREATE_DT, fs.UPDATE_DT FROM LABEL_OWN.FACILITY_STATION fs "
+			+ " where  FACILITY_ID = #{facilityId} AND fs.ACTIVE_FL = 'Y' order by STATION_NM ")
+	 		List<StationType> getStationFieldsByFacility(Integer facilityId);
+	 
 	 
 	//QC#54847
 	 @Results(id = "printerCategoryList", value = {
@@ -2114,7 +2132,8 @@ int deletePrintLabelByLoadNo(String loadNumber);
 				@Result(property = "createDt", column = "CREATE_DT"),
 				@Result(property = "updateUser", column = "UPDATE_USER_ID"),
 				@Result(property = "updateDt", column = "UPDATE_DT")})
-	@Select("SELECT pc.PRINTER_CATEGORY_ID , pc.CATEGORY_NM, pc.ACTIVE_FL, pc.CREATE_USER_ID, pc.UPDATE_USER_ID, pc.CREATE_DT, pc.UPDATE_DT FROM LABEL_OWN.PRINTER_CATEGORY pc where pc.ACTIVE_FL = 'Y' ")
+	@Select("SELECT pc.PRINTER_CATEGORY_ID , pc.CATEGORY_NM, pc.ACTIVE_FL, pc.CREATE_USER_ID, pc.UPDATE_USER_ID, "
+			+ "pc.CREATE_DT, pc.UPDATE_DT FROM LABEL_OWN.PRINTER_CATEGORY pc where pc.ACTIVE_FL = 'Y' order by CATEGORY_NM")
 	 		List<PrinterCategoryType> getprinterCategoryFields();
 	 
 	//QC#54847
@@ -2126,7 +2145,8 @@ int deletePrintLabelByLoadNo(String loadNumber);
 				@Result(property = "createDt", column = "CREATE_DT"),
 				@Result(property = "updateUser", column = "UPDATE_USER_ID"),
 				@Result(property = "updateDt", column = "UPDATE_DT")})
-	@Select("SELECT fsc.STATION_CATEGORY_ID , fsc.STATION_CATEGORY_NM, fsc.ACTIVE_FL, fsc.CREATE_USER_ID, fsc.UPDATE_USER_ID, fsc.CREATE_DT, fsc.UPDATE_DT FROM LABEL_OWN.FACILITY_STATION_CATEGORY fsc where fsc.ACTIVE_FL = 'Y' ")
+	@Select("SELECT fsc.STATION_CATEGORY_ID , fsc.STATION_CATEGORY_NM, fsc.ACTIVE_FL, fsc.CREATE_USER_ID, "
+			+ "fsc.UPDATE_USER_ID, fsc.CREATE_DT, fsc.UPDATE_DT FROM LABEL_OWN.FACILITY_STATION_CATEGORY fsc where fsc.ACTIVE_FL = 'Y' order by STATION_CATEGORY_NM")
 	 		List<FacilityStationCategoryType> getFacilityStnCategoryFields();
 	 
 //	QC#60794 

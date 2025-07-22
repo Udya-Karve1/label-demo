@@ -118,7 +118,6 @@ FacilityStation = function(){
 	    
 	    var formData = new FormData();
 	    
-	  console.log(document.getElementById('facilityType').value);
 	    formData.append('facilityId', document.getElementById('facilityType').value);
 	    formData.append('stationCategoryId', document.getElementById('facilityStnCtgType').value);
 	    
@@ -165,9 +164,10 @@ FacilityStation = function(){
 	this.getFacilityStationById = function(stationId) {
 	    document.getElementById('errorMessageDiv').style.display = 'none';
 	    document.getElementById('successMessageDiv').style.display = 'none';
-	    facilityStation.getFacilityType();
+	   // facilityStation.getFacilityType();
 	    facilityStation.getFacilityStnCategoryType();
-	    //printerCategory.getPrinterCtgType().then(() => {
+	    
+	    facilityStation.getFacilityType().then(() => {
 	        $('#processingModal').modal('show');
 	        var formData = new FormData();
 	        formData.append('stationId', stationId);
@@ -195,6 +195,11 @@ FacilityStation = function(){
 	        };
 
 	        xhr.send(formData);
+	}).catch((error) => {
+        $('#processingModal').modal('hide');
+        document.getElementById('errorMessage').innerHTML = error.message;
+        document.getElementById('errorMessageDiv').style.display = '';
+    });
 
 	    return false; // Prevent default form submission
 	}
@@ -233,7 +238,6 @@ FacilityStation = function(){
 	                if (result.facilityFields) {
 	                    var facilityTypes = result.facilityFields;
 	                    var selectElement = document.getElementById("facilityType");
-	                    
 	                    // Clear existing options except the first one
 	                    while (selectElement.options.length > 1) {
 	                        selectElement.remove(1);
@@ -299,7 +303,6 @@ FacilityStation = function(){
 	                        }
 	                    });
 	                    
-	                   // console.log(facilityTypes);
 	                    facilityStation.callUpdateFacilityStation();
 	                    resolve(); // Resolve the promise when done
 	                } else {

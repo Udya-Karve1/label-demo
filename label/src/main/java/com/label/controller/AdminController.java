@@ -1009,6 +1009,18 @@ public class AdminController {
 
 		return map;
 	}
+	
+	@RequestMapping(value = "/admin/getStationTypeByFacility")
+	@ResponseBody
+	public Map<String, Object> getStationListByFacility(@RequestParam(name = "facilityId") Integer facilityId) {
+		User user = labelDao.getAuthenticatedlUser();
+		Map<String, Object> map = new HashMap<>();
+
+		map.put("facilityStations", labelDao.getStationListByFacility(facilityId));
+
+		return map;
+	}
+
 
 	@RequestMapping(value = "/admin/deleteLabelPrinter")
 	@ResponseBody
